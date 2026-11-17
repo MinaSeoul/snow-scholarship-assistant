@@ -1,0 +1,30 @@
+[project]
+name = "ssa-backend"
+version = "0.1.0"
+description = "SNOW Scholarship Assistant backend (FastAPI)"
+requires-python = ">=3.11"
+dependencies = [
+    "fastapi",
+    "uvicorn[standard]",
+    "sqlalchemy",
+    "alembic",
+    "psycopg[binary]",
+    "pydantic",
+    "pydantic-settings",
+    "python-multipart",   # 지원서 파일 업로드
+    "httpx",              # SNOWCHAT 호출, 테스트 클라이언트
+    "holidays",           # 영업일 역산
+    "pymupdf",            # PDF 텍스트 추출
+    "python-docx",        # DOCX 텍스트 추출
+    "pytest",
+]
+
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+include = ["app*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
