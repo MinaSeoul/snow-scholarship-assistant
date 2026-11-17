@@ -4,7 +4,7 @@
 >
 > AI-powered scholarship & grant navigator for university students, built on Sookmyung Women's University's SNOWCHAT platform.
 
-**2026 SNOWCHAT AI 서비스 경진대회** 출품작 · 팀 **잡았송** · 103팀 중 예선 진출 20팀 선정
+**2026 SNOWCHAT AI 서비스 경진대회** 출품작 · 팀 **잡았송**
 
 <!-- TODO: 배포 후 링크 채우기 -->
 🔗 **서비스 바로가기**: (배포 URL) · 🎬 **시연 영상**: (링크) · 📄 **API 문서**: (배포 URL)/docs
