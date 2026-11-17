@@ -4,7 +4,7 @@
 >
 > AI-powered scholarship & grant navigator for university students, built on Sookmyung Women's University's SNOWCHAT platform.
 
-**2026 SNOWCHAT AI 서비스 경진대회** 출품작 · 팀 **잡았송**
+**2026 SNOWCHAT AI 서비스 경진대회** 출품작 · 팀 **잡았송** · 103팀 중 예선 진출 20팀 선정
 
 <!-- TODO: 배포 후 링크 채우기 -->
 🔗 **서비스 바로가기**: (배포 URL) · 🎬 **시연 영상**: (링크) · 📄 **API 문서**: (배포 URL)/docs
@@ -208,11 +208,11 @@ snow-scholarship-assistant/
 원문 (data/raw/) ──파이프라인──▶ 초안 (data/staging/)
                                     │ 원문과 대조해 수정, review.status = approved
                                     ▼
-                      검수본 (data/scholarships/) ──PR·리뷰──▶ main ──seed.py──▶ PostgreSQL
+                      검수본 (data/scholarships/) ──▶ main ──seed.py──▶ PostgreSQL
 ```
 
 - **공고 1건 = JSON 파일 1개.** 교내·외부 공고를 같은 구조로 저장해서, 판정 코드와 챗봇이 출처를 신경 쓰지 않아요.
-- **JSON이 원본, DB는 복사본.** DB를 직접 고치지 않고, JSON을 고쳐 PR을 올린 뒤 시드해요.
+- **JSON이 원본, DB는 복사본.** DB를 직접 고치지 않고, JSON을 고쳐 main에 반영한 뒤 시드해요.
 - 모든 조건에 **원문 문구와 쪽수**를 붙여요.
 - 필드 정의는 [`backend/app/models.py`](backend/app/models.py)의 Pydantic 모델이 기준이에요.
 
@@ -248,13 +248,10 @@ snow-scholarship-assistant/
 
 ## 10. 협업 규칙
 
-- `main`은 보호 브랜치예요. 작업은 `feat/<트랙>-<기능>` 브랜치에서 하고 PR → 리뷰 1명 승인 → merge 해요.
-  - 예: `feat/judge-dday`, `feat/pipeline-kosaf`, `feat/chat-ask-back`
-- 급한 버그는 `hotfix/<내용>` 브랜치로 고쳐요.
-- `backend/app/models.py`(데이터 스키마)를 바꾸면 PR 설명에 적고 나머지 팀원의 확인을 받아요. 바꾼 뒤에는 `npm run gen:types`를 다시 실행해요.
+- `backend/app/models.py`(데이터 스키마)를 바꾸면 팀원들에게 먼저 알리고 확인을 받아요. 바꾼 뒤에는 `npm run gen:types`를 다시 실행해요.
 - `frontend/src/api/types.ts`는 자동 생성 파일이라 직접 고치지 않아요.
 - 화면은 각자 자기 `pages/` 폴더만 고치고, 공통 컴포넌트를 바꿀 때는 프론트 뼈대 담당의 확인을 받아요.
-- Studio 챗봇은 SNOWCHAT 담당만 편집하고, 프롬프트 원본은 `studio/`에서 PR로 고친 뒤 Studio에 반영해요.
+- Studio 챗봇은 SNOWCHAT 담당만 편집하고, 프롬프트 원본은 `studio/`에 먼저 반영한 뒤 Studio에 옮겨요.
 
 ## 11. 팀
 
