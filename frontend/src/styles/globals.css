@@ -1,0 +1,27 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    --background: 218 33% 97%;
+    --foreground: 220 45% 16%;
+    --card: 0 0% 100%;
+    --card-foreground: 220 45% 16%;
+    --primary: 219 65% 27%;
+    --primary-foreground: 0 0% 100%;
+    --muted: 216 34% 95%;
+    --muted-foreground: 217 16% 46%;
+    --border: 216 25% 88%;
+    --radius: 0.8rem;
+  }
+
+  * { @apply border-border; }
+  body { @apply m-0 min-w-[320px] bg-background text-foreground antialiased; font-family: Pretendard, "Noto Sans KR", Inter, system-ui, sans-serif; }
+  button, a { -webkit-tap-highlight-color: transparent; }
+}
+
+@layer components {
+  .surface { @apply rounded-xl border bg-card text-card-foreground shadow-card; }
+  .eyebrow { @apply text-xs font-bold uppercase tracking-[0.12em] text-[#5270a2]; }
+}

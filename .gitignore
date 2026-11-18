@@ -208,6 +208,9 @@ cython_debug/
 # Temporary file for partial code execution
 tempCodeRunnerFile.py
 
+# Generated from FastAPI for frontend type generation
+/openapi.json
+
 # Ruff stuff:
 .ruff_cache/
 

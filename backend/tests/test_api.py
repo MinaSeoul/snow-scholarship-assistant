@@ -13,3 +13,38 @@ def test_health():
     res = client.get("/health")
     assert res.status_code == 200
     assert res.json() == {"status": "ok"}
+from fastapi.testclient import TestClient
+
+from app.main import app
+
+
+client = TestClient(app)
+
+
+def test_health() -> None:
+    response = client.get("/health")
+    assert response.status_code == 200
+    assert response.json() == {"status": "ok"}
+
+
+def test_list_virtual_students() -> None:
+    response = client.get("/mock-portal/students")
+    assert response.status_code == 200
+    students = response.json()
+    assert [student["student_id"] for student in students] == ["VS-001", "VS-002", "VS-003"]
+    assert students[1]["gpa_prev"] is None
+    assert all("income_bracket" not in student for student in students)
+
+
+def test_get_virtual_student() -> None:
+    response = client.get("/mock-portal/students/VS-001")
+    assert response.status_code == 200
+    student = response.json()
+    assert student["display_name"] == "가상 학생 A"
+    assert student["special_status"] == []
+    assert student["demo_only"] is True
+
+
+def test_unknown_virtual_student_is_404() -> None:
+    response = client.get("/mock-portal/students/VS-999")
+    assert response.status_code == 404

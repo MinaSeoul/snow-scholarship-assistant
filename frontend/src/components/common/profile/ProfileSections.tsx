@@ -1,0 +1,79 @@
+import { BriefcaseBusiness, GraduationCap, House, MapPin, WalletCards } from "lucide-react";
+import type { StudentProfile } from "@/api/client";
+import { displayValue, formatBoolean, formatGpa, formatNumber } from "@/lib/format";
+import { cn } from "@/lib/utils";
+import { ProfileField } from "./ProfileField";
+import { ProfileSection, type ProfileSectionVariant } from "./ProfileSection";
+
+export interface StudentProfileSectionProps {
+  student: StudentProfile;
+  variant?: ProfileSectionVariant;
+}
+
+export function AcademicProfileSection({ student, variant = "full" }: StudentProfileSectionProps) {
+  return (
+    <ProfileSection number={1} title="학적·성적" icon={GraduationCap} variant={variant}>
+      <ProfileField label="학위 과정" value={displayValue(student.degree)} variant={variant} />
+      <ProfileField label="학적 상태" value={displayValue(student.enrollment_status)} variant={variant} />
+      <ProfileField label="학년" value={displayValue(student.grade_year, "학년")} variant={variant} />
+      <ProfileField label="학과·전공" value={displayValue(student.department)} variant={variant} />
+      <ProfileField label="직전 학기 평점" value={formatGpa(student.gpa_prev)} variant={variant} />
+      <ProfileField label="전체 평점" value={formatGpa(student.gpa_total)} variant={variant} />
+      <ProfileField label="직전 학기 이수학점" value={formatNumber(student.prev_semester_credits, "학점")} variant={variant} />
+      <ProfileField label="졸업학기 여부" value={formatBoolean(student.is_graduating_semester)} variant={variant} />
+      <ProfileField label="입학 유형" value={displayValue(student.admission_type)} variant={variant} />
+    </ProfileSection>
+  );
+}
+
+export function FinancialProfileSection({ student, variant = "full" }: StudentProfileSectionProps) {
+  const incomeBracket = student.income_bracket === null ? "미입력" : `${student.income_bracket}구간`;
+  return (
+    <ProfileSection number={2} title="경제 상황·기존 지원" icon={WalletCards} variant={variant}>
+      <ProfileField label="학자금 지원구간" value={incomeBracket} variant={variant} />
+      <ProfileField label="기존 장학금 수혜 정보" value="API 필드 확정 후 제공 예정" variant={variant} className={variant === "full" ? "sm:col-span-2" : undefined} muted />
+    </ProfileSection>
+  );
+}
+
+export function RegionProfileSection({ student, variant = "full" }: StudentProfileSectionProps) {
+  return (
+    <ProfileSection number={3} title="지역·기본 자격" icon={MapPin} variant={variant}>
+      <ProfileField label="출신 지역" value={displayValue(student.hometown_region)} variant={variant} />
+      <ProfileField label="현재 거주 지역" value={displayValue(student.residence_region)} variant={variant} />
+      <ProfileField label="주거 형태" value={displayValue(student.housing_type)} variant={variant} />
+    </ProfileSection>
+  );
+}
+
+export function SpecialStatusProfileSection({ student, variant = "full" }: StudentProfileSectionProps) {
+  const specialStatus = student.special_status === null ? "미입력" : student.special_status.length ? student.special_status.join(", ") : "해당 없음";
+  return (
+    <ProfileSection number={4} title="특수 자격" icon={House} variant={variant}>
+      <ProfileField label="해당 항목" value={specialStatus} variant={variant} />
+    </ProfileSection>
+  );
+}
+
+export function ActivityProfileSection({ student, variant = "full" }: StudentProfileSectionProps) {
+  const activities = student.activities === null ? "미입력" : student.activities.length ? student.activities.join(", ") : "해당 없음";
+  return (
+    <ProfileSection number={5} title="취업·재직·활동" icon={BriefcaseBusiness} variant={variant}>
+      <ProfileField label="재직 여부" value={formatBoolean(student.employed, "재직", "미재직")} variant={variant} />
+      <ProfileField label="봉사활동 시간" value={formatNumber(student.volunteer_hours, "시간")} variant={variant} />
+      <ProfileField label="교내외 활동" value={activities} variant={variant} />
+    </ProfileSection>
+  );
+}
+
+export function ProfileSections({ student, variant = "full" }: StudentProfileSectionProps) {
+  return (
+    <div className={cn("grid", variant === "compact" ? "gap-3" : "gap-5")}>
+      <AcademicProfileSection student={student} variant={variant} />
+      <FinancialProfileSection student={student} variant={variant} />
+      <RegionProfileSection student={student} variant={variant} />
+      <SpecialStatusProfileSection student={student} variant={variant} />
+      <ActivityProfileSection student={student} variant={variant} />
+    </div>
+  );
+}

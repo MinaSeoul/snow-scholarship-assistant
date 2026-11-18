@@ -1,4 +1,33 @@
-"""/mock-portal 가상 학사정보
+"""Demo-only virtual portal endpoints. No real portal or student data is used."""
+from fastapi import APIRouter, HTTPException
 
-담당: ②-B 가상 학생·평가
-"""
+from app.services.mock_portal import (
+    StudentDataError,
+    StudentSummary,
+    VirtualStudent,
+    get_student,
+    list_students,
+)
+
+router = APIRouter(prefix="/mock-portal", tags=["mock-portal"])
+
+
+@router.get("/students", response_model=list[StudentSummary])
+def read_students() -> list[StudentSummary]:
+    """List safe summaries of all demo student scenarios."""
+    try:
+        return [StudentSummary.model_validate(student, from_attributes=True) for student in list_students()]
+    except StudentDataError as exc:
+        raise HTTPException(status_code=500, detail="가상 학생 데이터가 올바르지 않습니다.") from exc
+
+
+@router.get("/students/{student_id}", response_model=VirtualStudent)
+def read_student(student_id: str) -> VirtualStudent:
+    """Return one complete demo student profile."""
+    try:
+        student = get_student(student_id)
+    except StudentDataError as exc:
+        raise HTTPException(status_code=500, detail="가상 학생 데이터가 올바르지 않습니다.") from exc
+    if student is None:
+        raise HTTPException(status_code=404, detail="가상 학생을 찾을 수 없습니다.")
+    return student
