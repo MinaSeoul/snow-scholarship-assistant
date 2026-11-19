@@ -4,7 +4,7 @@ export const SELECTED_STUDENT_STORAGE_KEY = "ssa.demo.selected-student-id";
 
 export const STATUS_LABELS = {
   eligible: "지원 가능",
-  review: "확인 필요",
+  needs_check: "확인 필요",
   ineligible: "미충족",
 } as const;
 
