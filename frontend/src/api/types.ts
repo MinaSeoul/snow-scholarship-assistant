@@ -44,6 +44,66 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/judge": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Read Judge
+         * @description 학생 1명 × 장학금 1건의 자격 판정 (코드 판정, AI 호출 없음).
+         */
+        get: operations["read_judge_judge_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/list": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Read List
+         * @description 학생 맞춤 장학 리스트: 판정 상태별·마감 임박순 (코드 판정, AI 호출 없음).
+         */
+        get: operations["read_list_list_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/dday": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Read Dday
+         * @description 장학금 1건의 교내·재단 D-day (한국 시간 기준, 서로 따로 계산).
+         */
+        get: operations["read_dday_dday_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/health": {
         parameters: {
             query?: never;
@@ -65,10 +125,188 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        /** ConditionReason */
+        ConditionReason: {
+            /**
+             * Field
+             * @description 학생 필드명. 자동 판정 미지원 조건이면 조건 키
+             */
+            field: string;
+            /**
+             * Type
+             * @default required
+             * @enum {string}
+             */
+            type: "required" | "exclude" | "preferred";
+            /**
+             * Label
+             * @example 직전 학기 평점
+             */
+            label: string;
+            /**
+             * Operator
+             * @example gte
+             * @example in
+             * @example eq
+             */
+            operator?: string | null;
+            /**
+             * Required
+             * @description 기준값
+             */
+            required?: unknown;
+            /**
+             * Actual
+             * @description 학생 값
+             */
+            actual?: unknown;
+            /**
+             * Result
+             * @enum {string}
+             */
+            result: "met" | "unmet" | "missing" | "manual";
+            /**
+             * Message
+             * @description 학생에게 보여줄 설명
+             */
+            message: string;
+            evidence?: components["schemas"]["JudgeEvidence"] | null;
+        };
+        /** DdayInfo */
+        DdayInfo: {
+            /** Deadline */
+            deadline: string;
+            /** Days Left */
+            days_left: number;
+            /** Closed */
+            closed: boolean;
+            /** Label */
+            label: string;
+        };
+        /** DdayResponse */
+        DdayResponse: {
+            /** Scholarship Id */
+            scholarship_id: string;
+            school?: components["schemas"]["DdayInfo"] | null;
+            foundation?: components["schemas"]["DdayInfo"] | null;
+        };
         /** HTTPValidationError */
         HTTPValidationError: {
             /** Detail */
             detail?: components["schemas"]["ValidationError"][];
+        };
+        /** JudgeEvidence */
+        JudgeEvidence: {
+            /**
+             * Quote
+             * @description 공고 원문 문구
+             */
+            quote: string;
+            /** Page */
+            page?: number | null;
+            /**
+             * Source Id
+             * @description 원문 출처(공고 ID 등)
+             */
+            source_id?: string | null;
+        };
+        /** JudgeResult */
+        JudgeResult: {
+            /** Student Id */
+            student_id: string;
+            /** Scholarship Id */
+            scholarship_id: string;
+            /**
+             * Scholarship Name
+             * @description 화면 표시용 장학금 이름
+             */
+            scholarship_name?: string | null;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "eligible" | "needs_check" | "ineligible";
+            /**
+             * Label
+             * @example 확인 필요
+             */
+            label: string;
+            summary: components["schemas"]["JudgeSummary"];
+            /** Reasons */
+            reasons?: components["schemas"]["ConditionReason"][];
+            /** Missing Fields */
+            missing_fields?: string[];
+        };
+        /** JudgeSummary */
+        JudgeSummary: {
+            /**
+             * Met
+             * @default 0
+             */
+            met: number;
+            /**
+             * Unmet
+             * @default 0
+             */
+            unmet: number;
+            /**
+             * Missing
+             * @default 0
+             */
+            missing: number;
+            /**
+             * Manual
+             * @default 0
+             */
+            manual: number;
+            /**
+             * Total
+             * @default 0
+             */
+            total: number;
+        };
+        /** ListItem */
+        ListItem: {
+            /** Scholarship Id */
+            scholarship_id: string;
+            /** Name */
+            name: string;
+            /**
+             * Source
+             * @enum {string}
+             */
+            source: "internal" | "external";
+            /** Deadline School */
+            deadline_school?: string | null;
+            /** Deadline Foundation */
+            deadline_foundation?: string | null;
+            dday_school?: components["schemas"]["DdayInfo"] | null;
+            dday_foundation?: components["schemas"]["DdayInfo"] | null;
+            /** Dday */
+            dday?: string | null;
+            /** Closed */
+            closed: boolean;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "eligible" | "needs_check" | "ineligible";
+            /** Label */
+            label: string;
+            summary: components["schemas"]["JudgeSummary"];
+            /** Missing Fields */
+            missing_fields: string[];
+        };
+        /** ListResponse */
+        ListResponse: {
+            /** Student Id */
+            student_id: string;
+            /** Counts */
+            counts: {
+                [key: string]: number;
+            };
+            /** Items */
+            items: components["schemas"]["ListItem"][];
         };
         /** StudentSummary */
         StudentSummary: {
@@ -190,6 +428,101 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["VirtualStudent"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    read_judge_judge_get: {
+        parameters: {
+            query: {
+                student_id: string;
+                scholarship_id: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["JudgeResult"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    read_list_list_get: {
+        parameters: {
+            query: {
+                student_id: string;
+                status?: ("eligible" | "needs_check" | "ineligible") | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ListResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    read_dday_dday_get: {
+        parameters: {
+            query: {
+                scholarship_id: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DdayResponse"];
                 };
             };
             /** @description Validation Error */

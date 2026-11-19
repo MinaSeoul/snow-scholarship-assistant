@@ -312,6 +312,7 @@ class JudgeSummary(_Base):
 class JudgeResult(_Base):
     student_id: str
     scholarship_id: str
+    scholarship_name: Optional[str] = Field(default=None, description="화면 표시용 장학금 이름")
     status: JudgeStatus
     label: str = Field(examples=["확인 필요"])
     summary: JudgeSummary
