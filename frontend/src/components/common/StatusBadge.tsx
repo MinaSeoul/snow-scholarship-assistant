@@ -4,10 +4,10 @@ import { cn } from "@/lib/utils";
 
 const styles = {
   eligible: "bg-emerald-50 text-emerald-700 border-emerald-200",
-  review: "bg-amber-50 text-amber-700 border-amber-200",
+  needs_check: "bg-amber-50 text-amber-700 border-amber-200",
   ineligible: "bg-rose-50 text-rose-700 border-rose-200",
 };
-const icons = { eligible: CheckCircle2, review: CircleAlert, ineligible: CircleX };
+const icons = { eligible: CheckCircle2, needs_check: CircleAlert, ineligible: CircleX };
 
 export function StatusBadge({ status, className }: { status: ScholarshipStatus; className?: string }) {
   const Icon = icons[status];
