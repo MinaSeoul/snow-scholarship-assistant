@@ -10,7 +10,7 @@ from app.services.dates import dday_pair
 from app.services.judge import judge
 from app.services.listing import build_list, to_dday_info
 from app.services.mock_portal import StudentDataError, get_student
-from app.services.scholarships import get_scholarship, list_scholarships
+from app.services.scholarships import get_scholarship, load_scholarships
 
 router = APIRouter(tags=["judge"])
 
@@ -27,14 +27,7 @@ def read_judge(student_id: str, scholarship_id: str) -> JudgeResult:
     scholarship = get_scholarship(scholarship_id)
     if scholarship is None:
         raise HTTPException(status_code=404, detail="장학금을 찾을 수 없습니다.")
-    return judge(
-        student,
-        scholarship["conditions"],
-        scholarship.get("evidence"),
-        student_id=student_id,
-        scholarship_id=scholarship_id,
-        scholarship_name=scholarship.get("name"),
-    )
+    return judge(student, scholarship, student_id=student_id)
 
 
 @router.get("/list", response_model=ListResponse)
@@ -46,7 +39,8 @@ def read_list(student_id: str, status: JudgeStatus | None = None) -> ListRespons
         raise HTTPException(status_code=500, detail="가상 학생 데이터가 올바르지 않습니다.") from exc
     if student is None:
         raise HTTPException(status_code=404, detail="가상 학생을 찾을 수 없습니다.")
-    return build_list(student, student_id, list_scholarships(), status=status)
+    loaded = load_scholarships()
+    return build_list(student, student_id, loaded.items, status=status, warnings=loaded.warnings)
 
 
 @router.get("/dday", response_model=DdayResponse)
@@ -55,7 +49,11 @@ def read_dday(scholarship_id: str) -> DdayResponse:
     scholarship = get_scholarship(scholarship_id)
     if scholarship is None:
         raise HTTPException(status_code=404, detail="장학금을 찾을 수 없습니다.")
-    pair = dday_pair(scholarship.get("deadline_school"), scholarship.get("deadline_foundation"))
+    deadlines = scholarship.deadlines
+    pair = dday_pair(
+        deadlines.school.isoformat() if deadlines.school else None,
+        deadlines.foundation.isoformat() if deadlines.foundation else None,
+    )
     return DdayResponse(
         scholarship_id=scholarship_id,
         school=to_dday_info(pair.school),

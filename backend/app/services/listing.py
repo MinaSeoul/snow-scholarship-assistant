@@ -9,11 +9,16 @@ from datetime import date, datetime
 from typing import Any, get_args
 
 from app.judge_models import DdayInfo, ListItem, ListResponse
-from app.models import JudgeStatus
+from app.models import JudgeStatus, Scholarship
 from app.services.dates import Dday, dday_pair, now_kst
 from app.services.judge import judge
 
 _STATUS_ORDER = {"eligible": 0, "needs_check": 1, "ineligible": 2}
+
+
+def _iso(value: datetime | None) -> str | None:
+    """공고의 마감 시각(+09:00 포함)을 문자열로. dates.dday가 시각까지 해석한다."""
+    return value.isoformat() if value else None
 
 
 def to_dday_info(d: Dday | None) -> DdayInfo | None:
@@ -25,21 +30,19 @@ def to_dday_info(d: Dday | None) -> DdayInfo | None:
 def build_list(
     student: Any,
     student_id: str,
-    scholarships: list[tuple[str, dict[str, Any]]],
+    scholarships: list[Scholarship],
     *,
     now: datetime | None = None,
     status: JudgeStatus | None = None,
+    warnings: list[str] | None = None,
 ) -> ListResponse:
     now = now or now_kst()
     rows: list[tuple[tuple, ListItem]] = []
     counts = {s: 0 for s in get_args(JudgeStatus)}
-    for source, sch in scholarships:
-        result = judge(
-            student, sch["conditions"], sch.get("evidence"),
-            student_id=student_id, scholarship_id=sch["id"],
-        )
+    for sch in scholarships:
+        result = judge(student, sch, student_id=student_id)
         counts[result.status] += 1
-        pair = dday_pair(sch.get("deadline_school"), sch.get("deadline_foundation"), now)
+        pair = dday_pair(_iso(sch.deadlines.school), _iso(sch.deadlines.foundation), now)
         given = [d for d in (pair.school, pair.foundation) if d]
         open_ = sorted((d for d in given if not d.closed), key=lambda d: d.deadline_date)
         closed = bool(given) and not open_
@@ -49,12 +52,12 @@ def build_list(
             closed,
             not given,
             open_[0].deadline_date if open_ else date.max,  # 남은 마감 중 가장 빠른 날
-            sch["id"],
+            sch.id,
         )
         item = ListItem(
-            scholarship_id=sch["id"],
-            name=sch.get("name", sch["id"]),
-            source=source,  # type: ignore[arg-type]
+            scholarship_id=sch.id,
+            name=sch.name,
+            source=sch.source,
             deadline_school=pair.school.deadline if pair.school else None,
             deadline_foundation=pair.foundation.deadline if pair.foundation else None,
             dday_school=to_dday_info(pair.school),
@@ -69,4 +72,4 @@ def build_list(
         rows.append((key, item))
     rows.sort(key=lambda r: r[0])
     items = [item for _, item in rows if status is None or item.status == status]
-    return ListResponse(student_id=student_id, counts=counts, items=items)
+    return ListResponse(student_id=student_id, counts=counts, items=items, warnings=warnings or [])

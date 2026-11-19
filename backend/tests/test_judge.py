@@ -2,24 +2,26 @@
 
 담당: ① 백엔드·판정
 """
-from types import SimpleNamespace
-
 import pytest
 from fastapi.testclient import TestClient
+from scholarship_factory import cond, make, manual, student
 
 from app.main import app
 from app.models import ConditionReason
 from app.services.judge import aggregate_status, judge
 
 client = TestClient(app)
-COND = {"enrollment_status": "재학", "gpa_prev_min": 3.5, "prev_semester_credits_min": 12}
 
 
-def _run(cond=COND, **overrides):
-    base = dict(enrollment_status="재학", grade_year=3, gpa_prev=4.0, gpa_total=3.9, prev_semester_credits=16)
-    student = SimpleNamespace(**{**base, **overrides})
-    return judge(student, cond, student_id="S", scholarship_id="X")
+def run(conditions, **overrides):
+    return judge(student(**overrides), make(conditions), student_id="S")
 
+
+def results(res):
+    return [r.result for r in res.reasons]
+
+
+# --- 데모 공고 (API) ---------------------------------------------------------
 
 @pytest.mark.parametrize(
     "sid,status", [("VS-001", "eligible"), ("VS-002", "needs_check"), ("VS-003", "ineligible")]
@@ -43,6 +45,7 @@ def test_response_shape():
     assert set(body["reasons"][0]) == {
         "field", "type", "label", "operator", "required", "actual", "result", "message", "evidence",
     }
+    assert set(body["reasons"][0]["evidence"]) == {"quote", "page", "source_id"}
     assert all(r["type"] == "required" for r in body["reasons"])
 
 
@@ -55,31 +58,166 @@ def test_missing_gpa_listed():
     assert gpa["result"] == "missing" and gpa["operator"] == "gte"
     assert gpa["evidence"]["page"] == 1 and "3.5" in gpa["evidence"]["quote"]
     assert gpa["required"] == 3.5 and gpa["actual"] is None and gpa["label"] == "직전 학기 평점"
-    enrollment = next(r for r in body["reasons"] if r["field"] == "enrollment_status")
-    assert enrollment["evidence"] is None
 
+
+def test_not_found():
+    p = {"student_id": "VS-999", "scholarship_id": "DEMO-SCH-001"}
+    assert client.get("/judge", params=p).status_code == 404
+    p = {"student_id": "VS-001", "scholarship_id": "NOPE"}
+    assert client.get("/judge", params=p).status_code == 404
+
+
+# --- 필수 조건 ---------------------------------------------------------------
 
 def test_unmet_beats_missing():
-    assert _run(gpa_prev=None, enrollment_status="휴학").status == "ineligible"
+    conds = [cond("gpa_prev", ">=", 3.5), cond("enrollment_status", "==", "재학")]
+    assert run(conds, gpa_prev=None, enrollment_status="휴학").status == "ineligible"
 
 
 def test_gpa_boundary_is_inclusive():
-    assert _run(gpa_prev=3.5).status == "eligible"
-    assert _run(gpa_prev=3.49).status == "ineligible"
+    conds = [cond("gpa_prev", ">=", 3.5)]
+    assert run(conds, gpa_prev=3.5).status == "eligible"
+    assert run(conds, gpa_prev=3.49).status == "ineligible"
 
 
-def test_grade_year_in():
-    cond = {"grade_year_in": [3, 4]}
-    assert _run(cond, grade_year=2).status == "ineligible"
-    assert _run(cond, grade_year=4).status == "eligible"
+def test_lte_operator():
+    conds = [cond("income_bracket", "<=", 8)]
+    assert run(conds, income_bracket=8).status == "eligible"
+    assert run(conds, income_bracket=9).status == "ineligible"
+    assert run(conds, income_bracket=0).status == "eligible"  # 0구간도 값이 있는 것
+    assert run(conds, income_bracket=None).status == "needs_check"
 
 
-def test_unsupported_condition_is_manual_and_needs_check():
-    r = _run({"income_bracket_max": 3})
-    assert r.status == "needs_check" and r.missing_fields == []
-    assert r.reasons[0].result == "manual" and r.reasons[0].field == "income_bracket_max"
-    assert r.summary.manual == 1
+def test_in_operator():
+    conds = [cond("grade_year", "in", [3, 4])]
+    assert run(conds, grade_year=2).status == "ineligible"
+    assert run(conds, grade_year=4).status == "eligible"
 
+
+def test_not_in_operator():
+    conds = [cond("enrollment_status", "not_in", ["휴학", "자퇴"])]
+    assert run(conds, enrollment_status="재학").status == "eligible"
+    assert run(conds, enrollment_status="휴학").status == "ineligible"
+
+
+def test_department_matches_faculty_name():
+    conds = [cond("department", "in", ["경제학부", "경영학부"])]
+    assert run(conds, department="경제학부").status == "eligible"
+    assert run(conds, department="경영학부 경영학전공").status == "eligible"
+    assert run(conds, department="컴퓨터과학전공").status == "ineligible"
+    assert run(conds, department=None).status == "needs_check"
+
+
+def test_bool_operator():
+    assert run([cond("employed", "bool", True)], employed=True).status == "eligible"
+    assert run([cond("employed", "bool", True)], employed=False).status == "ineligible"
+    assert run([cond("employed", "bool", False)], employed=False).status == "eligible"
+    assert run([cond("employed", "bool", True)], employed=None).status == "needs_check"
+
+
+def test_list_field_uses_any_match_and_empty_list_is_known():
+    conds = [cond("special_status", "in", ["기초생활수급", "차상위"])]
+    assert run(conds, special_status=["다자녀", "차상위"]).status == "eligible"
+    # [] 는 "확인된 해당 없음", None 은 "정보 없음"
+    assert run(conds, special_status=[]).status == "ineligible"
+    assert run(conds, special_status=None).status == "needs_check"
+
+
+# --- 제외 조건 ---------------------------------------------------------------
+
+def test_exclude_condition_inverts():
+    conds = [cond("enrollment_status", "in", ["휴학", "휴학 예정"], type="exclude")]
+    res = run(conds, enrollment_status="재학")
+    assert results(res) == ["met"] and res.status == "eligible"
+    assert "제외 대상" in res.reasons[0].message and "아니에요" in res.reasons[0].message
+    res = run(conds, enrollment_status="휴학")
+    assert results(res) == ["unmet"] and res.status == "ineligible"
+    assert "해당해요" in res.reasons[0].message
+    assert res.reasons[0].type == "exclude"
+
+
+def test_exclude_with_missing_value_needs_check():
+    conds = [cond("enrollment_status", "in", ["휴학"], type="exclude")]
+    res = run(conds, enrollment_status=None)
+    assert results(res) == ["missing"] and res.status == "needs_check"
+    assert res.missing_fields == ["enrollment_status"]
+
+
+# --- 우대 조건 ---------------------------------------------------------------
+
+def test_preferred_never_changes_status():
+    conds = [
+        cond("enrollment_status", "==", "재학"),
+        cond("special_status", "in", ["차상위"], type="preferred"),
+        cond("volunteer_hours", ">=", 100, type="preferred"),
+    ]
+    res = run(conds, special_status=["차상위"], volunteer_hours=12)
+    assert results(res) == ["met", "met", "unmet"]
+    assert res.status == "eligible"
+    # 우대 조건의 정보가 비어 있어도 확인 필요가 되지 않는다
+    res = run(conds, special_status=None, volunteer_hours=None)
+    assert results(res) == ["met", "missing", "missing"]
+    assert res.status == "eligible"
+
+
+# --- 사람 판단(manual) -------------------------------------------------------
+
+def test_manual_condition_is_manual_and_needs_check():
+    res = run([cond("enrollment_status", "==", "재학"), manual("가정형편이 어려운 학생")])
+    assert results(res) == ["met", "manual"]
+    assert res.status == "needs_check"
+    assert res.missing_fields == []  # manual은 학생이 입력할 정보가 아니다
+    assert res.reasons[1].label == "가정형편이 어려운 학생"
+    assert res.reasons[1].evidence.quote == "원문 문구"
+    assert res.summary.manual == 1
+
+
+def test_manual_exclude_does_not_make_status_eligible():
+    res = run([cond("enrollment_status", "==", "재학"), manual("수혜횟수 초과", type="exclude")])
+    assert res.status == "needs_check"
+
+
+def test_unmet_beats_manual():
+    res = run([cond("gpa_prev", ">=", 3.5), manual("면담")], gpa_prev=2.0)
+    assert res.status == "ineligible"
+
+
+def test_judgeable_false_is_not_calculated_even_with_field():
+    res = run([cond("gpa_prev", ">=", 3.5, judgeable=False)], gpa_prev=1.0)
+    assert results(res) == ["manual"] and res.status == "needs_check"
+
+
+def test_long_manual_label_is_shortened():
+    res = run([manual("가" * 100)])
+    assert len(res.reasons[0].label) <= 40 and res.reasons[0].label.endswith("…")
+
+
+def test_type_mismatch_becomes_manual():
+    res = run([cond("gpa_prev", ">=", 3.5)], gpa_prev="미입력")
+    assert results(res) == ["manual"]
+
+
+# --- 예외 조항 ---------------------------------------------------------------
+
+def test_unmet_with_exception_becomes_manual():
+    conds = [cond("prev_semester_credits", ">=", 12, exception="신입생은 첫 학기 미적용")]
+    res = run(conds, prev_semester_credits=9)
+    assert results(res) == ["manual"] and res.status == "needs_check"
+    assert "예외 조항" in res.reasons[0].message and "신입생은 첫 학기 미적용" in res.reasons[0].message
+    assert res.reasons[0].actual == 9
+
+
+def test_met_with_exception_stays_met():
+    conds = [cond("prev_semester_credits", ">=", 12, exception="신입생은 첫 학기 미적용")]
+    assert results(run(conds, prev_semester_credits=15)) == ["met"]
+
+
+def test_exclude_hit_with_exception_becomes_manual():
+    conds = [cond("enrollment_status", "in", ["휴학"], type="exclude", exception="복학 예정자는 예외")]
+    assert results(run(conds, enrollment_status="휴학")) == ["manual"]
+
+
+# --- 집계 규칙 ---------------------------------------------------------------
 
 def _reason(result, type_="required"):
     return ConditionReason(field="gpa_prev", type=type_, result=result, message="m", label="l")
@@ -93,15 +231,39 @@ def test_aggregate_status_rules():
     assert aggregate_status([]) == "eligible"
 
 
-def test_preferred_conditions_do_not_affect_status():
+def test_preferred_conditions_do_not_affect_aggregate():
     reasons = [_reason("met"), _reason("unmet", "preferred"), _reason("missing", "preferred")]
     assert aggregate_status(reasons) == "eligible"
-    # 제외 조건에 해당(unmet)하면 미충족
     assert aggregate_status([_reason("met"), _reason("unmet", "exclude")]) == "ineligible"
 
 
-def test_not_found():
-    p = {"student_id": "VS-999", "scholarship_id": "DEMO-SCH-001"}
-    assert client.get("/judge", params=p).status_code == 404
-    p = {"student_id": "VS-001", "scholarship_id": "NOPE"}
-    assert client.get("/judge", params=p).status_code == 404
+def test_no_conditions_is_eligible():
+    assert run([]).status == "eligible"
+
+
+# --- 샘플 공고와 같은 패턴 ----------------------------------------------------
+
+def test_sample_style_internal_notice():
+    """교내 공고 예: 학과(필수) + 휴학 제외 + 사람 판단 1건"""
+    conds = [
+        cond("department", "in", ["경제학부", "경영학부"]),
+        cond("enrollment_status", "in", ["휴학", "휴학 예정"], type="exclude"),
+        manual("가정형편이 어려운 학생"),
+    ]
+    res = run(conds, department="경제학부", enrollment_status="재학")
+    assert results(res) == ["met", "met", "manual"] and res.status == "needs_check"
+    res = run(conds, department="컴퓨터과학전공")
+    assert res.status == "ineligible"
+
+
+# --- 메시지 ------------------------------------------------------------------
+
+def test_message_particles_and_number_format():
+    res = run([cond("degree", "==", "학부"), cond("gpa_prev", ">=", 3.0)], gpa_prev=2.6)
+    assert res.reasons[0].message == "학제 학부는 기준(학부)을 충족해요."
+    assert res.reasons[1].message == "직전 학기 평점 2.6은 기준(3.0 이상)을 충족하지 못해요."
+
+
+def test_message_for_empty_list_value():
+    res = run([cond("special_status", "in", ["차상위"], type="preferred")], special_status=[])
+    assert res.reasons[0].message == "특수 자격 해당 없음은 우대 조건(차상위 중 하나)에 해당하지 않아요."

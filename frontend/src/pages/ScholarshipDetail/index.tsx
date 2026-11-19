@@ -10,6 +10,7 @@ import { Loading } from "@/components/common/Loading";
 import { StatusBadge } from "@/components/common/StatusBadge";
 import { Button } from "@/components/ui/button";
 import { FIELD_LABELS, type ScholarshipStatus } from "@/lib/constants";
+import { formatDeadline } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import { useStudent } from "@/hooks/useStudent";
 
@@ -77,7 +78,7 @@ function DeadlineCard({ title, info }: { title: string; info: DdayResult["school
       <DdayBadge label={info?.label} deadline={info?.deadline} isClosed={info?.closed} className="h-12 min-w-20" />
       <div>
         <p className="text-sm font-bold text-slate-900">{title}</p>
-        <p className="text-xs text-slate-500">{info ? info.deadline.replace("T", " ") : "마감 정보가 없어요."}</p>
+        <p className="text-xs text-slate-500">{info ? formatDeadline(info.deadline) : "마감 정보가 없어요."}</p>
       </div>
     </div>
   );

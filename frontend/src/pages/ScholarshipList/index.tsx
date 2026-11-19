@@ -5,6 +5,7 @@ import { EmptyState } from "@/components/common/EmptyState";
 import { Layout } from "@/components/common/Layout";
 import { Loading } from "@/components/common/Loading";
 import { ScholarshipCard } from "@/components/common/ScholarshipCard";
+import { formatDeadline } from "@/lib/format";
 import { FIELD_LABELS, SOURCE_LABELS, STATUS_LABELS, STATUS_ORDER, type ScholarshipStatus } from "@/lib/constants";
 import { cn } from "@/lib/utils";
 import { useStudent } from "@/hooks/useStudent";
@@ -62,6 +63,17 @@ export default function ScholarshipListPage() {
         </p>
       </header>
 
+      {!loading && !error && (data?.warnings ?? []).length > 0 && (
+        <details className="mb-5 rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-800">
+          <summary className="cursor-pointer font-bold">
+            일부 공고({data?.warnings?.length}건)를 불러오지 못했어요
+          </summary>
+          <ul className="mt-2 list-disc pl-5 text-xs leading-5">
+            {data?.warnings?.map((warning) => <li key={warning}>{warning}</li>)}
+          </ul>
+        </details>
+      )}
+
       {loading && <Loading label="맞춤 장학금을 찾고 있어요." />}
 
       {!loading && error && (
@@ -104,7 +116,7 @@ export default function ScholarshipListPage() {
                   category={SOURCE_LABELS[item.source]}
                   status={item.status}
                   dday={item.dday}
-                  deadline={item.deadline_school ?? item.deadline_foundation}
+                  deadline={formatDeadline(item.deadline_school ?? item.deadline_foundation)}
                   isClosed={item.closed}
                   conditions={conditionNotes(item)}
                 />
