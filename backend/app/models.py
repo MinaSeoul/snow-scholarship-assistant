@@ -271,29 +271,52 @@ class HistoryRow(_Base):
 
 
 # ---------------------------------------------------------------------------
-# 자격 판정 API (/judge) — ②-B 제안안. 최종 형식은 ①과 협의 후 확정
+# 자격 판정 API (/judge) — ①과 합의한 형식. 라우터가 이 모델을 그대로 씀
 # ---------------------------------------------------------------------------
 
-JudgeStatus = Literal["eligible", "review", "ineligible"]  # 지원 가능 / 확인 필요 / 미충족
+JudgeStatus = Literal["eligible", "needs_check", "ineligible"]  # 지원 가능 / 확인 필요 / 미충족
+ReasonResult = Literal["met", "unmet", "missing", "manual"]     # 충족 / 미충족 / 정보 부족 / 사람 판단 필요
+
 
 class JudgeRequest(_Base):
     student_id: str
     scholarship_id: str
 
-class ConditionReason(_Base):
-    field: ConditionField
-    type: ConditionType
-    result: Literal["met", "unmet", "missing", "manual"]
-    message: str
-    evidence: str
+
+class JudgeEvidence(_Base):
+    quote: str = Field(description="공고 원문 문구")
     page: Optional[int] = None
+    source_id: Optional[str] = Field(default=None, description="원문 출처(공고 ID 등)")
+
+
+class ConditionReason(_Base):
+    field: str = Field(description="학생 필드명. 자동 판정 미지원 조건이면 조건 키")
+    type: ConditionType = "required"
+    label: str = Field(examples=["직전 학기 평점"])
+    operator: Optional[str] = Field(default=None, examples=["gte", "in", "eq"])
+    required: Any = Field(default=None, description="기준값")
+    actual: Any = Field(default=None, description="학생 값")
+    result: ReasonResult
+    message: str = Field(description="학생에게 보여줄 설명")
+    evidence: Optional[JudgeEvidence] = None
+
+
+class JudgeSummary(_Base):
+    met: int = 0
+    unmet: int = 0
+    missing: int = 0
+    manual: int = 0
+    total: int = 0
+
 
 class JudgeResult(_Base):
     student_id: str
     scholarship_id: str
     status: JudgeStatus
+    label: str = Field(examples=["확인 필요"])
+    summary: JudgeSummary
     reasons: list[ConditionReason] = Field(default_factory=list)
-    missing_fields: list[ConditionField] = Field(default_factory=list)
+    missing_fields: list[str] = Field(default_factory=list)
 
 # ---------------------------------------------------------------------------
 # 지원서 피드백 (요청 처리 중에만 존재, 저장하지 않음)
