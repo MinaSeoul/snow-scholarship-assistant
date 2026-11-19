@@ -1,0 +1,13 @@
+{
+  "demo_only": true,
+  "id": "DEMO-SCH-001",
+  "name": "데모 전용 가상 장학금",
+  "conditions": {
+    "enrollment_status": "재학",
+    "gpa_prev_min": 3.5,
+    "prev_semester_credits_min": 12
+  },
+  "evidence": {
+    "gpa_prev_min": { "quote": "직전 학기 평점 3.5 이상 (데모 가상 문구)", "page": 1 }
+  }
+}

@@ -6,6 +6,7 @@
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
+from app.routers.judge import router as judge_router
 from app.routers.mock_portal import router as mock_portal_router
 
 app = FastAPI(title="SSA API")
@@ -18,6 +19,7 @@ app.add_middleware(
     allow_headers=["*"],
 )
 app.include_router(mock_portal_router)
+app.include_router(judge_router)
 
 
 @app.get("/health")
