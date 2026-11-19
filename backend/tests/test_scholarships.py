@@ -92,3 +92,22 @@ def test_old_format_file_returns_404_for_judge(folder):
     put(folder, "internal", "DEMO-OLD", {"id": "DEMO-OLD", "conditions": {"gpa_prev_min": 3.5}})
     res = TestClient(app).get("/judge", params={"student_id": "VS-001", "scholarship_id": "DEMO-OLD"})
     assert res.status_code == 404  # 500이 아니다
+
+
+def test_file_name_must_match_id(folder):
+    # 리스트에는 보이는데 상세(/judge)에서 404가 나는 상황을 막는다
+    put(folder, "internal", "DEMO-other-name", valid("ok"))
+    result = svc.load_scholarships()
+    assert result.items == []
+    assert "파일 이름과 id(DEMO-ok)가 달라" in result.warnings[0]
+
+
+def test_folder_must_match_source(folder):
+    put(folder, "internal", "DEMO-ex", valid("ex", source="external"))
+    result = svc.load_scholarships()
+    assert result.items == [] and "source(external)와 폴더(internal)가 달라" in result.warnings[0]
+
+
+def test_get_scholarship_rejects_mismatched_file(folder):
+    put(folder, "internal", "DEMO-ex", valid("ex", source="external"))
+    assert svc.get_scholarship("DEMO-ex") is None

@@ -30,8 +30,8 @@ class LoadResult:
     warnings: list[str] = field(default_factory=list)
 
 
-def _read(path: Path) -> tuple[Scholarship | None, str | None]:
-    """(공고, 경고). 둘 중 하나만 값이 있다."""
+def _read(path: Path, folder: str) -> tuple[Scholarship | None, str | None]:
+    """(공고, 경고). 둘 중 하나만 값이 있다. folder는 파일이 들어 있는 폴더(internal/external)."""
     try:
         data = json.loads(path.read_text(encoding="utf-8"))
     except (OSError, json.JSONDecodeError) as exc:
@@ -42,6 +42,11 @@ def _read(path: Path) -> tuple[Scholarship | None, str | None]:
         first = exc.errors()[0]
         where = ".".join(str(part) for part in first["loc"])
         return None, f"{path.name}: 공고 형식(Scholarship)과 달라 건너뛰었어요 ({where}: {first['msg']})"
+    # 리스트는 파일 안의 id를, /judge·/dday는 파일 이름을 쓰므로 둘이 같아야 상세에서 404가 나지 않는다.
+    if scholarship.id != path.stem:
+        return None, f"{path.name}: 파일 이름과 id({scholarship.id})가 달라 건너뛰었어요. 파일 이름을 id와 같게 해 주세요"
+    if scholarship.source != folder:
+        return None, f"{path.name}: source({scholarship.source})와 폴더({folder})가 달라 건너뛰었어요"
     if scholarship.review.status != "approved":
         return None, f"{path.name}: 검수 전(draft)이라 건너뛰었어요"
     return scholarship, None
@@ -51,7 +56,7 @@ def load_scholarships() -> LoadResult:
     result = LoadResult()
     for source in SOURCES:
         for path in sorted((SCHOLARSHIPS_DIR / source).glob("*.json")):
-            scholarship, warning = _read(path)
+            scholarship, warning = _read(path, source)
             if scholarship is not None:
                 result.items.append(scholarship)
             else:
@@ -68,7 +73,7 @@ def get_scholarship(scholarship_id: str) -> Scholarship | None:
     for source in SOURCES:
         path = SCHOLARSHIPS_DIR / source / f"{scholarship_id}.json"
         if path.is_file():
-            scholarship, warning = _read(path)
+            scholarship, warning = _read(path, source)
             if warning:
                 log.warning("공고 건너뜀: %s", warning)
             return scholarship
