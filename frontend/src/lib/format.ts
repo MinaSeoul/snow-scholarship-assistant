@@ -23,3 +23,9 @@ export function formatNumber(value: number | null | undefined, suffix = "") {
   if (value === null || value === undefined) return "미입력";
   return `${new Intl.NumberFormat("ko-KR").format(value)}${suffix}`;
 }
+
+export function formatDeadline(value: string | null | undefined) {
+  // 서버가 한국 시간(+09:00)으로 내려주는 값이라 시간대 변환 없이 잘라서 보여준다.
+  if (!value) return null;
+  return value.slice(0, 16).replace("T", " ");
+}

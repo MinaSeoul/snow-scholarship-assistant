@@ -1,15 +1,48 @@
 {
-  "demo_only": true,
   "id": "DEMO-SCH-001",
+  "source": "internal",
   "name": "데모 전용 가상 장학금",
-  "deadline_school": "2026-12-31",
-  "deadline_foundation": "2027-01-10",
-  "conditions": {
-    "enrollment_status": "재학",
-    "gpa_prev_min": 3.5,
-    "prev_semester_credits_min": 12
+  "group_id": "DEMO-SCH",
+  "organization": "데모 발급처",
+  "category": "성적",
+  "deadlines": {
+    "school": "2026-12-31T23:59:00+09:00",
+    "foundation": "2027-01-10T17:00:00+09:00"
   },
-  "evidence": {
-    "gpa_prev_min": { "quote": "직전 학기 평점 3.5 이상 (데모 가상 문구)", "page": 1 }
+  "conditions": [
+    {
+      "type": "required",
+      "field": "enrollment_status",
+      "op": "==",
+      "value": "재학",
+      "judgeable": true,
+      "evidence": "재학생에 한함 (데모 가상 문구)",
+      "page": 1
+    },
+    {
+      "type": "required",
+      "field": "gpa_prev",
+      "op": ">=",
+      "value": 3.5,
+      "unit": "4.5 만점",
+      "judgeable": true,
+      "evidence": "직전 학기 평점 3.5 이상 (데모 가상 문구)",
+      "page": 1
+    },
+    {
+      "type": "required",
+      "field": "prev_semester_credits",
+      "op": ">=",
+      "value": 12,
+      "unit": "학점",
+      "judgeable": true,
+      "evidence": "직전 학기 12학점 이상 이수 (데모 가상 문구)",
+      "page": 1
+    }
+  ],
+  "review": {
+    "status": "approved",
+    "reviewer": "데모",
+    "reviewed_at": "2026-11-19"
   }
 }

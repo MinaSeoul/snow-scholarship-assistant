@@ -15,6 +15,7 @@
 - **`dday`**: 카드 배지용 대표 라벨 (`D-3`, `D-DAY`, `마감`, 마감 정보 없으면 `null`). 교내·재단 중 아직 안 지난 마감 가운데 가장 빠른 것 기준이에요.
 - **`dday_school` / `dday_foundation`**: 교내·재단 마감을 따로 계산한 값. 없으면 `null`.
 - **`closed`**: 가진 마감이 모두 지났을 때만 `true`.
+- **`warnings`**: 읽지 못해 건너뛴 공고 목록. 공고 형식(`models.Scholarship`)과 다르거나 검수 전(`draft`)이면 여기에 이유가 나와요. 비어 있어야 정상이에요.
 
 ```json
 {
@@ -23,9 +24,9 @@
   "items": [
     {
       "scholarship_id": "DEMO-SCH-001", "name": "데모 전용 가상 장학금", "source": "internal",
-      "deadline_school": "2026-12-31", "deadline_foundation": "2027-01-10",
-      "dday_school": { "deadline": "2026-12-31", "days_left": 42, "closed": false, "label": "D-42" },
-      "dday_foundation": { "deadline": "2027-01-10", "days_left": 52, "closed": false, "label": "D-52" },
+      "deadline_school": "2026-12-31T23:59:00+09:00", "deadline_foundation": "2027-01-10T17:00:00+09:00",
+      "dday_school": { "deadline": "2026-12-31T23:59:00+09:00", "days_left": 42, "closed": false, "label": "D-42" },
+      "dday_foundation": { "deadline": "2027-01-10T17:00:00+09:00", "days_left": 52, "closed": false, "label": "D-52" },
       "dday": "D-42", "closed": false,
       "status": "eligible", "label": "지원 가능",
       "summary": { "met": 3, "unmet": 0, "missing": 0, "manual": 0, "total": 3 },
@@ -73,20 +74,43 @@
   "reasons": [
     { "field": "enrollment_status", "type": "required", "label": "학적", "operator": "eq",
       "required": "재학", "actual": "재학", "result": "met",
-      "message": "학적이(가) 재학이에요.", "evidence": null },
+      "message": "학적 재학은 기준(재학)을 충족해요.",
+      "evidence": { "quote": "재학생에 한함 (데모 가상 문구)", "page": 1, "source_id": null } },
     { "field": "gpa_prev", "type": "required", "label": "직전 학기 평점", "operator": "gte",
       "required": 3.5, "actual": null, "result": "missing",
       "message": "직전 학기 평점 정보가 없어요.",
       "evidence": { "quote": "직전 학기 평점 3.5 이상 (데모 가상 문구)", "page": 1, "source_id": null } },
     { "field": "prev_semester_credits", "type": "required", "label": "직전 학기 이수 학점", "operator": "gte",
       "required": 12, "actual": 16, "result": "met",
-      "message": "16학점으로 기준(12학점) 이상이에요.", "evidence": null }
+      "message": "직전 학기 이수 학점 16학점은 기준(12학점 이상)을 충족해요.",
+      "evidence": { "quote": "직전 학기 12학점 이상 이수 (데모 가상 문구)", "page": 1, "source_id": null } }
   ],
   "missing_fields": ["gpa_prev"]
 }
 ```
 
 데모 기대값(`eval/gold`): VS-001 `eligible`, VS-002 `needs_check`, VS-003 `ineligible`.
+
+### 공고 형식과 조건 해석
+
+공고는 `data/scholarships/{internal,external}/<id>.json`이고, 공유 모델 `models.Scholarship`으로 검증해서 읽어요. 조건은 `conditions` 목록의 `Condition`(`type` · `field` · `op` · `value` · `judgeable` · `evidence` · `page` · `exception`)이고, 마감은 `deadlines.school` / `deadlines.foundation`(`+09:00` 포함)이에요. 검수 완료(`review.status: approved`)한 공고만 읽어요.
+
+| `type` | 학생이 조건에 해당하면 | 해당하지 않으면 | 값이 비어 있으면 |
+| --- | --- | --- | --- |
+| `required` | `met` | `unmet` | `missing` |
+| `exclude` | `unmet` (제외 대상) | `met` | `missing` |
+| `preferred` | `met` (우대 해당, 상태에 영향 없음) | `unmet` (상태에 영향 없음) | `missing` (상태에 영향 없음) |
+
+`op`는 `>=` `<=` `==` `in` `not_in` `bool` `manual`이에요. 응답의 `operator`에는 `gte` `lte` `eq` `in` `not_in` `bool` `manual`로 내려가요.
+
+> ⚠️ **😎 확인이 필요한 해석** (다르면 `backend/app/services/judge.py`의 해당 부분만 고쳐요. 코드의 `ASSUMPTIONS`에도 같은 목록이 있어요)
+> 1. `exclude`: 조건에 해당하면 `unmet`, 해당하지 않으면 `met`으로 읽어요.
+> 2. `bool`: `value`(없으면 `true`)와 학생 값이 같으면 "해당"으로 읽어요.
+> 3. `judgeable: false`, `op: manual`, `field: other`는 코드로 판정하지 않고 `manual`로 내요.
+> 4. `exception`(예외 조항)이 있는 조건이 `unmet`이면 단정하지 않고 `manual`로 내요. 예외에 해당할 수 있어서 "미충족"이라 말하지 않으려는 거예요. 끄려면 `EXCEPTION_DOWNGRADES_UNMET = False`.
+> 5. `department`의 `in`/`not_in`은 학생 학과가 목록과 같거나 목록의 학부명을 포함하면 "해당"으로 읽어요 (예: `경영학부 경영학전공` ⊃ `경영학부`).
+> 6. 학생 값이 여러 개인 필드(`special_status`, `activities`)의 `in`/`not_in`은 하나라도 목록에 있으면 "해당"으로 읽어요. `[]`는 "확인된 해당 없음", `null`은 "정보 없음"이에요.
+> 7. `duplicate_policy`(중복 수혜)는 학생 쪽에 수혜 이력 필드가 없어서 판정에 쓰지 않아요.
 
 
 ## /dday
@@ -101,8 +125,8 @@
 ```json
 {
   "scholarship_id": "DEMO-SCH-001",
-  "school": { "deadline": "2026-12-31", "days_left": 42, "closed": false, "label": "D-42" },
-  "foundation": { "deadline": "2027-01-10", "days_left": 52, "closed": false, "label": "D-52" }
+  "school": { "deadline": "2026-12-31T23:59:00+09:00", "days_left": 42, "closed": false, "label": "D-42" },
+  "foundation": { "deadline": "2027-01-10T17:00:00+09:00", "days_left": 52, "closed": false, "label": "D-52" }
 }
 ```
 

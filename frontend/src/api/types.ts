@@ -104,6 +104,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/chat/counsel": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Counsel
+         * @description 학생 질문에 판정 근거를 설명한다 (판정은 코드, 설명은 SNOWCHAT 상담 챗봇).
+         */
+        post: operations["counsel_chat_counsel_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/health": {
         parameters: {
             query?: never;
@@ -125,6 +145,16 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        /** ChatTurn */
+        ChatTurn: {
+            /**
+             * Role
+             * @enum {string}
+             */
+            role: "user" | "assistant";
+            /** Content */
+            content: string;
+        };
         /** ConditionReason */
         ConditionReason: {
             /**
@@ -171,6 +201,40 @@ export interface components {
              */
             message: string;
             evidence?: components["schemas"]["JudgeEvidence"] | null;
+        };
+        /** CounselRequest */
+        CounselRequest: {
+            /** Student Id */
+            student_id: string;
+            /** Scholarship Id */
+            scholarship_id: string;
+            /** Question */
+            question: string;
+            /**
+             * History
+             * @description 이전 대화 (오래된 것부터)
+             */
+            history?: components["schemas"]["ChatTurn"][];
+        };
+        /** CounselResponse */
+        CounselResponse: {
+            /** Request Id */
+            request_id: string;
+            /** Answer */
+            answer: string;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "eligible" | "needs_check" | "ineligible";
+            /** Label */
+            label: string;
+            /** Missing Fields */
+            missing_fields: string[];
+            /** Credits */
+            credits?: number | null;
+            /** Elapsed Ms */
+            elapsed_ms: number;
         };
         /** DdayInfo */
         DdayInfo: {
@@ -307,6 +371,11 @@ export interface components {
             };
             /** Items */
             items: components["schemas"]["ListItem"][];
+            /**
+             * Warnings
+             * @default []
+             */
+            warnings: string[];
         };
         /** StudentSummary */
         StudentSummary: {
@@ -523,6 +592,39 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["DdayResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    counsel_chat_counsel_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CounselRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CounselResponse"];
                 };
             };
             /** @description Validation Error */

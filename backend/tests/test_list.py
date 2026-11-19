@@ -3,9 +3,9 @@
 담당: ① 백엔드·판정
 """
 from datetime import datetime
-from types import SimpleNamespace
 
 from fastapi.testclient import TestClient
+from scholarship_factory import cond, make, manual, student
 
 from app.main import app
 from app.services.dates import KST
@@ -13,22 +13,25 @@ from app.services.listing import build_list
 
 client = TestClient(app)
 NOW = datetime(2026, 11, 19, 10, 0, tzinfo=KST)
-STUDENT = SimpleNamespace(
-    enrollment_status="재학", grade_year=3, gpa_prev=4.0, gpa_total=3.9, prev_semester_credits=16
-)
-OK, NO, UNK = {"enrollment_status": "재학"}, {"enrollment_status": "휴학"}, {"income_bracket_max": 3}
+STUDENT = student()
+OK = [cond("enrollment_status", "==", "재학")]   # 지원 가능
+NO = [cond("enrollment_status", "==", "휴학")]   # 미충족
+UNK = [manual("면담 결과")]                       # 확인 필요
 
 
-def _sch(sid, cond, school=None, foundation=None):
-    return (
-        "internal",
-        {"id": sid, "name": sid, "conditions": cond,
-         "deadline_school": school, "deadline_foundation": foundation},
-    )
+def when(text):
+    """YYYY-MM-DD는 그날 밤 11시 59분으로, 시각이 있으면 그대로 (한국 시간)."""
+    if text is None:
+        return None
+    return f"{text}T23:59:00+09:00" if len(text) == 10 else f"{text}:00+09:00"
+
+
+def _sch(sid, conds, school=None, foundation=None):
+    return make(conds, sid=sid, school=when(school), foundation=when(foundation))
 
 
 def _ids(res):
-    return [i.scholarship_id for i in res.items]
+    return [i.scholarship_id.removeprefix("DEMO-") for i in res.items]
 
 
 def test_sorted_by_status_then_deadline():
@@ -58,6 +61,11 @@ def test_deadline_time_passed_is_closed():
     assert res.items[0].closed is True and res.items[0].dday == "마감"
 
 
+def test_deadline_time_not_yet_passed_is_open():
+    res = build_list(STUDENT, "S", [_sch("d", OK, "2026-11-19T12:00")], now=NOW)
+    assert res.items[0].closed is False and res.items[0].dday == "D-DAY"
+
+
 def test_earliest_open_deadline_used():
     data = [_sch("a", OK, "2026-11-10", "2026-12-30"), _sch("b", OK, "2026-12-01")]
     res = build_list(STUDENT, "S", data, now=NOW)
@@ -85,14 +93,25 @@ def test_status_filter_keeps_full_counts():
     assert res.counts["eligible"] == 1 and res.counts["ineligible"] == 1
 
 
+def test_item_carries_source_and_name():
+    item = build_list(STUDENT, "S", [make(OK, sid="z", source="external")], now=NOW).items[0]
+    assert (item.source, item.name) == ("external", "공고 z")
+
+
+def test_warnings_are_passed_through():
+    res = build_list(STUDENT, "S", [], now=NOW, warnings=["x.json: 건너뛰었어요"])
+    assert res.warnings == ["x.json: 건너뛰었어요"]
+
+
 def test_list_api():
     res = client.get("/list", params={"student_id": "VS-001"})
     assert res.status_code == 200
     body = res.json()
     demo = next(i for i in body["items"] if i["scholarship_id"] == "DEMO-SCH-001")
-    assert demo["status"] == "eligible" and demo["deadline_school"] == "2026-12-31"
-    assert demo["dday_school"]["deadline"] == "2026-12-31" and "dday" in demo
+    assert demo["status"] == "eligible" and demo["deadline_school"] == "2026-12-31T23:59:00+09:00"
+    assert demo["dday_school"]["deadline"] == "2026-12-31T23:59:00+09:00" and "dday" in demo
     assert body["counts"]["eligible"] >= 1
+    assert body["warnings"] == []  # 저장소에 들어 있는 공고는 모두 읽혀야 한다
 
 
 def test_list_api_filter_and_errors():
@@ -106,8 +125,8 @@ def test_dday_api():
     res = client.get("/dday", params={"scholarship_id": "DEMO-SCH-001"})
     assert res.status_code == 200
     body = res.json()
-    assert body["school"]["deadline"] == "2026-12-31"
-    assert body["foundation"]["deadline"] == "2027-01-10"
+    assert body["school"]["deadline"] == "2026-12-31T23:59:00+09:00"
+    assert body["foundation"]["deadline"] == "2027-01-10T17:00:00+09:00"
     assert set(body["school"]) == {"deadline", "days_left", "closed", "label"}
 
 

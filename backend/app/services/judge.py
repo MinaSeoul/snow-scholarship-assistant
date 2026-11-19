@@ -1,21 +1,47 @@
 """3상태 판정: 지원 가능(확인된 조건 기준) / 확인 필요 / 미충족
 
 판정은 코드가 한다(AI 호출 없음). 같은 입력이면 항상 같은 결과.
-v0 지원 조건: 학적, 학년, 직전 학기·전체 평점, 직전 학기 이수 학점.
+공고는 공유 모델 Scholarship, 조건은 Condition(type · field · op · value · judgeable)을 그대로 읽는다.
 
 조건별 결과(result)
 - met: 충족 / unmet: 미충족 / missing: 학생 정보 부족
-- manual: 사람이 판단해야 하거나, 코드가 아직 계산하지 못하는 조건
+- manual: 사람이 판단해야 하거나, 코드가 계산하지 못하는 조건
+
+조건 종류(type)별 해석 (※ 😎 확인이 필요한 가정은 ASSUMPTIONS 참고)
+- required: 조건에 맞으면 met, 아니면 unmet
+- exclude: 조건에 해당하면(= 제외 대상) unmet, 해당하지 않으면 met
+- preferred: 조건에 해당하면 met(우대 해당), 아니면 unmet. 최종 상태에는 영향을 주지 않는다
 
 최종 상태: 필수·제외 조건 중 unmet이 있으면 미충족 → 아니면 missing·manual이 있으면
-확인 필요 → 아니면 지원 가능. 우대 조건(preferred)은 상태에 영향을 주지 않는다.
+확인 필요 → 아니면 지원 가능.
 
 담당: ① 백엔드·판정
 """
 from dataclasses import dataclass
-from typing import Any, Callable
+from typing import Any
 
-from app.models import ConditionReason, JudgeEvidence, JudgeResult, JudgeStatus, JudgeSummary
+from app.models import (
+    Condition,
+    ConditionReason,
+    JudgeEvidence,
+    JudgeResult,
+    JudgeStatus,
+    JudgeSummary,
+    Scholarship,
+)
+
+# 😎(공고 추출)에게 확인받아야 하는 해석. 다르면 이 파일의 해당 부분만 고치면 된다.
+ASSUMPTIONS = (
+    "exclude: 조건에 해당하면 unmet(제외 대상), 해당하지 않으면 met",
+    "bool: value가 true(없으면 true)와 학생 값이 같으면 해당",
+    "judgeable=false 또는 op=manual 또는 field=other: 코드로 판정하지 않고 manual",
+    "exception(예외 조항)이 있는 조건이 unmet이면 단정하지 않고 manual (예외에 해당할 수 있어서)",
+    "department의 in/not_in: 학생 학과가 목록과 같거나 목록의 학부명을 포함하면 해당",
+    "list 필드(special_status, activities)의 in/not_in: 학생 값 중 하나라도 목록에 있으면 해당",
+)
+
+# True면 예외 조항이 있는 조건의 unmet을 manual(확인 필요)로 낮춘다. 잘못 "미충족"이라 단정하는 것을 막는다.
+EXCEPTION_DOWNGRADES_UNMET = True
 
 STATUS_LABELS: dict[str, str] = {
     "eligible": "지원 가능",
@@ -23,43 +49,164 @@ STATUS_LABELS: dict[str, str] = {
     "ineligible": "미충족",
 }
 
-
-@dataclass(frozen=True)
-class Rule:
-    field: str  # 학생 필드명
-    label: str
-    operator: str  # eq / gte / in (응답의 operator로 내려감)
-    check: Callable[[Any, Any], bool]
-    fmt: Callable[[Any], str] = str
-    multi: bool = False  # 기준값이 목록인지
-
-
-def _gpa(v: Any) -> str:
-    return f"{v:g}"
-
-
-RULES: dict[str, Rule] = {
-    "enrollment_status": Rule("enrollment_status", "학적", "eq", lambda a, r: a == r),
-    "grade_year_in": Rule("grade_year", "학년", "in", lambda a, r: a in r, lambda v: f"{v}학년", multi=True),
-    "gpa_prev_min": Rule("gpa_prev", "직전 학기 평점", "gte", lambda a, r: a >= r, _gpa),
-    "gpa_total_min": Rule("gpa_total", "전체 평점", "gte", lambda a, r: a >= r, _gpa),
-    "prev_semester_credits_min": Rule(
-        "prev_semester_credits", "직전 학기 이수 학점", "gte", lambda a, r: a >= r, lambda v: f"{v}학점"
-    ),
+FIELD_LABELS: dict[str, str] = {
+    "degree": "학제",
+    "enrollment_status": "학적",
+    "grade_year": "학년",
+    "department": "학과",
+    "gpa_prev": "직전 학기 평점",
+    "gpa_total": "전체 평점",
+    "prev_semester_credits": "직전 학기 이수 학점",
+    "is_graduating_semester": "졸업 학기 여부",
+    "admission_type": "입학 유형",
+    "income_bracket": "학자금 지원구간",
+    "hometown_region": "출신 지역",
+    "residence_region": "거주 지역",
+    "housing_type": "주거 형태",
+    "special_status": "특수 자격",
+    "employed": "재직 여부",
+    "volunteer_hours": "봉사 시간",
+    "activities": "활동",
+    "other": "직접 확인",
 }
 
+OPERATOR_NAMES = {">=": "gte", "<=": "lte", "==": "eq", "in": "in", "not_in": "not_in", "bool": "bool", "manual": "manual"}
 
-def _message(rule: Rule, result: str, actual: Any, required: Any) -> str:
-    if result == "missing":
-        return f"{rule.label} 정보가 없어요."
-    req = "/".join(rule.fmt(x) for x in required) if rule.multi else rule.fmt(required)
-    act = rule.fmt(actual)
-    met = result == "met"
-    if rule.field == "enrollment_status":
-        return f"{rule.label}이(가) {act}이에요." if met else f"{rule.label}이(가) {act}이라 기준({req})과 달라요."
-    if rule.multi:
-        return f"{act}은(는) 대상({req})에 포함돼요." if met else f"{act}은(는) 대상({req})이 아니에요."
-    return f"{act}로 기준({req}) 이상이에요." if met else f"{act}로 기준({req})에 못 미쳐요."
+_LABEL_MAX = 40
+
+
+@dataclass
+class _Outcome:
+    result: str            # met / unmet / missing / manual
+    actual: Any = None
+    hit: bool | None = None  # 조건에 해당하는지 (met/unmet 계산 전의 값)
+    note: str = ""         # manual이 된 이유: "manual" / "mismatch" / "exception"
+
+
+_DIGIT_HAS_BATCHIM = {"0": True, "1": True, "2": False, "3": True, "4": False,
+                      "5": False, "6": True, "7": True, "8": True, "9": False}
+
+
+def _topic(word: str) -> str:
+    """'학부' → '학부는', '2.6' → '2.6은' (받침에 따라 은/는)."""
+    last = word.rstrip()[-1:]
+    if "가" <= last <= "힣":
+        has_batchim = (ord(last) - 0xAC00) % 28 != 0
+    elif last in _DIGIT_HAS_BATCHIM:
+        has_batchim = _DIGIT_HAS_BATCHIM[last]
+    else:
+        return f"{word}은(는)"
+    return f"{word}{'은' if has_batchim else '는'}"
+
+
+def _value_text(field: str, value: Any) -> str:
+    if isinstance(value, bool):
+        return "예" if value else "아니요"
+    if isinstance(value, list):
+        return ", ".join(_value_text(field, v) for v in value) if value else "해당 없음"
+    if isinstance(value, (int, float)):
+        number = f"{value:g}"
+        if field.startswith("gpa") and "." not in number:
+            number += ".0"
+        suffix = {
+            "grade_year": "학년",
+            "prev_semester_credits": "학점",
+            "income_bracket": "구간",
+            "volunteer_hours": "시간",
+        }.get(field, "")
+        return f"{number}{suffix}"
+    return str(value)
+
+
+def _condition_text(cond: Condition) -> str:
+    value = _value_text(cond.field, cond.value)
+    return {
+        ">=": f"{value} 이상",
+        "<=": f"{value} 이하",
+        "==": value,
+        "in": f"{value} 중 하나",
+        "not_in": f"{value}이(가) 아님",
+        "bool": "예" if cond.value in (None, True) else "아니요",
+    }.get(cond.op, value)
+
+
+def _is_in(field: str, actual: Any, values: Any) -> bool:
+    options = values if isinstance(values, list) else [values]
+    if isinstance(actual, list):  # special_status, activities 처럼 여러 값을 가진 필드
+        return any(item in options for item in actual)
+    if field == "department" and isinstance(actual, str):
+        return any(actual == option or str(option) in actual for option in options)
+    return actual in options
+
+
+def _hits(cond: Condition, actual: Any) -> bool:
+    """학생 값이 조건에 해당하는지. 비교할 수 없는 타입이면 TypeError."""
+    op, value = cond.op, cond.value
+    if op == ">=":
+        return actual >= value
+    if op == "<=":
+        return actual <= value
+    if op == "==":
+        return actual == value
+    if op == "in":
+        return _is_in(cond.field, actual, value)
+    if op == "not_in":
+        return not _is_in(cond.field, actual, value)
+    if op == "bool":
+        return bool(actual) == (True if value is None else bool(value))
+    raise TypeError(f"unsupported op: {op}")
+
+
+def _evaluate(cond: Condition, student: Any) -> _Outcome:
+    if cond.op == "manual" or not cond.judgeable or cond.field == "other":
+        return _Outcome("manual", note="manual")
+    actual = getattr(student, cond.field, None)
+    if actual is None:
+        return _Outcome("missing")
+    try:
+        hit = _hits(cond, actual)
+    except TypeError:
+        return _Outcome("manual", actual=actual, note="mismatch")
+    if cond.type == "exclude":
+        result = "unmet" if hit else "met"
+    else:
+        result = "met" if hit else "unmet"
+    if result == "unmet" and cond.exception and cond.type != "preferred" and EXCEPTION_DOWNGRADES_UNMET:
+        return _Outcome("manual", actual=actual, hit=hit, note="exception")
+    return _Outcome(result, actual=actual, hit=hit)
+
+
+def _label(cond: Condition) -> str:
+    if cond.field == "other" or cond.op == "manual":
+        text = str(cond.value) if cond.value is not None else FIELD_LABELS["other"]
+        return text if len(text) <= _LABEL_MAX else text[: _LABEL_MAX - 1] + "…"
+    return FIELD_LABELS.get(cond.field, cond.field)
+
+
+def _message(cond: Condition, label: str, out: _Outcome) -> str:
+    if out.result == "missing":
+        return f"{label} 정보가 없어요."
+    if out.note == "manual":
+        return "이 조건은 코드로 판정하지 못해요. 공고 원문을 직접 확인해 주세요."
+    if out.note == "mismatch":
+        return "값을 비교하지 못했어요. 공고 원문을 직접 확인해 주세요."
+
+    actual = _topic(_value_text(cond.field, out.actual))
+    target = _condition_text(cond)
+    if cond.type == "exclude":
+        met = f"{label} {actual} 제외 대상({target})이 아니에요."
+        unmet = f"{label} {actual} 제외 대상({target})에 해당해요."
+    elif cond.type == "preferred":
+        met = f"{label} {actual} 우대 조건({target})에 해당해요."
+        unmet = f"{label} {actual} 우대 조건({target})에 해당하지 않아요."
+    else:
+        met = f"{label} {actual} 기준({target})을 충족해요."
+        unmet = f"{label} {actual} 기준({target})을 충족하지 못해요."
+
+    if out.note == "exception":
+        base = unmet
+        return f"{base} 다만 예외 조항이 있어 직접 확인이 필요해요: {cond.exception}"
+    return met if out.result == "met" else unmet
 
 
 def aggregate_status(reasons: list[ConditionReason]) -> JudgeStatus:
@@ -71,43 +218,25 @@ def aggregate_status(reasons: list[ConditionReason]) -> JudgeStatus:
     return "eligible"
 
 
-def judge(
-    student: Any,
-    conditions: dict[str, Any],
-    evidence: dict[str, Any] | None = None,
-    *,
-    student_id: str,
-    scholarship_id: str,
-    scholarship_name: str | None = None,
-) -> JudgeResult:
-    evidence = evidence or {}
+def judge(student: Any, scholarship: Scholarship, *, student_id: str) -> JudgeResult:
     reasons: list[ConditionReason] = []
     missing: list[str] = []
-    for key, required in conditions.items():
-        raw = evidence.get(key)
-        ev = JudgeEvidence(**raw) if raw else None
-        rule = RULES.get(key)
-        if rule is None:  # 아직 계산하지 못하는 조건은 통과시키지 않고 사람 판단으로 둔다 (field에는 조건 키)
-            reasons.append(
-                ConditionReason(
-                    field=key, type="required", result="manual", label=key, required=required,
-                    message="아직 자동 판정을 지원하지 않는 조건이에요. 공고 원문을 직접 확인해 주세요.",
-                    evidence=ev,
-                )
-            )
-            continue
-        actual = getattr(student, rule.field, None)
-        if actual is None:
-            result = "missing"
-            if rule.field not in missing:
-                missing.append(rule.field)
-        else:
-            result = "met" if rule.check(actual, required) else "unmet"
+    for cond in scholarship.conditions:
+        out = _evaluate(cond, student)
+        label = _label(cond)
+        if out.result == "missing" and cond.field not in missing:
+            missing.append(cond.field)
         reasons.append(
             ConditionReason(
-                field=rule.field, type="required", result=result, label=rule.label,
-                operator=rule.operator, required=required, actual=actual,
-                message=_message(rule, result, actual, required), evidence=ev,
+                field=cond.field,
+                type=cond.type,
+                label=label,
+                operator=OPERATOR_NAMES.get(cond.op, cond.op),
+                required=cond.value,
+                actual=out.actual,
+                result=out.result,
+                message=_message(cond, label, out),
+                evidence=JudgeEvidence(quote=cond.evidence, page=cond.page),
             )
         )
 
@@ -115,13 +244,16 @@ def judge(
     results = [r.result for r in reasons]
     return JudgeResult(
         student_id=student_id,
-        scholarship_id=scholarship_id,
-        scholarship_name=scholarship_name,
+        scholarship_id=scholarship.id,
+        scholarship_name=scholarship.name,
         status=status,
         label=STATUS_LABELS[status],
         summary=JudgeSummary(
-            met=results.count("met"), unmet=results.count("unmet"),
-            missing=results.count("missing"), manual=results.count("manual"), total=len(results),
+            met=results.count("met"),
+            unmet=results.count("unmet"),
+            missing=results.count("missing"),
+            manual=results.count("manual"),
+            total=len(results),
         ),
         reasons=reasons,
         missing_fields=missing,

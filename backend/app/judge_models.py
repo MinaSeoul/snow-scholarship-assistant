@@ -45,3 +45,4 @@ class ListResponse(BaseModel):
     student_id: str
     counts: dict[JudgeStatus, int]  # status 필터 적용 전 전체 기준
     items: list[ListItem]
+    warnings: list[str] = []        # 읽지 못해 건너뛴 공고 (형식 불일치, 검수 전 등)
