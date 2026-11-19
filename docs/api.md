@@ -60,7 +60,7 @@
 
 `missing`이 된 학생 필드는 `missing_fields`로 모아 챗봇이 되물어요. `manual`은 여기에 넣지 않아요.
 
-`label`, `summary`, `scholarship_name`, `reasons[].label/required/actual`은 화면 표시용 추가 정보예요.
+`reasons[].evidence`는 공고 원문 근거 객체(`quote`, `page`, `source_id`)이고 없으면 `null`이에요. `reasons[].field`는 학생 필드명이고, 아직 자동 판정을 지원하지 않는 조건(`manual`)이면 조건 키가 들어가요. `scholarship_name`은 화면 표시용으로 추가한 필드예요.
 
 ```json
 {
@@ -71,13 +71,16 @@
   "label": "확인 필요",
   "summary": { "met": 2, "unmet": 0, "missing": 1, "manual": 0, "total": 3 },
   "reasons": [
-    { "field": "enrollment_status", "type": "required", "result": "met", "label": "학적",
-      "required": "재학", "actual": "재학", "message": "학적이(가) 재학이에요.", "evidence": "", "page": null },
-    { "field": "gpa_prev", "type": "required", "result": "missing", "label": "직전 학기 평점",
-      "required": 3.5, "actual": null, "message": "직전 학기 평점 정보가 없어요.",
-      "evidence": "직전 학기 평점 3.5 이상 (데모 가상 문구)", "page": 1 },
-    { "field": "prev_semester_credits", "type": "required", "result": "met", "label": "직전 학기 이수 학점",
-      "required": 12, "actual": 16, "message": "16학점으로 기준(12학점) 이상이에요.", "evidence": "", "page": null }
+    { "field": "enrollment_status", "type": "required", "label": "학적", "operator": "eq",
+      "required": "재학", "actual": "재학", "result": "met",
+      "message": "학적이(가) 재학이에요.", "evidence": null },
+    { "field": "gpa_prev", "type": "required", "label": "직전 학기 평점", "operator": "gte",
+      "required": 3.5, "actual": null, "result": "missing",
+      "message": "직전 학기 평점 정보가 없어요.",
+      "evidence": { "quote": "직전 학기 평점 3.5 이상 (데모 가상 문구)", "page": 1, "source_id": null } },
+    { "field": "prev_semester_credits", "type": "required", "label": "직전 학기 이수 학점", "operator": "gte",
+      "required": 12, "actual": 16, "result": "met",
+      "message": "16학점으로 기준(12학점) 이상이에요.", "evidence": null }
   ],
   "missing_fields": ["gpa_prev"]
 }

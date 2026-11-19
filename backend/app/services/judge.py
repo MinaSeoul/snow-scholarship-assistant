@@ -15,7 +15,7 @@ v0 지원 조건: 학적, 학년, 직전 학기·전체 평점, 직전 학기 �
 from dataclasses import dataclass
 from typing import Any, Callable
 
-from app.models import ConditionReason, JudgeResult, JudgeStatus, JudgeSummary
+from app.models import ConditionReason, JudgeEvidence, JudgeResult, JudgeStatus, JudgeSummary
 
 STATUS_LABELS: dict[str, str] = {
     "eligible": "지원 가능",
@@ -28,6 +28,7 @@ STATUS_LABELS: dict[str, str] = {
 class Rule:
     field: str  # 학생 필드명
     label: str
+    operator: str  # eq / gte / in (응답의 operator로 내려감)
     check: Callable[[Any, Any], bool]
     fmt: Callable[[Any], str] = str
     multi: bool = False  # 기준값이 목록인지
@@ -38,12 +39,12 @@ def _gpa(v: Any) -> str:
 
 
 RULES: dict[str, Rule] = {
-    "enrollment_status": Rule("enrollment_status", "학적", lambda a, r: a == r),
-    "grade_year_in": Rule("grade_year", "학년", lambda a, r: a in r, lambda v: f"{v}학년", multi=True),
-    "gpa_prev_min": Rule("gpa_prev", "직전 학기 평점", lambda a, r: a >= r, _gpa),
-    "gpa_total_min": Rule("gpa_total", "전체 평점", lambda a, r: a >= r, _gpa),
+    "enrollment_status": Rule("enrollment_status", "학적", "eq", lambda a, r: a == r),
+    "grade_year_in": Rule("grade_year", "학년", "in", lambda a, r: a in r, lambda v: f"{v}학년", multi=True),
+    "gpa_prev_min": Rule("gpa_prev", "직전 학기 평점", "gte", lambda a, r: a >= r, _gpa),
+    "gpa_total_min": Rule("gpa_total", "전체 평점", "gte", lambda a, r: a >= r, _gpa),
     "prev_semester_credits_min": Rule(
-        "prev_semester_credits", "직전 학기 이수 학점", lambda a, r: a >= r, lambda v: f"{v}학점"
+        "prev_semester_credits", "직전 학기 이수 학점", "gte", lambda a, r: a >= r, lambda v: f"{v}학점"
     ),
 }
 
@@ -83,15 +84,15 @@ def judge(
     reasons: list[ConditionReason] = []
     missing: list[str] = []
     for key, required in conditions.items():
-        ev = evidence.get(key) or {}
-        quote, page = ev.get("quote", ""), ev.get("page")
+        raw = evidence.get(key)
+        ev = JudgeEvidence(**raw) if raw else None
         rule = RULES.get(key)
-        if rule is None:  # 아직 계산하지 못하는 조건은 통과시키지 않고 사람 판단으로 둔다
+        if rule is None:  # 아직 계산하지 못하는 조건은 통과시키지 않고 사람 판단으로 둔다 (field에는 조건 키)
             reasons.append(
                 ConditionReason(
-                    field="other", type="required", result="manual", label=key, required=required,
+                    field=key, type="required", result="manual", label=key, required=required,
                     message="아직 자동 판정을 지원하지 않는 조건이에요. 공고 원문을 직접 확인해 주세요.",
-                    evidence=quote, page=page,
+                    evidence=ev,
                 )
             )
             continue
@@ -105,8 +106,8 @@ def judge(
         reasons.append(
             ConditionReason(
                 field=rule.field, type="required", result=result, label=rule.label,
-                required=required, actual=actual,
-                message=_message(rule, result, actual, required), evidence=quote, page=page,
+                operator=rule.operator, required=required, actual=actual,
+                message=_message(rule, result, actual, required), evidence=ev,
             )
         )
 

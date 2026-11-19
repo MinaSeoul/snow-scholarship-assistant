@@ -129,40 +129,48 @@ export interface components {
         ConditionReason: {
             /**
              * Field
-             * @enum {string}
+             * @description 학생 필드명. 자동 판정 미지원 조건이면 조건 키
              */
-            field: "degree" | "enrollment_status" | "grade_year" | "department" | "gpa_prev" | "gpa_total" | "prev_semester_credits" | "is_graduating_semester" | "admission_type" | "income_bracket" | "hometown_region" | "residence_region" | "housing_type" | "special_status" | "employed" | "volunteer_hours" | "activities" | "other";
+            field: string;
             /**
              * Type
+             * @default required
              * @enum {string}
              */
             type: "required" | "exclude" | "preferred";
+            /**
+             * Label
+             * @example 직전 학기 평점
+             */
+            label: string;
+            /**
+             * Operator
+             * @example gte
+             * @example in
+             * @example eq
+             */
+            operator?: string | null;
+            /**
+             * Required
+             * @description 기준값
+             */
+            required?: unknown;
+            /**
+             * Actual
+             * @description 학생 값
+             */
+            actual?: unknown;
             /**
              * Result
              * @enum {string}
              */
             result: "met" | "unmet" | "missing" | "manual";
-            /** Message */
+            /**
+             * Message
+             * @description 학생에게 보여줄 설명
+             */
             message: string;
-            /** Evidence */
-            evidence: string;
-            /** Page */
-            page?: number | null;
-            /**
-             * Label
-             * @description 조건 표시 이름 (예: 직전 학기 평점)
-             */
-            label: string;
-            /**
-             * Required
-             * @description 공고 기준값
-             */
-            required?: unknown;
-            /**
-             * Actual
-             * @description 학생 값. 없으면 null
-             */
-            actual?: unknown;
+            evidence?: components["schemas"]["JudgeEvidence"] | null;
         };
         /** DdayInfo */
         DdayInfo: {
@@ -187,6 +195,21 @@ export interface components {
             /** Detail */
             detail?: components["schemas"]["ValidationError"][];
         };
+        /** JudgeEvidence */
+        JudgeEvidence: {
+            /**
+             * Quote
+             * @description 공고 원문 문구
+             */
+            quote: string;
+            /** Page */
+            page?: number | null;
+            /**
+             * Source Id
+             * @description 원문 출처(공고 ID 등)
+             */
+            source_id?: string | null;
+        };
         /** JudgeResult */
         JudgeResult: {
             /** Student Id */
@@ -194,34 +217,52 @@ export interface components {
             /** Scholarship Id */
             scholarship_id: string;
             /**
+             * Scholarship Name
+             * @description 화면 표시용 장학금 이름
+             */
+            scholarship_name?: string | null;
+            /**
              * Status
              * @enum {string}
              */
             status: "eligible" | "needs_check" | "ineligible";
-            /** Reasons */
-            reasons?: components["schemas"]["ConditionReason"][];
-            /** Missing Fields */
-            missing_fields?: ("degree" | "enrollment_status" | "grade_year" | "department" | "gpa_prev" | "gpa_total" | "prev_semester_credits" | "is_graduating_semester" | "admission_type" | "income_bracket" | "hometown_region" | "residence_region" | "housing_type" | "special_status" | "employed" | "volunteer_hours" | "activities" | "other")[];
-            /** Scholarship Name */
-            scholarship_name?: string | null;
             /**
              * Label
-             * @description 상태 한글 문구: 지원 가능 / 확인 필요 / 미충족
+             * @example 확인 필요
              */
             label: string;
             summary: components["schemas"]["JudgeSummary"];
+            /** Reasons */
+            reasons?: components["schemas"]["ConditionReason"][];
+            /** Missing Fields */
+            missing_fields?: string[];
         };
         /** JudgeSummary */
         JudgeSummary: {
-            /** Met */
+            /**
+             * Met
+             * @default 0
+             */
             met: number;
-            /** Unmet */
+            /**
+             * Unmet
+             * @default 0
+             */
             unmet: number;
-            /** Missing */
+            /**
+             * Missing
+             * @default 0
+             */
             missing: number;
-            /** Manual */
+            /**
+             * Manual
+             * @default 0
+             */
             manual: number;
-            /** Total */
+            /**
+             * Total
+             * @default 0
+             */
             total: number;
         };
         /** ListItem */

@@ -41,7 +41,7 @@ def test_response_shape():
     }
     assert set(body["summary"]) == {"met", "unmet", "missing", "manual", "total"}
     assert set(body["reasons"][0]) == {
-        "field", "type", "result", "message", "evidence", "page", "label", "required", "actual",
+        "field", "type", "label", "operator", "required", "actual", "result", "message", "evidence",
     }
     assert all(r["type"] == "required" for r in body["reasons"])
 
@@ -52,8 +52,11 @@ def test_missing_gpa_listed():
     assert body["label"] == "확인 필요"
     assert body["summary"] == {"met": 2, "unmet": 0, "missing": 1, "manual": 0, "total": 3}
     gpa = next(r for r in body["reasons"] if r["field"] == "gpa_prev")
-    assert gpa["result"] == "missing" and gpa["page"] == 1 and "3.5" in gpa["evidence"]
+    assert gpa["result"] == "missing" and gpa["operator"] == "gte"
+    assert gpa["evidence"]["page"] == 1 and "3.5" in gpa["evidence"]["quote"]
     assert gpa["required"] == 3.5 and gpa["actual"] is None and gpa["label"] == "직전 학기 평점"
+    enrollment = next(r for r in body["reasons"] if r["field"] == "enrollment_status")
+    assert enrollment["evidence"] is None
 
 
 def test_unmet_beats_missing():
@@ -74,12 +77,12 @@ def test_grade_year_in():
 def test_unsupported_condition_is_manual_and_needs_check():
     r = _run({"income_bracket_max": 3})
     assert r.status == "needs_check" and r.missing_fields == []
-    assert r.reasons[0].result == "manual" and r.reasons[0].field == "other"
+    assert r.reasons[0].result == "manual" and r.reasons[0].field == "income_bracket_max"
     assert r.summary.manual == 1
 
 
 def _reason(result, type_="required"):
-    return ConditionReason(field="gpa_prev", type=type_, result=result, message="m", evidence="e", label="l")
+    return ConditionReason(field="gpa_prev", type=type_, result=result, message="m", label="l")
 
 
 def test_aggregate_status_rules():

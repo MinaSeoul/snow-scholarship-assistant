@@ -64,7 +64,7 @@ function ConditionRow({ condition }: { condition: ConditionReason }) {
       </dl>
       {condition.evidence && (
         <div className="mt-3">
-          <EvidenceQuote quote={condition.evidence} page={condition.page} />
+          <EvidenceQuote quote={condition.evidence.quote} source={condition.evidence.source_id} page={condition.evidence.page} />
         </div>
       )}
     </li>
