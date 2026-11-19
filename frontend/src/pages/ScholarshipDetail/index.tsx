@@ -1,7 +1,7 @@
 import { ArrowLeft, CheckCircle2, CircleAlert, CircleX, FileText, MessageCircle } from "lucide-react";
 import { useCallback, useEffect, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
-import { ApiError, scholarshipApi, type ConditionResult, type DdayResult, type JudgeResult } from "@/api/client";
+import { ApiError, scholarshipApi, type ConditionReason, type DdayResult, type JudgeResult } from "@/api/client";
 import { DdayBadge } from "@/components/common/DdayBadge";
 import { EmptyState } from "@/components/common/EmptyState";
 import { EvidenceQuote } from "@/components/common/EvidenceQuote";
@@ -20,9 +20,16 @@ const STATUS_MESSAGES: Record<ScholarshipStatus, string> = {
 };
 
 const RESULT_STYLES = {
-  met: { label: "충족", icon: CheckCircle2, box: "border-emerald-200 bg-emerald-50/50", text: "text-emerald-700" },
-  unmet: { label: "미충족", icon: CircleX, box: "border-rose-200 bg-rose-50/50", text: "text-rose-700" },
-  unknown: { label: "확인 필요", icon: CircleAlert, box: "border-amber-200 bg-amber-50/50", text: "text-amber-700" },
+  met: { label: "충족", icon: CheckCircle2, box: "border-emerald-200 bg-emerald-50/50", text: "text-emerald-700", hint: null },
+  unmet: { label: "미충족", icon: CircleX, box: "border-rose-200 bg-rose-50/50", text: "text-rose-700", hint: null },
+  missing: {
+    label: "정보 필요", icon: CircleAlert, box: "border-amber-200 bg-amber-50/50", text: "text-amber-700",
+    hint: "내 정보를 입력하면 정확히 확인할 수 있어요.",
+  },
+  manual: {
+    label: "직접 확인", icon: CircleAlert, box: "border-amber-200 bg-amber-50/50", text: "text-amber-700",
+    hint: "공고 원문을 직접 확인해 주세요.",
+  },
 } as const;
 
 function formatValue(value: unknown): string {
@@ -31,17 +38,20 @@ function formatValue(value: unknown): string {
   return String(value);
 }
 
-function ConditionRow({ condition }: { condition: ConditionResult }) {
+function ConditionRow({ condition }: { condition: ConditionReason }) {
   const style = RESULT_STYLES[condition.result];
   const Icon = style.icon;
   return (
     <li className={cn("rounded-xl border p-4", style.box)}>
       <div className="flex flex-wrap items-center gap-2">
         <Icon className={cn("h-5 w-5", style.text)} />
-        <h3 className="font-bold text-slate-900">{FIELD_LABELS[condition.field] ?? condition.label}</h3>
+        <h3 className="font-bold text-slate-900">{condition.label}</h3>
         <span className={cn("rounded-full bg-white px-2 py-0.5 text-xs font-bold", style.text)}>{style.label}</span>
+        {condition.type === "preferred" && <span className="rounded-full bg-white px-2 py-0.5 text-xs font-bold text-slate-500">우대</span>}
+        {condition.type === "exclude" && <span className="rounded-full bg-white px-2 py-0.5 text-xs font-bold text-slate-500">제외 조건</span>}
       </div>
-      <p className="mt-2 text-sm text-slate-700">{condition.reason}</p>
+      <p className="mt-2 text-sm text-slate-700">{condition.message}</p>
+      {style.hint && <p className={cn("mt-1 text-xs font-semibold", style.text)}>{style.hint}</p>}
       <dl className="mt-2 flex flex-wrap gap-x-6 gap-y-1 text-xs text-slate-500">
         <div className="flex gap-1">
           <dt className="font-semibold">공고 기준</dt>
@@ -54,7 +64,7 @@ function ConditionRow({ condition }: { condition: ConditionResult }) {
       </dl>
       {condition.evidence && (
         <div className="mt-3">
-          <EvidenceQuote quote={condition.evidence.quote} source={condition.evidence.source_id} page={condition.evidence.page} />
+          <EvidenceQuote quote={condition.evidence} page={condition.page} />
         </div>
       )}
     </li>
@@ -151,18 +161,19 @@ export default function ScholarshipDetailPage() {
           <h2 className="text-lg font-extrabold">자격 조건 판정</h2>
           <span className="text-xs text-slate-500">
             {judge.summary.total}개 중 {judge.summary.met}개 충족
-            {judge.summary.unknown > 0 && ` · ${judge.summary.unknown}개 확인 필요`}
+            {judge.summary.missing > 0 && ` · ${judge.summary.missing}개 정보 필요`}
+            {judge.summary.manual > 0 && ` · ${judge.summary.manual}개 직접 확인`}
             {judge.summary.unmet > 0 && ` · ${judge.summary.unmet}개 미충족`}
           </span>
         </div>
         <ul className="grid gap-3">
-          {judge.conditions.map((condition) => (
-            <ConditionRow key={`${condition.field}-${condition.operator}`} condition={condition} />
+          {(judge.reasons ?? []).map((condition) => (
+            <ConditionRow key={`${condition.field}-${condition.label}`} condition={condition} />
           ))}
         </ul>
-        {judge.missing_fields.length > 0 && (
+        {(judge.missing_fields ?? []).length > 0 && (
           <p className="mt-3 text-xs text-slate-500">
-            확인이 필요한 정보: {judge.missing_fields.map((f) => FIELD_LABELS[f] ?? f).join(", ")}
+            입력이 필요한 정보: {(judge.missing_fields ?? []).map((f) => FIELD_LABELS[f] ?? f).join(", ")}
           </p>
         )}
       </section>

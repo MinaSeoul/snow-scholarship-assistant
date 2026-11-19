@@ -271,10 +271,12 @@ class HistoryRow(_Base):
 
 
 # ---------------------------------------------------------------------------
-# 자격 판정 API (/judge) — ②-B 제안안. 최종 형식은 ①과 협의 후 확정
+# 자격 판정 API (GET /judge?student_id=&scholarship_id=) — ①·②-A·②-B 합의안
 # ---------------------------------------------------------------------------
 
-JudgeStatus = Literal["eligible", "review", "ineligible"]  # 지원 가능 / 확인 필요 / 미충족
+JudgeStatus = Literal["eligible", "needs_check", "ineligible"]  # 지원 가능 / 확인 필요 / 미충족
+ReasonResult = Literal["met", "unmet", "missing", "manual"]
+# met: 충족 / unmet: 미충족(제외 조건은 '해당함') / missing: 학생 정보 부족 / manual: 사람이 판단(judgeable false 포함)
 
 class JudgeRequest(_Base):
     student_id: str
@@ -283,10 +285,21 @@ class JudgeRequest(_Base):
 class ConditionReason(_Base):
     field: ConditionField
     type: ConditionType
-    result: Literal["met", "unmet", "missing", "manual"]
+    result: ReasonResult
     message: str
     evidence: str
     page: Optional[int] = None
+    # 화면 표시용 추가 정보 (①)
+    label: str = Field(description="조건 표시 이름 (예: 직전 학기 평점)")
+    required: Any = Field(default=None, description="공고 기준값")
+    actual: Any = Field(default=None, description="학생 값. 없으면 null")
+
+class JudgeSummary(_Base):
+    met: int
+    unmet: int
+    missing: int
+    manual: int
+    total: int
 
 class JudgeResult(_Base):
     student_id: str
@@ -294,6 +307,10 @@ class JudgeResult(_Base):
     status: JudgeStatus
     reasons: list[ConditionReason] = Field(default_factory=list)
     missing_fields: list[ConditionField] = Field(default_factory=list)
+    # 화면 표시용 추가 정보 (①)
+    scholarship_name: Optional[str] = None
+    label: str = Field(description="상태 한글 문구: 지원 가능 / 확인 필요 / 미충족")
+    summary: JudgeSummary
 
 # ---------------------------------------------------------------------------
 # 지원서 피드백 (요청 처리 중에만 존재, 저장하지 않음)

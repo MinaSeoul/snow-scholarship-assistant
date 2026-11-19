@@ -4,7 +4,8 @@
 """
 from fastapi import APIRouter, HTTPException
 
-from app.judge_models import DdayResponse, JudgeResponse, JudgeStatus, ListResponse
+from app.judge_models import DdayResponse, ListResponse
+from app.models import JudgeResult, JudgeStatus
 from app.services.dates import dday_pair
 from app.services.judge import judge
 from app.services.listing import build_list, to_dday_info
@@ -14,8 +15,8 @@ from app.services.scholarships import get_scholarship, list_scholarships
 router = APIRouter(tags=["judge"])
 
 
-@router.get("/judge", response_model=JudgeResponse)
-def read_judge(student_id: str, scholarship_id: str) -> JudgeResponse:
+@router.get("/judge", response_model=JudgeResult)
+def read_judge(student_id: str, scholarship_id: str) -> JudgeResult:
     """학생 1명 × 장학금 1건의 자격 판정 (코드 판정, AI 호출 없음)."""
     try:
         student = get_student(student_id)

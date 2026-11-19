@@ -28,7 +28,7 @@
       "dday_foundation": { "deadline": "2027-01-10", "days_left": 52, "closed": false, "label": "D-52" },
       "dday": "D-42", "closed": false,
       "status": "eligible", "label": "지원 가능",
-      "summary": { "met": 3, "unmet": 0, "unknown": 0, "total": 3 },
+      "summary": { "met": 3, "unmet": 0, "missing": 0, "manual": 0, "total": 3 },
       "missing_fields": []
     }
   ]
@@ -37,33 +37,47 @@
 
 ## /judge
 
-`GET /judge?student_id=VS-001&scholarship_id=DEMO-SCH-001` → `JudgeResponse` (`backend/app/judge_models.py`)
+`GET /judge?student_id=VS-001&scholarship_id=DEMO-SCH-001` → `JudgeResult` (`backend/app/models.py`)
 
 **판정 상태 3종** (AI 없이 코드로 결정, 항상 같은 결과)
 
 | `status` | `label` | 규칙 |
 | --- | --- | --- |
-| `eligible` | 지원 가능 | 모든 조건 `met` (확인된 조건 기준) |
-| `needs_check` | 확인 필요 | `unmet` 없음 + `unknown` 1개 이상 (학생 값 누락·공고 모호) |
-| `ineligible` | 미충족 | `unmet` 1개 이상 (누락이 있어도 미충족 우선) |
+| `eligible` | 지원 가능 | 필수·제외 조건이 모두 `met` (확인된 조건 기준) |
+| `needs_check` | 확인 필요 | `unmet` 없음 + `missing` 또는 `manual` 1개 이상 |
+| `ineligible` | 미충족 | `unmet` 1개 이상 (정보 부족이 있어도 미충족 우선) |
 
-조건별 `result`는 `met` / `unmet` / `unknown`. `unknown`이 된 학생 필드는 `missing_fields`로 모아 챗봇이 되물어요.
+우대 조건(`type: preferred`)은 `status`에 영향을 주지 않고 표시만 해요.
+
+**조건별 `reasons[].result`**
+
+| 값 | 의미 | 화면 안내 |
+| --- | --- | --- |
+| `met` | 충족 (제외 조건이면 해당하지 않음) | |
+| `unmet` | 미충족 (제외 조건이면 해당함) | |
+| `missing` | 학생 정보가 비어 있음 | "내 정보를 입력해 주세요" |
+| `manual` | 사람이 판단해야 하거나 코드가 아직 계산하지 못하는 조건 | "공고 원문을 직접 확인해 주세요" |
+
+`missing`이 된 학생 필드는 `missing_fields`로 모아 챗봇이 되물어요. `manual`은 여기에 넣지 않아요.
+
+`label`, `summary`, `scholarship_name`, `reasons[].label/required/actual`은 화면 표시용 추가 정보예요.
 
 ```json
 {
   "student_id": "VS-002",
   "scholarship_id": "DEMO-SCH-001",
+  "scholarship_name": "데모 전용 가상 장학금",
   "status": "needs_check",
   "label": "확인 필요",
-  "summary": { "met": 2, "unmet": 0, "unknown": 1, "total": 3 },
-  "conditions": [
-    { "field": "enrollment_status", "label": "학적", "operator": "eq", "required": "재학",
-      "actual": "재학", "result": "met", "reason": "재학 중이에요.", "evidence": null },
-    { "field": "gpa_prev", "label": "직전 학기 평점", "operator": "gte", "required": 3.5,
-      "actual": null, "result": "unknown", "reason": "직전 학기 평점 정보가 없어요.",
-      "evidence": { "quote": "직전 학기 평점 3.5 이상", "page": 1, "source_id": null } },
-    { "field": "prev_semester_credits", "label": "직전 학기 이수 학점", "operator": "gte", "required": 12,
-      "actual": 16, "result": "met", "reason": "16학점으로 기준(12) 이상이에요.", "evidence": null }
+  "summary": { "met": 2, "unmet": 0, "missing": 1, "manual": 0, "total": 3 },
+  "reasons": [
+    { "field": "enrollment_status", "type": "required", "result": "met", "label": "학적",
+      "required": "재학", "actual": "재학", "message": "학적이(가) 재학이에요.", "evidence": "", "page": null },
+    { "field": "gpa_prev", "type": "required", "result": "missing", "label": "직전 학기 평점",
+      "required": 3.5, "actual": null, "message": "직전 학기 평점 정보가 없어요.",
+      "evidence": "직전 학기 평점 3.5 이상 (데모 가상 문구)", "page": 1 },
+    { "field": "prev_semester_credits", "type": "required", "result": "met", "label": "직전 학기 이수 학점",
+      "required": 12, "actual": 16, "message": "16학점으로 기준(12학점) 이상이에요.", "evidence": "", "page": null }
   ],
   "missing_fields": ["gpa_prev"]
 }

@@ -6,13 +6,14 @@
 담당: ① 백엔드·판정
 """
 from datetime import date, datetime
-from typing import Any
+from typing import Any, get_args
 
-from app.judge_models import DdayInfo, JudgeStatus, ListItem, ListResponse
+from app.judge_models import DdayInfo, ListItem, ListResponse
+from app.models import JudgeStatus
 from app.services.dates import Dday, dday_pair, now_kst
 from app.services.judge import judge
 
-_STATUS_ORDER = {JudgeStatus.ELIGIBLE: 0, JudgeStatus.NEEDS_CHECK: 1, JudgeStatus.INELIGIBLE: 2}
+_STATUS_ORDER = {"eligible": 0, "needs_check": 1, "ineligible": 2}
 
 
 def to_dday_info(d: Dday | None) -> DdayInfo | None:
@@ -31,7 +32,7 @@ def build_list(
 ) -> ListResponse:
     now = now or now_kst()
     rows: list[tuple[tuple, ListItem]] = []
-    counts = {s: 0 for s in JudgeStatus}
+    counts = {s: 0 for s in get_args(JudgeStatus)}
     for source, sch in scholarships:
         result = judge(
             student, sch["conditions"], sch.get("evidence"),

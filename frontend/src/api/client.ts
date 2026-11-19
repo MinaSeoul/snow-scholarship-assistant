@@ -48,8 +48,8 @@ export const mockPortalApi = {
 export type ScholarshipListResponse = components["schemas"]["ListResponse"];
 export type ScholarshipListItem = components["schemas"]["ListItem"];
 
-export type JudgeResult = components["schemas"]["JudgeResponse"];
-export type ConditionResult = components["schemas"]["ConditionJudgment"];
+export type JudgeResult = components["schemas"]["JudgeResult"];
+export type ConditionReason = components["schemas"]["ConditionReason"];
 export type DdayResult = components["schemas"]["DdayResponse"];
 
 export const scholarshipApi = {

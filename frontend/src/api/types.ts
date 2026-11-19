@@ -125,29 +125,44 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
-        /** ConditionJudgment */
-        ConditionJudgment: {
-            /** Field */
-            field: string;
-            /** Label */
-            label: string;
+        /** ConditionReason */
+        ConditionReason: {
             /**
-             * Operator
+             * Field
              * @enum {string}
              */
-            operator: "eq" | "gte" | "lte" | "in" | "not_in";
-            /** Required */
-            required: unknown;
-            /** Actual */
-            actual?: unknown | null;
+            field: "degree" | "enrollment_status" | "grade_year" | "department" | "gpa_prev" | "gpa_total" | "prev_semester_credits" | "is_graduating_semester" | "admission_type" | "income_bracket" | "hometown_region" | "residence_region" | "housing_type" | "special_status" | "employed" | "volunteer_hours" | "activities" | "other";
+            /**
+             * Type
+             * @enum {string}
+             */
+            type: "required" | "exclude" | "preferred";
             /**
              * Result
              * @enum {string}
              */
-            result: "met" | "unmet" | "unknown";
-            /** Reason */
-            reason: string;
-            evidence?: components["schemas"]["Evidence"] | null;
+            result: "met" | "unmet" | "missing" | "manual";
+            /** Message */
+            message: string;
+            /** Evidence */
+            evidence: string;
+            /** Page */
+            page?: number | null;
+            /**
+             * Label
+             * @description 조건 표시 이름 (예: 직전 학기 평점)
+             */
+            label: string;
+            /**
+             * Required
+             * @description 공고 기준값
+             */
+            required?: unknown;
+            /**
+             * Actual
+             * @description 학생 값. 없으면 null
+             */
+            actual?: unknown;
         };
         /** DdayInfo */
         DdayInfo: {
@@ -167,53 +182,45 @@ export interface components {
             school?: components["schemas"]["DdayInfo"] | null;
             foundation?: components["schemas"]["DdayInfo"] | null;
         };
-        /**
-         * Evidence
-         * @description 공고 원문 근거. 추출 파이프라인(②-A) 결과에서 가져와요.
-         */
-        Evidence: {
-            /** Quote */
-            quote: string;
-            /** Page */
-            page?: number | null;
-            /** Source Id */
-            source_id?: string | null;
-        };
         /** HTTPValidationError */
         HTTPValidationError: {
             /** Detail */
             detail?: components["schemas"]["ValidationError"][];
         };
-        /** JudgeResponse */
-        JudgeResponse: {
+        /** JudgeResult */
+        JudgeResult: {
             /** Student Id */
             student_id: string;
             /** Scholarship Id */
             scholarship_id: string;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "eligible" | "needs_check" | "ineligible";
+            /** Reasons */
+            reasons?: components["schemas"]["ConditionReason"][];
+            /** Missing Fields */
+            missing_fields?: ("degree" | "enrollment_status" | "grade_year" | "department" | "gpa_prev" | "gpa_total" | "prev_semester_credits" | "is_graduating_semester" | "admission_type" | "income_bracket" | "hometown_region" | "residence_region" | "housing_type" | "special_status" | "employed" | "volunteer_hours" | "activities" | "other")[];
             /** Scholarship Name */
             scholarship_name?: string | null;
-            status: components["schemas"]["JudgeStatus"];
-            /** Label */
+            /**
+             * Label
+             * @description 상태 한글 문구: 지원 가능 / 확인 필요 / 미충족
+             */
             label: string;
             summary: components["schemas"]["JudgeSummary"];
-            /** Conditions */
-            conditions: components["schemas"]["ConditionJudgment"][];
-            /** Missing Fields */
-            missing_fields: string[];
         };
-        /**
-         * JudgeStatus
-         * @enum {string}
-         */
-        JudgeStatus: "eligible" | "needs_check" | "ineligible";
         /** JudgeSummary */
         JudgeSummary: {
             /** Met */
             met: number;
             /** Unmet */
             unmet: number;
-            /** Unknown */
-            unknown: number;
+            /** Missing */
+            missing: number;
+            /** Manual */
+            manual: number;
             /** Total */
             total: number;
         };
@@ -238,7 +245,11 @@ export interface components {
             dday?: string | null;
             /** Closed */
             closed: boolean;
-            status: components["schemas"]["JudgeStatus"];
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "eligible" | "needs_check" | "ineligible";
             /** Label */
             label: string;
             summary: components["schemas"]["JudgeSummary"];
@@ -407,7 +418,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["JudgeResponse"];
+                    "application/json": components["schemas"]["JudgeResult"];
                 };
             };
             /** @description Validation Error */
@@ -425,7 +436,7 @@ export interface operations {
         parameters: {
             query: {
                 student_id: string;
-                status?: components["schemas"]["JudgeStatus"] | null;
+                status?: ("eligible" | "needs_check" | "ineligible") | null;
             };
             header?: never;
             path?: never;

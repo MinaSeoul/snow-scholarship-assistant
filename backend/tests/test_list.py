@@ -7,7 +7,6 @@ from types import SimpleNamespace
 
 from fastapi.testclient import TestClient
 
-from app.judge_models import JudgeStatus
 from app.main import app
 from app.services.dates import KST
 from app.services.listing import build_list
@@ -81,9 +80,9 @@ def test_no_deadline_has_no_dday():
 
 def test_status_filter_keeps_full_counts():
     data = [_sch("a", OK, "2026-12-01"), _sch("b", NO, "2026-12-01")]
-    res = build_list(STUDENT, "S", data, now=NOW, status=JudgeStatus.ELIGIBLE)
+    res = build_list(STUDENT, "S", data, now=NOW, status="eligible")
     assert _ids(res) == ["a"]
-    assert res.counts[JudgeStatus.ELIGIBLE] == 1 and res.counts[JudgeStatus.INELIGIBLE] == 1
+    assert res.counts["eligible"] == 1 and res.counts["ineligible"] == 1
 
 
 def test_list_api():
