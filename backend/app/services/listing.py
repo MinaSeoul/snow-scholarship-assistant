@@ -5,25 +5,20 @@
 
 담당: ① 백엔드·판정
 """
-from datetime import date, datetime, timedelta, timezone
+from datetime import date, datetime
 from typing import Any
 
-from app.judge_models import JudgeStatus, ListItem, ListResponse
+from app.judge_models import DdayInfo, JudgeStatus, ListItem, ListResponse
+from app.services.dates import Dday, dday_pair, now_kst
 from app.services.judge import judge
 
-KST = timezone(timedelta(hours=9))
 _STATUS_ORDER = {JudgeStatus.ELIGIBLE: 0, JudgeStatus.NEEDS_CHECK: 1, JudgeStatus.INELIGIBLE: 2}
 
 
-def today_kst() -> date:
-    return datetime.now(KST).date()
-
-
-def _parse(value: Any) -> date | None:
-    try:
-        return date.fromisoformat(value) if value else None
-    except (TypeError, ValueError):
+def to_dday_info(d: Dday | None) -> DdayInfo | None:
+    if d is None:
         return None
+    return DdayInfo(deadline=d.deadline, days_left=d.days_left, closed=d.closed, label=d.label)
 
 
 def build_list(
@@ -31,10 +26,10 @@ def build_list(
     student_id: str,
     scholarships: list[tuple[str, dict[str, Any]]],
     *,
-    today: date | None = None,
+    now: datetime | None = None,
     status: JudgeStatus | None = None,
 ) -> ListResponse:
-    today = today or today_kst()
+    now = now or now_kst()
     rows: list[tuple[tuple, ListItem]] = []
     counts = {s: 0 for s in JudgeStatus}
     for source, sch in scholarships:
@@ -43,24 +38,27 @@ def build_list(
             student_id=student_id, scholarship_id=sch["id"],
         )
         counts[result.status] += 1
-        school = _parse(sch.get("deadline_school"))
-        foundation = _parse(sch.get("deadline_foundation"))
-        deadlines = [d for d in (school, foundation) if d]
-        closed = bool(deadlines) and max(deadlines) < today
-        open_deadlines = [d for d in deadlines if d >= today]
+        pair = dday_pair(sch.get("deadline_school"), sch.get("deadline_foundation"), now)
+        given = [d for d in (pair.school, pair.foundation) if d]
+        open_ = sorted((d for d in given if not d.closed), key=lambda d: d.deadline_date)
+        closed = bool(given) and not open_
+        main_label = open_[0].label if open_ else ("마감" if closed else None)
         key = (
             _STATUS_ORDER[result.status],
             closed,
-            not deadlines,
-            min(open_deadlines) if open_deadlines else date.max,  # 열린 마감 중 가장 빠른 날
+            not given,
+            open_[0].deadline_date if open_ else date.max,  # 남은 마감 중 가장 빠른 날
             sch["id"],
         )
         item = ListItem(
             scholarship_id=sch["id"],
             name=sch.get("name", sch["id"]),
             source=source,  # type: ignore[arg-type]
-            deadline_school=school.isoformat() if school else None,
-            deadline_foundation=foundation.isoformat() if foundation else None,
+            deadline_school=pair.school.deadline if pair.school else None,
+            deadline_foundation=pair.foundation.deadline if pair.foundation else None,
+            dday_school=to_dday_info(pair.school),
+            dday_foundation=to_dday_info(pair.foundation),
+            dday=main_label,
             closed=closed,
             status=result.status,
             label=result.label,

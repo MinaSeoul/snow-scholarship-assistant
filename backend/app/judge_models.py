@@ -71,13 +71,29 @@ def aggregate_status(results: list[ConditionResult]) -> JudgeStatus:
     return JudgeStatus.ELIGIBLE
 
 
+class DdayInfo(BaseModel):
+    deadline: str     # 원본 표기 (YYYY-MM-DD 또는 YYYY-MM-DDTHH:MM, 한국 시간)
+    days_left: int    # 달력 기준 남은 일수. 지났으면 음수
+    closed: bool      # 마감 시각이 지났으면 true
+    label: str        # D-3 / D-DAY / 마감
+
+
+class DdayResponse(BaseModel):
+    scholarship_id: str
+    school: DdayInfo | None = None      # 교내 마감
+    foundation: DdayInfo | None = None  # 재단 마감
+
+
 class ListItem(BaseModel):
     scholarship_id: str
     name: str
     source: Literal["internal", "external"]
-    deadline_school: str | None = None      # YYYY-MM-DD (교내 마감)
-    deadline_foundation: str | None = None  # YYYY-MM-DD (재단 마감)
-    closed: bool                            # 모든 마감일이 지났으면 true
+    deadline_school: str | None = None      # 교내 마감 원본 표기
+    deadline_foundation: str | None = None  # 재단 마감 원본 표기
+    dday_school: DdayInfo | None = None
+    dday_foundation: DdayInfo | None = None
+    dday: str | None = None                 # 카드용 대표 라벨: 남은 마감 중 가장 빠른 것, 모두 지났으면 "마감"
+    closed: bool                            # 모든 마감이 지났으면 true
     status: JudgeStatus
     label: str
     summary: JudgeSummary
