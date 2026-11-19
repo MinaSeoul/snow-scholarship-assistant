@@ -1,6 +1,339 @@
-"""Pydantic 모델: 공고·학생·판정 결과·피드백 (모든 트랙이 공유)
+# Pydantic 모델: 공고·학생·판정 결과·피드백 (모든 트랙이 공유)
+# 바꾸면 팀원들에게 알리고, 프론트에서 npm run gen:types를 다시 실행해요.
+# 담당: ②-A 공고 추출 파이프라인
 
-바꾸면 팀원들에게 알리고, 프론트에서 npm run gen:types를 다시 실행해요.
+"""SSA 공유 데이터 모델 (Pydantic v2).
 
-담당: ②-A 공고 추출 파이프라인
+이 파일은 모든 트랙이 함께 씁니다(담당: ②-A).
+- 공고 JSON(data/scholarships/**) 검증, seed.py, pipeline/, eval/ 에서 import
+- 프론트 타입은 FastAPI OpenAPI → frontend/src/api/types.ts 로 자동 생성 (직접 수정 금지)
+
+바꿀 때 규칙
+- PR 설명에 바뀐 필드를 적고 관련 담당자 확인을 받습니다.
+- ConditionField(허용 목록)를 늘리면 판정 코드(①)와 같은 PR에서 바꿉니다.
+- 바꾼 뒤 프론트에서 `npm run gen:types` 를 다시 실행합니다.
+
+기준 문서: 노션 「공고 데이터 설계」, 「공통 컴포넌트 및 데이터·API 연동 가이드」(②-B)
 """
+
+from __future__ import annotations
+
+from datetime import date, datetime
+from typing import Any, Literal, Optional, Union
+
+from pydantic import BaseModel, ConfigDict, Field, field_validator
+
+class _Base(BaseModel):
+    # 정의되지 않은 필드가 들어오면 오류 → 오타·임의 필드 추가를 막음
+    model_config = ConfigDict(extra="forbid")
+
+def _require_tz(v: Optional[datetime]) -> Optional[datetime]:
+    """일정은 한국 시간대(+09:00)를 붙인 ISO 형식만 허용."""
+    if v is not None and v.tzinfo is None:
+        raise ValueError("시간대가 없습니다. '+09:00'을 붙여 주세요 (예: 2026-03-12T17:00:00+09:00)")
+    return v
+
+# ---------------------------------------------------------------------------
+# 학생 정보 (5개 영역) — conditions.field 허용 목록과 같은 이름
+# ---------------------------------------------------------------------------
+
+Degree = Literal["학부", "대학원"]
+SpecialStatus = Literal["다자녀", "국가보훈", "장애", "다문화", "한부모가족", "기초생활수급", "차상위"]
+
+ConditionField = Literal[
+    # 1. 학적·성적
+    "degree", "enrollment_status", "grade_year", "department",
+    "gpa_prev", "gpa_total", "prev_semester_credits",
+    "is_graduating_semester", "admission_type",
+    # 2. 경제 상황·기존 지원
+    "income_bracket",
+    # 3. 지역·기본 자격
+    "hometown_region", "residence_region", "housing_type",
+    # 4. 특수 자격
+    "special_status",
+    # 5. 취업·재직·활동
+    "employed", "volunteer_hours", "activities",
+    # 목록에 없는 조건 → judgeable: false 로 저장
+    "other",
+]
+
+class VirtualStudent(_Base):
+    """가상 학생 (data/students/*.json, ②-B).
+
+    null / false / [] 는 서로 다른 의미입니다.
+    - null : 정보 미입력 → 판정 시 '정보 부족'
+    - false: 확인된 부정값
+    - []   : 확인된 '해당 항목 없음'
+    """
+
+    # 식별·데모 정보
+    student_id: str = Field(examples=["VS-001"])
+    display_name: str
+    scenario_description: Optional[str] = None
+    demo_only: bool = True
+
+    # 1. 학적·성적
+    degree: Optional[Degree] = None
+    enrollment_status: Optional[str] = Field(default=None, examples=["재학"])
+    grade_year: Optional[int] = Field(default=None, ge=1, le=6)
+    department: Optional[str] = None
+    gpa_prev: Optional[float] = Field(default=None, ge=0, le=4.5, description="직전 학기 평점, 4.5 만점")
+    gpa_total: Optional[float] = Field(default=None, ge=0, le=4.5, description="전체 평점, 4.5 만점")
+    prev_semester_credits: Optional[float] = Field(default=None, ge=0)
+    is_graduating_semester: Optional[bool] = None
+    admission_type: Optional[str] = Field(default=None, examples=["신입", "편입"])
+
+    # 2. 경제 상황·기존 지원
+    income_bracket: Optional[int] = Field(default=None, ge=0, le=10, description="한국장학재단 학자금 지원구간")
+
+    # 3. 지역·기본 자격
+    hometown_region: Optional[str] = None
+    residence_region: Optional[str] = None
+    housing_type: Optional[str] = None
+
+    # 4. 특수 자격
+    special_status: Optional[list[SpecialStatus]] = None
+
+    # 5. 취업·재직·활동
+    employed: Optional[bool] = None
+    volunteer_hours: Optional[float] = Field(default=None, ge=0)
+    activities: Optional[list[str]] = None
+
+
+# ---------------------------------------------------------------------------
+# 공고 (data/scholarships/{internal,external}/*.json)
+# ---------------------------------------------------------------------------
+
+Source = Literal["internal", "external"]
+Category = Literal["성적", "생활", "유학", "근로", "활동", "기타"]
+ConditionType = Literal["required", "exclude", "preferred"]
+Op = Literal[">=", "<=", "==", "in", "not_in", "bool", "manual"]
+
+
+class Deadlines(_Base):
+    school: Optional[datetime] = Field(default=None, description="교내 제출 마감(교내 추천이 필요한 외부 장학 포함)")
+    foundation: Optional[datetime] = Field(default=None, description="재단 접수 마감(없으면 null)")
+
+    _tz = field_validator("school", "foundation")(_require_tz)
+
+class Condition(_Base):
+    type: ConditionType
+    field: ConditionField
+    op: Op
+    value: Union[float, int, str, bool, list[str], list[int], None] = None
+    unit: Optional[str] = Field(default=None, examples=["4.5 만점", "학점", "시간"])
+    exception: Optional[str] = Field(default=None, description="예외 조항(원문 요약)")
+    judgeable: bool = Field(description="코드가 판정할 수 있으면 true, 사람이 판단해야 하면 false")
+    evidence: str = Field(min_length=1, description="원문 문구(그대로)")
+    page: Optional[int] = Field(default=None, ge=1, description="원문 쪽수")
+
+    @field_validator("judgeable")
+    @classmethod
+    def _other_is_not_judgeable(cls, v: bool, info: Any) -> bool:
+        data = info.data
+        if v and (data.get("field") == "other" or data.get("op") == "manual"):
+            raise ValueError("field가 other이거나 op가 manual이면 judgeable은 false여야 합니다")
+        return v
+
+class DuplicatePolicy(_Base):
+    allowed: Optional[bool] = None
+    note: Optional[str] = None
+    evidence: Optional[str] = None
+    page: Optional[int] = None
+
+class Document(_Base):
+    name: str
+    required: bool = True
+    issuer_id: Optional[str] = Field(default=None, description="issuers 발급처 ID. 학생이 직접 쓰는 서류는 null")
+
+class Form(_Base):
+    name: str
+    required: bool = True
+    raw_file: Optional[str] = Field(default=None, description="data/raw/ 안 보관용 원본 경로")
+    download_url: Optional[str] = None
+    feedback_upload: bool = Field(default=False, description="자기소개서·학업계획서처럼 글을 쓰는 양식만 true")
+
+class EvaluationItem(_Base):
+    item: str
+    weight: Optional[float] = None
+
+
+class Interview(_Base):
+    required: Optional[bool] = None
+    note: Optional[str] = None
+
+
+class Recommendation(_Base):
+    required: Optional[bool] = None
+    from_: Optional[str] = Field(default=None, alias="from")
+
+    model_config = ConfigDict(extra="forbid", populate_by_name=True)
+
+
+class Essay(_Base):
+    """공고 본문에 문항이 직접 적혀 있을 때만 채움 (첨부 양식 속 문항은 추출하지 않음)."""
+
+    title: Optional[str] = None
+    prompt: str = Field(description="원문 그대로")
+    limit: Optional[str] = Field(default=None, examples=["1,000자 이내"])
+
+
+class Application(_Base):
+    method: Optional[Literal["online", "email", "visit", "foundation_site"]] = None
+    submit_url: Optional[str] = None
+    forms: list[Form] = Field(default_factory=list)
+    writing_rules: list[str] = Field(default_factory=list)
+    ai_policy: Optional[str] = Field(default=None, description="AI 활용 관련 규정 원문(없으면 null)")
+    evaluation: list[EvaluationItem] = Field(default_factory=list)
+    interview: Optional[Interview] = None
+    recommendation: Optional[Recommendation] = None
+    essays: list[Essay] = Field(default_factory=list)
+
+
+class Review(_Base):
+    status: Literal["draft", "approved"] = "draft"
+    reviewer: Optional[str] = None
+    reviewed_at: Optional[date] = None
+
+
+class Scholarship(_Base):
+    """공고 1건 = JSON 1개. review.status == 'approved' 인 것만 DB에 시드."""
+
+    # 기본 정보
+    id: str = Field(pattern=r"^(IN-\d{4}-\d{3,}|EX-[\w-]+|DEMO-[\w-]+)$", examples=["IN-2026-001", "EX-0153"])
+    source: Source
+    name: str = Field(description="공고명(원문 그대로)")
+    group_id: str = Field(description="해마다 이름이 달라도 같은 장학을 묶는 ID")
+    organization: str
+    category: Category
+    quota: Optional[int] = Field(default=None, ge=0)
+    amount: Optional[str] = Field(default=None, description="지원 금액(원문 그대로 문자열)")
+    purpose: Optional[str] = Field(default=None, description="장학 취지. 지원서 피드백 기준")
+    evaluation_points: list[str] = Field(default_factory=list, description="평가 요소. 지원서 피드백 기준")
+
+    # 일정
+    recruit_start: Optional[datetime] = None
+    deadlines: Deadlines = Field(default_factory=Deadlines)
+    announce_at: Optional[date] = None
+
+    # 조건·서류·지원서
+    conditions: list[Condition] = Field(default_factory=list)
+    duplicate_policy: Optional[DuplicatePolicy] = None
+    documents: list[Document] = Field(default_factory=list)
+    application: Application = Field(default_factory=Application)
+
+    # 원문·관리
+    source_url: Optional[str] = None
+    raw_files: list[str] = Field(default_factory=list)
+    posted_at: Optional[date] = None
+    collected_at: Optional[date] = None
+    review: Review = Field(default_factory=Review)
+
+    _tz = field_validator("recruit_start")(_require_tz)
+
+
+# ---------------------------------------------------------------------------
+# 보조 데이터
+# ---------------------------------------------------------------------------
+
+class RawMeta(_Base):
+    """data/raw/internal/<ID>/meta.json (DB에는 넣지 않음)."""
+
+    id: str
+    source_url: Optional[str] = None
+    posted_at: Optional[date] = None
+    collected_at: Optional[date] = None
+    collector: Optional[str] = None
+    attachments: list[dict[str, str]] = Field(default_factory=list, description='예: {"file": "공고.pdf", "kind": "공고"}')
+
+
+class Issuer(_Base):
+    """data/issuers.json → issuers 테이블."""
+
+    id: str = Field(examples=["school-cert"])
+    document: str
+    where: Literal["교내", "외부"]
+    how: Optional[str] = None
+    url: Optional[str] = None
+    lead_days: int = Field(default=0, ge=0, description="발급 소요 영업일")
+
+
+class HistoryRow(_Base):
+    """data/history.csv 한 행 → history 테이블."""
+
+    group_id: str
+    name: str
+    source: Source
+    posted_at: Optional[date] = None
+    recruit_start: Optional[date] = None
+    recruit_end: Optional[date] = None
+    source_url: Optional[str] = None
+
+
+# ---------------------------------------------------------------------------
+# 자격 판정 API (/judge) — ①과 합의한 형식. 라우터가 이 모델을 그대로 씀
+# ---------------------------------------------------------------------------
+
+JudgeStatus = Literal["eligible", "needs_check", "ineligible"]  # 지원 가능 / 확인 필요 / 미충족
+ReasonResult = Literal["met", "unmet", "missing", "manual"]     # 충족 / 미충족 / 정보 부족 / 사람 판단 필요
+
+
+class JudgeRequest(_Base):
+    student_id: str
+    scholarship_id: str
+
+
+class JudgeEvidence(_Base):
+    quote: str = Field(description="공고 원문 문구")
+    page: Optional[int] = None
+    source_id: Optional[str] = Field(default=None, description="원문 출처(공고 ID 등)")
+
+
+class ConditionReason(_Base):
+    field: str = Field(description="학생 필드명. 자동 판정 미지원 조건이면 조건 키")
+    type: ConditionType = "required"
+    label: str = Field(examples=["직전 학기 평점"])
+    operator: Optional[str] = Field(default=None, examples=["gte", "in", "eq"])
+    required: Any = Field(default=None, description="기준값")
+    actual: Any = Field(default=None, description="학생 값")
+    result: ReasonResult
+    message: str = Field(description="학생에게 보여줄 설명")
+    evidence: Optional[JudgeEvidence] = None
+
+
+class JudgeSummary(_Base):
+    met: int = 0
+    unmet: int = 0
+    missing: int = 0
+    manual: int = 0
+    total: int = 0
+
+
+class JudgeResult(_Base):
+    student_id: str
+    scholarship_id: str
+    status: JudgeStatus
+    label: str = Field(examples=["확인 필요"])
+    summary: JudgeSummary
+    reasons: list[ConditionReason] = Field(default_factory=list)
+    missing_fields: list[str] = Field(default_factory=list)
+
+# ---------------------------------------------------------------------------
+# 지원서 피드백 (요청 처리 중에만 존재, 저장하지 않음)
+# ---------------------------------------------------------------------------
+
+class FeedbackItem(_Base):
+    question: str
+    answer: str
+    chars_with_spaces: Optional[int] = None
+    chars_without_spaces: Optional[int] = None
+    bytes: Optional[int] = None
+    limit: Optional[str] = None
+    over_limit: Optional[bool] = None
+    feedback: Optional[str] = None
+
+
+class ApplicationFeedback(_Base):
+    scholarship_id: str
+    form_name: Literal["자기소개서", "학업계획서"]
+    items: list[FeedbackItem] = Field(default_factory=list)
