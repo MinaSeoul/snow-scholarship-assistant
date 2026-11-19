@@ -9,3 +9,19 @@ export const STATUS_LABELS = {
 } as const;
 
 export type ScholarshipStatus = keyof typeof STATUS_LABELS;
+
+export const STATUS_ORDER: ScholarshipStatus[] = ["eligible", "needs_check", "ineligible"];
+
+export const SOURCE_LABELS = {
+  internal: "교내 장학",
+  external: "교외 장학",
+} as const;
+
+// 판정에서 비어 있던 학생 필드 → 화면 표시 이름
+export const FIELD_LABELS: Record<string, string> = {
+  enrollment_status: "학적",
+  grade_year: "학년",
+  gpa_prev: "직전 학기 평점",
+  gpa_total: "전체 평점",
+  prev_semester_credits: "직전 학기 이수 학점",
+};

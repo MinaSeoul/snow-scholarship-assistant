@@ -44,3 +44,11 @@ export const mockPortalApi = {
   getStudent: (studentId: string) =>
     request<StudentProfile>(`/mock-portal/students/${encodeURIComponent(studentId)}`),
 };
+
+export type ScholarshipListResponse = components["schemas"]["ListResponse"];
+export type ScholarshipListItem = components["schemas"]["ListItem"];
+
+export const scholarshipApi = {
+  list: (studentId: string) =>
+    request<ScholarshipListResponse>(`/list?student_id=${encodeURIComponent(studentId)}`),
+};
