@@ -69,3 +69,22 @@ def aggregate_status(results: list[ConditionResult]) -> JudgeStatus:
     if "unknown" in results:
         return JudgeStatus.NEEDS_CHECK
     return JudgeStatus.ELIGIBLE
+
+
+class ListItem(BaseModel):
+    scholarship_id: str
+    name: str
+    source: Literal["internal", "external"]
+    deadline_school: str | None = None      # YYYY-MM-DD (교내 마감)
+    deadline_foundation: str | None = None  # YYYY-MM-DD (재단 마감)
+    closed: bool                            # 모든 마감일이 지났으면 true
+    status: JudgeStatus
+    label: str
+    summary: JudgeSummary
+    missing_fields: list[str]
+
+
+class ListResponse(BaseModel):
+    student_id: str
+    counts: dict[JudgeStatus, int]  # status 필터 적용 전 전체 기준
+    items: list[ListItem]

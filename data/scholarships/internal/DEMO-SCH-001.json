@@ -2,6 +2,8 @@
   "demo_only": true,
   "id": "DEMO-SCH-001",
   "name": "데모 전용 가상 장학금",
+  "deadline_school": "2026-12-31",
+  "deadline_foundation": "2027-01-10",
   "conditions": {
     "enrollment_status": "재학",
     "gpa_prev_min": 3.5,
