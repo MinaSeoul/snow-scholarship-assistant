@@ -1,0 +1,259 @@
+{
+  "id": "EX-MIRAE-36",
+  "source": "external",
+  "name": "제36기 미래에셋 해외교환 장학생 선발 요강",
+  "group_id": "mirae-exchange",
+  "organization": "미래에셋박현주재단",
+  "category": "유학",
+  "quota": 250,
+  "amount": "미주·유럽·기타 850만 원, 아시아 650만 원 (2027년 봄학기 한 학기 1회 지원)",
+  "purpose": "대한민국 대학생들이 글로벌 환경에서 다양한 학문적·문화적 경험을 통해 미래인재로 성장할 수 있도록, 소속 대학의 교환학생 프로그램에 선발된 학생에게 장학금을 지원",
+  "evaluation_points": [
+    "지원자격 충족 여부",
+    "자기소개서: 교환학생 지원 동기와 성장 목표",
+    "자기소개서: 파견국가 선택 이유와 전공·진로의 부합",
+    "자기소개서: 해외교환학기 학업계획 및 현지 활동 계획",
+    "온라인 영상 면접",
+    "가산점: 기초생활수급자·차상위계층, 장애인가정, 국가유공자 자녀"
+  ],
+  "recruit_start": "2026-09-30T10:00:00+09:00",
+  "deadlines": {
+    "school": null,
+    "foundation": "2026-10-06T15:00:00+09:00"
+  },
+  "announce_at": "2026-12-03",
+  "conditions": [
+    {
+      "type": "required",
+      "field": "other",
+      "op": "manual",
+      "value": "대한민국 국적 (외국인·외국국적자·이중국적자 지원 불가)",
+      "unit": null,
+      "exception": null,
+      "judgeable": false,
+      "evidence": "대한민국 국적이며, 4년제 국내 정규대학에 재학 중인 학부생으로",
+      "page": 5
+    },
+    {
+      "type": "required",
+      "field": "degree",
+      "op": "==",
+      "value": "학부",
+      "unit": null,
+      "exception": null,
+      "judgeable": true,
+      "evidence": "4년제 국내 정규대학에 재학 중인 학부생",
+      "page": 5
+    },
+    {
+      "type": "required",
+      "field": "other",
+      "op": "manual",
+      "value": "이공·상경·인문사회 계열 전공자 (예체능·의학·보건 계열 불가, 제2전공 기준 지원 가능)",
+      "unit": null,
+      "exception": "부·이중·복수전공 등 제2전공이 이공·상경·인문사회 계열이고 해당 전공을 연계해 파견하면 지원 가능",
+      "judgeable": false,
+      "evidence": "이공·상경·인문사회 계열 전공자",
+      "page": 5
+    },
+    {
+      "type": "required",
+      "field": "other",
+      "op": "manual",
+      "value": "2027년 봄학기 모교 교환학생 자격을 재학 중 최초로 취득(또는 취득 예정)",
+      "unit": null,
+      "exception": "12.3(목) 합격자 발표일까지 교환학생 자격을 취득하지 못하면 합격 자동 취소",
+      "judgeable": false,
+      "evidence": "2027년 봄학기(1학기) 해외파견 모교 교환학생 자격을 재학 중 최초로 취득(또는 취득예정)하고",
+      "page": 5
+    },
+    {
+      "type": "required",
+      "field": "gpa_prev",
+      "op": ">=",
+      "value": 3.0,
+      "unit": "4.5 만점",
+      "exception": "4.3 만점은 2.87 이상. 직전학기는 9학점 이상 이수한 마지막 정규학기(계절학기 제외) 기준",
+      "judgeable": true,
+      "evidence": "직전학기 성적 및 총평점평균 모두 3.0/4.5(또는 2.87/4.3) 이상인 자",
+      "page": 5
+    },
+    {
+      "type": "required",
+      "field": "gpa_total",
+      "op": ">=",
+      "value": 3.0,
+      "unit": "4.5 만점",
+      "exception": "4.3 만점은 2.87 이상. 총평점평균은 계절학기 성적 포함",
+      "judgeable": true,
+      "evidence": "직전학기 성적 및 총평점평균 모두 3.0/4.5(또는 2.87/4.3) 이상인 자",
+      "page": 5
+    },
+    {
+      "type": "required",
+      "field": "income_bracket",
+      "op": "<=",
+      "value": 8,
+      "unit": "학자금 지원구간",
+      "exception": "복지자격 포함. 2026-1학기 또는 2026-2학기 중 충족하는 학기로 지원",
+      "judgeable": true,
+      "evidence": "재단이 지정하는 학기의 한국장학재단 학자금 지원구간(소득분위)이 '복지자격 ~ 8구간' 이내인 자",
+      "page": 5
+    },
+    {
+      "type": "exclude",
+      "field": "other",
+      "op": "manual",
+      "value": "이수 학기가 없는 신입생, 현재 소속 대학에서 이수한 학기가 없는 편입생",
+      "unit": null,
+      "exception": "1학기 이상 이수한 편입생은 지원 가능",
+      "judgeable": false,
+      "evidence": "이수학기가 없는 신입생",
+      "page": 6
+    },
+    {
+      "type": "exclude",
+      "field": "other",
+      "op": "manual",
+      "value": "과거 모교 정규학기 교환학생 파견 경험자, 현재(2026년 가을학기) 해외 대학 파견 중인 자",
+      "unit": null,
+      "exception": "과거 모교 계절학기 파견 경험은 지원 가능",
+      "judgeable": false,
+      "evidence": "과거 모교 정규학기에 교환학생 성격의 해외 파견 경험이 있는 경우",
+      "page": 6
+    },
+    {
+      "type": "preferred",
+      "field": "special_status",
+      "op": "in",
+      "value": [
+        "기초생활수급",
+        "차상위",
+        "장애",
+        "국가보훈"
+      ],
+      "unit": null,
+      "exception": "국가유공자는 부모가 국가유공자인 경우만 해당 (조부모 해당 없음)",
+      "judgeable": true,
+      "evidence": "가산점 부여 대상: 기초생활수급자 및 차상위계층/장애인가정/국가유공자 자녀",
+      "page": 4
+    }
+  ],
+  "duplicate_policy": {
+    "allowed": false,
+    "note": "해외거주(교환학생) 지원 성격의 외부 장학금·해외연수 프로그램비와 중복 수혜 불가. 모교·파견교·파견국가의 교환학생 장학금과 국내 일반 등록금·생활비 장학금은 중복 가능",
+    "evidence": "해외거주(교환학생) 지원 성격의 장학금, 해외연수 프로그램비 등",
+    "page": 4
+  },
+  "documents": [
+    {
+      "name": "지원서 및 자기소개서 (온라인 지원 페이지에서 작성)",
+      "required": true,
+      "issuer_id": null
+    },
+    {
+      "name": "성적증명서 국문 1부 (모교 직인, 전 학년)",
+      "required": true,
+      "issuer_id": "school-cert"
+    },
+    {
+      "name": "한국장학재단 학자금 지원구간(소득분위) 통지서 1부",
+      "required": true,
+      "issuer_id": "kosaf-income-notice"
+    },
+    {
+      "name": "기초생활수급자·차상위계층 증명서 (가산점 해당자)",
+      "required": false,
+      "issuer_id": null
+    },
+    {
+      "name": "장애인증명서 (가산점 해당자)",
+      "required": false,
+      "issuer_id": null
+    },
+    {
+      "name": "국가유공자(유족) 확인서 (가산점 해당자)",
+      "required": false,
+      "issuer_id": null
+    },
+    {
+      "name": "전적대학 성적증명서 국문 (편입생)",
+      "required": false,
+      "issuer_id": null
+    },
+    {
+      "name": "제2전공 이수 증빙서류 (성적표에 제2전공이 없는 경우)",
+      "required": false,
+      "issuer_id": null
+    }
+  ],
+  "application": {
+    "method": "online",
+    "submit_url": null,
+    "forms": [
+      {
+        "name": "자기소개서",
+        "required": true,
+        "raw_file": null,
+        "download_url": null,
+        "feedback_upload": true
+      }
+    ],
+    "writing_rules": [
+      "자기소개서는 국문으로 작성 (영문 작성 시 심사 제외)",
+      "글자 수는 공백 포함, 제한 글자 수 초과분은 자동 삭제",
+      "소속 대학 및 초중고교 명칭을 직·간접적으로 기재하면 심사 불이익",
+      "제출 서류는 PDF만 가능, 파일명은 '서류명_생년월일(6자리)_성명'",
+      "제출 서류는 2026.9.1(화) 이후 발급분, 암호 해제 후 업로드",
+      "이메일·우편·방문 제출 불가"
+    ],
+    "ai_policy": "생성형 AI 도구를 활용하여 자기소개서를 작성한 경우, 해당 내용은 지원자 본인의 고유한 서술로 인정되지 않으며, 심사 과정에서 감점 요인으로 작용할 수 있습니다.",
+    "evaluation": [
+      {
+        "item": "서류심사 (지원자격, 자기소개서, 가산점)",
+        "weight": null
+      },
+      {
+        "item": "온라인 영상 면접",
+        "weight": null
+      },
+      {
+        "item": "종합평가",
+        "weight": null
+      }
+    ],
+    "interview": {
+      "required": true,
+      "note": "서류 합격자 대상 온라인 영상 면접, 11.10(화) 오전 10시 ~ 오후 7시"
+    },
+    "recommendation": null,
+    "essays": [
+      {
+        "title": "1",
+        "prompt": "해외교환학생을 지원하게 된 동기와, 이번 파견을 통해 얻고자 하는 성장 목표를 작성해 주시기 바랍니다.",
+        "limit": "800자 (공백 포함)"
+      },
+      {
+        "title": "2",
+        "prompt": "파견국가를 선택한 이유와 해당 국가의 특성이 본인의 전공 또는 진로와 어떻게 부합하는지 구체적으로 작성해 주시기 바랍니다.",
+        "limit": "800자 (공백 포함)"
+      },
+      {
+        "title": "3",
+        "prompt": "해외교환학기 동안의 구체적인 학업계획 및 현지 활동 계획을 작성해 주시기 바랍니다.",
+        "limit": "800자 (공백 포함)"
+      }
+    ]
+  },
+  "source_url": null,
+  "raw_files": [
+    "data/raw/external/EX-MIRAE-36/notice.pdf"
+  ],
+  "posted_at": null,
+  "collected_at": "2026-11-19",
+  "review": {
+    "status": "approved",
+    "reviewer": "유은서",
+    "reviewed_at": "2026-11-19"
+  }
+}

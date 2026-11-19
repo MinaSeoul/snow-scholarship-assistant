@@ -1,0 +1,151 @@
+{
+  "id": "EX-KOSAF-NS1-2026-2",
+  "source": "external",
+  "name": "국가장학금 Ⅰ유형(학생직접지원형)",
+  "group_id": "kosaf-national-1",
+  "organization": "한국장학재단",
+  "category": "생활",
+  "quota": null,
+  "amount": null,
+  "purpose": "소득수준에 연계하여 경제적으로 어려운 학생들에게 보다 많은 혜택이 주어지도록 설계된 장학금",
+  "evaluation_points": [],
+  "recruit_start": "2026-08-12T09:00:00+09:00",
+  "deadlines": {
+    "school": null,
+    "foundation": "2026-09-09T18:00:00+09:00"
+  },
+  "announce_at": null,
+  "conditions": [
+    {
+      "type": "required",
+      "field": "other",
+      "op": "manual",
+      "value": "대한민국 국적",
+      "unit": null,
+      "exception": null,
+      "judgeable": false,
+      "evidence": "대한민국 국적으로 국내 대학에 재학 중인",
+      "page": 2
+    },
+    {
+      "type": "required",
+      "field": "degree",
+      "op": "==",
+      "value": "학부",
+      "unit": null,
+      "exception": null,
+      "judgeable": true,
+      "evidence": "국가장학금은 학부 학적에 대해 지원가능",
+      "page": 4
+    },
+    {
+      "type": "required",
+      "field": "income_bracket",
+      "op": "<=",
+      "value": 9,
+      "unit": "학자금 지원구간",
+      "exception": null,
+      "judgeable": true,
+      "evidence": "학자금 지원 9구간 이하 대학생",
+      "page": 2
+    },
+    {
+      "type": "required",
+      "field": "prev_semester_credits",
+      "op": ">=",
+      "value": 12,
+      "unit": "학점",
+      "exception": "신입생·편입생·재입학생은 첫 학기에 한해 미적용, 장애인 미적용, 졸업 또는 초과학기 학생은 이수학점 기준 적용 제외",
+      "judgeable": true,
+      "evidence": "직전학기 12학점 이수하여 80점 이상 취득",
+      "page": 2
+    },
+    {
+      "type": "required",
+      "field": "other",
+      "op": "manual",
+      "value": "직전학기 성적 80점 이상 (100점 만점, 대학이 산출)",
+      "unit": "100점 만점",
+      "exception": "기초·차상위는 70점 이상, 장애인·자립준비청년은 백분위 기준 미적용, 1~3구간은 C학점 경고제로 70~80점 미만도 2회에 한해 수혜 가능, 신입·편입·재입학생 첫 학기 미적용",
+      "judgeable": false,
+      "evidence": "직전학기 12학점 이수하여 80점 이상 취득 (100점 만점 기준)",
+      "page": 2
+    },
+    {
+      "type": "required",
+      "field": "other",
+      "op": "manual",
+      "value": "해당학기 국가장학금 신청절차(가구원 동의, 서류제출) 완료",
+      "unit": null,
+      "exception": null,
+      "judgeable": false,
+      "evidence": "해당학기 국가장학금 신청절차(가구원 동의, 서류제출)를 완료하여 소득수준이 파악된 학생",
+      "page": 2
+    },
+    {
+      "type": "exclude",
+      "field": "other",
+      "op": "manual",
+      "value": "장학금 수혜횟수 초과 (학제별 정규학기 횟수, 학생별 총 8회)",
+      "unit": null,
+      "exception": null,
+      "judgeable": false,
+      "evidence": "장학금 수혜횟수가 소속학과의 정규학기 횟수를 초과할 경우 지원 불가",
+      "page": 3
+    },
+    {
+      "type": "exclude",
+      "field": "other",
+      "op": "manual",
+      "value": "국가장학금 수혜 후 등록휴학한 자의 복학 첫 학기",
+      "unit": null,
+      "exception": null,
+      "judgeable": false,
+      "evidence": "국가장학금 수혜 후 등록휴학한 자는 복학 첫학기 지원 불가",
+      "page": 3
+    },
+    {
+      "type": "exclude",
+      "field": "other",
+      "op": "manual",
+      "value": "재학생의 2차 신청",
+      "unit": null,
+      "exception": "재학 중 2회에 한해 구제신청 자동 적용 후 지원 가능",
+      "judgeable": false,
+      "evidence": "재학생은 1차 신청 원칙이며, 2차 신청 재학생은 국가장학금 지원 제한",
+      "page": 3
+    }
+  ],
+  "duplicate_policy": {
+    "allowed": false,
+    "note": "과거학기 중복지원자는 지원 불가. 해당학기 심사 기간 내 과거학기 중복지원을 해소하면 재심사 가능",
+    "evidence": "과거학기 중복지원자 지원 불가",
+    "page": 3
+  },
+  "documents": [],
+  "application": {
+    "method": "foundation_site",
+    "submit_url": "https://www.kosaf.go.kr",
+    "forms": [],
+    "writing_rules": [
+      "서류제출·가구원 동의: 2026. 8. 12.(수) 9시 ~ 9. 16.(수) 18시",
+      "주말·공휴일 포함 24시간 신청 가능 (단, 신청마감일은 제외)"
+    ],
+    "ai_policy": null,
+    "evaluation": [],
+    "interview": null,
+    "recommendation": null,
+    "essays": []
+  },
+  "source_url": "https://www.kosaf.go.kr/ko/scholar.do?pg=scholarship05_12_01_01&naviParam=JH,02,02,05",
+  "raw_files": [
+    "data/raw/external/EX-KOSAF-NS1-2026-2/notice.pdf"
+  ],
+  "posted_at": null,
+  "collected_at": "2026-11-19",
+  "review": {
+    "status": "approved",
+    "reviewer": "유은서",
+    "reviewed_at": "2026-11-19"
+  }
+}
