@@ -1,4 +1,156 @@
 """챗봇에 보낼 메시지 만들기 (조항 + 판정 결과, 공고 기준 + 분량)
 
+상담 챗봇 입력 = 맥락 블록 + 학생 질문. 형식은 docs/api.md 「챗봇 입력 형식」과 같아요.
+- 맥락 블록은 서버가 /judge 결과(JudgeResult)로 매번 새로 만든다. 프론트가 보낸 판정은 쓰지 않는다.
+- 판정을 바꾸지 말 것, 근거를 인용할 것 같은 규칙은 Studio 에이전트 프롬프트(studio/counsel/)에 둔다.
+  여기서는 데이터만 넣어서 호출마다 같은 규칙 문장을 반복해 보내지 않는다.
+- 학생 프로필 전체는 넣지 않는다. 판정에 쓰인 값만 reasons[].actual로 들어간다.
+
+이 파일은 런타임에 표준 라이브러리만 쓴다(모델은 타입 표기에만 사용).
+
 담당: ③ SNOWCHAT
 """
+from __future__ import annotations
+
+from typing import TYPE_CHECKING, Any, Iterable, Literal, Protocol
+
+if TYPE_CHECKING:
+    from app.models import ConditionReason, JudgeResult
+
+Role = Literal["user", "assistant"]
+
+# 한 번 호출에 보내는 이전 대화 수 (질문·답변 각각 1개로 셈). 크레딧과 토큰을 줄이려고 제한한다.
+MAX_HISTORY_MESSAGES = 6
+
+RESULT_LABELS = {"met": "충족", "unmet": "미충족", "missing": "정보 부족", "manual": "직접 확인"}
+TYPE_LABELS = {"required": "필수", "exclude": "제외", "preferred": "우대"}
+# 확인할 조건을 보여 줄 순서: 미충족 → 정보 부족 → 직접 확인 (met는 따로 한 줄로)
+_RESULT_ORDER = {"unmet": 0, "missing": 1, "manual": 2}
+
+
+class DdayLike(Protocol):
+    deadline: str
+    label: str
+
+
+class Turn(Protocol):
+    role: Role
+    content: str
+
+
+def _value(v: Any) -> str:
+    if v is None:
+        return "값 없음"
+    if isinstance(v, bool):
+        return "예" if v else "아니요"
+    if isinstance(v, float):
+        return f"{v:g}"
+    if isinstance(v, (list, tuple)):
+        return "/".join(_value(x) for x in v)
+    return str(v)
+
+
+def _criterion(reason: ConditionReason) -> str:
+    """기준값을 operator에 맞춰 읽기 쉽게: gte 3.5 → '3.5 이상'."""
+    req = _value(reason.required)
+    op = reason.operator
+    if op == "gte":
+        return f"{req} 이상"
+    if op == "lte":
+        return f"{req} 이하"
+    if op == "in":
+        return f"{req} 중 하나"
+    if op == "not_in":
+        return f"{req} 제외"
+    return req  # eq, None(manual 등)
+
+
+def _evidence(reason: ConditionReason) -> str | None:
+    ev = reason.evidence
+    if ev is None:
+        return None
+    text = f'근거 "{ev.quote}"'
+    if ev.page is not None:
+        text += f" (p.{ev.page})"
+    return text
+
+
+def _check_line(reason: ConditionReason) -> str:
+    parts = [
+        reason.label,
+        TYPE_LABELS.get(reason.type, reason.type),
+        RESULT_LABELS.get(reason.result, reason.result),
+        f"기준 {_criterion(reason)}",
+        f"학생 {_value(reason.actual)}",
+    ]
+    ev = _evidence(reason)
+    if ev:
+        parts.append(ev)
+    return "- " + " | ".join(parts)
+
+
+def _met_item(reason: ConditionReason) -> str:
+    return f"{reason.label}({_value(reason.actual)})"
+
+
+def _deadline(title: str, d: DdayLike | None) -> str | None:
+    if d is None:
+        return None
+    return f"{title} {d.label} ({d.deadline.replace('T', ' ')})"
+
+
+def build_context(
+    judge: JudgeResult,
+    school: DdayLike | None = None,
+    foundation: DdayLike | None = None,
+) -> str:
+    """JudgeResult(+D-day)를 맥락 블록 문자열로 바꾼다. 같은 입력이면 항상 같은 출력."""
+    name = judge.scholarship_name or judge.scholarship_id
+    head = [f"{name} ({judge.scholarship_id})"]
+    head += [x for x in (_deadline("교내 마감", school), _deadline("재단 마감", foundation)) if x]
+    s = judge.summary
+    lines = [
+        "[장학금] " + " · ".join(head),
+        (
+            f"[판정] {judge.label} ({judge.status}) — 충족 {s.met} · 미충족 {s.unmet} · "
+            f"정보 부족 {s.missing} · 직접 확인 {s.manual} (전체 {s.total})"
+        ),
+    ]
+
+    reasons = list(judge.reasons)
+    checks = sorted((r for r in reasons if r.result != "met"), key=lambda r: _RESULT_ORDER.get(r.result, 9))
+    met = [r for r in reasons if r.result == "met"]
+
+    lines.append("[확인할 조건]" + ("" if checks else " 없음"))
+    lines += [_check_line(r) for r in checks]
+    lines.append("[충족한 조건] " + (", ".join(_met_item(r) for r in met) if met else "없음"))
+
+    # missing_fields(학생 필드명)를 같은 field의 reasons[].label로 바꿔서 되묻게 한다
+    labels = {r.field: r.label for r in reasons}
+    ask = [labels.get(f, f) for f in judge.missing_fields]
+    lines.append("[되물을 정보] " + (", ".join(ask) if ask else "없음"))
+    return "\n".join(lines)
+
+
+def trim_history(history: Iterable[Turn], limit: int = MAX_HISTORY_MESSAGES) -> list[dict[str, str]]:
+    """최근 limit개만 남기고, 맨 앞이 assistant면 user가 나올 때까지 버린다."""
+    turns = [{"role": t.role, "content": t.content} for t in history][-limit:] if limit > 0 else []
+    while turns and turns[0]["role"] != "user":
+        turns.pop(0)
+    return turns
+
+
+def build_counsel_messages(
+    context: str,
+    question: str,
+    history: Iterable[Turn] = (),
+    limit: int = MAX_HISTORY_MESSAGES,
+) -> list[dict[str, str]]:
+    """Studio API에 보낼 messages. 서버가 대화를 저장하지 않으므로 이전 대화를 함께 보낸다.
+
+    맥락 블록은 보내는 목록의 첫 user 메시지 앞에 한 번만 붙인다.
+    """
+    messages = trim_history(history, limit) + [{"role": "user", "content": question}]
+    first = messages[0]
+    first["content"] = f"{context}\n\n[학생 질문] {first['content']}"
+    return messages

@@ -109,3 +109,141 @@
 ## /mock-portal
 
 TODO
+
+## /chat/counsel · 챗봇 입력 형식
+
+> 담당: ③ SNOWCHAT · 코드: `backend/app/routers/chat.py`, `backend/app/snowchat/messages.py` · 프롬프트: `studio/counsel/explain_agent.md`
+
+`POST /chat/counsel` → SNOWCHAT 상담 챗봇(Studio 58345). 판정은 코드가 하고, 챗봇은 설명만 해요.
+
+1. 프론트가 `{student_id, scholarship_id, question, history}`를 보내요.
+2. 서버가 `/judge`·`/dday`와 같은 코드로 `JudgeResult`와 D-day를 **다시 계산해요**. 프론트가 보낸 판정은 받지 않아요.
+3. `JudgeResult`를 아래 **맥락 블록**으로 바꿔서, 보내는 메시지 중 첫 user 메시지 앞에 붙여요.
+4. 응답의 `status`, `label`, `missing_fields`는 `JudgeResult` 값 그대로예요. 챗봇이 판정을 바꿀 수 없어요.
+
+### 요청·응답
+
+요청
+
+```json
+{
+  "student_id": "VS-002",
+  "scholarship_id": "DEMO-SCH-001",
+  "question": "평점이 3.8이면요?",
+  "history": [
+    { "role": "user", "content": "지원할 수 있어요?" },
+    { "role": "assistant", "content": "직전 학기 평점을 알려 주세요." }
+  ]
+}
+```
+
+응답
+
+```json
+{
+  "request_id": "3f9c1a2b7d4e",
+  "answer": "…",
+  "status": "needs_check",
+  "label": "확인 필요",
+  "missing_fields": ["gpa_prev"],
+  "credits": 5.3,
+  "elapsed_ms": 4210
+}
+```
+
+- `question` 1~1000자. `history`는 오래된 것부터, 항목마다 1~4000자, 최대 40개 (실제로 보내는 건 최근 6개)
+- `history`의 `role`은 `user` / `assistant`만 받아요. 대화 기록은 프론트가 보관해요. 서버와 SNOWCHAT은 저장하지 않아요.
+- `credits`는 SNOWCHAT 응답에 없으면 `null`이에요.
+
+| HTTP | 언제 | 화면 처리 |
+| --- | --- | --- |
+| 404 / 500 | 학생·장학금이 없거나 데이터 오류 (`/judge`와 같음) | |
+| 422 | 질문이 비었거나 형식이 틀림 | |
+| 503 | `SNOWCHAT_API_KEY`가 없음 | 조건별 `message`를 대신 보여 줌 |
+| 504 | 챗봇 응답 시간 초과 (기본 30초, 재시도 안 함) | 다시 시도 버튼 |
+| 502 | 챗봇 API 오류나 연결 실패 (502·503·504·연결 오류는 1번 재시도) | 다시 시도 버튼 |
+
+### 맥락 블록: JudgeResult 필드 → 줄
+
+| 줄 | 쓰는 필드 | 규칙 |
+| --- | --- | --- |
+| `[장학금]` | `scholarship_name`(없으면 `scholarship_id`), `scholarship_id`, `/dday`의 `school`·`foundation` `label`·`deadline` | 없는 마감은 빼요 |
+| `[판정]` | `label`, `status`, `summary.met/unmet/missing/manual/total` | |
+| `[확인할 조건]` | `reasons` 중 `result ≠ met`의 `label`, `type`, `result`, `operator`+`required`, `actual`, `evidence.quote`, `evidence.page` | `unmet` → `missing` → `manual` 순서. `evidence`가 없으면 근거를 빼요. 해당 조건이 없으면 "없음" |
+| `[충족한 조건]` | `reasons` 중 `result = met`의 `label(actual)` | 근거는 빼요 (토큰 절약) |
+| `[되물을 정보]` | `missing_fields` → 같은 `field`의 `reasons[].label` | `manual`은 넣지 않아요 (원문 확인으로 안내) |
+| `[학생 질문]` | 요청의 `question` | |
+
+값 바꾸기
+- `type`: required → 필수, exclude → 제외, preferred → 우대
+- `result`: met → 충족, unmet → 미충족, missing → 정보 부족, manual → 직접 확인
+- `operator`: gte → "X 이상", lte → "X 이하", in → "A/B 중 하나", not_in → "A/B 제외", eq나 없음 → 값 그대로
+- `actual`이 null이면 "값 없음"
+
+넣지 않는 것
+- `reasons[].message`: 위 줄과 내용이 겹쳐요
+- `field`, `operator`의 원래 키
+- 학생 프로필 전체: 판정에 쓴 값만 `actual`로 들어가요
+- 규칙 문장("판정을 바꾸지 말 것", "근거를 인용할 것"): Studio 에이전트 프롬프트(`studio/counsel/`)에 둬요
+
+> 🐹 판정 코드를 조건표 v1로 옮길 때 `reasons`의 필드 이름(`type`, `result`, `label` 등)이나 `routers/judge.py`의 `read_judge`·`read_dday`가 바뀌면 `messages.py`·`routers/chat.py`도 같이 고쳐야 해요.
+
+### 예시 (DEMO-SCH-001, 2026-11-19 기준 D-day)
+
+VS-001 · 지원 가능
+
+```
+[장학금] 데모 전용 가상 장학금 (DEMO-SCH-001) · 교내 마감 D-42 (2026-12-31) · 재단 마감 D-52 (2027-01-10)
+[판정] 지원 가능 (eligible) — 충족 3 · 미충족 0 · 정보 부족 0 · 직접 확인 0 (전체 3)
+[확인할 조건] 없음
+[충족한 조건] 학적(재학), 직전 학기 평점(4.1), 직전 학기 이수 학점(16)
+[되물을 정보] 없음
+```
+
+VS-002 · 확인 필요 (직전 학기 평점 누락)
+
+```
+[장학금] 데모 전용 가상 장학금 (DEMO-SCH-001) · 교내 마감 D-42 (2026-12-31) · 재단 마감 D-52 (2027-01-10)
+[판정] 확인 필요 (needs_check) — 충족 2 · 미충족 0 · 정보 부족 1 · 직접 확인 0 (전체 3)
+[확인할 조건]
+- 직전 학기 평점 | 필수 | 정보 부족 | 기준 3.5 이상 | 학생 값 없음 | 근거 "직전 학기 평점 3.5 이상 (데모 가상 문구)" (p.1)
+[충족한 조건] 학적(재학), 직전 학기 이수 학점(16)
+[되물을 정보] 직전 학기 평점
+```
+
+VS-003 · 미충족 (평점 2.6)
+
+```
+[장학금] 데모 전용 가상 장학금 (DEMO-SCH-001) · 교내 마감 D-42 (2026-12-31) · 재단 마감 D-52 (2027-01-10)
+[판정] 미충족 (ineligible) — 충족 2 · 미충족 1 · 정보 부족 0 · 직접 확인 0 (전체 3)
+[확인할 조건]
+- 직전 학기 평점 | 필수 | 미충족 | 기준 3.5 이상 | 학생 2.6 | 근거 "직전 학기 평점 3.5 이상 (데모 가상 문구)" (p.1)
+[충족한 조건] 학적(재학), 직전 학기 이수 학점(16)
+[되물을 정보] 없음
+```
+
+### 대화가 이어질 때 (되묻기)
+
+- 서버는 최근 6개만 보내요. 맨 앞이 assistant면 user가 나올 때까지 버려요.
+- 맥락 블록은 매 호출 다시 만들고, 첫 user 메시지 앞에 **한 번만** 붙여요. 그다음 메시지는 학생 질문만 보내요.
+- 학생이 빠진 값을 말해도("3.8이에요") 판정은 그대로예요. 챗봇은 "포털 정보 기준으로는 확인 필요, 3.8이 맞다면 기준 충족"처럼 조건부로만 설명해요.
+
+VS-002 두 번째 질문 때 SNOWCHAT에 보내는 `messages`
+
+```json
+[
+  { "role": "user", "content": "[장학금] … (위 VS-002 블록) …\n[되물을 정보] 직전 학기 평점\n\n[학생 질문] 지원할 수 있어요?" },
+  { "role": "assistant", "content": "직전 학기 평점을 알려 주세요." },
+  { "role": "user", "content": "평점이 3.8이면요?" }
+]
+```
+
+### 환경변수
+
+| 이름 | 기본값 | 설명 |
+| --- | --- | --- |
+| `SNOWCHAT_API_KEY` | 없음 (필수) | 없으면 503 |
+| `SNOWCHAT_BASE_URL` | `https://factchat-cloud.mindlogic.ai/v1/gateway` | |
+| `SNOWCHAT_COUNSEL_CHATBOT_ID` | `58345` | 비어 있으면 기본값 |
+| `SNOWCHAT_TIMEOUT_SECONDS` | `30` | |
+| `SSA_LLM_LOG_PATH` | 없음 | 지정하면 크레딧 로그를 이 파일에도 한 줄씩 남겨요 (질문·답변 본문은 남기지 않음) |

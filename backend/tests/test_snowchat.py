@@ -1,0 +1,211 @@
+"""SNOWCHAT 호출 모듈 테스트 (실제 API는 부르지 않음)
+
+담당: ③ SNOWCHAT
+"""
+import httpx
+import pytest
+from fastapi.testclient import TestClient
+
+from app.main import app
+from app.snowchat.client import ChatCompletion, SnowchatClient, SnowchatError, get_snowchat_client
+from app.snowchat.messages import build_counsel_messages, trim_history
+
+client = TestClient(app)
+OK_BODY = {"choices": [{"message": {"content": "설명이에요."}}], "credits": 5.3}
+
+
+class FakeClient:
+    def __init__(self, error: SnowchatError | None = None) -> None:
+        self.error = error
+        self.calls: list[tuple[str, list[dict[str, str]]]] = []
+
+    def chat(self, bot_id: str, messages: list[dict[str, str]]) -> ChatCompletion:
+        self.calls.append((bot_id, messages))
+        if self.error:
+            raise self.error
+        return ChatCompletion(content="설명이에요.", credits=5.3, elapsed_ms=1200, http_status=200)
+
+
+@pytest.fixture
+def fake():
+    f = FakeClient()
+    app.dependency_overrides[get_snowchat_client] = lambda: f
+    yield f
+    app.dependency_overrides.clear()
+
+
+def _ask(sid: str, question: str = "지원할 수 있어요?", history=None):
+    return client.post(
+        "/chat/counsel",
+        json={"student_id": sid, "scholarship_id": "DEMO-SCH-001", "question": question, "history": history or []},
+    )
+
+
+# --- 맥락 블록 ---------------------------------------------------------------
+
+@pytest.mark.parametrize(
+    "sid,status,head,ask",
+    [
+        ("VS-001", "eligible", "[판정] 지원 가능 (eligible) — 충족 3 · 미충족 0 · 정보 부족 0", "[되물을 정보] 없음"),
+        ("VS-002", "needs_check", "[판정] 확인 필요 (needs_check) — 충족 2 · 미충족 0 · 정보 부족 1", "[되물을 정보] 직전 학기 평점"),
+        ("VS-003", "ineligible", "[판정] 미충족 (ineligible) — 충족 2 · 미충족 1 · 정보 부족 0", "[되물을 정보] 없음"),
+    ],
+)
+def test_counsel_context_per_demo_student(fake, sid, status, head, ask):
+    res = _ask(sid)
+    assert res.status_code == 200
+    body = res.json()
+    assert body["status"] == status  # 챗봇 답과 상관없이 코드 판정 그대로
+    assert body["answer"] == "설명이에요."
+    assert body["credits"] == 5.3
+
+    _, messages = fake.calls[0]
+    content = messages[0]["content"]
+    assert messages[0]["role"] == "user"
+    assert content.startswith("[장학금] 데모 전용 가상 장학금 (DEMO-SCH-001) · 교내 마감 ")
+    assert head in content
+    assert ask in content
+    assert content.endswith("[학생 질문] 지원할 수 있어요?")
+
+
+def test_context_quotes_evidence_for_unchecked_condition(fake):
+    _ask("VS-002")
+    content = fake.calls[0][1][0]["content"]
+    assert (
+        '- 직전 학기 평점 | 필수 | 정보 부족 | 기준 3.5 이상 | 학생 값 없음 | 근거 "직전 학기 평점 3.5 이상 (데모 가상 문구)" (p.1)'
+        in content
+    )
+    assert "[충족한 조건] 학적(재학), 직전 학기 이수 학점(16)" in content
+
+
+def test_context_has_no_full_profile(fake):
+    _ask("VS-001")
+    content = fake.calls[0][1][0]["content"]
+    for private in ("컴퓨터과학전공", "서울특별시", "멘토링", "가상 학생 A"):
+        assert private not in content
+
+
+# --- 대화 기록 ---------------------------------------------------------------
+
+def test_history_is_sent_and_context_attached_once(fake):
+    history = [
+        {"role": "user", "content": "첫 질문"},
+        {"role": "assistant", "content": "첫 답"},
+    ]
+    _ask("VS-002", "평점이 3.8이면요?", history)
+    messages = fake.calls[0][1]
+    assert [m["role"] for m in messages] == ["user", "assistant", "user"]
+    assert messages[0]["content"].endswith("[학생 질문] 첫 질문")
+    assert messages[2]["content"] == "평점이 3.8이면요?"
+    assert sum("[판정]" in m["content"] for m in messages) == 1
+
+
+def test_trim_history_keeps_recent_and_starts_with_user():
+    class T:
+        def __init__(self, role, content):
+            self.role, self.content = role, content
+
+    turns = [T("user" if i % 2 == 0 else "assistant", str(i)) for i in range(9)]  # u a u a u a u a u
+    trimmed = trim_history(turns, limit=4)  # 마지막 4개: a u a u → 앞 assistant 제거
+    assert [t["content"] for t in trimmed] == ["6", "7", "8"]
+    assert trimmed[0]["role"] == "user"
+
+
+def test_build_messages_without_history():
+    messages = build_counsel_messages("[판정] X", "질문")
+    assert messages == [{"role": "user", "content": "[판정] X\n\n[학생 질문] 질문"}]
+
+
+# --- 오류 처리 ---------------------------------------------------------------
+
+@pytest.mark.parametrize(
+    "kind,code", [("timeout", 504), ("upstream", 502), ("network", 502), ("bad_response", 502), ("not_configured", 503)]
+)
+def test_counsel_errors_map_to_http(kind, code):
+    app.dependency_overrides[get_snowchat_client] = lambda: FakeClient(SnowchatError(kind, "x"))
+    try:
+        res = _ask("VS-001")
+    finally:
+        app.dependency_overrides.clear()
+    assert res.status_code == code
+    assert "detail" in res.json()
+
+
+def test_counsel_unknown_student_is_404(fake):
+    assert _ask("VS-999").status_code == 404
+    assert fake.calls == []  # 판정이 실패하면 챗봇을 부르지 않음
+
+
+def test_counsel_rejects_empty_question(fake):
+    assert _ask("VS-001", "   ").status_code == 422
+    assert fake.calls == []
+
+
+# --- HTTP 클라이언트 ----------------------------------------------------------
+
+def _client(handler) -> SnowchatClient:
+    return SnowchatClient("test-key", "https://example.test/v1/gateway", retry_delay=0, transport=httpx.MockTransport(handler))
+
+
+def test_client_parses_answer_and_credits():
+    seen = {}
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        seen["url"] = str(request.url)
+        seen["auth"] = request.headers["Authorization"]
+        return httpx.Response(200, json=OK_BODY)
+
+    result = _client(handler).chat("58345", [{"role": "user", "content": "q"}])
+    assert result.content == "설명이에요." and result.credits == 5.3
+    assert seen["url"] == "https://example.test/v1/gateway/chatbots/58345/chat/completions/"
+    assert seen["auth"] == "Bearer test-key"
+
+
+def test_client_retries_once_on_502():
+    calls = []
+
+    def handler(request):
+        calls.append(1)
+        return httpx.Response(502) if len(calls) == 1 else httpx.Response(200, json=OK_BODY)
+
+    assert _client(handler).chat("1", []).content == "설명이에요."
+    assert len(calls) == 2
+
+
+@pytest.mark.parametrize("code", [400, 401, 403, 404])
+def test_client_does_not_retry_config_errors(code):
+    calls = []
+
+    def handler(request):
+        calls.append(1)
+        return httpx.Response(code)
+
+    with pytest.raises(SnowchatError) as err:
+        _client(handler).chat("1", [])
+    assert err.value.kind == "upstream" and err.value.http_status == code
+    assert len(calls) == 1
+
+
+def test_client_timeout_is_not_retried():
+    calls = []
+
+    def handler(request):
+        calls.append(1)
+        raise httpx.ReadTimeout("slow", request=request)
+
+    with pytest.raises(SnowchatError) as err:
+        _client(handler).chat("1", [])
+    assert err.value.kind == "timeout"
+    assert len(calls) == 1
+
+
+def test_client_without_key_is_not_configured():
+    with pytest.raises(SnowchatError) as err:
+        SnowchatClient(None).chat("1", [])
+    assert err.value.kind == "not_configured"
+
+
+def test_client_bad_response():
+    with pytest.raises(SnowchatError) as err:
+        _client(lambda r: httpx.Response(200, json={"choices": []})).chat("1", [])
+    assert err.value.kind == "bad_response"
