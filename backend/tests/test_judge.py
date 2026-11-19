@@ -29,6 +29,7 @@ def test_demo_students_via_api(sid, status):
     body = res.json()
     assert body["status"] == status
     assert body["summary"]["total"] == 3
+    assert body["scholarship_name"] == "데모 전용 가상 장학금"
 
 
 def test_missing_gpa_listed():

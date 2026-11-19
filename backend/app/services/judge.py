@@ -62,6 +62,7 @@ def judge(
     *,
     student_id: str,
     scholarship_id: str,
+    scholarship_name: str | None = None,
 ) -> JudgeResponse:
     evidence = evidence or {}
     items: list[ConditionJudgment] = []
@@ -96,6 +97,7 @@ def judge(
     return JudgeResponse(
         student_id=student_id,
         scholarship_id=scholarship_id,
+        scholarship_name=scholarship_name,
         status=status,
         label=STATUS_LABELS[status],
         summary=JudgeSummary(

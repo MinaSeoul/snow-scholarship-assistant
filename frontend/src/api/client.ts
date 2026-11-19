@@ -48,7 +48,17 @@ export const mockPortalApi = {
 export type ScholarshipListResponse = components["schemas"]["ListResponse"];
 export type ScholarshipListItem = components["schemas"]["ListItem"];
 
+export type JudgeResult = components["schemas"]["JudgeResponse"];
+export type ConditionResult = components["schemas"]["ConditionJudgment"];
+export type DdayResult = components["schemas"]["DdayResponse"];
+
 export const scholarshipApi = {
+  judge: (studentId: string, scholarshipId: string) =>
+    request<JudgeResult>(
+      `/judge?student_id=${encodeURIComponent(studentId)}&scholarship_id=${encodeURIComponent(scholarshipId)}`,
+    ),
+  dday: (scholarshipId: string) =>
+    request<DdayResult>(`/dday?scholarship_id=${encodeURIComponent(scholarshipId)}`),
   list: (studentId: string) =>
     request<ScholarshipListResponse>(`/list?student_id=${encodeURIComponent(studentId)}`),
 };

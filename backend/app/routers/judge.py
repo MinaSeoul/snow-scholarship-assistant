@@ -32,6 +32,7 @@ def read_judge(student_id: str, scholarship_id: str) -> JudgeResponse:
         scholarship.get("evidence"),
         student_id=student_id,
         scholarship_id=scholarship_id,
+        scholarship_name=scholarship.get("name"),
     )
 
 

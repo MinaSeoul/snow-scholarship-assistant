@@ -55,6 +55,7 @@ class JudgeSummary(BaseModel):
 class JudgeResponse(BaseModel):
     student_id: str
     scholarship_id: str
+    scholarship_name: str | None = None
     status: JudgeStatus
     label: str                  # STATUS_LABELS[status]
     summary: JudgeSummary

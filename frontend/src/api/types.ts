@@ -190,6 +190,8 @@ export interface components {
             student_id: string;
             /** Scholarship Id */
             scholarship_id: string;
+            /** Scholarship Name */
+            scholarship_name?: string | null;
             status: components["schemas"]["JudgeStatus"];
             /** Label */
             label: string;
