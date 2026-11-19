@@ -1,0 +1,21 @@
+# Render Blueprint: 백엔드(FastAPI) 배포 설정
+# 사용법과 설명: docs/deploy.md
+services:
+  - type: web
+    name: ssa-api
+    runtime: docker
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
+    # 시연에는 starter 이상을 권장해요. free는 한동안 요청이 없으면 잠들어서 첫 접속이 느려요.
+    plan: starter
+    healthCheckPath: /health
+    autoDeploy: true
+    envVars:
+      # 값은 Render 대시보드에서 직접 입력해요. 여기에 적지 않아요.
+      - key: SNOWCHAT_API_KEY
+        sync: false
+      - key: SNOWCHAT_COUNSEL_CHATBOT_ID
+        sync: false
+      # 배포한 프론트 주소 (예: https://ssa.vercel.app). 쉼표로 여러 개 가능
+      - key: CORS_ORIGINS
+        sync: false
