@@ -98,7 +98,8 @@ def main() -> int:
     if not api_key:
         print("SNOWCHAT_API_KEY가 없어요. 레포 루트 .env에 넣어 주세요.")
         return 1
-    bot_id = os.environ.get("SNOWCHAT_COUNSEL_BOT_ID", DEFAULT_BOT_ID)
+    # .env.example과 같은 이름. 비어 있으면(.env.example 그대로 복사) 기본값 사용 — app/snowchat/client.py와 동일
+    bot_id = os.environ.get("SNOWCHAT_COUNSEL_CHATBOT_ID") or DEFAULT_BOT_ID
 
     headers = {"Authorization": f"Bearer {api_key}"}
     total_credits = 0.0
