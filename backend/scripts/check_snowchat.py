@@ -25,12 +25,17 @@ import httpx
 BASE_URL = "https://factchat-cloud.mindlogic.ai/v1/gateway"
 DEFAULT_BOT_ID = "58345"  # SNOW Scholarship Assistant (상담 챗봇)
 
+# 공식 문서 기준: https://docs.mindlogic.ai/docs/sookmyung/baze/product/api-access
+#                https://docs.mindlogic.ai/docs/sookmyung/api-gateway/reference/errors
 ERROR_HINTS = {
-    400: "Super Agent 챗봇이거나, 콘텐츠 안전 필터에 걸렸어요.",
-    401: "API 키가 없거나 틀렸어요. .env의 SNOWCHAT_API_KEY를 확인하세요.",
+    400: "Super Agent 챗봇이거나, 콘텐츠 안전 필터에 걸렸어요. (크레딧은 빠지지 않음)",
+    401: "API 키가 없거나 틀렸어요. .env의 SNOWCHAT_API_KEY와, 발급 화면의 Base URL로 호출하는지 확인하세요.",
+    402: "크레딧이 소진됐어요. 키를 만든 계정의 크레딧을 확인하세요.",
     403: "챗봇의 공유 → API 스위치가 꺼져 있거나(저장까지 눌렀는지), 조직 Gateway가 꺼져 있어요.",
     404: "챗봇 ID가 틀렸어요. Studio URL의 숫자를 확인하세요.",
+    429: "속도 제한이에요 (챗봇 채팅은 회원당 분당 30건). Retry-After 초만큼 기다린 뒤 다시 시도하세요.",
     502: "아무것도 생성되지 않고 업스트림 모델 호출이 실패했어요. 잠시 후 다시 시도하세요.",
+    503: "SNOWCHAT 점검 중이에요. 점검이 끝난 뒤 다시 시도하세요.",
 }
 
 TESTS = [

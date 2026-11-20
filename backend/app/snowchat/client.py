@@ -2,8 +2,17 @@
 
 - POST {base_url}/chatbots/{bot_id}/chat/completions/ (Bearer 키)
 - 서버(SNOWCHAT)는 대화를 저장하지 않는다. 이전 대화는 프론트가 보관하고 요청마다 보낸다.
-- 재시도: 502·503·504와 연결 오류만 1번. 시간 초과는 기다림이 두 배가 되므로 재시도하지 않는다.
-  401·403·404·400은 설정 문제라 재시도하지 않는다.
+- 오류 처리는 SNOWCHAT 공식 문서를 따른다.
+  (API로 챗봇 호출: https://docs.mindlogic.ai/docs/sookmyung/baze/product/api-access
+   에러 가이드: https://docs.mindlogic.ai/docs/sookmyung/api-gateway/reference/errors)
+  - 502: 텍스트·파일 없이 업스트림이 실패함 → 1번 재시도. 연결 오류도 1번 재시도.
+  - 400: 콘텐츠 안전 필터 거부(또는 Super Agent 챗봇) → 같은 질문은 다시 보내도 거부되므로 재시도하지 않음 (kind=rejected)
+  - 402: 크레딧 소진 → 재시도하지 않음 (kind=no_credits)
+  - 429: 속도 제한(챗봇 채팅은 회원당 분당 30건) → Retry-After를 그대로 넘김 (kind=rate_limited)
+  - 503: 점검 중 → 바로 재시도해도 소용없음 (kind=maintenance)
+  - 401·403·404 등: 키·챗봇 설정 문제 → 재시도하지 않음 (kind=upstream)
+  - 시간 초과: 기다림이 두 배가 되므로 재시도하지 않음 (kind=timeout)
+- 200이어도 중간에 실패한 부분 응답일 수 있다 → finish_reason을 돌려주고 로그에 남긴다.
 - 키는 로그·오류 메시지에 절대 넣지 않는다.
 
 환경변수 (레포 루트 .env 또는 실제 환경변수)
@@ -26,7 +35,9 @@ from pydantic_settings import BaseSettings, SettingsConfigDict
 
 REPO_ROOT = Path(__file__).resolve().parents[3]
 DEFAULT_BASE_URL = "https://factchat-cloud.mindlogic.ai/v1/gateway"
-RETRY_STATUS = {502, 503, 504}
+RETRY_STATUS = {502}
+# HTTP 상태 → SnowchatError.kind (여기에 없는 200 외 상태는 upstream)
+STATUS_KINDS = {400: "rejected", 402: "no_credits", 429: "rate_limited", 503: "maintenance"}
 
 
 class SnowchatSettings(BaseSettings):
@@ -49,12 +60,16 @@ def get_settings() -> SnowchatSettings:
 
 
 class SnowchatError(Exception):
-    """kind: not_configured / timeout / network / upstream / bad_response"""
+    """kind: not_configured / timeout / network / upstream / bad_response /
+    rejected / no_credits / rate_limited / maintenance"""
 
-    def __init__(self, kind: str, message: str, http_status: int | None = None) -> None:
+    def __init__(
+        self, kind: str, message: str, http_status: int | None = None, retry_after: int | None = None
+    ) -> None:
         super().__init__(message)
         self.kind = kind
         self.http_status = http_status
+        self.retry_after = retry_after  # rate_limited일 때 기다릴 초 (Retry-After 헤더)
 
 
 @dataclass(frozen=True)
@@ -63,6 +78,15 @@ class ChatCompletion:
     credits: float | None
     elapsed_ms: int
     http_status: int
+    finish_reason: str | None = None  # "stop"이 아니면 중간에 끊긴 부분 응답일 수 있음
+
+
+def _retry_after_seconds(response: httpx.Response) -> int | None:
+    value = response.headers.get("Retry-After")
+    try:
+        return max(0, int(float(value))) if value is not None else None
+    except ValueError:
+        return None
 
 
 class SnowchatClient:
@@ -108,20 +132,29 @@ class SnowchatClient:
         elapsed_ms = round((time.perf_counter() - started) * 1000)
 
         if response.status_code != 200:
-            raise SnowchatError("upstream", f"챗봇 API 오류 (HTTP {response.status_code})", response.status_code)
+            status = response.status_code
+            raise SnowchatError(
+                STATUS_KINDS.get(status, "upstream"),
+                f"챗봇 API 오류 (HTTP {status})",
+                status,
+                retry_after=_retry_after_seconds(response) if status == 429 else None,
+            )
         try:
             data = response.json()
-            content = data["choices"][0]["message"]["content"]
+            choice = data["choices"][0]
+            content = choice["message"]["content"]
         except (ValueError, KeyError, IndexError, TypeError) as exc:
             raise SnowchatError("bad_response", "챗봇 응답 형식을 읽지 못했어요.", response.status_code) from exc
         if not isinstance(content, str) or not content.strip():
             raise SnowchatError("bad_response", "챗봇 응답이 비어 있어요.", response.status_code)
         credits = data.get("credits")
+        finish_reason = choice.get("finish_reason") if isinstance(choice, dict) else None
         return ChatCompletion(
             content=content,
             credits=float(credits) if isinstance(credits, (int, float)) else None,
             elapsed_ms=elapsed_ms,
             http_status=response.status_code,
+            finish_reason=finish_reason if isinstance(finish_reason, str) else None,
         )
 
 

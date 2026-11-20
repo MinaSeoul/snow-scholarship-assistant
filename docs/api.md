@@ -183,9 +183,13 @@ TODO
 | --- | --- | --- |
 | 404 / 500 | 학생·장학금이 없거나 데이터 오류 (`/judge`와 같음) | |
 | 422 | 질문이 비었거나 형식이 틀림 | |
-| 503 | `SNOWCHAT_API_KEY`가 없음 | 조건별 `message`를 대신 보여 줌 |
+| 400 | SNOWCHAT 콘텐츠 안전 필터가 질문을 거부함 (같은 질문은 다시 보내도 거부됨) | `detail` 안내대로 질문을 바꿔 다시 입력 (다시 시도 버튼 없음) |
+| 429 | SNOWCHAT 속도 제한 (챗봇 채팅은 키 주인 계정 기준 분당 30건). `Retry-After` 헤더에 기다릴 초가 있으면 그대로 넘김 | 잠시 후 다시 시도 버튼 |
+| 503 | `SNOWCHAT_API_KEY`가 없음 / 크레딧 소진 / SNOWCHAT 점검 중 | 조건별 `message`를 대신 보여 줌 |
 | 504 | 챗봇 응답 시간 초과 (기본 30초, 재시도 안 함) | 다시 시도 버튼 |
-| 502 | 챗봇 API 오류나 연결 실패 (502·503·504·연결 오류는 1번 재시도) | 다시 시도 버튼 |
+| 502 | 챗봇 API 오류나 연결 실패 (SNOWCHAT 502와 연결 오류만 서버가 1번 재시도) | 다시 시도 버튼 |
+
+오류 구분은 SNOWCHAT 공식 문서([API로 챗봇 호출](https://docs.mindlogic.ai/docs/sookmyung/baze/product/api-access), [에러 가이드](https://docs.mindlogic.ai/docs/sookmyung/api-gateway/reference/errors))를 따라요. 배포 서버는 `ssa-main` 키 하나로 호출하기 때문에, 분당 30건 제한은 서비스 전체에 걸려요.
 
 ### 맥락 블록: JudgeResult 필드 → 줄
 

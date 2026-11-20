@@ -119,7 +119,11 @@ def test_build_messages_without_history():
 # --- 오류 처리 ---------------------------------------------------------------
 
 @pytest.mark.parametrize(
-    "kind,code", [("timeout", 504), ("upstream", 502), ("network", 502), ("bad_response", 502), ("not_configured", 503)]
+    "kind,code",
+    [
+        ("timeout", 504), ("upstream", 502), ("network", 502), ("bad_response", 502), ("not_configured", 503),
+        ("rejected", 400), ("no_credits", 503), ("rate_limited", 429), ("maintenance", 503),
+    ],
 )
 def test_counsel_errors_map_to_http(kind, code):
     app.dependency_overrides[get_snowchat_client] = lambda: FakeClient(SnowchatError(kind, "x"))
@@ -129,6 +133,18 @@ def test_counsel_errors_map_to_http(kind, code):
         app.dependency_overrides.clear()
     assert res.status_code == code
     assert "detail" in res.json()
+
+
+def test_counsel_rate_limit_passes_retry_after():
+    app.dependency_overrides[get_snowchat_client] = lambda: FakeClient(
+        SnowchatError("rate_limited", "x", 429, retry_after=12)
+    )
+    try:
+        res = _ask("VS-0001")
+    finally:
+        app.dependency_overrides.clear()
+    assert res.status_code == 429
+    assert res.headers["Retry-After"] == "12"
 
 
 def test_counsel_unknown_student_is_404(fake):
@@ -172,8 +188,14 @@ def test_client_retries_once_on_502():
     assert len(calls) == 2
 
 
-@pytest.mark.parametrize("code", [400, 401, 403, 404])
-def test_client_does_not_retry_config_errors(code):
+@pytest.mark.parametrize(
+    "code,kind",
+    [
+        (401, "upstream"), (403, "upstream"), (404, "upstream"), (500, "upstream"), (504, "upstream"),
+        (400, "rejected"), (402, "no_credits"), (429, "rate_limited"), (503, "maintenance"),
+    ],
+)
+def test_client_does_not_retry_except_502(code, kind):
     calls = []
 
     def handler(request):
@@ -182,8 +204,20 @@ def test_client_does_not_retry_config_errors(code):
 
     with pytest.raises(SnowchatError) as err:
         _client(handler).chat("1", [])
-    assert err.value.kind == "upstream" and err.value.http_status == code
+    assert err.value.kind == kind and err.value.http_status == code
     assert len(calls) == 1
+
+
+def test_client_reads_retry_after_on_429():
+    with pytest.raises(SnowchatError) as err:
+        _client(lambda r: httpx.Response(429, headers={"Retry-After": "7"})).chat("1", [])
+    assert err.value.retry_after == 7
+
+
+def test_client_returns_finish_reason():
+    body = {"choices": [{"message": {"content": "부분 응답"}, "finish_reason": "length"}], "credits": 1.0}
+    result = _client(lambda r: httpx.Response(200, json=body)).chat("1", [])
+    assert result.finish_reason == "length"
 
 
 def test_client_timeout_is_not_retried():
