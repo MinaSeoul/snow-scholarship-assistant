@@ -24,7 +24,7 @@ def results(res):
 # --- 데모 공고 (API) ---------------------------------------------------------
 
 @pytest.mark.parametrize(
-    "sid,status", [("VS-001", "eligible"), ("VS-002", "needs_check"), ("VS-003", "ineligible")]
+    "sid,status", [("VS-0001", "eligible"), ("VS-0002", "needs_check"), ("VS-0003", "ineligible")]
 )
 def test_demo_students_via_api(sid, status):
     res = client.get("/judge", params={"student_id": sid, "scholarship_id": "DEMO-SCH-001"})
@@ -36,7 +36,7 @@ def test_demo_students_via_api(sid, status):
 
 
 def test_response_shape():
-    body = client.get("/judge", params={"student_id": "VS-001", "scholarship_id": "DEMO-SCH-001"}).json()
+    body = client.get("/judge", params={"student_id": "VS-0001", "scholarship_id": "DEMO-SCH-001"}).json()
     assert set(body) == {
         "student_id", "scholarship_id", "scholarship_name", "status", "label",
         "summary", "reasons", "missing_fields",
@@ -50,7 +50,7 @@ def test_response_shape():
 
 
 def test_missing_gpa_listed():
-    body = client.get("/judge", params={"student_id": "VS-002", "scholarship_id": "DEMO-SCH-001"}).json()
+    body = client.get("/judge", params={"student_id": "VS-0002", "scholarship_id": "DEMO-SCH-001"}).json()
     assert body["missing_fields"] == ["gpa_prev"]
     assert body["label"] == "확인 필요"
     assert body["summary"] == {"met": 2, "unmet": 0, "missing": 1, "manual": 0, "total": 3}
@@ -61,9 +61,9 @@ def test_missing_gpa_listed():
 
 
 def test_not_found():
-    p = {"student_id": "VS-999", "scholarship_id": "DEMO-SCH-001"}
+    p = {"student_id": "VS-9999", "scholarship_id": "DEMO-SCH-001"}
     assert client.get("/judge", params=p).status_code == 404
-    p = {"student_id": "VS-001", "scholarship_id": "NOPE"}
+    p = {"student_id": "VS-0001", "scholarship_id": "NOPE"}
     assert client.get("/judge", params=p).status_code == 404
 
 
@@ -89,9 +89,9 @@ def test_lte_operator():
 
 
 def test_in_operator():
-    conds = [cond("grade_year", "in", [3, 4])]
-    assert run(conds, grade_year=2).status == "ineligible"
-    assert run(conds, grade_year=4).status == "eligible"
+    conds = [cond("current_semester", "in", [3, 4])]
+    assert run(conds, current_semester=2).status == "ineligible"
+    assert run(conds, current_semester=4).status == "eligible"
 
 
 def test_not_in_operator():

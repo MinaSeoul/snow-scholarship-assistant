@@ -52,7 +52,8 @@ STATUS_LABELS: dict[str, str] = {
 FIELD_LABELS: dict[str, str] = {
     "degree": "학제",
     "enrollment_status": "학적",
-    "grade_year": "학년",
+    "current_semester": "현재 학기",
+    "completed_semesters": "전체 이수학기",
     "department": "학과",
     "gpa_prev": "직전 학기 평점",
     "gpa_total": "전체 평점",
@@ -109,7 +110,8 @@ def _value_text(field: str, value: Any) -> str:
         if field.startswith("gpa") and "." not in number:
             number += ".0"
         suffix = {
-            "grade_year": "학년",
+            "current_semester": "학기",
+            "completed_semesters": "학기",
             "prev_semester_credits": "학점",
             "income_bracket": "구간",
             "volunteer_hours": "시간",

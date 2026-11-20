@@ -1,11 +1,12 @@
 {
   "degree": "학부",
   "enrollment_status": "재학",
-  "grade_year": 3,
+  "current_semester": 5,
+  "completed_semesters": 4,
   "department": "컴퓨터과학전공",
-  "gpa_prev": 2.6,
-  "gpa_total": 3.0,
-  "prev_semester_credits": 16,
+  "gpa_prev": null,
+  "gpa_total": 3.9,
+  "prev_semester_credits": 16.0,
   "is_graduating_semester": false,
   "admission_type": "신입",
   "income_bracket": 3,
@@ -14,12 +15,12 @@
   "housing_type": "자취",
   "special_status": [],
   "employed": false,
-  "volunteer_hours": 12,
+  "volunteer_hours": 12.0,
   "activities": [
     "멘토링"
   ],
   "demo_only": true,
-  "student_id": "VS-003",
-  "display_name": "가상 학생 C",
-  "scenario_description": "직전 학기 평점이 기준보다 낮은 미충족 테스트 사례"
+  "student_id": "VS-0002",
+  "display_name": "가상 학생 B",
+  "scenario_description": "직전 학기 평점이 누락된 확인 필요 테스트 사례"
 }

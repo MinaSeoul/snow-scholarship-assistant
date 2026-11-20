@@ -6,7 +6,7 @@
 
 ## /list
 
-`GET /list?student_id=VS-001[&status=eligible]` → `ListResponse` (`backend/app/judge_models.py`)
+`GET /list?student_id=VS-0001[&status=eligible]` → `ListResponse` (`backend/app/judge_models.py`)
 
 학생 1명을 등록된 모든 장학금에 판정해서 돌려줘요 (AI 호출 없음).
 
@@ -19,7 +19,7 @@
 
 ```json
 {
-  "student_id": "VS-001",
+  "student_id": "VS-0001",
   "counts": { "eligible": 1, "needs_check": 0, "ineligible": 0 },
   "items": [
     {
@@ -38,7 +38,7 @@
 
 ## /judge
 
-`GET /judge?student_id=VS-001&scholarship_id=DEMO-SCH-001` → `JudgeResult` (`backend/app/models.py`)
+`GET /judge?student_id=VS-0001&scholarship_id=DEMO-SCH-001` → `JudgeResult` (`backend/app/models.py`)
 
 **판정 상태 3종** (AI 없이 코드로 결정, 항상 같은 결과)
 
@@ -65,7 +65,7 @@
 
 ```json
 {
-  "student_id": "VS-002",
+  "student_id": "VS-0002",
   "scholarship_id": "DEMO-SCH-001",
   "scholarship_name": "데모 전용 가상 장학금",
   "status": "needs_check",
@@ -89,7 +89,7 @@
 }
 ```
 
-데모 기대값(`eval/gold`): VS-001 `eligible`, VS-002 `needs_check`, VS-003 `ineligible`.
+데모 기대값(`eval/gold`): VS-0001 `eligible`, VS-0002 `needs_check`, VS-0003 `ineligible`.
 
 ### 공고 형식과 조건 해석
 
@@ -151,7 +151,7 @@ TODO
 
 ```json
 {
-  "student_id": "VS-002",
+  "student_id": "VS-0002",
   "scholarship_id": "DEMO-SCH-001",
   "question": "평점이 3.8이면요?",
   "history": [
@@ -214,7 +214,7 @@ TODO
 
 ### 예시 (DEMO-SCH-001, 2026-11-19 기준 D-day)
 
-VS-001 · 지원 가능
+VS-0001 · 지원 가능
 
 ```
 [장학금] 데모 전용 가상 장학금 (DEMO-SCH-001) · 교내 마감 D-42 (2026-12-31) · 재단 마감 D-52 (2027-01-10)
@@ -224,7 +224,7 @@ VS-001 · 지원 가능
 [되물을 정보] 없음
 ```
 
-VS-002 · 확인 필요 (직전 학기 평점 누락)
+VS-0002 · 확인 필요 (직전 학기 평점 누락)
 
 ```
 [장학금] 데모 전용 가상 장학금 (DEMO-SCH-001) · 교내 마감 D-42 (2026-12-31) · 재단 마감 D-52 (2027-01-10)
@@ -235,7 +235,7 @@ VS-002 · 확인 필요 (직전 학기 평점 누락)
 [되물을 정보] 직전 학기 평점
 ```
 
-VS-003 · 미충족 (평점 2.6)
+VS-0003 · 미충족 (평점 2.6)
 
 ```
 [장학금] 데모 전용 가상 장학금 (DEMO-SCH-001) · 교내 마감 D-42 (2026-12-31) · 재단 마감 D-52 (2027-01-10)
@@ -252,11 +252,11 @@ VS-003 · 미충족 (평점 2.6)
 - 맥락 블록은 매 호출 다시 만들고, 첫 user 메시지 앞에 **한 번만** 붙여요. 그다음 메시지는 학생 질문만 보내요.
 - 학생이 빠진 값을 말해도("3.8이에요") 판정은 그대로예요. 챗봇은 "포털 정보 기준으로는 확인 필요, 3.8이 맞다면 기준 충족"처럼 조건부로만 설명해요.
 
-VS-002 두 번째 질문 때 SNOWCHAT에 보내는 `messages`
+VS-0002 두 번째 질문 때 SNOWCHAT에 보내는 `messages`
 
 ```json
 [
-  { "role": "user", "content": "[장학금] … (위 VS-002 블록) …\n[되물을 정보] 직전 학기 평점\n\n[학생 질문] 지원할 수 있어요?" },
+  { "role": "user", "content": "[장학금] … (위 VS-0002 블록) …\n[되물을 정보] 직전 학기 평점\n\n[학생 질문] 지원할 수 있어요?" },
   { "role": "assistant", "content": "직전 학기 평점을 알려 주세요." },
   { "role": "user", "content": "평점이 3.8이면요?" }
 ]

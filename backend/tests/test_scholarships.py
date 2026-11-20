@@ -83,14 +83,14 @@ def test_get_scholarship(folder):
 def test_list_api_shows_warnings(folder):
     put(folder, "internal", "DEMO-ok", valid("ok"))
     put(folder, "external", "EX-old", {"id": "EX-old", "name": "옛 형식", "conditions": {}})
-    body = TestClient(app).get("/list", params={"student_id": "VS-001"}).json()
+    body = TestClient(app).get("/list", params={"student_id": "VS-0001"}).json()
     assert [i["scholarship_id"] for i in body["items"]] == ["DEMO-ok"]
     assert len(body["warnings"]) == 1 and "EX-old.json" in body["warnings"][0]
 
 
 def test_old_format_file_returns_404_for_judge(folder):
     put(folder, "internal", "DEMO-OLD", {"id": "DEMO-OLD", "conditions": {"gpa_prev_min": 3.5}})
-    res = TestClient(app).get("/judge", params={"student_id": "VS-001", "scholarship_id": "DEMO-OLD"})
+    res = TestClient(app).get("/judge", params={"student_id": "VS-0001", "scholarship_id": "DEMO-OLD"})
     assert res.status_code == 404  # 500이 아니다
 
 

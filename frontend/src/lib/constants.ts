@@ -20,7 +20,8 @@ export const SOURCE_LABELS = {
 // 판정에서 비어 있던 학생 필드 → 화면 표시 이름
 export const FIELD_LABELS: Record<string, string> = {
   enrollment_status: "학적",
-  grade_year: "학년",
+  current_semester: "현재 학기",
+  completed_semesters: "전체 이수학기",
   gpa_prev: "직전 학기 평점",
   gpa_total: "전체 평점",
   prev_semester_credits: "직전 학기 이수 학점",

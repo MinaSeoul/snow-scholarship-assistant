@@ -15,7 +15,8 @@ export function AcademicProfileSection({ student, variant = "full" }: StudentPro
     <ProfileSection number={1} title="학적·성적" icon={GraduationCap} variant={variant}>
       <ProfileField label="학위 과정" value={displayValue(student.degree)} variant={variant} />
       <ProfileField label="학적 상태" value={displayValue(student.enrollment_status)} variant={variant} />
-      <ProfileField label="학년" value={displayValue(student.grade_year, "학년")} variant={variant} />
+      <ProfileField label="현재 학기" value={displayValue(student.current_semester, "학기")} variant={variant} />
+      <ProfileField label="전체 이수학기" value={displayValue(student.completed_semesters, "학기")} variant={variant} />
       <ProfileField label="학과·전공" value={displayValue(student.department)} variant={variant} />
       <ProfileField label="직전 학기 평점" value={formatGpa(student.gpa_prev)} variant={variant} />
       <ProfileField label="전체 평점" value={formatGpa(student.gpa_total)} variant={variant} />
@@ -27,7 +28,7 @@ export function AcademicProfileSection({ student, variant = "full" }: StudentPro
 }
 
 export function FinancialProfileSection({ student, variant = "full" }: StudentProfileSectionProps) {
-  const incomeBracket = student.income_bracket === null ? "미입력" : `${student.income_bracket}구간`;
+  const incomeBracket = student.income_bracket == null ? "미입력" : `${student.income_bracket}구간`;
   return (
     <ProfileSection number={2} title="경제 상황·기존 지원" icon={WalletCards} variant={variant}>
       <ProfileField label="학자금 지원구간" value={incomeBracket} variant={variant} />
@@ -47,7 +48,7 @@ export function RegionProfileSection({ student, variant = "full" }: StudentProfi
 }
 
 export function SpecialStatusProfileSection({ student, variant = "full" }: StudentProfileSectionProps) {
-  const specialStatus = student.special_status === null ? "미입력" : student.special_status.length ? student.special_status.join(", ") : "해당 없음";
+  const specialStatus = student.special_status == null ? "미입력" : student.special_status.length ? student.special_status.join(", ") : "해당 없음";
   return (
     <ProfileSection number={4} title="특수 자격" icon={House} variant={variant}>
       <ProfileField label="해당 항목" value={specialStatus} variant={variant} />
@@ -56,7 +57,7 @@ export function SpecialStatusProfileSection({ student, variant = "full" }: Stude
 }
 
 export function ActivityProfileSection({ student, variant = "full" }: StudentProfileSectionProps) {
-  const activities = student.activities === null ? "미입력" : student.activities.length ? student.activities.join(", ") : "해당 없음";
+  const activities = student.activities == null ? "미입력" : student.activities.length ? student.activities.join(", ") : "해당 없음";
   return (
     <ProfileSection number={5} title="취업·재직·활동" icon={BriefcaseBusiness} variant={variant}>
       <ProfileField label="재직 여부" value={formatBoolean(student.employed, "재직", "미재직")} variant={variant} />

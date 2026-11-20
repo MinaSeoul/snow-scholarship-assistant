@@ -104,7 +104,7 @@ def test_warnings_are_passed_through():
 
 
 def test_list_api():
-    res = client.get("/list", params={"student_id": "VS-001"})
+    res = client.get("/list", params={"student_id": "VS-0001"})
     assert res.status_code == 200
     body = res.json()
     demo = next(i for i in body["items"] if i["scholarship_id"] == "DEMO-SCH-001")
@@ -115,10 +115,10 @@ def test_list_api():
 
 
 def test_list_api_filter_and_errors():
-    res = client.get("/list", params={"student_id": "VS-003", "status": "eligible"})
+    res = client.get("/list", params={"student_id": "VS-0003", "status": "eligible"})
     assert res.status_code == 200 and res.json()["items"] == []
-    assert client.get("/list", params={"student_id": "VS-999"}).status_code == 404
-    assert client.get("/list", params={"student_id": "VS-001", "status": "bogus"}).status_code == 422
+    assert client.get("/list", params={"student_id": "VS-9999"}).status_code == 404
+    assert client.get("/list", params={"student_id": "VS-0001", "status": "bogus"}).status_code == 422
 
 
 def test_dday_api():
