@@ -1,6 +1,8 @@
 # SNOWCHAT Studio 챗봇
 
 > 담당: ③ SNOWCHAT
+>
+> **공식 문서를 최우선으로 참고해요.** 프롬프트·노드·기능 설정을 바꾸기 전에 먼저 확인해요: [Studio](https://docs.mindlogic.ai/docs/sookmyung/baze/product/studio) · [전체 소개](https://docs.mindlogic.ai/docs/sookmyung/baze/getting-started/introduction)
 
 ## 챗봇 목록
 
