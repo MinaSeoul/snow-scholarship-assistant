@@ -1,0 +1,244 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SSA AI 자격 진단</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&amp;display=swap">
+<style>
+body{margin:0;background:#F2F5F9}
+*{box-sizing:border-box}
+button,input{font-family:inherit}
+a{color:#1F4E95}a:hover{color:#173C75}
+*{word-break:keep-all}
+button,dt,[style*="border-radius: 999px"],[style*="border-radius: 6px"],[style*="border-radius: 8px"],a[style*="min-height"]{white-space:nowrap}
+</style>
+</head>
+<body>
+<div style="min-height: 100vh; background: #F2F5F9; color: #151E2E; font-family: 'Noto Sans KR', 'Apple SD Gothic Neo', -apple-system, sans-serif; font-size: 15px; line-height: 1.55; letter-spacing: -0.01em">
+
+<header style="background: #FFFFFF; border-bottom: 1px solid #DCE3EC">
+<div style="max-width: 1280px; margin: 0 auto; padding: 12px 32px; display: flex; align-items: center; gap: 28px; flex-wrap: wrap">
+<a href="1_맞춤장학리스트.html" style="display: flex; align-items: center; gap: 10px; text-decoration: none; color: #151E2E">
+<span style="width: 38px; height: 38px; border-radius: 10px; background: #132A4F; display: flex; align-items: center; justify-content: center">
+<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#9EC1F2" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M15.5 8.5l-2 5-5 2 2-5z"></path></svg>
+</span>
+<span style="display: flex; flex-direction: column; line-height: 1.2">
+<span style="font-size: 19px; font-weight: 700; letter-spacing: 0.04em">SSA</span>
+<span style="font-size: 11px; color: #5B6678">숙명 장학 내비게이터</span>
+</span>
+</a>
+<nav aria-label="주요 메뉴" style="display: flex; gap: 4px; flex-wrap: wrap">
+<a href="1_맞춤장학리스트.html" style="padding: 10px 14px; border-radius: 10px; text-decoration: none; font-weight: 500; color: #475367">내 장학 리스트</a>
+<a href="2_자격진단.html" aria-current="page" style="padding: 10px 14px; border-radius: 10px; text-decoration: none; font-weight: 700; color: #1F4E95; background: #EDF3FC">AI 자격 진단</a>
+<a href="3_진단결과.html" style="padding: 10px 14px; border-radius: 10px; text-decoration: none; font-weight: 500; color: #475367">진단 결과</a>
+<a href="4_지원준비.html" style="padding: 10px 14px; border-radius: 10px; text-decoration: none; font-weight: 500; color: #475367">지원 준비</a>
+</nav>
+<div style="margin-left: auto; display: flex; align-items: center; gap: 10px">
+<span style="display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; border-radius: 999px; background: #E4F0E8; color: #2D6A4B; font-size: 13px; font-weight: 500"><span style="width: 7px; height: 7px; border-radius: 50%; background: #2D6A4B"></span>포털 학사정보 연동됨</span>
+<button aria-label="알림" style="width: 44px; height: 44px; border-radius: 12px; border: 1px solid #DCE3EC; background: #FFFFFF; display: flex; align-items: center; justify-content: center; cursor: pointer; color: #475367">
+<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 1 1 12 0c0 7 3 9 3 9H3s3-2 3-9"></path><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"></path></svg>
+</button>
+<a href="2_자격진단.html" style="display: flex; align-items: center; gap: 10px; padding: 4px 14px 4px 4px; border-radius: 999px; border: 1px solid #DCE3EC; text-decoration: none; color: #151E2E; min-height: 44px">
+<span style="width: 34px; height: 34px; border-radius: 50%; background: #DFE9F8; display: flex; align-items: center; justify-content: center; color: #1F4E95">
+<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"></circle><path d="M4 21c0-4 4-6 8-6s8 2 8 6"></path></svg>
+</span>
+<span style="font-size: 13px; font-weight: 500">경영학부 3학년</span>
+</a>
+</div>
+</div>
+</header>
+
+<main style="max-width: 1280px; margin: 0 auto; padding: 32px 32px 56px; display: flex; flex-direction: column; gap: 22px">
+
+<div style="display: flex; align-items: flex-end; justify-content: space-between; gap: 20px; flex-wrap: wrap">
+<div style="display: flex; flex-direction: column; gap: 6px">
+<h1 style="margin: 0; font-size: 28px; font-weight: 700">AI 자격 진단</h1>
+<p style="margin: 0; font-size: 15px; color: #475367">프로필 카드와 대화로 내 조건을 확인해요. 자격 판정은 AI가 아닌 고정된 판정 코드가 해요.</p>
+</div>
+<ol aria-label="진단 단계" style="margin: 0; padding: 0; list-style: none; display: flex; gap: 6px; flex-wrap: wrap; font-size: 13px">
+<li style="display: flex; align-items: center; gap: 6px; padding: 6px 12px; border-radius: 999px; background: #E4F0E8; color: #2D6A4B; font-weight: 500"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6L9 17l-5-5"></path></svg>조건 확인</li>
+<li aria-current="step" style="display: flex; align-items: center; gap: 6px; padding: 6px 12px; border-radius: 999px; background: #132A4F; color: #FFFFFF; font-weight: 700">2 상황 설명</li>
+<li style="display: flex; align-items: center; gap: 6px; padding: 6px 12px; border-radius: 999px; background: #FFFFFF; border: 1px solid #DCE3EC; color: #5B6678">3 판정</li>
+<li style="display: flex; align-items: center; gap: 6px; padding: 6px 12px; border-radius: 999px; background: #FFFFFF; border: 1px solid #DCE3EC; color: #5B6678">4 결과·근거</li>
+</ol>
+</div>
+
+<div style="display: flex; gap: 24px; flex-wrap: wrap; align-items: flex-start">
+
+<section aria-label="학생 기본 정보 5개 영역" style="flex: 1 1 400px; min-width: 0; display: flex; flex-direction: column; gap: 12px">
+
+<div style="background: #FFFFFF; border: 1px solid #DCE3EC; border-radius: 16px; padding: 18px 20px; display: flex; flex-direction: column; gap: 12px">
+<div style="display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap">
+<h2 style="margin: 0; font-size: 15px; font-weight: 700">1. 학적·성적</h2>
+<span style="display: inline-flex; align-items: center; gap: 4px; padding: 3px 10px 3px 8px; border-radius: 999px; background: #E4F0E8; color: #2D6A4B; font-size: 12px; font-weight: 700"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6L9 17l-5-5"></path></svg>본인 동의 · 포털 연동</span>
+</div>
+<div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px">
+<div style="background: #F7F9FC; border-radius: 10px; padding: 10px 12px"><div style="font-size: 12px; color: #5B6678">학과 · 학년</div><div style="font-size: 14px; font-weight: 500">경영학부 · 3학년 재학</div></div>
+<div style="background: #F7F9FC; border-radius: 10px; padding: 10px 12px"><div style="font-size: 12px; color: #5B6678">직전 학기 평점</div><div style="font-size: 14px; font-weight: 500; font-variant-numeric: tabular-nums">3.82 / 4.3</div></div>
+<div style="background: #F7F9FC; border-radius: 10px; padding: 10px 12px"><div style="font-size: 12px; color: #5B6678">누적 평점 · 이수학점</div><div style="font-size: 14px; font-weight: 500; font-variant-numeric: tabular-nums">3.71 · 92학점</div></div>
+<div style="background: #F7F9FC; border-radius: 10px; padding: 10px 12px"><div style="font-size: 12px; color: #5B6678">교내 장학 수혜</div><div style="font-size: 14px; font-weight: 500">2026-1 성적장학</div></div>
+</div>
+<p style="margin: 0; font-size: 12px; color: #5B6678">연동 정보는 저장하지 않고, 상담할 때마다 다시 조회해 최신 성적을 반영해요.</p>
+</div>
+
+<div style="background: #FFFFFF; border: 1px solid #DCE3EC; border-radius: 16px; padding: 18px 20px; display: flex; flex-direction: column; gap: 10px">
+<div style="display: flex; align-items: center; justify-content: space-between; gap: 8px">
+<h2 style="margin: 0; font-size: 15px; font-weight: 700">2. 경제 상황·기존 지원</h2>
+<span style="font-size: 12px; color: #5B6678">선택 입력</span>
+</div>
+<div role="group" aria-label="학자금 지원구간" style="display: flex; flex-direction: column; gap: 6px">
+<span style="font-size: 13px; color: #475367">학자금 지원구간 (한국장학재단 기준)</span>
+<div style="display: flex; gap: 6px; flex-wrap: wrap">
+<button aria-pressed="false" style="min-height: 36px; padding: 6px 12px; border-radius: 10px; border: 1px solid #DCE3EC; background: #FFFFFF; color: #475367; font-size: 13px; cursor: pointer">1~3구간</button>
+<button aria-pressed="true" style="min-height: 36px; padding: 6px 12px; border-radius: 10px; border: 1px solid #1F4E95; background: #EDF3FC; color: #1F4E95; font-size: 13px; font-weight: 700; cursor: pointer">4~6구간</button>
+<button aria-pressed="false" style="min-height: 36px; padding: 6px 12px; border-radius: 10px; border: 1px solid #DCE3EC; background: #FFFFFF; color: #475367; font-size: 13px; cursor: pointer">7~8구간</button>
+<button aria-pressed="false" style="min-height: 36px; padding: 6px 12px; border-radius: 10px; border: 1px solid #DCE3EC; background: #FFFFFF; color: #475367; font-size: 13px; cursor: pointer">9~10구간</button>
+<button aria-pressed="false" style="min-height: 36px; padding: 6px 12px; border-radius: 10px; border: 1px solid #DCE3EC; background: #FFFFFF; color: #475367; font-size: 13px; cursor: pointer">선택 안 함</button>
+</div>
+</div>
+<div style="display: flex; justify-content: space-between; gap: 8px; font-size: 13px"><span style="color: #475367">외부·포털 미반영 장학 수혜</span><span style="font-weight: 500">없음</span></div>
+</div>
+
+<div style="background: #FFFFFF; border: 1px solid #DCE3EC; border-radius: 16px; padding: 18px 20px; display: flex; flex-direction: column; gap: 10px">
+<div style="display: flex; align-items: center; justify-content: space-between; gap: 8px">
+<h2 style="margin: 0; font-size: 15px; font-weight: 700">3. 지역·기본 자격</h2>
+<span style="font-size: 12px; color: #5B6678">선택 입력</span>
+</div>
+<div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px">
+<button aria-label="출신 시·도 선택" style="min-height: 44px; display: flex; align-items: center; justify-content: space-between; gap: 6px; padding: 8px 12px; border-radius: 10px; border: 1px solid #C5CFDD; background: #FFFFFF; color: #151E2E; font-size: 14px; cursor: pointer; text-align: left"><span><span style="display: block; font-size: 11px; color: #5B6678">출신 시·도</span>OO도</span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#5B6678" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"></path></svg></button>
+<button aria-label="거주 지역·형태 선택" style="min-height: 44px; display: flex; align-items: center; justify-content: space-between; gap: 6px; padding: 8px 12px; border-radius: 10px; border: 1px solid #C5CFDD; background: #FFFFFF; color: #151E2E; font-size: 14px; cursor: pointer; text-align: left"><span><span style="display: block; font-size: 11px; color: #5B6678">거주 지역·형태</span>서울 · 자취</span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#5B6678" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"></path></svg></button>
+</div>
+</div>
+
+<div style="background: #FFFFFF; border: 1px solid #DCE3EC; border-radius: 16px; padding: 18px 20px; display: flex; flex-direction: column; gap: 10px">
+<div style="display: flex; align-items: center; justify-content: space-between; gap: 8px">
+<h2 style="margin: 0; font-size: 15px; font-weight: 700">4. 특수 자격</h2>
+<span style="font-size: 12px; color: #5B6678">해당할 때만 선택 · 증빙 받지 않음</span>
+</div>
+<div role="group" aria-label="특수 자격" style="display: flex; gap: 6px; flex-wrap: wrap">
+<button aria-pressed="false" style="min-height: 36px; padding: 6px 12px; border-radius: 10px; border: 1px solid #DCE3EC; background: #FFFFFF; color: #475367; font-size: 13px; cursor: pointer">다자녀</button>
+<button aria-pressed="false" style="min-height: 36px; padding: 6px 12px; border-radius: 10px; border: 1px solid #DCE3EC; background: #FFFFFF; color: #475367; font-size: 13px; cursor: pointer">국가보훈</button>
+<button aria-pressed="false" style="min-height: 36px; padding: 6px 12px; border-radius: 10px; border: 1px solid #DCE3EC; background: #FFFFFF; color: #475367; font-size: 13px; cursor: pointer">장애</button>
+<button aria-pressed="false" style="min-height: 36px; padding: 6px 12px; border-radius: 10px; border: 1px solid #DCE3EC; background: #FFFFFF; color: #475367; font-size: 13px; cursor: pointer">다문화</button>
+<button aria-pressed="false" style="min-height: 36px; padding: 6px 12px; border-radius: 10px; border: 1px solid #DCE3EC; background: #FFFFFF; color: #475367; font-size: 13px; cursor: pointer">한부모가족</button>
+</div>
+<div style="display: flex; align-items: center; justify-content: space-between; gap: 12px; padding-top: 4px">
+<span style="font-size: 13px; color: #475367">이 항목 저장하기 <span style="color: #5B6678">(기본값: 저장 안 함)</span></span>
+<button role="switch" aria-checked="false" aria-label="특수 자격 저장" style="width: 46px; height: 28px; border-radius: 999px; border: 0; background: #C5CFDD; padding: 3px; display: flex; align-items: center; cursor: pointer"><span style="width: 22px; height: 22px; border-radius: 50%; background: #FFFFFF; display: block"></span></button>
+</div>
+</div>
+
+<div style="background: #FFFFFF; border: 1px solid #DCE3EC; border-radius: 16px; padding: 18px 20px; display: flex; flex-direction: column; gap: 10px">
+<div style="display: flex; align-items: center; justify-content: space-between; gap: 8px">
+<h2 style="margin: 0; font-size: 15px; font-weight: 700">5. 취업·재직·활동</h2>
+<span style="font-size: 12px; color: #5B6678">봉사시간은 포털 연동</span>
+</div>
+<div style="display: flex; flex-direction: column; gap: 6px; font-size: 13px">
+<div style="display: flex; justify-content: space-between; gap: 8px"><span style="color: #475367">취업·재직 여부</span><span style="font-weight: 500">미취업</span></div>
+<div style="display: flex; justify-content: space-between; gap: 8px"><span style="color: #475367">봉사시간</span><span style="font-weight: 500">12시간 <span style="color: #2D6A4B">· 포털</span></span></div>
+<div style="display: flex; justify-content: space-between; gap: 8px"><span style="color: #475367">동아리·대외활동</span><span style="font-weight: 500">금융 학회 1년</span></div>
+</div>
+</div>
+
+<div style="display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 14px 18px; border-radius: 14px; background: #EDF3FC; border: 1px solid #CFDDF2">
+<span style="font-size: 13px; color: #1E3355">다음 상담에서 다시 묻지 않도록 프로필 저장 <span style="color: #435A7E">(선택 · 언제든 삭제 가능)</span></span>
+<button role="switch" aria-checked="true" aria-label="프로필 저장" style="width: 46px; height: 28px; flex: none; border-radius: 999px; border: 0; background: #1F4E95; padding: 3px; display: flex; align-items: center; justify-content: flex-end; cursor: pointer"><span style="width: 22px; height: 22px; border-radius: 50%; background: #FFFFFF; display: block"></span></button>
+</div>
+</section>
+
+<section aria-label="SSA 상담" style="flex: 999 1 560px; min-width: 0; background: #FFFFFF; border: 1px solid #DCE3EC; border-radius: 18px; display: flex; flex-direction: column; overflow: hidden">
+<div style="display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 16px 22px; border-bottom: 1px solid #E8EDF3; flex-wrap: wrap">
+<div style="display: flex; align-items: center; gap: 10px">
+<span style="width: 34px; height: 34px; border-radius: 10px; background: #132A4F; display: flex; align-items: center; justify-content: center"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#9EC1F2" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M15.5 8.5l-2 5-5 2 2-5z"></path></svg></span>
+<div style="display: flex; flex-direction: column; line-height: 1.3"><span style="font-size: 15px; font-weight: 700">SSA 장학 상담</span><span style="font-size: 12px; color: #5B6678">24시간 · 공고 원문 근거와 함께 답해요</span></div>
+</div>
+<button style="min-height: 40px; padding: 8px 14px; border-radius: 10px; border: 1px solid #DCE3EC; background: #FFFFFF; color: #475367; font-size: 13px; font-weight: 500; cursor: pointer">새 상담</button>
+</div>
+
+<div style="background: #F7F9FC; padding: 24px 22px; display: flex; flex-direction: column; gap: 18px">
+
+<div style="display: flex; gap: 10px; align-items: flex-start; max-width: 86%">
+<span style="width: 30px; height: 30px; flex: none; border-radius: 50%; background: #132A4F; display: flex; align-items: center; justify-content: center"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#9EC1F2" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M15.5 8.5l-2 5-5 2 2-5z"></path></svg></span>
+<div style="background: #FFFFFF; border: 1px solid #DCE3EC; border-radius: 4px 16px 16px 16px; padding: 12px 16px; font-size: 14px">프로필과 포털 학사정보를 불러왔어요. 어떤 장학금이 궁금한지 편하게 말해 주세요.</div>
+</div>
+
+<div style="display: flex; flex-direction: column; align-items: flex-end; gap: 6px">
+<div style="max-width: 80%; background: #DFE9F8; border-radius: 16px 4px 16px 16px; padding: 12px 16px; font-size: 14px">내년 1학기에 미국으로 교환학생 가요. 학번은 <span style="padding: 1px 6px; border-radius: 6px; background: #C3D4EE; color: #1E3355; letter-spacing: 0.08em; font-variant-numeric: tabular-nums">●●●●●●●</span> 인데 받을 수 있는 장학금 있을까요?</div>
+<div style="display: flex; align-items: center; gap: 6px; font-size: 12px; color: #475367">
+<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"></path></svg>
+<span>학번이 감지되어 자동으로 가렸어요. 학번 없이도 진단할 수 있어요.</span>
+</div>
+</div>
+
+<div style="display: flex; gap: 10px; align-items: flex-start; max-width: 90%">
+<span style="width: 30px; height: 30px; flex: none; border-radius: 50%; background: #132A4F; display: flex; align-items: center; justify-content: center"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#9EC1F2" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M15.5 8.5l-2 5-5 2 2-5z"></path></svg></span>
+<div style="background: #FFFFFF; border: 1px solid #DCE3EC; border-radius: 4px 16px 16px 16px; padding: 14px 16px; font-size: 14px; display: flex; flex-direction: column; gap: 12px">
+<span>교환학생 장학금은 <strong>파견 확정 여부</strong>와 <strong>어학 성적</strong>으로 자격이 갈려요. 이 두 가지만 알려 주시면 바로 판정할게요.</span>
+<div role="group" aria-label="파견 확정 여부" style="display: flex; flex-direction: column; gap: 6px">
+<span style="font-size: 12px; color: #5B6678">파견 확정 여부</span>
+<div style="display: flex; gap: 6px; flex-wrap: wrap">
+<button aria-pressed="true" style="min-height: 36px; padding: 6px 14px; border-radius: 999px; border: 1px solid #1F4E95; background: #EDF3FC; color: #1F4E95; font-size: 13px; font-weight: 700; cursor: pointer">파견 확정</button>
+<button aria-pressed="false" style="min-height: 36px; padding: 6px 14px; border-radius: 999px; border: 1px solid #DCE3EC; background: #FFFFFF; color: #475367; font-size: 13px; cursor: pointer">지원 예정</button>
+</div>
+</div>
+<div role="group" aria-label="어학 성적" style="display: flex; flex-direction: column; gap: 6px">
+<span style="font-size: 12px; color: #5B6678">어학 성적</span>
+<div style="display: flex; gap: 6px; flex-wrap: wrap">
+<button aria-pressed="true" style="min-height: 36px; padding: 6px 14px; border-radius: 999px; border: 1px solid #1F4E95; background: #EDF3FC; color: #1F4E95; font-size: 13px; font-weight: 700; cursor: pointer">TOEFL iBT 90 이상</button>
+<button aria-pressed="false" style="min-height: 36px; padding: 6px 14px; border-radius: 999px; border: 1px solid #DCE3EC; background: #FFFFFF; color: #475367; font-size: 13px; cursor: pointer">80~89</button>
+<button aria-pressed="false" style="min-height: 36px; padding: 6px 14px; border-radius: 999px; border: 1px solid #DCE3EC; background: #FFFFFF; color: #475367; font-size: 13px; cursor: pointer">기타 시험</button>
+<button aria-pressed="false" style="min-height: 36px; padding: 6px 14px; border-radius: 999px; border: 1px solid #DCE3EC; background: #FFFFFF; color: #475367; font-size: 13px; cursor: pointer">아직 없음</button>
+</div>
+</div>
+</div>
+</div>
+
+<div style="display: flex; justify-content: flex-end">
+<div style="max-width: 80%; background: #DFE9F8; border-radius: 16px 4px 16px 16px; padding: 12px 16px; font-size: 14px">파견 확정됐고 TOEFL 92점이에요.</div>
+</div>
+
+<div style="display: flex; gap: 10px; align-items: flex-start; max-width: 94%">
+<span style="width: 30px; height: 30px; flex: none; border-radius: 50%; background: #132A4F; display: flex; align-items: center; justify-content: center"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#9EC1F2" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M15.5 8.5l-2 5-5 2 2-5z"></path></svg></span>
+<div style="flex: 1; min-width: 0; background: #FFFFFF; border: 1px solid #DCE3EC; border-radius: 4px 16px 16px 16px; padding: 14px 16px; font-size: 14px; display: flex; flex-direction: column; gap: 12px">
+<span>판정 코드로 확인했어요. 교환학생과 관련된 장학금은 <strong>지원 가능 2건</strong>, <strong>확인 필요 1건</strong>이에요.</span>
+<div style="border: 1px solid #E8EDF3; border-radius: 12px; overflow: hidden">
+<a href="3_진단결과.html" style="display: flex; align-items: center; gap: 10px; padding: 12px 14px; text-decoration: none; color: #151E2E; border-bottom: 1px solid #E8EDF3">
+<span style="flex: none; display: inline-flex; align-items: center; gap: 4px; padding: 3px 9px 3px 7px; border-radius: 999px; background: #E4F0E8; color: #2D6A4B; font-size: 12px; font-weight: 700"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6L9 17l-5-5"></path></svg>지원 가능</span>
+<span style="flex: 1; min-width: 0; font-weight: 500">글로벌 교환학생 장학금 (2027-1 파견)</span>
+<span style="flex: none; font-weight: 700; color: #1F4E95; font-variant-numeric: tabular-nums">D-18</span>
+</a>
+<a href="3_진단결과.html" style="display: flex; align-items: center; gap: 10px; padding: 12px 14px; text-decoration: none; color: #151E2E; border-bottom: 1px solid #E8EDF3">
+<span style="flex: none; display: inline-flex; align-items: center; gap: 4px; padding: 3px 9px 3px 7px; border-radius: 999px; background: #E4F0E8; color: #2D6A4B; font-size: 12px; font-weight: 700"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6L9 17l-5-5"></path></svg>지원 가능</span>
+<span style="flex: 1; min-width: 0; font-weight: 500">OO재단 해외연수 장학금</span>
+<span style="flex: none; font-weight: 700; color: #1F4E95; font-variant-numeric: tabular-nums">D-24</span>
+</a>
+<a href="3_진단결과.html" style="display: flex; align-items: center; gap: 10px; padding: 12px 14px; text-decoration: none; color: #151E2E">
+<span style="flex: none; display: inline-flex; align-items: center; gap: 4px; padding: 3px 9px 3px 7px; border-radius: 999px; background: #F7E5DC; color: #9C3F1F; font-size: 12px; font-weight: 700"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M12 8v5"></path><path d="M12 16.5v.01"></path></svg>확인 필요</span>
+<span style="flex: 1; min-width: 0; font-weight: 500">총동문회 국제교류 장학금 <span style="color: #7E3418; font-weight: 400; font-size: 13px">· 봉사시간 8시간 부족</span></span>
+<span style="flex: none; font-weight: 700; color: #1F4E95; font-variant-numeric: tabular-nums">D-13</span>
+</a>
+</div>
+<div style="display: flex; gap: 8px; flex-wrap: wrap">
+<a href="3_진단결과.html" style="display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 10px 16px; border-radius: 10px; background: #1F4E95; color: #FFFFFF; font-weight: 700; font-size: 14px; text-decoration: none">결과와 원문 근거 보기<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"></path><path d="M13 6l6 6-6 6"></path></svg></a>
+<a href="4_지원준비.html" style="display: inline-flex; align-items: center; min-height: 44px; padding: 10px 16px; border-radius: 10px; border: 1px solid #DCE3EC; color: #151E2E; font-weight: 500; font-size: 14px; text-decoration: none">마감·서류 바로 보기</a>
+</div>
+<span style="font-size: 12px; color: #5B6678">평점·어학 기준 비교와 D-day는 판정·계산 코드가 산출했고, AI는 결과를 설명만 해요.</span>
+</div>
+</div>
+</div>
+
+<div style="padding: 14px 18px 16px; border-top: 1px solid #E8EDF3; display: flex; flex-direction: column; gap: 8px">
+<label style="display: flex; align-items: center; gap: 8px; padding: 6px 6px 6px 16px; border-radius: 14px; border: 1px solid #C5CFDD; background: #FFFFFF">
+<span style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0)">질문 입력</span>
+<input type="text" placeholder="궁금한 점을 이어서 물어보세요" style="flex: 1; min-width: 0; border: 0; background: transparent; font-size: 14px; color: #151E2E; outline: none; padding: 10px 0">
+<button aria-label="질문 보내기" style="width: 44px; height: 44px; flex: none; border-radius: 10px; border: 0; background: #1F4E95; color: #FFFFFF; display: flex; align-items: center; justify-content: center; cursor: pointer"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"></path><path d="M13 6l6 6-6 6"></path></svg></button>
+</label>
+<span style="font-size: 12px; color: #5B6678; padding-left: 4px">이름·학번·연락처는 입력하지 마세요 · 최종 자격은 공고 원문과 담당 부서에서 확인하세요</span>
+</div>
+</section>
+</div>
+</main>
+</div>
+</body>
+</html>
