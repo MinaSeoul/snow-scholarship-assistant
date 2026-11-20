@@ -20,6 +20,7 @@ app.add_middleware(
     allow_credentials=False,
     allow_methods=["GET", "POST", "OPTIONS"],
     allow_headers=["*"],
+    expose_headers=["Retry-After"],  # /chat/counsel 429에서 프론트가 기다릴 초를 읽음
 )
 app.include_router(mock_portal_router)
 app.include_router(judge_router)

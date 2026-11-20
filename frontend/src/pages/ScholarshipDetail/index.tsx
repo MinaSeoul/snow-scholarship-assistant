@@ -188,7 +188,7 @@ export default function ScholarshipDetailPage() {
       </section>
 
       <div className="flex flex-wrap gap-3">
-        <Button onClick={() => navigate("/chat")}>
+        <Button onClick={() => navigate(`/chat?scholarship_id=${encodeURIComponent(judge.scholarship_id)}`)}>
           <MessageCircle className="h-4 w-4" />
           AI에게 자세히 묻기
         </Button>
