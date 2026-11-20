@@ -31,13 +31,13 @@ def test_list_virtual_students() -> None:
     response = client.get("/mock-portal/students")
     assert response.status_code == 200
     students = response.json()
-    assert [student["student_id"] for student in students] == ["VS-001", "VS-002", "VS-003"]
+    assert [student["student_id"] for student in students] == ["VS-0001", "VS-0002", "VS-0003"]
     assert students[1]["gpa_prev"] is None
     assert all("income_bracket" not in student for student in students)
 
 
 def test_get_virtual_student() -> None:
-    response = client.get("/mock-portal/students/VS-001")
+    response = client.get("/mock-portal/students/VS-0001")
     assert response.status_code == 200
     student = response.json()
     assert student["display_name"] == "가상 학생 A"
@@ -46,5 +46,5 @@ def test_get_virtual_student() -> None:
 
 
 def test_unknown_virtual_student_is_404() -> None:
-    response = client.get("/mock-portal/students/VS-999")
+    response = client.get("/mock-portal/students/VS-9999")
     assert response.status_code == 404

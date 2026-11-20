@@ -57,7 +57,7 @@
 ## 배포 후 확인 목록
 
 - [ ] `<백엔드>/health` → `{"status":"ok"}`
-- [ ] `<백엔드>/list?student_id=VS-001` → 데모 장학금 1건이 `eligible`로 나옴
+- [ ] `<백엔드>/list?student_id=VS-0001` → 데모 장학금 1건이 `eligible`로 나옴
 - [ ] 프론트에서 학생 선택 → 리스트 → 상세 화면까지 열림 (브라우저 개발자 도구에 CORS 오류가 없음)
 - [ ] 프론트에서 새로고침해도 화면이 그대로 열림 (404가 나오면 `vercel.json`이 반영됐는지 확인)
 - [ ] 챗봇: `/chat/counsel` 호출이 성공함 (`SNOWCHAT_API_KEY`가 맞는지)

@@ -4,7 +4,12 @@ export type StudentSummary = components["schemas"]["StudentSummary"];
 export type StudentProfile = components["schemas"]["VirtualStudent"];
 
 export class ApiError extends Error {
-  constructor(message: string, public readonly status?: number) {
+  constructor(
+    message: string,
+    public readonly status?: number,
+    /** 429일 때 서버가 Retry-After 헤더로 알려 준 기다릴 초 */
+    public readonly retryAfter?: number,
+  ) {
     super(message);
     this.name = "ApiError";
   }
@@ -29,7 +34,8 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
       const body = (await response.json()) as { detail?: string };
       if (body.detail) detail = body.detail;
     } catch {}
-    throw new ApiError(detail, response.status);
+    const retryAfter = Number.parseInt(response.headers.get("Retry-After") ?? "", 10);
+    throw new ApiError(detail, response.status, Number.isNaN(retryAfter) ? undefined : retryAfter);
   }
 
   try {
@@ -61,4 +67,17 @@ export const scholarshipApi = {
     request<DdayResult>(`/dday?scholarship_id=${encodeURIComponent(scholarshipId)}`),
   list: (studentId: string) =>
     request<ScholarshipListResponse>(`/list?student_id=${encodeURIComponent(studentId)}`),
+};
+
+export type ChatTurn = components["schemas"]["ChatTurn"];
+export type CounselRequest = components["schemas"]["CounselRequest"];
+export type CounselResponse = components["schemas"]["CounselResponse"];
+
+export const chatApi = {
+  counsel: (body: CounselRequest) =>
+    request<CounselResponse>("/chat/counsel", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(body),
+    }),
 };

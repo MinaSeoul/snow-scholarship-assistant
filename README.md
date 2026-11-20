@@ -248,6 +248,8 @@ snow-scholarship-assistant/
 
 ## 10. 협업 규칙
 
+- **SNOWCHAT 관련 작업은 공식 문서를 최우선으로 참고해요.** Studio 챗봇(프롬프트·노드·기능 설정)이나 API Gateway 호출을 만들거나 고치기 전에 문서의 해당 페이지를 먼저 확인하고, 문서에 없는 동작은 추측하지 말고 팀에 공유해요.
+  - [Studio](https://docs.mindlogic.ai/docs/sookmyung/baze/product/studio) · [전체 소개](https://docs.mindlogic.ai/docs/sookmyung/baze/getting-started/introduction)
 - `backend/app/models.py`(데이터 스키마)를 바꾸면 팀원들에게 먼저 알리고 확인을 받아요. 바꾼 뒤에는 `npm run gen:types`를 다시 실행해요.
 - `frontend/src/api/types.ts`는 자동 생성 파일이라 직접 고치지 않아요.
 - 화면은 각자 자기 `pages/` 폴더만 고치고, 공통 컴포넌트를 바꿀 때는 프론트 뼈대 담당의 확인을 받아요.

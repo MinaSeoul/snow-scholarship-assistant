@@ -40,7 +40,8 @@ def make(conditions: list[dict], *, sid: str = "X-1", source: str = "internal",
 
 def student(**overrides: Any) -> SimpleNamespace:
     base = dict(
-        degree="학부", enrollment_status="재학", grade_year=3, department="컴퓨터과학전공",
+        degree="학부", enrollment_status="재학", current_semester=5, completed_semesters=4,
+        department="컴퓨터과학전공",
         gpa_prev=4.0, gpa_total=3.9, prev_semester_credits=16, is_graduating_semester=False,
         admission_type="신입", income_bracket=3, hometown_region="서울특별시", residence_region="서울특별시",
         housing_type="자취", special_status=[], employed=False, volunteer_hours=12, activities=[],

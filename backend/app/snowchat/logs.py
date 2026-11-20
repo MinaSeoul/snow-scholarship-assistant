@@ -46,6 +46,7 @@ def log_llm_call(
     elapsed_ms: int | None,
     http_status: int | None,
     error: str | None = None,
+    finish_reason: str | None = None,
 ) -> dict[str, Any]:
     """기록한 내용을 그대로 돌려준다. 질문·답변 본문과 학생 정보는 인자로 받지 않는다."""
     record: dict[str, Any] = {
@@ -62,6 +63,7 @@ def log_llm_call(
         "elapsed_ms": elapsed_ms,
         "http_status": http_status,
         "error": error,
+        "finish_reason": finish_reason,  # "stop"이 아니면 부분 응답일 수 있음 (200이어도)
     }
     line = json.dumps(record, ensure_ascii=False)
     logger.info(line)

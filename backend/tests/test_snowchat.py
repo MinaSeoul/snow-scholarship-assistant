@@ -46,9 +46,9 @@ def _ask(sid: str, question: str = "지원할 수 있어요?", history=None):
 @pytest.mark.parametrize(
     "sid,status,head,ask",
     [
-        ("VS-001", "eligible", "[판정] 지원 가능 (eligible) — 충족 3 · 미충족 0 · 정보 부족 0", "[되물을 정보] 없음"),
-        ("VS-002", "needs_check", "[판정] 확인 필요 (needs_check) — 충족 2 · 미충족 0 · 정보 부족 1", "[되물을 정보] 직전 학기 평점"),
-        ("VS-003", "ineligible", "[판정] 미충족 (ineligible) — 충족 2 · 미충족 1 · 정보 부족 0", "[되물을 정보] 없음"),
+        ("VS-0001", "eligible", "[판정] 지원 가능 (eligible) — 충족 3 · 미충족 0 · 정보 부족 0", "[되물을 정보] 없음"),
+        ("VS-0002", "needs_check", "[판정] 확인 필요 (needs_check) — 충족 2 · 미충족 0 · 정보 부족 1", "[되물을 정보] 직전 학기 평점"),
+        ("VS-0003", "ineligible", "[판정] 미충족 (ineligible) — 충족 2 · 미충족 1 · 정보 부족 0", "[되물을 정보] 없음"),
     ],
 )
 def test_counsel_context_per_demo_student(fake, sid, status, head, ask):
@@ -69,7 +69,7 @@ def test_counsel_context_per_demo_student(fake, sid, status, head, ask):
 
 
 def test_context_quotes_evidence_for_unchecked_condition(fake):
-    _ask("VS-002")
+    _ask("VS-0002")
     content = fake.calls[0][1][0]["content"]
     assert (
         '- 직전 학기 평점 | 필수 | 정보 부족 | 기준 3.5 이상 | 학생 값 없음 | 근거 "직전 학기 평점 3.5 이상 (데모 가상 문구)" (p.1)'
@@ -79,7 +79,7 @@ def test_context_quotes_evidence_for_unchecked_condition(fake):
 
 
 def test_context_has_no_full_profile(fake):
-    _ask("VS-001")
+    _ask("VS-0001")
     content = fake.calls[0][1][0]["content"]
     for private in ("컴퓨터과학전공", "서울특별시", "멘토링", "가상 학생 A"):
         assert private not in content
@@ -92,7 +92,7 @@ def test_history_is_sent_and_context_attached_once(fake):
         {"role": "user", "content": "첫 질문"},
         {"role": "assistant", "content": "첫 답"},
     ]
-    _ask("VS-002", "평점이 3.8이면요?", history)
+    _ask("VS-0002", "평점이 3.8이면요?", history)
     messages = fake.calls[0][1]
     assert [m["role"] for m in messages] == ["user", "assistant", "user"]
     assert messages[0]["content"].endswith("[학생 질문] 첫 질문")
@@ -119,25 +119,41 @@ def test_build_messages_without_history():
 # --- 오류 처리 ---------------------------------------------------------------
 
 @pytest.mark.parametrize(
-    "kind,code", [("timeout", 504), ("upstream", 502), ("network", 502), ("bad_response", 502), ("not_configured", 503)]
+    "kind,code",
+    [
+        ("timeout", 504), ("upstream", 502), ("network", 502), ("bad_response", 502), ("not_configured", 503),
+        ("rejected", 400), ("no_credits", 503), ("rate_limited", 429), ("maintenance", 503),
+    ],
 )
 def test_counsel_errors_map_to_http(kind, code):
     app.dependency_overrides[get_snowchat_client] = lambda: FakeClient(SnowchatError(kind, "x"))
     try:
-        res = _ask("VS-001")
+        res = _ask("VS-0001")
     finally:
         app.dependency_overrides.clear()
     assert res.status_code == code
     assert "detail" in res.json()
 
 
+def test_counsel_rate_limit_passes_retry_after():
+    app.dependency_overrides[get_snowchat_client] = lambda: FakeClient(
+        SnowchatError("rate_limited", "x", 429, retry_after=12)
+    )
+    try:
+        res = _ask("VS-0001")
+    finally:
+        app.dependency_overrides.clear()
+    assert res.status_code == 429
+    assert res.headers["Retry-After"] == "12"
+
+
 def test_counsel_unknown_student_is_404(fake):
-    assert _ask("VS-999").status_code == 404
+    assert _ask("VS-9999").status_code == 404
     assert fake.calls == []  # 판정이 실패하면 챗봇을 부르지 않음
 
 
 def test_counsel_rejects_empty_question(fake):
-    assert _ask("VS-001", "   ").status_code == 422
+    assert _ask("VS-0001", "   ").status_code == 422
     assert fake.calls == []
 
 
@@ -172,8 +188,14 @@ def test_client_retries_once_on_502():
     assert len(calls) == 2
 
 
-@pytest.mark.parametrize("code", [400, 401, 403, 404])
-def test_client_does_not_retry_config_errors(code):
+@pytest.mark.parametrize(
+    "code,kind",
+    [
+        (401, "upstream"), (403, "upstream"), (404, "upstream"), (500, "upstream"), (504, "upstream"),
+        (400, "rejected"), (402, "no_credits"), (429, "rate_limited"), (503, "maintenance"),
+    ],
+)
+def test_client_does_not_retry_except_502(code, kind):
     calls = []
 
     def handler(request):
@@ -182,8 +204,20 @@ def test_client_does_not_retry_config_errors(code):
 
     with pytest.raises(SnowchatError) as err:
         _client(handler).chat("1", [])
-    assert err.value.kind == "upstream" and err.value.http_status == code
+    assert err.value.kind == kind and err.value.http_status == code
     assert len(calls) == 1
+
+
+def test_client_reads_retry_after_on_429():
+    with pytest.raises(SnowchatError) as err:
+        _client(lambda r: httpx.Response(429, headers={"Retry-After": "7"})).chat("1", [])
+    assert err.value.retry_after == 7
+
+
+def test_client_returns_finish_reason():
+    body = {"choices": [{"message": {"content": "부분 응답"}, "finish_reason": "length"}], "credits": 1.0}
+    result = _client(lambda r: httpx.Response(200, json=body)).chat("1", [])
+    assert result.finish_reason == "length"
 
 
 def test_client_timeout_is_not_retried():
