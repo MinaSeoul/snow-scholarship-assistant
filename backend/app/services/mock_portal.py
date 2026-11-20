@@ -3,43 +3,20 @@ from pathlib import Path
 from typing import Any
 import json
 
-from pydantic import BaseModel, ConfigDict, Field, ValidationError
+from pydantic import BaseModel, ValidationError
+
+from app.models import EnrollmentStatus, StudentId, VirtualStudent
 
 STUDENTS_DIR = Path(__file__).resolve().parents[3] / "data" / "students"
 
 
-class VirtualStudent(BaseModel):
-    model_config = ConfigDict(extra="forbid")
-
-    student_id: str = Field(pattern=r"^VS-\d{3}$")
-    display_name: str
-    scenario_description: str
-    degree: str | None
-    enrollment_status: str | None
-    grade_year: int | None = Field(default=None, ge=1, le=4)
-    department: str | None
-    gpa_prev: float | None = Field(default=None, ge=0, le=4.5)
-    gpa_total: float | None = Field(default=None, ge=0, le=4.5)
-    prev_semester_credits: int | None = Field(default=None, ge=0)
-    is_graduating_semester: bool | None
-    admission_type: str | None
-    income_bracket: int | None = Field(default=None, ge=1, le=10)
-    hometown_region: str | None
-    residence_region: str | None
-    housing_type: str | None
-    special_status: list[str] | None
-    employed: bool | None
-    volunteer_hours: int | None = Field(default=None, ge=0)
-    activities: list[str] | None
-    demo_only: bool
-
-
 class StudentSummary(BaseModel):
-    student_id: str
+    student_id: StudentId
     display_name: str
-    scenario_description: str
-    grade_year: int | None
-    enrollment_status: str | None
+    scenario_description: str | None
+    current_semester: int | None
+    completed_semesters: int | None
+    enrollment_status: EnrollmentStatus | None
     gpa_prev: float | None
 
 
@@ -55,15 +32,20 @@ def _read_student(path: Path) -> VirtualStudent:
         raise StudentDataError(f"Invalid virtual student data: {path.name}") from exc
     if not student.demo_only:
         raise StudentDataError(f"Virtual student must be marked demo_only: {path.name}")
+    if not student.student_id.startswith("VS-") or path.stem != student.student_id:
+        raise StudentDataError(f"Invalid virtual student identity: {path.name}")
     return student
 
 
 def list_students() -> list[VirtualStudent]:
-    return [_read_student(path) for path in sorted(STUDENTS_DIR.glob("VS-*.json"))]
+    paths = sorted(STUDENTS_DIR.glob("VS-*.json"))
+    students = [_read_student(path) for path in paths]
+    return sorted(students, key=lambda student: student.display_name)
 
 
 def get_student(student_id: str) -> VirtualStudent | None:
-    if not student_id.startswith("VS-") or "/" in student_id or "\\" in student_id:
+    prefix, separator, digits = student_id.partition("-")
+    if separator != "-" or prefix != "VS" or len(digits) != 4 or not digits.isdigit():
         return None
     path = STUDENTS_DIR / f"{student_id}.json"
     return _read_student(path) if path.is_file() else None

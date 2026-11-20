@@ -19,7 +19,7 @@
 from __future__ import annotations
 
 from datetime import date, datetime
-from typing import Any, Literal, Optional, Union
+from typing import Annotated, Any, Literal, Optional, Union
 
 from pydantic import BaseModel, ConfigDict, Field, field_validator
 
@@ -38,11 +38,13 @@ def _require_tz(v: Optional[datetime]) -> Optional[datetime]:
 # ---------------------------------------------------------------------------
 
 Degree = Literal["학부", "대학원"]
+EnrollmentStatus = Literal["재학", "휴학", "수료", "졸업"]
 SpecialStatus = Literal["다자녀", "국가보훈", "장애", "다문화", "한부모가족", "기초생활수급", "차상위"]
+StudentId = Annotated[str, Field(pattern=r"^(VS|RS)-\d{4}$")]
 
 ConditionField = Literal[
     # 1. 학적·성적
-    "degree", "enrollment_status", "grade_year", "department",
+    "degree", "enrollment_status", "current_semester", "completed_semesters", "department",
     "gpa_prev", "gpa_total", "prev_semester_credits",
     "is_graduating_semester", "admission_type",
     # 2. 경제 상황·기존 지원
@@ -67,15 +69,16 @@ class VirtualStudent(_Base):
     """
 
     # 식별·데모 정보
-    student_id: str = Field(examples=["VS-001"])
+    student_id: StudentId = Field(examples=["VS-0001"])
     display_name: str
     scenario_description: Optional[str] = None
     demo_only: bool = True
 
     # 1. 학적·성적
     degree: Optional[Degree] = None
-    enrollment_status: Optional[str] = Field(default=None, examples=["재학"])
-    grade_year: Optional[int] = Field(default=None, ge=1, le=6)
+    enrollment_status: Optional[EnrollmentStatus] = Field(default=None, examples=["재학"])
+    current_semester: Optional[int] = Field(default=None, ge=1, le=12)
+    completed_semesters: Optional[int] = Field(default=None, ge=1, le=12)
     department: Optional[str] = None
     gpa_prev: Optional[float] = Field(default=None, ge=0, le=4.5, description="직전 학기 평점, 4.5 만점")
     gpa_total: Optional[float] = Field(default=None, ge=0, le=4.5, description="전체 평점, 4.5 만점")

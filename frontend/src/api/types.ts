@@ -384,11 +384,13 @@ export interface components {
             /** Display Name */
             display_name: string;
             /** Scenario Description */
-            scenario_description: string;
-            /** Grade Year */
-            grade_year: number | null;
+            scenario_description: string | null;
+            /** Current Semester */
+            current_semester: number | null;
+            /** Completed Semesters */
+            completed_semesters: number | null;
             /** Enrollment Status */
-            enrollment_status: string | null;
+            enrollment_status: ("재학" | "휴학" | "수료" | "졸업") | null;
             /** Gpa Prev */
             gpa_prev: number | null;
         };
@@ -405,50 +407,82 @@ export interface components {
             /** Context */
             ctx?: Record<string, never>;
         };
-        /** VirtualStudent */
+        /**
+         * VirtualStudent
+         * @description 가상 학생 (data/students/*.json, ②-B).
+         *
+         *     null / false / [] 는 서로 다른 의미입니다.
+         *     - null : 정보 미입력 → 판정 시 '정보 부족'
+         *     - false: 확인된 부정값
+         *     - []   : 확인된 '해당 항목 없음'
+         */
         VirtualStudent: {
-            /** Student Id */
+            /**
+             * Student Id
+             * @example VS-0001
+             */
             student_id: string;
             /** Display Name */
             display_name: string;
             /** Scenario Description */
-            scenario_description: string;
+            scenario_description?: string | null;
+            /**
+             * Demo Only
+             * @default true
+             */
+            demo_only: boolean;
             /** Degree */
-            degree: string | null;
-            /** Enrollment Status */
-            enrollment_status: string | null;
-            /** Grade Year */
-            grade_year?: number | null;
+            degree?: ("학부" | "대학원") | null;
+            /**
+             * Enrollment Status
+             * @example 재학
+             */
+            enrollment_status?: ("재학" | "휴학" | "수료" | "졸업") | null;
+            /** Current Semester */
+            current_semester?: number | null;
+            /** Completed Semesters */
+            completed_semesters?: number | null;
             /** Department */
-            department: string | null;
-            /** Gpa Prev */
+            department?: string | null;
+            /**
+             * Gpa Prev
+             * @description 직전 학기 평점, 4.5 만점
+             */
             gpa_prev?: number | null;
-            /** Gpa Total */
+            /**
+             * Gpa Total
+             * @description 전체 평점, 4.5 만점
+             */
             gpa_total?: number | null;
             /** Prev Semester Credits */
             prev_semester_credits?: number | null;
             /** Is Graduating Semester */
-            is_graduating_semester: boolean | null;
-            /** Admission Type */
-            admission_type: string | null;
-            /** Income Bracket */
+            is_graduating_semester?: boolean | null;
+            /**
+             * Admission Type
+             * @example 신입
+             * @example 편입
+             */
+            admission_type?: string | null;
+            /**
+             * Income Bracket
+             * @description 한국장학재단 학자금 지원구간
+             */
             income_bracket?: number | null;
             /** Hometown Region */
-            hometown_region: string | null;
+            hometown_region?: string | null;
             /** Residence Region */
-            residence_region: string | null;
+            residence_region?: string | null;
             /** Housing Type */
-            housing_type: string | null;
+            housing_type?: string | null;
             /** Special Status */
-            special_status: string[] | null;
+            special_status?: ("다자녀" | "국가보훈" | "장애" | "다문화" | "한부모가족" | "기초생활수급" | "차상위")[] | null;
             /** Employed */
-            employed: boolean | null;
+            employed?: boolean | null;
             /** Volunteer Hours */
             volunteer_hours?: number | null;
             /** Activities */
-            activities: string[] | null;
-            /** Demo Only */
-            demo_only: boolean;
+            activities?: string[] | null;
         };
     };
     responses: never;
