@@ -249,3 +249,6 @@ Thumbs.db
 
 # ===== Project =====
 pgdata/
+
+# ===== Vercel CLI =====
+.vercel

@@ -1,6 +1,13 @@
 # 배포 안내 (Render + Vercel)
 
-> 담당: 🐹 백엔드·판정 · 백엔드는 **Render**, 프론트는 **Vercel**에 올려요. 서비스는 팀 확정 전 추천안이라, 다른 곳을 쓰면 `Dockerfile`과 환경변수 표만 그대로 가져가면 돼요.
+> 담당: 🐹 백엔드·판정 · 백엔드는 **Render**(무료 플랜), 프론트는 **Vercel**에 올렸어요. 서비스는 확정됐고, 11/21에 실제로 배포해서 아래 "순서"를 그 기록으로 바꿨어요. 다른 곳을 쓰면 `Dockerfile`과 환경변수 표만 그대로 가져가면 돼요.
+
+현재 배포 주소
+
+| 구분 | 주소 |
+| --- | --- |
+| 백엔드 (Render) | https://snow-scholarship-assistant.onrender.com |
+| 프론트 (Vercel) | https://snow-scholarship-assistant.vercel.app |
 
 ```
 브라우저 ──▶ Vercel (프론트, 정적 파일)
@@ -44,15 +51,53 @@
 
 ## 순서
 
-백엔드를 먼저 올려 주소를 받고, 그 주소를 프론트에 넣고, 프론트 주소를 다시 백엔드에 알려 주는 순서예요.
+백엔드를 먼저 올려 주소를 받고, 그 주소를 프론트에 넣고, 프론트 주소를 다시 백엔드에 알려 주는 순서예요. 아래는 11/21에 실제로 한 방법이에요.
 
-1. **Render 가입 → GitHub 저장소 연결** (저장소 접근 권한이 있는 계정으로)
-2. **백엔드 배포**: Render에서 *New → Blueprint*로 이 저장소를 고르면 `render.yaml`을 읽어 `ssa-api`를 만들어요. 환경변수 입력창이 나오면 `SNOWCHAT_API_KEY`를 넣고, `CORS_ORIGINS`는 일단 비워 둬요.
-3. **백엔드 주소 확인**: 배포가 끝나면 `https://ssa-api.onrender.com` 같은 주소가 생겨요. 브라우저로 `<주소>/health`를 열어 `{"status":"ok"}`가 나오는지, `<주소>/docs`가 열리는지 확인해요.
-4. **Vercel 가입 → 저장소 연결**: *Add New → Project*에서 이 저장소를 고르고 **Root Directory를 `frontend`**로 지정해요(프레임워크는 Vite로 자동 인식돼요).
-5. **프론트 환경변수**: `VITE_API_BASE_URL`에 3번의 백엔드 주소를 넣고 배포해요.
-6. **프론트 주소를 백엔드에 알리기**: Vercel이 준 주소(예: `https://ssa.vercel.app`)를 Render의 `CORS_ORIGINS`에 넣고 저장해요. 환경변수를 바꾸면 Render가 다시 배포해요.
-7. **확인**: 프론트 주소를 열어 가상 학생을 고르면 맞춤 리스트가 나오고, 장학금을 눌러 상세 화면이 열리는지 확인해요.
+### 백엔드 (Render, 무료 플랜)
+
+1. **Render 가입 → GitHub 저장소 연결**
+2. **웹 서비스를 직접 만들어요.** *New → Web Service*에서 저장소를 고르고 Language는 **Docker**, Dockerfile 경로는 `./Dockerfile`, 루트 디렉터리는 비워 둬요. Instance Type은 **Free**, Health Check Path는 `/health`예요.
+   - `render.yaml`로 *New → Blueprint*를 쓰면 `plan: starter`(유료) 때문에 카드 등록을 요구해요. 무료로 쓰려면 위처럼 직접 만들거나 `plan`을 `free`로 바꿔야 해요.
+3. **환경변수**: `SNOWCHAT_API_KEY`를 넣어요. `CORS_ORIGINS`는 프론트를 배포한 뒤에 넣어요.
+4. **확인**: `<주소>/health`가 `{"status":"ok"}`, `<주소>/docs`가 열리는지 봐요. Docker 이미지 빌드는 첫 배포에서 문제없이 끝났어요.
+
+### 프론트 (Vercel, CLI로 배포)
+
+저장소 소유주와 배포하는 사람이 다르면 *Add New → Project* 목록에 저장소가 **뜨지 않아요.** 저장소가 소유주 개인 계정의 비공개 저장소이고 Vercel 무료(Hobby) 플랜이라, 소유주가 Vercel GitHub 앱을 설치해 줘도 다른 계정에서는 보이지 않았어요. 그래서 CLI로 올려요.
+
+1. `frontend` 폴더에서 처음 한 번만 로그인과 프로젝트 만들기를 해요.
+   ```powershell
+   cd frontend
+   npx vercel login
+   npx vercel
+   ```
+   Link to existing project는 `n`, Directory는 `./`로 답해요.
+2. **환경변수**: 빌드할 때 들어가므로 넣은 뒤에 다시 배포해야 해요.
+   ```powershell
+   npx vercel env add VITE_API_BASE_URL production   # 값: 백엔드 주소 (끝에 / 없이)
+   ```
+3. **운영 배포**: 아래 "다시 배포할 때"의 명령으로 올려요.
+4. **프론트 주소를 백엔드에 알리기**: Vercel 주소를 Render의 `CORS_ORIGINS`에 넣고 저장해요. 저장하면 Render가 다시 배포해요.
+5. **확인**: 프론트 주소를 열어 가상 학생을 고르면 맞춤 리스트가 나오고, 장학금을 눌러 상세 화면이 열리는지 봐요. 개발자 도구 콘솔에 오류가 없어야 해요.
+
+### 다시 배포할 때 (프론트)
+
+프론트는 `main`에 반영해도 **자동으로 배포되지 않아요.** 바뀔 때마다 아래를 실행해요.
+
+최신 커밋의 작성자가 Vercel 팀 멤버가 아니면 `TEAM_ACCESS_REQUIRED`로 배포가 막혀요(예: 소유주가 쓴 커밋). git 정보가 없으면 검사가 없으므로 **저장소 밖으로 복사해서** 올려요.
+
+```powershell
+cd <저장소 루트>
+$tmp = "$env:TEMP\ssa-front-deploy"
+Remove-Item $tmp -Recurse -Force -ErrorAction SilentlyContinue
+robocopy frontend $tmp /E /XD node_modules dist .git
+cd $tmp
+npx vercel --prod
+```
+
+`robocopy`가 `.vercel/`(프로젝트 연결 정보)도 같이 복사해서 같은 프로젝트로 올라가요. `frontend/.vercel/`은 `.gitignore`에 있어요. 커밋하지 않아요.
+
+배포 후에는 화면의 API 주소가 바뀌었는지 번들로 확인할 수 있어요. 번들 안에 `localhost:8000`이 남아 있으면 환경변수가 반영되지 않은 빌드예요.
 
 ## 배포 후 확인 목록
 
@@ -68,7 +113,10 @@
 | --- | --- |
 | 프론트에서 "서버에 연결할 수 없습니다" | `VITE_API_BASE_URL`이 백엔드 주소인지, 바꾼 뒤 프론트를 다시 배포했는지 |
 | 브라우저 콘솔에 CORS 오류 | Render의 `CORS_ORIGINS`가 **프론트 주소와 정확히 같은지** (`https://`, 끝의 `/` 없음). Vercel 미리보기 주소는 `CORS_ORIGIN_REGEX` 필요 |
-| 첫 접속이 수십 초 걸림 | 무료 플랜은 잠들었다 깨어나요. `render.yaml`의 `plan`을 `starter` 이상으로 두면 안 잠들어요 |
+| 첫 접속이 수십 초 걸림 | 무료 플랜은 15분쯤 요청이 없으면 잠들었다 깨어나요. 시연 전에 `/health`를 한 번 열어 깨워 두거나, 시연 기간만 Starter 이상으로 올려요 |
+| Vercel 배포가 `TEAM_ACCESS_REQUIRED`로 막힘 | 최신 커밋 작성자가 Vercel 팀 멤버가 아니에요. 위 "다시 배포할 때"처럼 저장소 밖으로 복사해서 배포해요 |
+| 프론트가 `localhost:8000`을 호출함 | `VITE_API_BASE_URL`이 없거나 넣은 뒤 다시 배포하지 않은 빌드예요. `npx vercel env ls`로 Production에 있는지 확인하고 다시 배포해요 |
+| Vercel *Add New → Project*에 저장소가 안 뜸 | 소유주 개인 계정의 비공개 저장소라서 그래요. CLI로 배포해요 |
 | 리스트가 비어 있음 | 공고 JSON이 `data/scholarships/{internal,external}/`에 있고 `id`·`conditions`가 있는지, `main`에 반영돼 다시 배포됐는지 |
 | 챗봇만 실패 | `SNOWCHAT_API_KEY`가 비어 있거나 틀림. Render 로그에서 확인 (키는 로그에 남지 않아요) |
 
@@ -82,7 +130,7 @@ docker run --rm -p 8000:8000 -e CORS_ORIGINS=http://localhost:5173 ssa-api
 
 ## 참고
 
-- **요금:** 무료 한도와 가격은 자주 바뀌어요. 가입 전에 각 서비스의 현재 요금 페이지를 확인해요. 시연 중에 잠들면 곤란하니 시연 기간만 유료 인스턴스를 쓰는 걸 권해요.
+- **요금:** 무료 한도와 가격은 자주 바뀌어요. 각 서비스의 현재 요금 페이지를 확인해요. 지금은 Render 무료 플랜이라 잠들 수 있어요. 시연 중에 잠들면 곤란하니 시연 기간만 유료 인스턴스를 쓰는 걸 권해요. `render.yaml`은 Blueprint용(`plan: starter`)이라 지금 배포 방식에서는 쓰지 않아요.
 - **비밀 값:** API 키는 대시보드 환경변수로만 넣고, 저장소와 PR에는 적지 않아요. `.env`는 커밋하지 않아요.
-- **계정:** 결제 수단이 필요할 수 있어서 누구 계정으로 만들지 팀에서 정해요.
-- **검증 범위:** `Dockerfile`은 이 문서를 쓴 PC에 Docker가 없어 이미지 빌드까지는 확인하지 못했고, 같은 구조(`backend/` + `data/`)로 서버를 띄워 `/health`, `/list`, CORS 동작을 확인했어요. 첫 배포 때 Render 빌드 로그를 한 번 확인해 주세요.
+- **계정:** Render와 Vercel 모두 한 팀원의 계정으로 만들어져 있어요. 배포 설정을 바꾸려면 그 계정이 필요해요.
+- **검증 범위:** 배포한 서버에서 `/health`, `/list`, `/judge`, `/mock-portal/students`, `/chat/counsel`(SNOWCHAT 호출, 크레딧 약 5.6), CORS 허용·차단, 프론트 화면(학생 선택 → 리스트 → 상세, 새로고침)을 확인했어요.
