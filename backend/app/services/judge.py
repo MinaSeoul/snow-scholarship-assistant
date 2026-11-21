@@ -132,10 +132,26 @@ def _condition_text(cond: Condition) -> str:
     }.get(cond.op, value)
 
 
+def _is_number(x: Any) -> bool:
+    return isinstance(x, (int, float)) and not isinstance(x, bool)
+
+
+def _comparable(a: Any, b: Any) -> bool:
+    """숫자끼리, 문자끼리, 불리언끼리만 비교한다. 불리언을 숫자로, 문자 "3"을 숫자 3으로 보지 않는다."""
+    if _is_number(a) and _is_number(b):
+        return True
+    return type(a) is type(b)
+
+
 def _is_in(field: str, actual: Any, values: Any) -> bool:
     options = values if isinstance(values, list) else [values]
+    options = [o for o in options if o != ""]  # 빈 문자열은 "" in "컴퓨터과학"처럼 모두에게 해당돼 버리므로 버린다
+    if not options:
+        raise TypeError("empty options")  # 비교할 값이 없으면 단정하지 않고 manual
     if isinstance(actual, list):  # special_status, activities 처럼 여러 값을 가진 필드
         return any(item in options for item in actual)
+    if not any(_comparable(actual, option) for option in options):
+        raise TypeError("incomparable types")
     if field == "department" and isinstance(actual, str):
         return any(actual == option or str(option) in actual for option in options)
     return actual in options
@@ -144,6 +160,8 @@ def _is_in(field: str, actual: Any, values: Any) -> bool:
 def _hits(cond: Condition, actual: Any) -> bool:
     """학생 값이 조건에 해당하는지. 비교할 수 없는 타입이면 TypeError."""
     op, value = cond.op, cond.value
+    if op in (">=", "<=", "==") and not _comparable(actual, value):
+        raise TypeError("incomparable types")
     if op == ">=":
         return actual >= value
     if op == "<=":
