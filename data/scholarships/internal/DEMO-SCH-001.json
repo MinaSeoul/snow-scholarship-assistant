@@ -40,6 +40,23 @@
       "page": 1
     }
   ],
+  "documents": [
+    {
+      "name": "재학증명서",
+      "required": true,
+      "issuer_id": "school-cert"
+    },
+    {
+      "name": "성적증명서",
+      "required": true,
+      "issuer_id": "school-transcript"
+    },
+    {
+      "name": "자기소개서 (데모 가상 양식)",
+      "required": false,
+      "issuer_id": null
+    }
+  ],
   "review": {
     "status": "approved",
     "reviewer": "데모",

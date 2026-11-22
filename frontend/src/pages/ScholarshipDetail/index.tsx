@@ -1,7 +1,15 @@
-import { ArrowLeft, CheckCircle2, CircleAlert, CircleX, FileText, MessageCircle } from "lucide-react";
+import { ArrowLeft, CheckCircle2, CircleAlert, CircleX, Clock, ExternalLink, FileText, MessageCircle } from "lucide-react";
 import { useCallback, useEffect, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
-import { ApiError, scholarshipApi, type ConditionReason, type DdayResult, type JudgeResult } from "@/api/client";
+import {
+  ApiError,
+  scholarshipApi,
+  type ConditionReason,
+  type DdayResult,
+  type DocumentItem,
+  type DocumentsResult,
+  type JudgeResult,
+} from "@/api/client";
 import { DdayBadge } from "@/components/common/DdayBadge";
 import { EmptyState } from "@/components/common/EmptyState";
 import { EvidenceQuote } from "@/components/common/EvidenceQuote";
@@ -84,12 +92,124 @@ function DeadlineCard({ title, info }: { title: string; info: DdayResult["school
   );
 }
 
+const WEEKDAYS = ["일", "월", "화", "수", "목", "금", "토"];
+
+/** "2026-12-08" → "12/08(화)". 서버가 날짜만 내려주므로 시간대 변환 없이 직접 계산한다. */
+function formatMonthDay(iso: string): string {
+  const [y, m, d] = iso.split("-").map(Number);
+  if (!y || !m || !d) return iso;
+  return `${String(m).padStart(2, "0")}/${String(d).padStart(2, "0")}(${WEEKDAYS[new Date(y, m - 1, d).getDay()]})`;
+}
+
+/** 발급처 링크는 http(s)만 연다. */
+function safeUrl(url: string | null | undefined): string | null {
+  return url && /^https?:\/\//i.test(url) ? url : null;
+}
+
+function DocumentRow({ item }: { item: DocumentItem }) {
+  const url = safeUrl(item.issuer?.url);
+  return (
+    <li className="surface p-4">
+      <div className="flex flex-wrap items-center gap-2">
+        <FileText className="h-5 w-5 text-slate-400" />
+        <h3 className="font-bold text-slate-900">{item.name}</h3>
+        <span
+          className={cn(
+            "rounded-full px-2 py-0.5 text-xs font-bold",
+            item.required ? "bg-rose-50 text-rose-700" : "bg-slate-100 text-slate-500",
+          )}
+        >
+          {item.required ? "필수" : "선택"}
+        </span>
+      </div>
+
+      {item.kind === "self" && <p className="mt-2 text-sm text-slate-600">직접 준비하는 서류예요.</p>}
+      {item.kind === "unknown_issuer" && (
+        <p className="mt-2 text-sm text-slate-600">발급처 정보를 준비 중이에요. 공고 원문에서 발급 방법을 확인해 주세요.</p>
+      )}
+      {item.kind === "issuer" && item.issuer && (
+        <div className="mt-2 grid gap-1 text-sm text-slate-700">
+          <p>
+            <span className="font-semibold">{item.issuer.where} 발급</span>
+            {item.issuer.how && ` · ${item.issuer.how}`}
+            {item.issuer.lead_days > 0 ? ` · 발급에 영업일 ${item.issuer.lead_days}일이 걸려요` : " · 바로 발급돼요"}
+          </p>
+          {url && (
+            <a
+              href={url}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex w-fit items-center gap-1 font-semibold text-[#1F4E95] hover:underline"
+            >
+              발급처 열기
+              <ExternalLink className="h-3.5 w-3.5" />
+            </a>
+          )}
+        </div>
+      )}
+
+      {item.start_by && (
+        <p
+          className={cn(
+            "mt-3 flex items-start gap-2 rounded-lg px-3 py-2 text-sm font-semibold",
+            item.late ? "bg-rose-50 text-rose-700" : "bg-[#EDF3FC] text-[#173C75]",
+          )}
+        >
+          <Clock className="mt-0.5 h-4 w-4 shrink-0" />
+          {item.late ? (
+            <span>
+              발급 소요 기간이 남은 기간보다 길어요. 늦어도 {formatMonthDay(item.start_by)}에는 시작했어야 해요. 지금 바로 신청해 주세요.
+            </span>
+          ) : item.days_until_start === 0 ? (
+            <span>오늘({formatMonthDay(item.start_by)}) 발급을 시작해야 마감에 맞출 수 있어요.</span>
+          ) : (
+            <span>
+              늦어도 {formatMonthDay(item.start_by)}까지 발급을 시작해 주세요 ({item.days_until_start}일 남음).
+            </span>
+          )}
+        </p>
+      )}
+    </li>
+  );
+}
+
+function DocumentsSection({ documents, failed }: { documents: DocumentsResult | null; failed: boolean }) {
+  const note = (text: string) => (
+    <div className="surface flex items-start gap-3 p-4 text-sm text-slate-600">
+      <FileText className="mt-0.5 h-5 w-5 shrink-0 text-slate-400" />
+      <p>{text}</p>
+    </div>
+  );
+  if (failed || !documents) return note("제출 서류 정보를 불러오지 못했어요. 공고 원문에서 직접 확인해 주세요.");
+  if (documents.documents.length === 0) return note("이 공고에는 제출 서류 정보가 아직 없어요. 공고 원문에서 직접 확인해 주세요.");
+
+  const basisName = documents.basis === "school" ? "교내" : documents.basis === "foundation" ? "재단" : null;
+  return (
+    <>
+      <p className="mb-3 text-xs text-slate-500">
+        {documents.closed
+          ? "마감이 지나 준비 일정은 표시하지 않아요."
+          : basisName && documents.basis_deadline
+            ? `${basisName} 마감(${formatDeadline(documents.basis_deadline)}) 기준으로 발급 시작일을 계산했어요. 주말과 공휴일은 건너뛰어요.`
+            : "마감일 정보가 없어 준비 일정은 계산하지 않았어요."}
+      </p>
+      <ul className="grid gap-3">
+        {documents.documents.map((item, index) => (
+          <DocumentRow key={`${item.name}-${index}`} item={item} />
+        ))}
+      </ul>
+    </>
+  );
+}
+
 export default function ScholarshipDetailPage() {
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
   const { studentId } = useStudent();
   const [judge, setJudge] = useState<JudgeResult | null>(null);
   const [dday, setDday] = useState<DdayResult | null>(null);
+  const [documents, setDocuments] = useState<DocumentsResult | null>(null);
+  const [documentsFailed, setDocumentsFailed] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
 
@@ -98,12 +218,20 @@ export default function ScholarshipDetailPage() {
     setLoading(true);
     setError(null);
     try {
-      const [j, d] = await Promise.all([scholarshipApi.judge(studentId, id), scholarshipApi.dday(id)]);
+      // 서류 정보가 실패해도 판정과 마감은 보여 준다.
+      const documentsRequest = scholarshipApi.documents(id).then(
+        (value) => ({ value, failed: false }),
+        () => ({ value: null, failed: true }),
+      );
+      const [j, d, docs] = await Promise.all([scholarshipApi.judge(studentId, id), scholarshipApi.dday(id), documentsRequest]);
       setJudge(j);
       setDday(d);
+      setDocuments(docs.value);
+      setDocumentsFailed(docs.failed);
     } catch (e) {
       setJudge(null);
       setDday(null);
+      setDocuments(null);
       setError(e instanceof ApiError ? e.message : "장학금 정보를 불러오지 못했습니다.");
     } finally {
       setLoading(false);
@@ -181,10 +309,7 @@ export default function ScholarshipDetailPage() {
 
       <section className="mb-8">
         <h2 className="mb-3 text-lg font-extrabold">제출 서류</h2>
-        <div className="surface flex items-start gap-3 p-4 text-sm text-slate-600">
-          <FileText className="mt-0.5 h-5 w-5 shrink-0 text-slate-400" />
-          <p>제출 서류와 발급처 안내는 공고 원문을 분석한 뒤 이곳에 표시돼요. 지금은 공고 원문에서 직접 확인해 주세요.</p>
-        </div>
+        <DocumentsSection documents={documents} failed={documentsFailed} />
       </section>
 
       <div className="flex flex-wrap gap-3">

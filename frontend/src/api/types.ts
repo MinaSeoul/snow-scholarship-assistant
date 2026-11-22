@@ -124,6 +124,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/documents": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Read Documents
+         * @description 장학금 1건의 제출 서류, 발급처, 준비 시작일(영업일 역산). 코드 계산, AI 호출 없음.
+         */
+        get: operations["read_documents_documents_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/health": {
         parameters: {
             query?: never;
@@ -254,10 +274,66 @@ export interface components {
             school?: components["schemas"]["DdayInfo"] | null;
             foundation?: components["schemas"]["DdayInfo"] | null;
         };
+        /** DocumentItem */
+        DocumentItem: {
+            /** Name */
+            name: string;
+            /** Required */
+            required: boolean;
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "self" | "issuer" | "unknown_issuer";
+            issuer?: components["schemas"]["IssuerInfo"] | null;
+            /** Start By */
+            start_by?: string | null;
+            /** Days Until Start */
+            days_until_start?: number | null;
+            /**
+             * Late
+             * @default false
+             */
+            late: boolean;
+        };
+        /** DocumentsResponse */
+        DocumentsResponse: {
+            /** Scholarship Id */
+            scholarship_id: string;
+            /** Basis */
+            basis?: ("school" | "foundation") | null;
+            /** Basis Deadline */
+            basis_deadline?: string | null;
+            /** Closed */
+            closed: boolean;
+            /** Documents */
+            documents: components["schemas"]["DocumentItem"][];
+            /**
+             * Warnings
+             * @default []
+             */
+            warnings: string[];
+        };
         /** HTTPValidationError */
         HTTPValidationError: {
             /** Detail */
             detail?: components["schemas"]["ValidationError"][];
+        };
+        /** IssuerInfo */
+        IssuerInfo: {
+            /** Id */
+            id: string;
+            /**
+             * Where
+             * @enum {string}
+             */
+            where: "교내" | "외부";
+            /** How */
+            how?: string | null;
+            /** Url */
+            url?: string | null;
+            /** Lead Days */
+            lead_days: number;
         };
         /** JudgeEvidence */
         JudgeEvidence: {
@@ -659,6 +735,37 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["CounselResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    read_documents_documents_get: {
+        parameters: {
+            query: {
+                scholarship_id: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DocumentsResponse"];
                 };
             };
             /** @description Validation Error */
