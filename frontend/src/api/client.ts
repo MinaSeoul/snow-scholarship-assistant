@@ -57,6 +57,8 @@ export type ScholarshipListItem = components["schemas"]["ListItem"];
 export type JudgeResult = components["schemas"]["JudgeResult"];
 export type ConditionReason = components["schemas"]["ConditionReason"];
 export type DdayResult = components["schemas"]["DdayResponse"];
+export type DocumentsResult = components["schemas"]["DocumentsResponse"];
+export type DocumentItem = components["schemas"]["DocumentItem"];
 
 export const scholarshipApi = {
   judge: (studentId: string, scholarshipId: string) =>
@@ -65,6 +67,8 @@ export const scholarshipApi = {
     ),
   dday: (scholarshipId: string) =>
     request<DdayResult>(`/dday?scholarship_id=${encodeURIComponent(scholarshipId)}`),
+  documents: (scholarshipId: string) =>
+    request<DocumentsResult>(`/documents?scholarship_id=${encodeURIComponent(scholarshipId)}`),
   list: (studentId: string) =>
     request<ScholarshipListResponse>(`/list?student_id=${encodeURIComponent(studentId)}`),
 };

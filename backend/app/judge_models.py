@@ -46,3 +46,31 @@ class ListResponse(BaseModel):
     counts: dict[JudgeStatus, int]  # status 필터 적용 전 전체 기준
     items: list[ListItem]
     warnings: list[str] = []        # 읽지 못해 건너뛴 공고 (형식 불일치, 검수 전 등)
+
+
+class IssuerInfo(BaseModel):
+    id: str
+    where: Literal["교내", "외부"]
+    how: str | None = None          # 발급 방법 (예: 증명서 자동발급기, 홈페이지 온라인 발급)
+    url: str | None = None
+    lead_days: int                  # 발급 소요 영업일
+
+
+class DocumentItem(BaseModel):
+    name: str
+    required: bool
+    # self: 학생이 직접 준비 / issuer: 발급처 정보가 있음 / unknown_issuer: 발급처 ID는 있는데 발급처 DB에 없음
+    kind: Literal["self", "issuer", "unknown_issuer"]
+    issuer: IssuerInfo | None = None
+    start_by: str | None = None           # 늦어도 이 날(YYYY-MM-DD)에는 발급을 시작해야 해요 (영업일 역산)
+    days_until_start: int | None = None   # 오늘부터 start_by까지 남은 일수. 지났으면 음수
+    late: bool = False                    # start_by가 지났는데 마감 전이면 true (소요 기간이 남은 기간보다 김)
+
+
+class DocumentsResponse(BaseModel):
+    scholarship_id: str
+    basis: Literal["school", "foundation"] | None = None  # 준비 일정 기준으로 쓴 마감 (남은 마감 중 가장 빠른 것)
+    basis_deadline: str | None = None
+    closed: bool                          # 모든 마감이 지났으면 true
+    documents: list[DocumentItem]
+    warnings: list[str] = []              # 읽지 못해 건너뛴 발급처 항목

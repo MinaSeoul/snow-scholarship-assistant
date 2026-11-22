@@ -26,13 +26,14 @@ def manual(text: str, *, type: str = "required") -> dict:
 
 
 def make(conditions: list[dict], *, sid: str = "X-1", source: str = "internal",
-         school: str | None = None, foundation: str | None = None, status: str = "approved") -> Scholarship:
+         school: str | None = None, foundation: str | None = None, status: str = "approved",
+         documents: list[dict] | None = None) -> Scholarship:
     return Scholarship.model_validate(
         {
             "id": f"DEMO-{sid}", "source": source, "name": f"공고 {sid}", "group_id": f"G-{sid}",
             "organization": "테스트", "category": "성적",
             "deadlines": {"school": school, "foundation": foundation},
-            "conditions": conditions,
+            "conditions": conditions, "documents": documents or [],
             "review": {"status": status},
         }
     )
