@@ -107,6 +107,21 @@ npx vercel --prod
 - [ ] 프론트에서 새로고침해도 화면이 그대로 열림 (404가 나오면 `vercel.json`이 반영됐는지 확인)
 - [ ] 챗봇: `/chat/counsel` 호출이 성공함 (`SNOWCHAT_API_KEY`가 맞는지)
 
+## 시연 전 스모크 점검
+
+시연·리허설 직전에 `backend` 폴더에서 돌려요. 배포된 서버와 화면에서 시연 흐름(학생 선택 → 리스트 → 상세 → 마감·서류)이 되는지 한 번에 확인해요. 서버가 잠들어 있으면 먼저 깨워요.
+
+```powershell
+cd backend
+.venv\Scripts\Activate.ps1
+python scripts/smoke_demo.py          # 챗봇 제외, 크레딧 0
+python scripts/smoke_demo.py --chat   # 챗봇도 한 번 호출 (크레딧 약 5)
+```
+
+- 실패(✗)가 하나라도 있으면 종료 코드 1, 경고(!)는 시연 전에 확인할 것이에요 (서버가 잠들어 있었음, 마감이 임박함 등)
+- 기대 판정은 `eval/gold/demo_scholarship_expectations.json`에서 읽어요. 시연 공고나 학생이 바뀌면 그 파일을 고쳐요
+- 로컬 서버는 `--api http://localhost:8000 --front http://localhost:5173`으로 확인해요
+
 ## 문제 해결
 
 | 증상 | 확인할 것 |
