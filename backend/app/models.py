@@ -154,6 +154,7 @@ class Condition(_Base):
     judgeable: bool = Field(description="코드가 판정할 수 있으면 true, 사람이 판단해야 하면 false")
     evidence: str = Field(min_length=1, description="원문 문구(그대로)")
     page: Optional[int] = Field(default=None, ge=1, description="원문 쪽수")
+    file: Optional[str] = Field(default=None, description="근거가 있는 원문 파일명(data/raw/.../<ID>/ 안의 이름). 비우면 공고 원문(notice.pdf)")
 
     @field_validator("judgeable")
     @classmethod
@@ -168,6 +169,7 @@ class DuplicatePolicy(_Base):
     note: Optional[str] = None
     evidence: Optional[str] = None
     page: Optional[int] = None
+    file: Optional[str] = None
 
 class Document(_Base):
     name: str
@@ -234,7 +236,7 @@ class Scholarship(_Base):
     group_id: str = Field(description="해마다 이름이 달라도 같은 장학을 묶는 ID")
     organization: str
     category: Category
-    quota: Optional[int] = Field(default=None, ge=0)
+    quota: Optional[str] = Field(default=None, description="선발 규모(원문 표기 그대로)", examples=["20명 내외", "미정(서류전형)"])
     amount: Optional[str] = Field(default=None, description="지원 금액(원문 그대로 문자열)")
     purpose: Optional[str] = Field(default=None, description="장학 취지. 지원서 피드백 기준")
     evaluation_points: list[str] = Field(default_factory=list, description="평가 요소. 지원서 피드백 기준")
@@ -243,6 +245,7 @@ class Scholarship(_Base):
     recruit_start: Optional[datetime] = None
     deadlines: Deadlines = Field(default_factory=Deadlines)
     announce_at: Optional[date] = None
+    rolling: bool = Field(default=False, description="연중 수시 모집이면 true (예산 소진 시 마감 등). 마감일은 회계연도 말 등으로 둠")
 
     # 조건·서류·지원서
     conditions: list[Condition] = Field(default_factory=list)

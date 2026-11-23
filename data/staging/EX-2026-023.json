@@ -1,0 +1,199 @@
+{
+  "id": "EX-2026-023",
+  "source": "external",
+  "name": "[공모] 2027년도 명도회 장학금 지원 대상자 공모",
+  "group_id": "MYEONGDO-SCHOLARSHIP",
+  "organization": "한국천주교주교회의 평신도인재양성·기금위원회",
+  "category": "기타",
+  "quota": null,
+  "amount": "학기당 최대 300만원(2학기)",
+  "purpose": "명도회 장학금 및 학술 연구비의 목적은 유능한 평신도 인재를 발굴하여 한국 천주교회의 미래를 준비하는 데 있습니다.",
+  "evaluation_points": [
+    "교회에 가치 있다고 판단되는 주제 연구",
+    "학업 성적 우수"
+  ],
+  "recruit_start": "2026-09-14T00:00:00+09:00",
+  "deadlines": {
+    "school": null,
+    "foundation": "2026-12-11T23:59:00+09:00"
+  },
+  "announce_at": null,
+  "rolling": false,
+  "conditions": [
+    {
+      "type": "required",
+      "field": "degree",
+      "op": "in",
+      "value": [
+        "학부",
+        "대학원"
+      ],
+      "unit": null,
+      "exception": null,
+      "judgeable": true,
+      "evidence": "학부 재학생 및 대학 입학 예정자",
+      "page": 1,
+      "file": "EX-2026-023_notice.pdf"
+    },
+    {
+      "type": "required",
+      "field": "other",
+      "op": "manual",
+      "value": "천주교와 관련된 학문을 연구하는 학생(국내외)",
+      "unit": null,
+      "exception": null,
+      "judgeable": false,
+      "evidence": "국내외에서 천주교와 관련된 학문을 연구하는 다음 각 과정의 학생",
+      "page": 1,
+      "file": "EX-2026-023_notice.pdf"
+    },
+    {
+      "type": "required",
+      "field": "other",
+      "op": "manual",
+      "value": "가톨릭 평신도",
+      "unit": null,
+      "exception": null,
+      "judgeable": false,
+      "evidence": "지원 대상은 가톨릭 평신도로 한다.",
+      "page": 1,
+      "file": "EX-2026-023_guide.pdf"
+    },
+    {
+      "type": "required",
+      "field": "other",
+      "op": "manual",
+      "value": "교회에 가치 있다고 판단되는 주제를 연구하고 있거나 학업 성적이 우수한 자",
+      "unit": null,
+      "exception": null,
+      "judgeable": false,
+      "evidence": "교회에 가치 있다고 판단되는 주제를 연구하고 있거나 학업 성적이 우수한 자",
+      "page": 1,
+      "file": "EX-2026-023_notice.pdf"
+    },
+    {
+      "type": "required",
+      "field": "other",
+      "op": "manual",
+      "value": "타 기관으로부터 장학금을 받고 있지 않은 자",
+      "unit": null,
+      "exception": "등록금의 50% 이하의 교내 성적 장학금 또는 국가 장학금을 수혜 중인 경우는 지원 가능",
+      "judgeable": false,
+      "evidence": "타 기관으로부터 장학금을 받고 있지 않은 자",
+      "page": 1,
+      "file": "EX-2026-023_notice.pdf"
+    }
+  ],
+  "duplicate_policy": {
+    "allowed": false,
+    "note": "선발 후 학업 성적 우수로 받은 교내 장학금 외의 교외 장학금을 받으면 장학금 지급 중지. 지원 시점에는 타 기관 장학금 미수혜가 요건이며, 등록금 50% 이하 교내 성적 장학금·국가장학금은 예외.",
+    "evidence": "학업 성적 우수로 지급받은 교내 장학금 외의 교외 장학금을 지급받은 경우",
+    "page": 3,
+    "file": "EX-2026-023_guide.pdf"
+  },
+  "documents": [
+    {
+      "name": "장학금 신청서(소정 양식)",
+      "required": true,
+      "issuer_id": null
+    },
+    {
+      "name": "자기소개서",
+      "required": true,
+      "issuer_id": null
+    },
+    {
+      "name": "입학/재학 증빙 서류",
+      "required": true,
+      "issuer_id": null
+    },
+    {
+      "name": "대학 및 대학원 전 학년 성적 증명서(해당자)",
+      "required": false,
+      "issuer_id": null
+    },
+    {
+      "name": "수상 경력 증빙 서류(해당자)",
+      "required": false,
+      "issuer_id": null
+    },
+    {
+      "name": "지도 교수 추천서(소정 양식, 대학 입학 예정자는 고등학교 담임교사 추천서)",
+      "required": true,
+      "issuer_id": null
+    },
+    {
+      "name": "학업 계획서(소정 양식)",
+      "required": true,
+      "issuer_id": null
+    },
+    {
+      "name": "주임 신부 추천서(개별 양식)",
+      "required": true,
+      "issuer_id": null
+    },
+    {
+      "name": "개인정보 수집 및 활용 동의서(소정 양식)",
+      "required": true,
+      "issuer_id": null
+    }
+  ],
+  "application": {
+    "method": "email",
+    "submit_url": null,
+    "forms": [
+      {
+        "name": "자기소개서 양식",
+        "required": true,
+        "raw_file": "data/raw/originals/EX-2026-023_essay_form.pdf",
+        "download_url": null,
+        "feedback_upload": true
+      }
+    ],
+    "writing_rules": [
+      "신청 기간: 2026. 9. 14.(월) - 2026. 12. 11.(금)",
+      "제출처: 04918 서울시 광진구 면목로 74 주교회의 평신도인재양성‧기금위원회 (전자우편 cafl@cbck.kr, 전화 02)460-7533)",
+      "구비 서류 누락 시 심사 대상에서 제외",
+      "제출된 서류는 반환하지 않음",
+      "대학 또는 대학원 입학 예정자는 신청 기한에 맞춰 지원서를 제출하고, 추후 합격 여부를 알려 주면 됨",
+      "신청서는 첨부 양식(hwp 또는 docx)을 사용"
+    ],
+    "ai_policy": null,
+    "evaluation": [
+      {
+        "item": "서류 심사",
+        "weight": null
+      },
+      {
+        "item": "면접",
+        "weight": null
+      },
+      {
+        "item": "전공 과목 및 외국어 시험(필요한 경우 반영)",
+        "weight": null
+      }
+    ],
+    "interview": {
+      "required": true,
+      "note": "세칙 제7조: 서류 심사 및 면접을 원칙으로 함. 면접 일정·방식은 원문에 없음"
+    },
+    "recommendation": {
+      "required": true,
+      "from": "지도 교수, 주임 신부(대학 입학 예정자는 고등학교 담임교사)"
+    },
+    "essays": []
+  },
+  "source_url": "https://www.cbck.or.kr/cafl/Resources?no=20261403",
+  "raw_files": [
+    "data/raw/originals/EX-2026-023_notice.pdf",
+    "data/raw/originals/EX-2026-023_guide.pdf",
+    "data/raw/originals/EX-2026-023_essay_form.pdf"
+  ],
+  "posted_at": null,
+  "collected_at": null,
+  "review": {
+    "status": "draft",
+    "reviewer": null,
+    "reviewed_at": null
+  }
+}

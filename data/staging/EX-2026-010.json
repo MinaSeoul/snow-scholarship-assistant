@@ -1,0 +1,206 @@
+{
+  "id": "EX-2026-010",
+  "source": "external",
+  "name": "재능장학생",
+  "group_id": "GANGBUK-TALENT-SCHOLARSHIP",
+  "organization": "강북구 꿈나무키움 장학재단",
+  "category": "활동",
+  "quota": null,
+  "amount": "500만원 이내",
+  "purpose": "유아 및 청소년을 발굴하여 재능계발에 필요한 교육을 받을 수 있도록 지원",
+  "evaluation_points": [
+    "지원자가 제출한 서류(활동실적, 재능개발계획서, 생활기록부 등)를 통한 자격충족 여부 및 기초 역량",
+    "분야별 실기 평가를 통한 재능수준, 표현력, 발전 가능성 등 종합 심사"
+  ],
+  "recruit_start": "2026-10-28T00:00:00+09:00",
+  "deadlines": {
+    "school": null,
+    "foundation": "2026-11-27T18:00:00+09:00"
+  },
+  "announce_at": "2027-02-12",
+  "rolling": false,
+  "conditions": [
+    {
+      "type": "required",
+      "field": "residence_region",
+      "op": "manual",
+      "value": "강북구 거주 또는 강북구 소재 어린이집·유치원·초·중·고등학교 재학",
+      "unit": null,
+      "exception": null,
+      "judgeable": false,
+      "evidence": "나. 강북구에 거주하거나 강북구에 소재하는 어린이집, 유치원, 초·중·고등학교에 재학 중인 학생",
+      "page": 2,
+      "file": "EX-2026-010_notice.pdf"
+    },
+    {
+      "type": "required",
+      "field": "other",
+      "op": "manual",
+      "value": "가구 건강보험료 납부금액 합산액이 기준중위소득 100% 이하",
+      "unit": null,
+      "exception": "선발인원의 10% 범위 내에서는 기준중위소득 120% 이하 가정에 해당하는 학생도 지원 가능",
+      "judgeable": false,
+      "evidence": "다. 가구의 건강보험료 납부금액 합산액이 기준중위소득 100% 이하에 해당하는 학생",
+      "page": 2,
+      "file": "EX-2026-010_notice.pdf"
+    },
+    {
+      "type": "required",
+      "field": "other",
+      "op": "manual",
+      "value": "음악, 미술, 무용, 체육, 연극, 학습 6개 분야 중 재능을 보이는 학생",
+      "unit": null,
+      "exception": null,
+      "judgeable": false,
+      "evidence": "가. 음악, 미술, 무용, 체육, 연극, 학습 분야에서 재능을 보이는 학생 중",
+      "page": 1,
+      "file": "EX-2026-010_notice.pdf"
+    },
+    {
+      "type": "required",
+      "field": "activities",
+      "op": "manual",
+      "value": "장학증서 수여식 참석 (2027년 2월 마지막 주 예정)",
+      "unit": null,
+      "exception": null,
+      "judgeable": false,
+      "evidence": "가. 장학증서 수여식 참석: 2027년 2월 마지막 주 예정",
+      "page": 2,
+      "file": "EX-2026-010_notice.pdf"
+    },
+    {
+      "type": "required",
+      "field": "activities",
+      "op": "manual",
+      "value": "재단 주관 행사 참여 (연 1~2회)",
+      "unit": null,
+      "exception": null,
+      "judgeable": false,
+      "evidence": "다. 재단에서 주관하는 행사에 참여(연 1〜2회 진행 예정, 상세 일정은 추후 안내)",
+      "page": 2,
+      "file": "EX-2026-010_notice.pdf"
+    },
+    {
+      "type": "required",
+      "field": "activities",
+      "op": "manual",
+      "value": "행사 재능기부, 대학생 멘토링 등 지역사회 공헌 활동 필수 참여",
+      "unit": null,
+      "exception": null,
+      "judgeable": false,
+      "evidence": "라. 행사 재능기부, 대학생 멘토링 등 지역사회 공헌 활동 필수 참여",
+      "page": 2,
+      "file": "EX-2026-010_notice.pdf"
+    }
+  ],
+  "duplicate_policy": {
+    "allowed": false,
+    "note": "재능 관련 타 장학금 수혜자는 장학생 자격이 정지되며 지급된 장학금 전액 반환",
+    "evidence": "장학생에 선발된 경우 또는 재능 관련 타 장학금 수혜자는 장학생 자격이 정지되며, 지급된 장학금 전액 반환하여야 함",
+    "page": 5,
+    "file": "EX-2026-010_guide.pdf"
+  },
+  "documents": [
+    {
+      "name": "재능장학생 지원 신청서 원본 1부 (강북구 홈페이지 새소식란에서 내려받아 작성)",
+      "required": true,
+      "issuer_id": null
+    },
+    {
+      "name": "재능계발계획서 원본 1부",
+      "required": true,
+      "issuer_id": null
+    },
+    {
+      "name": "추천서 원본 1부 (학교장, 어린이집연합회장, 유치원연합회장)",
+      "required": true,
+      "issuer_id": null
+    },
+    {
+      "name": "개인정보 수집·이용 및 제공 동의서 1부",
+      "required": true,
+      "issuer_id": null
+    },
+    {
+      "name": "포트폴리오(활동자료) 1부 (자유서식, 영상자료는 담당자 메일로 송부)",
+      "required": true,
+      "issuer_id": null
+    },
+    {
+      "name": "주민등록등본 1부 (동 주민센터 방문발급 또는 정부24)",
+      "required": true,
+      "issuer_id": null
+    },
+    {
+      "name": "가족관계증명서 원본 1부 (신청 학생의 가구원 수 파악을 위해 반드시 부 또는 모 기준으로 발급)",
+      "required": true,
+      "issuer_id": null
+    },
+    {
+      "name": "소득조건 증빙서류 (A~C 중 택1): A 국민기초생활수급자 증명서 / B 법정차상위계층 서류 중 택1 / C 건강보험 자격확인서 또는 건강보험증 사본 1부 및 건강보험료 납부확인서 (2026년 8월·9월 납부금액 확인 가능, 부모 모두 직장 또는 자영업 소득이 있으면 부모 각각 제출)",
+      "required": true,
+      "issuer_id": null
+    },
+    {
+      "name": "수상내역 증빙서류 (해당자만): 상장 사본(대회명, 수상등급, 수상일자, 등급 표기), 경기실적증명서(체육)",
+      "required": false,
+      "issuer_id": null
+    },
+    {
+      "name": "생활기록부 (소속학교 발급 사본, 1학년일 경우 전학년 생활기록부 제출)",
+      "required": true,
+      "issuer_id": null
+    },
+    {
+      "name": "건강기록부 (체육분야 신청자만 해당, 소속학교 발급 사본)",
+      "required": false,
+      "issuer_id": null
+    }
+  ],
+  "application": {
+    "method": "email",
+    "submit_url": null,
+    "forms": [],
+    "writing_rules": [
+      "접수기간: 2026. 10. 28.(수) ~ 11. 27.(금) 18:00, 접수마감 이후 접수건 무효",
+      "우편접수 불가",
+      "이메일 제출처: jyjeong0106@gangbuk.go.kr",
+      "방문접수: 평일 09:00~18:00 (공휴일 제외), 강북구 도봉로 323 용신빌딩 10층 강북구청 교육지원과",
+      "신청서는 강북구 홈페이지 '새소식'란에서 내려받아 사용",
+      "허위 사실 기재 또는 부정한 방법으로 선발 시 장학생 자격 정지 및 지급된 장학금 전액 반환",
+      "선발 기간 중 안내는 신청서에 기재한 연락처로 문자 발송, 문자 미확인 불이익은 신청자 본인 책임"
+    ],
+    "ai_policy": null,
+    "evaluation": [
+      {
+        "item": "1차 서류심사: 지원자가 제출한 서류(활동실적, 재능개발계획서, 생활기록부 등)를 통해 자격충족 여부 및 기초 역량 심사",
+        "weight": null
+      },
+      {
+        "item": "2차 현장평가: 분야별 해당 분야의 실기 평가를 통해 재능수준, 표현력, 발전 가능성 등 종합 심사",
+        "weight": null
+      }
+    ],
+    "interview": {
+      "required": true,
+      "note": "2차 현장평가, 2027. 1. 4.(월)~1. 22.(금) 중 실시, 장소는 추후 안내. 1차 서류심사 합격자 대상이며 불참 시 불합격"
+    },
+    "recommendation": {
+      "required": true,
+      "from": "학교장, 어린이집연합회장, 유치원연합회장"
+    },
+    "essays": []
+  },
+  "source_url": "https://gangbuk.go.kr/portal/bbs/B0000145/view.do?menuNo=200081&nttId=186080",
+  "raw_files": [
+    "data/raw/originals/EX-2026-010_notice.pdf",
+    "data/raw/originals/EX-2026-010_guide.pdf"
+  ],
+  "posted_at": null,
+  "collected_at": null,
+  "review": {
+    "status": "draft",
+    "reviewer": null,
+    "reviewed_at": null
+  }
+}

@@ -252,3 +252,8 @@ pgdata/
 
 # ===== Vercel CLI =====
 .vercel
+
+# 공고 원문 (PDF 등) — Git에 올리지 않고 드라이브로 공유
+data/raw/originals/
+# 파이프라인 실행 결과(모델 목록, 테스트 출력)
+pipeline/out/

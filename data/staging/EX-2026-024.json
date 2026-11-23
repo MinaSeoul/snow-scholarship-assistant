@@ -1,0 +1,177 @@
+{
+  "id": "EX-2026-024",
+  "source": "external",
+  "name": "2026학년도 하반기 인석장학금 장학생 선발 안내",
+  "group_id": "INSEOK-SCHOLARSHIP",
+  "organization": "재단법인 인석장학회",
+  "category": "생활",
+  "quota": "미정(서류전형)",
+  "amount": "연 400만원(학기당 200만원)",
+  "purpose": null,
+  "evaluation_points": [],
+  "recruit_start": "2026-11-18T10:00:00+09:00",
+  "deadlines": {
+    "school": null,
+    "foundation": "2026-11-26T16:00:00+09:00"
+  },
+  "announce_at": null,
+  "rolling": false,
+  "conditions": [
+    {
+      "type": "required",
+      "field": "gpa_total",
+      "op": ">=",
+      "value": 3.0,
+      "unit": "4.5 만점",
+      "exception": "신입생은 평점 기준 대신 수능성적표 또는 고등학교 생활기록부로 접수(상반기 접수)",
+      "judgeable": true,
+      "evidence": "신입생을 제외한 학생의 경우 : 총 평균평점 4.5만점에 3.0이상",
+      "page": 1,
+      "file": "EX-2026-024_guide.pdf"
+    },
+    {
+      "type": "required",
+      "field": "income_bracket",
+      "op": "<=",
+      "value": 6,
+      "unit": "분위",
+      "exception": "유형 Ⅱ(생활비) 지원자에게만 적용. 유형 Ⅰ(등록금) 지원자는 이 조건 대상 아님(체크리스트에 소득 구간 기준 없음)",
+      "judgeable": true,
+      "evidence": "한국장학재단 학자금지원구간 중 0분위~6분위",
+      "page": 2,
+      "file": "EX-2026-024_guide.pdf"
+    },
+    {
+      "type": "exclude",
+      "field": "other",
+      "op": "manual",
+      "value": "9학기 진학자 및 부분 등록자",
+      "unit": null,
+      "exception": null,
+      "judgeable": false,
+      "evidence": "지원 제외: 9학기 진학자 및 부분 등록자",
+      "page": 1,
+      "file": "EX-2026-024_notice.pdf"
+    }
+  ],
+  "duplicate_policy": {
+    "allowed": null,
+    "note": "유형 Ⅰ(등록금)은 타 장학금과 중복 수혜 불가(타 장학금 액수가 등록금에 미달하면 차액 범위 내 지급 가능). 유형 Ⅱ(생활비)는 타 장학금과 중복 수혜 가능. 지원 유형에 따라 다름.",
+    "evidence": "유형 Ⅰ(등록금): 중복 수혜 불가 (단, 타 장학금 액수가 등록금에 미달 시 차액 범위 내 지급 가능)",
+    "page": 1,
+    "file": "EX-2026-024_notice.pdf"
+  },
+  "documents": [
+    {
+      "name": "답변서(10장 내외, 글자크기 11포인트, 줄간격 180)",
+      "required": true,
+      "issuer_id": null
+    },
+    {
+      "name": "학교발행 장학금 수혜확인서",
+      "required": true,
+      "issuer_id": null
+    },
+    {
+      "name": "장학금지원받은 내용(인석장학회 서식 3-2, 최근 2년)",
+      "required": true,
+      "issuer_id": null
+    },
+    {
+      "name": "전학년도 성적증명서(신입생은 수능성적표 또는 고등학교 생활기록부, 4.3만점은 4.5로 환산하여 제출, 편입학은 전대학 성적증명서 함께 제출)",
+      "required": true,
+      "issuer_id": null
+    },
+    {
+      "name": "주민등록등본(지원자 주민등록번호 기재, 가족은 주민번호 뒷자리 매직펜 등으로 지우고 체출)",
+      "required": true,
+      "issuer_id": null
+    },
+    {
+      "name": "국민건강보험 납부 증명서(부·모 각각, 납부완료가 아닌 최근 1년 납부금액 기재, 피부양자는 피부양자자격증명 또는 의료보험증 사본)",
+      "required": true,
+      "issuer_id": null
+    },
+    {
+      "name": "세목별 과세증명서(부·모 각각, 전국지자체, 최근 1년, 과세가 없어도 과세없음 증명 제출)",
+      "required": true,
+      "issuer_id": null
+    },
+    {
+      "name": "부모 소득금액증명원 또는 원천징수영수증(급여소득자, 최근 1년, 유형 Ⅰ)",
+      "required": true,
+      "issuer_id": null
+    },
+    {
+      "name": "서약서(인석장학회 서식 5)",
+      "required": true,
+      "issuer_id": null
+    },
+    {
+      "name": "개인정보수집·이용제공 동의서(인석장학회 서식 6)",
+      "required": true,
+      "issuer_id": null
+    },
+    {
+      "name": "지원자명의 보통예금 통장 사본",
+      "required": true,
+      "issuer_id": null
+    },
+    {
+      "name": "한국장학재단 학자금지원구간통지서(유형 Ⅱ 필수, 유형 Ⅰ은 필수서류 ⑥·⑦ 대체용)",
+      "required": true,
+      "issuer_id": null
+    },
+    {
+      "name": "증명서(한부모가정, 장애인등록증, 지원자의 부모의 구직등록서류 등, 해당자 선택)",
+      "required": false,
+      "issuer_id": null
+    },
+    {
+      "name": "기타서류(추천서, 수상경력 등 본인이 장학생 선발에 필요하다고 인정되는 서류, 선택)",
+      "required": false,
+      "issuer_id": null
+    }
+  ],
+  "application": {
+    "method": "online",
+    "submit_url": "www.inseok.org",
+    "forms": [],
+    "writing_rules": [
+      "인석장학회 홈페이지(www.inseok.org) 온라인 신청",
+      "홈페이지 자료실의 '유형별 지원신청 관련 필독 체크리스트' 확인 후 서식 다운로드하여 작성 및 제출",
+      "장학금지원신청서에 빈칸 없이 모두 기재",
+      "주소 정확히 기재",
+      "서식은 다운받아 작성",
+      "첨부서류는 일괄PDF로 스캔하여 첨부",
+      "답변서: 10장 내외, 글자크기 11포인트, 줄간격 180",
+      "4.3만점 성적은 4.5로 환산하여 제출",
+      "필수서류 미제출 시 장학생 선정에서 제외될 수 있음"
+    ],
+    "ai_policy": null,
+    "evaluation": [
+      {
+        "item": "서류전형",
+        "weight": null
+      }
+    ],
+    "interview": null,
+    "recommendation": {
+      "required": false,
+      "from": null
+    },
+    "essays": []
+  },
+  "source_url": "https://snowe.sookmyung.ac.kr/bbs5/boards/notice/1207224",
+  "raw_files": [
+    "data/raw/originals/EX-2026-024_notice.pdf",
+    "data/raw/originals/EX-2026-024_guide.pdf"
+  ],
+  "posted_at": null,
+  "collected_at": null,
+  "review": {
+    "status": "draft",
+    "reviewer": null,
+    "reviewed_at": null
+  }
+}

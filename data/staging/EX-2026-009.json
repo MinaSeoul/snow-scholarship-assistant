@@ -1,0 +1,235 @@
+{
+  "id": "EX-2026-009",
+  "source": "external",
+  "name": "대학생 등록금 지원사업",
+  "group_id": "YEONGGWANG-TUITION-SUPPORT",
+  "organization": "(재)영광군미래교육재단",
+  "category": "생활",
+  "quota": null,
+  "amount": "200만원 한도 내 등록금 실 납부액 지원",
+  "purpose": "군민의 교육비 부담을 경감하고 지역의 미래 인재를 육성",
+  "evaluation_points": [],
+  "recruit_start": "2026-11-02T00:00:00+09:00",
+  "deadlines": {
+    "school": null,
+    "foundation": "2026-11-27T18:00:00+09:00"
+  },
+  "announce_at": null,
+  "rolling": false,
+  "conditions": [
+    {
+      "type": "required",
+      "field": "residence_region",
+      "op": "manual",
+      "value": "보호자가 영광군에 공고일 기준 3년 이상 계속하여 주민등록 (2023.10.12. 이전 전입 기준)",
+      "unit": null,
+      "exception": "보호자 2인 중 불가피한 사유(법정 한부모가족, 배우자 사망, 이혼 등)로 2인 충족이 어려우면 부 또는 모 1인 충족으로 인정(법적 증빙 필요). 학생이 관내 초·중·고를 모두 졸업하고 2025.10.23. 이전부터 현재까지 보호자 1인 이상이 영광군에 주소를 둔 경우 한시적 허용. 보호자가 부모가 아니면 거주기준 ㉰ 적용.",
+      "judgeable": false,
+      "evidence": "계속하여 영광군에 주민등록을 두고 있어야 함",
+      "page": 1,
+      "file": "EX-2026-009_notice_1.pdf"
+    },
+    {
+      "type": "required",
+      "field": "other",
+      "op": "<=",
+      "value": 30,
+      "unit": "세 (1996. 1. 1. 이후 출생자)",
+      "exception": null,
+      "judgeable": false,
+      "evidence": "30세 이하 대학생",
+      "page": 2,
+      "file": "EX-2026-009_notice_1.pdf"
+    },
+    {
+      "type": "required",
+      "field": "degree",
+      "op": "==",
+      "value": "학부",
+      "unit": null,
+      "exception": "고등교육법 제2조에 해당하는 학교 대상. 대학원 및 외국대학, 외국계대학은 제외. 국내 외국계 대학 중 해외 분교 형태는 대상 아님.",
+      "judgeable": true,
+      "evidence": "대학원 및 외국대학, 외국계대학 제외",
+      "page": 2,
+      "file": "EX-2026-009_notice_1.pdf"
+    },
+    {
+      "type": "required",
+      "field": "prev_semester_credits",
+      "op": ">=",
+      "value": 12,
+      "unit": "학점",
+      "exception": "신입생·편입생·재입학생은 첫 학기 성적기준 미적용. 졸업 학기 학생은 직전 학기 최저 이수학점 기준 미적용. 인하대 등 부분등록제는 부분학기 직전 학기 이수학점 적용(현재 부분학기 수강 중이면 다음 학기 신청). 대학 고유 제도로 12학점을 이수하지 못한 경우 개별문의.",
+      "judgeable": true,
+      "evidence": "직전 학기에 12학점을 채우지 못한 경우",
+      "page": 3,
+      "file": "EX-2026-009_notice_2.pdf"
+    },
+    {
+      "type": "required",
+      "field": "other",
+      "op": ">=",
+      "value": 70,
+      "unit": "백분위 점수 (C학점 기준)",
+      "exception": "신입생·편입생·재입학생은 첫 학기 미적용. 졸업 학기 학생은 백분위 70점(C학점)만 반영. 복학생은 휴학 직전 학기 성적 적용. 평균 점수는 소수점 첫째 자리 이하 절사. 직전 학기 성적 전체를 삭제한 경우 삭제 전 본래 성적 적용.",
+      "judgeable": false,
+      "evidence": "백분위 점수 70점(C학점)만 반영합니다",
+      "page": 3,
+      "file": "EX-2026-009_notice_2.pdf"
+    },
+    {
+      "type": "exclude",
+      "field": "other",
+      "op": "manual",
+      "value": "등록금 전액 지원 등으로 실 납부액이 없는 대학생",
+      "unit": null,
+      "exception": null,
+      "judgeable": false,
+      "evidence": "등록금 전액 지원 등으로 실 납부액이 없는 대학생",
+      "page": 3,
+      "file": "EX-2026-009_notice_1.pdf"
+    },
+    {
+      "type": "exclude",
+      "field": "other",
+      "op": "manual",
+      "value": "등록금 실 납부액이 1만원 이하인 대학생",
+      "unit": "원",
+      "exception": null,
+      "judgeable": false,
+      "evidence": "등록금 실 납부액이 만원 이하인 대학생",
+      "page": 3,
+      "file": "EX-2026-009_notice_1.pdf"
+    },
+    {
+      "type": "exclude",
+      "field": "other",
+      "op": "manual",
+      "value": "한국장학재단 서비스 이용자 등록이 되어있지 않은 대학생",
+      "unit": null,
+      "exception": "필요시 한국장학재단 서비스 이용자 등록을 요청할 수 있음",
+      "judgeable": false,
+      "evidence": "한국장학재단에 서비스 이용자 등록이 되어있지 않은 대학생",
+      "page": 3,
+      "file": "EX-2026-009_notice_1.pdf"
+    },
+    {
+      "type": "exclude",
+      "field": "other",
+      "op": "manual",
+      "value": "자퇴 또는 퇴학 등으로 학업을 중지한 대학생 (신청 후 휴학·자퇴 포함)",
+      "unit": null,
+      "exception": null,
+      "judgeable": false,
+      "evidence": "자퇴 또는 퇴학 등의 사유로 학업을 중지한 경우",
+      "page": 3,
+      "file": "EX-2026-009_notice_1.pdf"
+    }
+  ],
+  "duplicate_policy": {
+    "allowed": null,
+    "note": "등록금 지원사업과 중복되는 학자금을 지원받으면 지원 제외·환수. 등록금 실 납부액은 국가장학금, 학교 장학금, 부모 직장 장학금, 지원금 등을 공제한 금액 기준. 신청 시점에 타 장학금을 받지 않았으나 신청 이후 전액 장학금을 받으면 지원 대상에서 제외(일부 수혜 시 해당 금액 공제 후 지원). 중복 지원받거나 대상이 아니면서 지원금을 받으면 전액 또는 일부 반납.",
+    "evidence": "타 장학금을 중복으로 지원받거나지원 대상이 아님에도 지원금을 수령하였을",
+    "page": 6,
+    "file": "EX-2026-009_notice_1.pdf"
+  },
+  "documents": [
+    {
+      "name": "대학생 등록금 지원 신청서 (별지 제1호 서식, 공고문 제1호 서식 참고)",
+      "required": true,
+      "issuer_id": null
+    },
+    {
+      "name": "보호자의 주민등록초본 각 1부 (주소변동 내역 전체 포함, 주민등록번호 표시, 공고일 이후 발급분)",
+      "required": true,
+      "issuer_id": null
+    },
+    {
+      "name": "가족관계증명서 1부 (부 또는 모 명의, 상세주민등록번호 표시, 공고일 이후 발급분)",
+      "required": true,
+      "issuer_id": null
+    },
+    {
+      "name": "보호자의 건강보험료 자격득실확인서 각 1부 (부모 또는 법정보호자 각각, 직장·지역가입자 확인용, 공고일 이후 발급분)",
+      "required": true,
+      "issuer_id": null
+    },
+    {
+      "name": "등록금 납입을 증명하는 서류 1부 (2026년도 2학기 등록금, 휴학 후 복학생은 휴학 학기 기준)",
+      "required": true,
+      "issuer_id": null
+    },
+    {
+      "name": "직전학기 성적증명서 1부 (이수학점·백분위 성적 기재, 복학생은 휴학 직전 학기 기준)",
+      "required": true,
+      "issuer_id": null
+    },
+    {
+      "name": "대상 학생 명의 통장 사본 1부",
+      "required": true,
+      "issuer_id": null
+    },
+    {
+      "name": "영광군 초·중·고 1개교 졸업증명서 1부 (거주요건 ㉯ 해당 시, 공고일 이후 발급분)",
+      "required": false,
+      "issuer_id": null
+    },
+    {
+      "name": "보호자와의 관계 소명에 필요한 서류 1부 (시설재원증명서, 가정위탁 보호확인서, 기본증명서 특정미성년후견 등, 보호자가 부모가 아닌 경우)",
+      "required": false,
+      "issuer_id": null
+    },
+    {
+      "name": "가족관계증명서 1부 (대상 학생 명의, 상세주민등록번호 표시, 보호자가 부모가 아닌 경우)",
+      "required": false,
+      "issuer_id": null
+    },
+    {
+      "name": "법정 한부모가족 증명 서류 1부 (한부모가족 증명서, 거주요건 해당 시)",
+      "required": false,
+      "issuer_id": null
+    },
+    {
+      "name": "기타 재단에서 사실확인을 위해 제출을 요구하는 서류",
+      "required": false,
+      "issuer_id": null
+    }
+  ],
+  "application": {
+    "method": "visit",
+    "submit_url": null,
+    "forms": [],
+    "writing_rules": [
+      "접수 방법: 방문 및 우편 접수. 주소는 전라남도 영광군 영광읍 중앙로 영광군미래교육재단",
+      "우편 접수는 등기우편을 원칙으로 하며, 수령 여부를 반드시 확인해야 함 (수령 미확인 및 구비서류 미비 책임은 신청자 본인)",
+      "접수기간 2026. 11. 2.~11. 27. (공휴일 제외), 접수 마감 후 추가접수 없음",
+      "제출서류는 공고문 기재 순서대로 편철",
+      "모든 서류는 공고일 이후 발급분으로 제출",
+      "제출된 서류는 반환하지 않음. 서류 내용이 사실과 다르면 지원 대상에서 제외될 수 있음",
+      "신청서 접수 후 추가 보완자료를 요청할 수 있음",
+      "해당 학기 재학 중 자퇴 또는 퇴학 등으로 학업 중지 시 즉시 통보해야 함",
+      "개인정보 수집·이용·제공 동의 필수 (동의 거부 시 신청 불가)",
+      "문의: 재영광군미래교육재단 경영기획팀 (등록금 지원사업)"
+    ],
+    "ai_policy": null,
+    "evaluation": [],
+    "interview": null,
+    "recommendation": {
+      "required": false,
+      "from": null
+    },
+    "essays": []
+  },
+  "source_url": "https://www.ygef.or.kr/board/?board=notice&site=ygmirae&mn=211&type=view&post_idx=2356",
+  "raw_files": [
+    "data/raw/originals/EX-2026-009_notice_1.pdf",
+    "data/raw/originals/EX-2026-009_notice_2.pdf"
+  ],
+  "posted_at": null,
+  "collected_at": null,
+  "review": {
+    "status": "draft",
+    "reviewer": null,
+    "reviewed_at": null
+  }
+}
