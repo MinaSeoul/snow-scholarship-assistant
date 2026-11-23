@@ -37,9 +37,9 @@ export default function PortalLoginPage() {
           </div>
           <div className="my-auto py-16">
             <p className="text-sm font-bold text-blue-100">가상 포털 계정 로그인</p>
-            <h1 className="mt-4 max-w-md text-4xl font-black leading-[1.2] sm:text-5xl">
+            <h1 className="mt-4 max-w-md text-3xl font-extrabold leading-[1.25] sm:text-4xl">
               <span className="block">내 조건에 맞는 장학금을</span>
-              <span className="mt-3 block">한눈에 확인하세요.</span>
+              <span className="mt-2 block">한눈에 확인하세요.</span>
             </h1>
             <p className="mt-7 max-w-lg text-sm leading-7 text-blue-50/90">학적·성적·소득구간을 바탕으로 지원 가능한 장학금과 자격 조건을 확인하고,<br />준비해야 할 서류까지 한곳에서 안내받을 수 있습니다.</p>
           </div>
@@ -53,7 +53,7 @@ export default function PortalLoginPage() {
             <div className="mb-9">
               <img src="/brand/ssa-logo-web.png" alt="SSA SNOW Scholarship Assistant" className="mb-7 h-auto w-64 max-w-full object-contain" />
               <p className="text-xs font-extrabold tracking-[0.18em] text-[var(--sm-royal-blue)]">SSA DEMO PORTAL</p>
-              <h2 className="mt-2 text-3xl font-black text-slate-900">포털 계정 로그인</h2>
+              <h2 className="mt-2 text-3xl font-extrabold text-slate-800">포털 계정 로그인</h2>
               <p className="mt-3 text-sm leading-6 text-slate-500">가상 학생 아이디와 데모 비밀번호를 입력해 주세요.</p>
             </div>
 
