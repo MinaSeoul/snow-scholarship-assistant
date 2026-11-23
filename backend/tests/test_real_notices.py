@@ -17,18 +17,17 @@ from app.services.judge import judge
 FIXTURES = Path(__file__).parent / "fixtures" / "real_notices"
 
 
-def _without_file_key(obj):
-    """조건의 `file`(원문 파일명)은 아직 models.py에 없어서 읽을 때만 뺀다. models.py에 생기면 그대로 읽힌다."""
-    if isinstance(obj, dict):
-        return {k: _without_file_key(v) for k, v in obj.items() if k != "file"}
-    if isinstance(obj, list):
-        return [_without_file_key(v) for v in obj]
-    return obj
+def _legacy_to_current(data: dict) -> dict:
+    """사본은 수집 당시 형식이다. 이후 models.py가 `quota`를 정수에서 문자열(원문 표기)로 바꿔서 읽을 때만 맞춘다."""
+    quota = data.get("quota")
+    if isinstance(quota, int) and not isinstance(quota, bool):
+        data = {**data, "quota": f"{quota}명"}
+    return data
 
 
 def load(notice_id: str) -> Scholarship:
     data = json.loads((FIXTURES / f"{notice_id}.json").read_text(encoding="utf-8"))
-    return Scholarship.model_validate(_without_file_key(data))
+    return Scholarship.model_validate(_legacy_to_current(data))
 
 
 NOTICE_IDS = sorted(p.stem for p in FIXTURES.glob("*.json"))
