@@ -1,6 +1,7 @@
 {
   "degree": "학부",
   "enrollment_status": "재학",
+  "current_year": 3,
   "current_semester": 5,
   "completed_semesters": 4,
   "department": "컴퓨터과학전공",
@@ -19,6 +20,7 @@
   "activities": [
     "멘토링"
   ],
+  "scholarship_history": [],
   "demo_only": true,
   "student_id": "VS-0001",
   "display_name": "가상 학생 A",

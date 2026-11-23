@@ -1,34 +1,93 @@
-import { useCallback, useEffect, useState } from "react";
-import { Check, GraduationCap, Info, RefreshCw, ShieldCheck } from "lucide-react";
+import { useState, type FormEvent } from "react";
+import { LockKeyhole, ShieldCheck, UserRound } from "lucide-react";
 import { useNavigate } from "react-router-dom";
-import { mockPortalApi, type StudentSummary } from "@/api/client";
-import { Loading } from "@/components/common/Loading";
+import { ApiError, mockPortalApi } from "@/api/client";
 import { Button } from "@/components/ui/button";
 import { useStudent } from "@/hooks/useStudent";
-import { formatGpa } from "@/lib/format";
-import { cn } from "@/lib/utils";
 
 export default function PortalLoginPage() {
   const navigate = useNavigate();
-  const { selectStudent, isLoading: isSelecting } = useStudent();
-  const [students, setStudents] = useState<StudentSummary[]>([]);
-  const [selectedId, setSelectedId] = useState<string | null>(null);
-  const [isLoading, setIsLoading] = useState(true);
+  const { selectStudent, isLoading } = useStudent();
+  const [studentId, setStudentId] = useState("");
+  const [password, setPassword] = useState("");
+  const [hasConsented, setHasConsented] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  const loadStudents = useCallback(async () => {
-    setIsLoading(true); setError(null);
-    try { setStudents(await mockPortalApi.listStudents()); }
-    catch (caught) { setError(caught instanceof Error ? caught.message : "학생 목록을 불러오지 못했습니다."); }
-    finally { setIsLoading(false); }
-  }, []);
-  useEffect(() => { void loadStudents(); }, [loadStudents]);
-
-  async function handleStart() {
-    if (!selectedId) return;
-    try { await selectStudent(selectedId); navigate("/scholarships"); }
-    catch {}
+  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (!studentId || !password || !hasConsented || isLoading) return;
+    setError(null);
+    const normalizedId = studentId.trim().toUpperCase();
+    try {
+      await mockPortalApi.login(normalizedId, password);
+      await selectStudent(normalizedId);
+      navigate("/scholarships");
+    } catch (caught) {
+      setError(caught instanceof ApiError ? caught.message : "로그인하지 못했습니다. 잠시 후 다시 시도해 주세요.");
+    }
   }
 
-  return <main className="min-h-screen bg-[radial-gradient(circle_at_top,#edf4ff_0,transparent_42%)] px-4 py-10 sm:py-16"><div className="mx-auto max-w-5xl"><div className="mb-8 text-center"><div className="mx-auto mb-5 grid h-14 w-14 place-items-center rounded-2xl bg-[#13264b] text-white shadow-lg"><GraduationCap /></div><p className="eyebrow">SSA DEMO PORTAL</p><h1 className="mt-2 text-3xl font-extrabold tracking-tight sm:text-4xl">가상 포털 연동</h1><p className="mx-auto mt-3 max-w-xl text-sm leading-6 text-slate-500">가상 학생 정보를 이용해 맞춤 장학금 탐색 기능을 체험할 수 있습니다.</p></div><div className="mb-6 grid gap-3 rounded-xl border border-blue-100 bg-blue-50/70 p-4 text-sm text-blue-900 sm:grid-cols-2"><p className="flex gap-2"><ShieldCheck className="mt-0.5 h-4 w-4 shrink-0" />실제 숙명포털 계정과 연결되지 않습니다.</p><p className="flex gap-2"><Info className="mt-0.5 h-4 w-4 shrink-0" />모든 학생 정보는 시연을 위해 생성한 가상 데이터입니다.</p></div>{isLoading ? <Loading label="가상 학생 목록을 불러오고 있어요." /> : error ? <div className="surface p-8 text-center"><p className="font-bold">학생 목록을 불러오지 못했습니다.</p><p className="mt-2 text-sm text-slate-500">{error}</p><Button variant="outline" className="mt-5" onClick={loadStudents}><RefreshCw className="h-4 w-4" />다시 시도</Button></div> : <section><div className="mb-4"><h2 className="text-lg font-extrabold">체험할 학생을 선택해 주세요</h2><p className="mt-1 text-sm text-slate-500">서로 다른 판정 상황을 확인할 수 있는 테스트 프로필입니다.</p></div><div className="grid gap-4 md:grid-cols-3">{students.map((student) => { const selected = selectedId === student.student_id; return <button key={student.student_id} onClick={() => setSelectedId(student.student_id)} className={cn("surface relative p-5 text-left transition hover:-translate-y-0.5 hover:border-blue-300", selected && "border-2 border-primary ring-4 ring-blue-100")}><span className={cn("absolute right-4 top-4 grid h-6 w-6 place-items-center rounded-full border", selected ? "border-primary bg-primary text-white" : "border-slate-200 text-transparent")}><Check className="h-3.5 w-3.5" /></span><span className="text-[11px] font-bold text-blue-600">{student.student_id}</span><h3 className="mt-1 text-lg font-extrabold">{student.display_name}</h3><p className="mt-2 min-h-10 pr-5 text-xs leading-5 text-slate-500">{student.scenario_description}</p><dl className="mt-4 grid grid-cols-2 gap-2 border-t pt-4 text-xs"><div><dt className="text-slate-400">학적·학기</dt><dd className="mt-1 font-bold">{student.enrollment_status ?? "미입력"} · {student.current_semester ? `${student.current_semester}학기` : "미입력"}</dd></div><div><dt className="text-slate-400">직전 평점</dt><dd className="mt-1 font-bold">{formatGpa(student.gpa_prev)}</dd></div></dl></button>; })}</div><div className="surface mt-6 flex flex-col gap-4 p-5 sm:flex-row sm:items-center sm:justify-between"><div><p className="font-bold">선택한 프로필로 추천 시뮬레이션을 시작합니다.</p><p className="mt-1 text-xs text-slate-500">학생 ID만 브라우저에 저장되며 실제 인증 세션이나 개인정보는 생성하지 않습니다.</p></div><Button size="lg" disabled={!selectedId || isSelecting} onClick={handleStart}>{isSelecting ? "프로필 연동 중..." : "선택한 학생으로 시작하기"}</Button></div></section>}<p className="mt-8 text-center text-xs text-slate-400">본 화면과 데이터는 기능 개발 및 시연 전용입니다.</p></div></main>;
+  return (
+    <main className="min-h-screen bg-[var(--sm-page-gray)] p-4 sm:p-8 lg:p-12">
+      <div className="mx-auto grid min-h-[calc(100vh-2rem)] max-w-6xl overflow-hidden rounded-[2rem] bg-white shadow-[0_24px_80px_rgba(15,40,80,0.15)] sm:min-h-[calc(100vh-4rem)] lg:grid-cols-[1.05fr_0.95fr]">
+        <section className="relative flex flex-col bg-[image:var(--sm-login-gradient)] p-8 text-white sm:p-12 lg:p-16">
+          <div className="flex items-center gap-3">
+            <img src="/brand/ssa-logo-square.png" alt="SSA" className="h-14 w-14 rounded-2xl object-contain" />
+            <div><p className="text-lg font-black tracking-tight">SNOW SCHOLARSHIP</p><p className="text-xs font-semibold text-blue-100">숙명여대 맞춤 장학 내비게이터</p></div>
+          </div>
+          <div className="my-auto py-16">
+            <p className="text-sm font-bold text-blue-100">가상 포털 계정 로그인</p>
+            <h1 className="mt-4 max-w-md text-4xl font-black leading-[1.2] sm:text-5xl">
+              <span className="block">내 조건에 맞는 장학금을</span>
+              <span className="mt-3 block">한눈에 확인하세요.</span>
+            </h1>
+            <p className="mt-7 max-w-lg text-sm leading-7 text-blue-50/90">학적·성적·소득구간을 바탕으로 지원 가능한 장학금과 자격 조건을 확인하고,<br />준비해야 할 서류까지 한곳에서 안내받을 수 있습니다.</p>
+          </div>
+          <div className="flex items-center gap-2 text-xs font-semibold text-blue-100"><ShieldCheck className="h-4 w-4" />실제 숙명포털 계정과 연결되지 않는 시연용 화면입니다.</div>
+          <div className="pointer-events-none absolute -bottom-24 -right-20 h-72 w-72 rounded-full bg-[var(--sm-blue-soft)]/25" />
+          <div className="pointer-events-none absolute right-20 top-24 h-20 w-20 rotate-12 rounded-3xl bg-[var(--sm-blue-soft)]/25" />
+        </section>
+
+        <section className="flex items-center justify-center p-7 sm:p-12 lg:p-16">
+          <div className="w-full max-w-md">
+            <div className="mb-9">
+              <img src="/brand/ssa-logo-web.png" alt="SSA SNOW Scholarship Assistant" className="mb-7 h-auto w-64 max-w-full object-contain" />
+              <p className="text-xs font-extrabold tracking-[0.18em] text-[var(--sm-royal-blue)]">SSA DEMO PORTAL</p>
+              <h2 className="mt-2 text-3xl font-black text-slate-900">포털 계정 로그인</h2>
+              <p className="mt-3 text-sm leading-6 text-slate-500">가상 학생 아이디와 데모 비밀번호를 입력해 주세요.</p>
+            </div>
+
+            <form className="space-y-5" onSubmit={handleSubmit}>
+              <label className="block">
+                <span className="mb-2 block text-sm font-bold text-slate-700">가상 학생 아이디</span>
+                <span className="flex items-center gap-3 rounded-xl border border-slate-200 bg-white px-4 focus-within:border-[var(--sm-royal-light-blue)] focus-within:ring-4 focus-within:ring-[var(--sm-blue-ring)]">
+                  <UserRound className="h-5 w-5 text-slate-400" />
+                  <input className="h-14 w-full bg-transparent text-sm font-semibold uppercase outline-none placeholder:normal-case placeholder:font-normal placeholder:text-slate-400" value={studentId} onChange={(event) => setStudentId(event.target.value)} placeholder="예: VS-0001" autoComplete="username" />
+                </span>
+              </label>
+              <label className="block">
+                <span className="mb-2 block text-sm font-bold text-slate-700">비밀번호</span>
+                <span className="flex items-center gap-3 rounded-xl border border-slate-200 bg-white px-4 focus-within:border-[var(--sm-royal-light-blue)] focus-within:ring-4 focus-within:ring-[var(--sm-blue-ring)]">
+                  <LockKeyhole className="h-5 w-5 text-slate-400" />
+                  <input type="password" className="h-14 w-full bg-transparent text-sm outline-none placeholder:text-slate-400" value={password} onChange={(event) => setPassword(event.target.value)} placeholder="데모 비밀번호" autoComplete="current-password" />
+                </span>
+              </label>
+
+              <label className="flex cursor-pointer items-start gap-3 rounded-xl border border-slate-200 p-4 text-sm leading-5 text-slate-600">
+                <input type="checkbox" className="mt-0.5 h-4 w-4 shrink-0 rounded border-slate-300" checked={hasConsented} onChange={(event) => setHasConsented(event.target.checked)} />
+                <span>맞춤 장학금 추천을 위해 선택한 가상 학생의 학적·성적·경제·자격·장학 정보를 활용하는 데 동의합니다.</span>
+              </label>
+
+              {error && <p role="alert" className="rounded-xl bg-red-50 px-4 py-3 text-sm font-semibold text-red-700">{error}</p>}
+
+              <Button className="h-14 w-full bg-[var(--sm-royal-blue)] text-base hover:bg-[var(--sm-royal-blue-deep)]" size="lg" type="submit" disabled={!studentId.trim() || !password || !hasConsented || isLoading}>
+                {isLoading ? "학생 정보 연동 중..." : "로그인하고 장학금 확인하기"}
+              </Button>
+            </form>
+            <p className="mt-7 text-center text-xs text-slate-400">본 화면과 계정은 기능 개발 및 시연 전용입니다.</p>
+          </div>
+        </section>
+      </div>
+    </main>
+  );
 }

@@ -10,6 +10,7 @@ def student(**overrides):
         "student_id": "VS-0001",
         "display_name": "가상 학생",
         "enrollment_status": "재학",
+        "current_year": 3,
         "current_semester": 5,
         "completed_semesters": 4,
         "income_bracket": 0,
@@ -45,7 +46,7 @@ def test_invalid_student_ids_are_rejected(student_id: str) -> None:
     [
         ("current_semester", 13),
         ("completed_semesters", 0),
-        ("income_bracket", 11),
+        ("current_year", 7),
         ("enrollment_status", "자퇴"),
         ("special_status", ["기타"]),
     ],
@@ -53,3 +54,18 @@ def test_invalid_student_ids_are_rejected(student_id: str) -> None:
 def test_agreed_student_constraints_are_enforced(field: str, value: object) -> None:
     with pytest.raises(ValidationError):
         VirtualStudent.model_validate(student(**{field: value}))
+
+
+def test_income_bracket_11_means_information_unavailable() -> None:
+    assert VirtualStudent.model_validate(student(income_bracket=11)).income_bracket == 11
+
+
+def test_scholarship_history_v2() -> None:
+    profile = VirtualStudent.model_validate(student(scholarship_history=[{
+        "scholarship_name": "교내 성적우수장학금",
+        "benefit_type": "등록금",
+        "semester": "2026-1",
+        "amount": 1_000_000,
+        "currently_receiving": True,
+    }]))
+    assert profile.scholarship_history and profile.scholarship_history[0].currently_receiving is True

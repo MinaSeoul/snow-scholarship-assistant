@@ -48,3 +48,12 @@ def test_get_virtual_student() -> None:
 def test_unknown_virtual_student_is_404() -> None:
     response = client.get("/mock-portal/students/VS-9999")
     assert response.status_code == 404
+
+
+def test_mock_portal_login() -> None:
+    ok = client.post("/mock-portal/login", json={"student_id": "VS-0001", "password": "snow"})
+    assert ok.status_code == 200
+    assert ok.json() == {"student_id": "VS-0001", "authenticated": True}
+
+    wrong = client.post("/mock-portal/login", json={"student_id": "VS-0001", "password": "wrong"})
+    assert wrong.status_code == 401

@@ -24,6 +24,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/mock-portal/login": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Login */
+        post: operations["login_mock_portal_login_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/mock-portal/students/{student_id}": {
         parameters: {
             query?: never;
@@ -453,6 +470,49 @@ export interface components {
              */
             warnings: string[];
         };
+        /** MockPortalLoginRequest */
+        MockPortalLoginRequest: {
+            /** Student Id */
+            student_id: string;
+            /** Password */
+            password: string;
+        };
+        /** MockPortalLoginResponse */
+        MockPortalLoginResponse: {
+            /** Student Id */
+            student_id: string;
+            /**
+             * Authenticated
+             * @default true
+             */
+            authenticated: boolean;
+        };
+        /** ScholarshipHistoryItem */
+        ScholarshipHistoryItem: {
+            /** Scholarship Name */
+            scholarship_name: string;
+            /**
+             * Benefit Type
+             * @enum {string}
+             */
+            benefit_type: "등록금" | "생활비" | "근로" | "기타";
+            /**
+             * Semester
+             * @example 2026-1
+             */
+            semester: string;
+            /**
+             * Amount
+             * @description 수혜 금액(원), 모르면 null
+             */
+            amount?: number | null;
+            /**
+             * Currently Receiving
+             * @description 현재 학기 중복 수혜 여부 판정에 사용
+             * @default false
+             */
+            currently_receiving: boolean;
+        };
         /** StudentSummary */
         StudentSummary: {
             /** Student Id */
@@ -514,6 +574,11 @@ export interface components {
              * @example 재학
              */
             enrollment_status?: ("재학" | "휴학" | "수료" | "졸업") | null;
+            /**
+             * Current Year
+             * @description 현재 학년
+             */
+            current_year?: number | null;
             /** Current Semester */
             current_semester?: number | null;
             /** Completed Semesters */
@@ -542,9 +607,11 @@ export interface components {
             admission_type?: string | null;
             /**
              * Income Bracket
-             * @description 한국장학재단 학자금 지원구간
+             * @description 한국장학재단 학자금 지원구간. 11은 정보 없음
              */
             income_bracket?: number | null;
+            /** Scholarship History */
+            scholarship_history?: components["schemas"]["ScholarshipHistoryItem"][] | null;
             /** Hometown Region */
             hometown_region?: string | null;
             /** Residence Region */
@@ -585,6 +652,39 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["StudentSummary"][];
+                };
+            };
+        };
+    };
+    login_mock_portal_login_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["MockPortalLoginRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MockPortalLoginResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
                 };
             };
         };

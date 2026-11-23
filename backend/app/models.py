@@ -44,7 +44,7 @@ StudentId = Annotated[str, Field(pattern=r"^(VS|RS)-\d{4}$")]
 
 ConditionField = Literal[
     # 1. 학적·성적
-    "degree", "enrollment_status", "current_semester", "completed_semesters", "department",
+    "degree", "enrollment_status", "current_year", "current_semester", "completed_semesters", "department",
     "gpa_prev", "gpa_total", "prev_semester_credits",
     "is_graduating_semester", "admission_type",
     # 2. 경제 상황·기존 지원
@@ -58,6 +58,16 @@ ConditionField = Literal[
     # 목록에 없는 조건 → judgeable: false 로 저장
     "other",
 ]
+
+ScholarshipBenefitType = Literal["등록금", "생활비", "근로", "기타"]
+
+
+class ScholarshipHistoryItem(_Base):
+    scholarship_name: str
+    benefit_type: ScholarshipBenefitType
+    semester: str = Field(pattern=r"^\d{4}-(1|2)$", examples=["2026-1"])
+    amount: Optional[int] = Field(default=None, ge=0, description="수혜 금액(원), 모르면 null")
+    currently_receiving: bool = Field(default=False, description="현재 학기 중복 수혜 여부 판정에 사용")
 
 class VirtualStudent(_Base):
     """가상 학생 (data/students/*.json, ②-B).
@@ -77,6 +87,7 @@ class VirtualStudent(_Base):
     # 1. 학적·성적
     degree: Optional[Degree] = None
     enrollment_status: Optional[EnrollmentStatus] = Field(default=None, examples=["재학"])
+    current_year: Optional[int] = Field(default=None, ge=1, le=6, description="현재 학년")
     current_semester: Optional[int] = Field(default=None, ge=1, le=12)
     completed_semesters: Optional[int] = Field(default=None, ge=1, le=12)
     department: Optional[str] = None
@@ -87,7 +98,11 @@ class VirtualStudent(_Base):
     admission_type: Optional[str] = Field(default=None, examples=["신입", "편입"])
 
     # 2. 경제 상황·기존 지원
-    income_bracket: Optional[int] = Field(default=None, ge=0, le=10, description="한국장학재단 학자금 지원구간")
+    income_bracket: Optional[int] = Field(
+        default=None, ge=0, le=11,
+        description="한국장학재단 학자금 지원구간. 11은 정보 없음",
+    )
+    scholarship_history: Optional[list[ScholarshipHistoryItem]] = None
 
     # 3. 지역·기본 자격
     hometown_region: Optional[str] = None
@@ -101,6 +116,16 @@ class VirtualStudent(_Base):
     employed: Optional[bool] = None
     volunteer_hours: Optional[float] = Field(default=None, ge=0)
     activities: Optional[list[str]] = None
+
+
+class MockPortalLoginRequest(_Base):
+    student_id: StudentId
+    password: str = Field(min_length=1)
+
+
+class MockPortalLoginResponse(_Base):
+    student_id: StudentId
+    authenticated: bool = True
 
 
 # ---------------------------------------------------------------------------

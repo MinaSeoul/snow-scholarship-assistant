@@ -86,6 +86,8 @@ def test_lte_operator():
     assert run(conds, income_bracket=9).status == "ineligible"
     assert run(conds, income_bracket=0).status == "eligible"  # 0구간도 값이 있는 것
     assert run(conds, income_bracket=None).status == "needs_check"
+    assert run(conds, income_bracket=11).status == "needs_check"
+    assert run(conds, income_bracket=11).missing_fields == ["income_bracket"]
 
 
 def test_in_operator():

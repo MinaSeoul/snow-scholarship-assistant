@@ -15,6 +15,7 @@ export function AcademicProfileSection({ student, variant = "full" }: StudentPro
     <ProfileSection number={1} title="학적·성적" icon={GraduationCap} variant={variant}>
       <ProfileField label="학위 과정" value={displayValue(student.degree)} variant={variant} />
       <ProfileField label="학적 상태" value={displayValue(student.enrollment_status)} variant={variant} />
+      <ProfileField label="현재 학년" value={displayValue(student.current_year, "학년")} variant={variant} />
       <ProfileField label="현재 학기" value={displayValue(student.current_semester, "학기")} variant={variant} />
       <ProfileField label="전체 이수학기" value={displayValue(student.completed_semesters, "학기")} variant={variant} />
       <ProfileField label="학과·전공" value={displayValue(student.department)} variant={variant} />
@@ -28,11 +29,16 @@ export function AcademicProfileSection({ student, variant = "full" }: StudentPro
 }
 
 export function FinancialProfileSection({ student, variant = "full" }: StudentProfileSectionProps) {
-  const incomeBracket = student.income_bracket == null ? "미입력" : `${student.income_bracket}구간`;
+  const incomeBracket = student.income_bracket == null || student.income_bracket === 11 ? "정보 없음" : `${student.income_bracket}구간`;
+  const scholarshipHistory = student.scholarship_history == null
+    ? "미입력"
+    : student.scholarship_history.length
+      ? student.scholarship_history.map((item) => `${item.scholarship_name} (${item.semester})`).join(", ")
+      : "수혜 이력 없음";
   return (
     <ProfileSection number={2} title="경제 상황·기존 지원" icon={WalletCards} variant={variant}>
       <ProfileField label="학자금 지원구간" value={incomeBracket} variant={variant} />
-      <ProfileField label="기존 장학금 수혜 정보" value="API 필드 확정 후 제공 예정" variant={variant} className={variant === "full" ? "sm:col-span-2" : undefined} muted />
+      <ProfileField label="기존 장학금 수혜 정보" value={scholarshipHistory} variant={variant} className={variant === "full" ? "sm:col-span-2" : undefined} />
     </ProfileSection>
   );
 }

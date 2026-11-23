@@ -49,6 +49,12 @@ export const mockPortalApi = {
   listStudents: () => request<StudentSummary[]>("/mock-portal/students"),
   getStudent: (studentId: string) =>
     request<StudentProfile>(`/mock-portal/students/${encodeURIComponent(studentId)}`),
+  login: (studentId: string, password: string) =>
+    request<components["schemas"]["MockPortalLoginResponse"]>("/mock-portal/login", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ student_id: studentId, password }),
+    }),
 };
 
 export type ScholarshipListResponse = components["schemas"]["ListResponse"];

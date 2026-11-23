@@ -11,14 +11,15 @@ ROOT = Path(__file__).resolve().parents[1]
 OUTPUT_DIR = ROOT / "data" / "students"
 
 BASE_STUDENT = {
-    "degree": "학부", "enrollment_status": "재학", "current_semester": 5,
+    "degree": "학부", "enrollment_status": "재학", "current_year": 3, "current_semester": 5,
     "completed_semesters": 4,
     "department": "컴퓨터과학전공", "gpa_prev": 4.1, "gpa_total": 3.9,
     "prev_semester_credits": 16.0, "is_graduating_semester": False,
     "admission_type": "신입", "income_bracket": 3,
     "hometown_region": "서울특별시", "residence_region": "서울특별시",
     "housing_type": "자취", "special_status": [], "employed": False,
-    "volunteer_hours": 12.0, "activities": ["멘토링"], "demo_only": True,
+    "volunteer_hours": 12.0, "activities": ["멘토링"], "scholarship_history": [],
+    "demo_only": True,
 }
 
 

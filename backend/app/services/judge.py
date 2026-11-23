@@ -52,6 +52,7 @@ STATUS_LABELS: dict[str, str] = {
 FIELD_LABELS: dict[str, str] = {
     "degree": "학제",
     "enrollment_status": "학적",
+    "current_year": "현재 학년",
     "current_semester": "현재 학기",
     "completed_semesters": "전체 이수학기",
     "department": "학과",
@@ -111,6 +112,7 @@ def _value_text(field: str, value: Any) -> str:
             number += ".0"
         suffix = {
             "current_semester": "학기",
+            "current_year": "학년",
             "completed_semesters": "학기",
             "prev_semester_credits": "학점",
             "income_bracket": "구간",
@@ -181,6 +183,8 @@ def _evaluate(cond: Condition, student: Any) -> _Outcome:
     if cond.op == "manual" or not cond.judgeable or cond.field == "other":
         return _Outcome("manual", note="manual")
     actual = getattr(student, cond.field, None)
+    if cond.field == "income_bracket" and actual == 11:
+        actual = None
     if actual is None:
         return _Outcome("missing")
     try:
