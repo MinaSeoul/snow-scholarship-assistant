@@ -1,0 +1,222 @@
+{
+  "id": "EX-2026-020",
+  "source": "external",
+  "name": "2027 대학생교육비지원사업 '나다움'(26.11.05. 접수마감)",
+  "group_id": "NADAUM-EDUCATION-SUPPORT",
+  "organization": "아름다운재단·(사)푸른고래리커버리센터",
+  "category": "생활",
+  "quota": null,
+  "amount": "연 최대 500만원",
+  "purpose": "대학 재학 중인 자립준비청년들이 안정적인 학업유지 및 다양한 커뮤니티 활동을 통해 '나다움'을 발견하고 진로선택의 폭이 확장되길 기대합니다.",
+  "evaluation_points": [
+    "서류심사 기준: 경제상황, 지원필요성, 충실도(계획의 구체성 등)",
+    "면접심사 기준: 목표 명확성, 지원효과성, 커뮤니티 참여 역량, 종합평가"
+  ],
+  "recruit_start": "2026-10-12T00:00:00+09:00",
+  "deadlines": {
+    "school": null,
+    "foundation": "2026-11-05T23:59:00+09:00"
+  },
+  "announce_at": "2026-12-17",
+  "rolling": false,
+  "conditions": [
+    {
+      "type": "required",
+      "field": "other",
+      "op": "manual",
+      "value": "아동양육시설(그룹홈 포함) 또는 가정위탁 보호종료·연장 대학생",
+      "unit": null,
+      "exception": null,
+      "judgeable": false,
+      "evidence": "전국 아동양육시설(그룹홈 포함) 및 가정위탁 보호종료 또는 연장 대학생 총 35명",
+      "page": 3,
+      "file": "EX-2026-020_notice.pdf"
+    },
+    {
+      "type": "required",
+      "field": "other",
+      "op": "manual",
+      "value": "21세~29세 (2027년 기준, 2007년생~1999년생)",
+      "unit": null,
+      "exception": null,
+      "judgeable": false,
+      "evidence": "지원 연령 : 21세 ~ 29세 (2027년 기준 / 2007년생~1999년생)",
+      "page": 3,
+      "file": "EX-2026-020_notice.pdf"
+    },
+    {
+      "type": "required",
+      "field": "other",
+      "op": "manual",
+      "value": "2027년 기준 2학년 이상",
+      "unit": null,
+      "exception": "아래 잔여학기 조건 또는 복학 예정 휴학생 조건과 함께 적용되는 지원 대상 목록 중 하나",
+      "judgeable": false,
+      "evidence": "2027년 기준 2학년 이상 지원가능",
+      "page": 3,
+      "file": "EX-2026-020_notice.pdf"
+    },
+    {
+      "type": "required",
+      "field": "other",
+      "op": "manual",
+      "value": "잔여학기 2학기 이상인 대학생",
+      "unit": null,
+      "exception": "지원 대상 목록 중 하나. 기준 시점 미기재",
+      "judgeable": false,
+      "evidence": "잔여학기가 2학기 이상인 대학생",
+      "page": 3,
+      "file": "EX-2026-020_notice.pdf"
+    },
+    {
+      "type": "required",
+      "field": "other",
+      "op": "manual",
+      "value": "2026년 1학기 복학 예정 휴학생",
+      "unit": null,
+      "exception": "지원 대상 목록 중 하나. 2페이지 이미지에는 2027년 1학기 복학 예정으로 표기됨",
+      "judgeable": false,
+      "evidence": "2026년 1학기 복학 예정 휴학생",
+      "page": 3,
+      "file": "EX-2026-020_notice.pdf"
+    },
+    {
+      "type": "exclude",
+      "field": "other",
+      "op": "manual",
+      "value": "2027년 신입생",
+      "unit": null,
+      "exception": null,
+      "judgeable": false,
+      "evidence": "지원 제외 : 2027년 신입생",
+      "page": 3,
+      "file": "EX-2026-020_notice.pdf"
+    },
+    {
+      "type": "exclude",
+      "field": "other",
+      "op": "manual",
+      "value": "방송통신대학교 또는 사이버대학교 재학생",
+      "unit": null,
+      "exception": null,
+      "judgeable": false,
+      "evidence": "방송통신대학교, 사이버대학교 재학생",
+      "page": 3,
+      "file": "EX-2026-020_notice.pdf"
+    },
+    {
+      "type": "exclude",
+      "field": "other",
+      "op": "manual",
+      "value": "최근 3년 이내 아름다운재단 타 지원사업 참여자",
+      "unit": null,
+      "exception": null,
+      "judgeable": false,
+      "evidence": "최근 3년 이내 아름다운재단 타지원사업 참여자",
+      "page": 3,
+      "file": "EX-2026-020_notice.pdf"
+    },
+    {
+      "type": "exclude",
+      "field": "other",
+      "op": "manual",
+      "value": "2027년 타 민간기관 교육비 지원사업 참여자",
+      "unit": null,
+      "exception": null,
+      "judgeable": false,
+      "evidence": "2027년 타민간기관 교육비 지원사업 참여자",
+      "page": 3,
+      "file": "EX-2026-020_notice.pdf"
+    },
+    {
+      "type": "exclude",
+      "field": "other",
+      "op": "manual",
+      "value": "본 사업 2년 이상 참여자",
+      "unit": null,
+      "exception": null,
+      "judgeable": false,
+      "evidence": "본 사업 2년 이상 참여자",
+      "page": 3,
+      "file": "EX-2026-020_notice.pdf"
+    },
+    {
+      "type": "required",
+      "field": "enrollment_status",
+      "op": "manual",
+      "value": "지원기간 내 자퇴·휴학 등 학적변동 없음",
+      "unit": null,
+      "exception": "학적변동 시 지원 취소 및 지원 중단",
+      "judgeable": false,
+      "evidence": "지원기간 내 자퇴, 휴학 등 학적변동이 있을 경우 지원이 취소됩니다.",
+      "page": 5,
+      "file": "EX-2026-020_notice.pdf"
+    }
+  ],
+  "duplicate_policy": null,
+  "documents": [
+    {
+      "name": "온라인 지원신청서 (온라인 작성)",
+      "required": true,
+      "issuer_id": null
+    },
+    {
+      "name": "보호종료확인서 (보호연장일 경우 보호확인서)",
+      "required": true,
+      "issuer_id": null
+    },
+    {
+      "name": "재학증명서 또는 휴학증명서",
+      "required": true,
+      "issuer_id": null
+    },
+    {
+      "name": "수급자/차상위 증명서 (선택)",
+      "required": false,
+      "issuer_id": null
+    },
+    {
+      "name": "부채증빙서류 (선택)",
+      "required": false,
+      "issuer_id": null
+    }
+  ],
+  "application": {
+    "method": "online",
+    "submit_url": "https://gwon.net/27%EB%82%98%EB%8B%A4%EC%9B%80",
+    "forms": [],
+    "writing_rules": [
+      "접수기간: 2026.10.12(월) ~ 2026.11.05(목) 24:00까지",
+      "접수방법: 온라인 신청서 작성 및 첨부파일 업로드",
+      "제출서류 및 접수 방법은 온라인 지원신청 가이드 문서 참고"
+    ],
+    "ai_policy": null,
+    "evaluation": [
+      {
+        "item": "서류심사: 경제상황, 지원필요성, 충실도(계획의 구체성 등)",
+        "weight": null
+      },
+      {
+        "item": "면접심사: 목표 명확성, 지원효과성, 커뮤니티 참여 역량, 종합평가",
+        "weight": null
+      }
+    ],
+    "interview": {
+      "required": true,
+      "note": "2026년 12월 12일(토), 장소: 아름다운재단"
+    },
+    "recommendation": null,
+    "essays": []
+  },
+  "source_url": "https://change.beautifulfund.org/13592/",
+  "raw_files": [
+    "data/raw/originals/EX-2026-020_notice.pdf"
+  ],
+  "posted_at": null,
+  "collected_at": null,
+  "review": {
+    "status": "draft",
+    "reviewer": null,
+    "reviewed_at": null
+  }
+}

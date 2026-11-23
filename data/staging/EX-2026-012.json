@@ -1,0 +1,132 @@
+{
+  "id": "EX-2026-012",
+  "source": "external",
+  "name": "2027학년도 강남장학회 장학생 모집 안내",
+  "group_id": "GANGNAM-SCHOLARSHIP",
+  "organization": "강남장학회(원불교 강남교당 주관)",
+  "category": "활동",
+  "quota": null,
+  "amount": "사립대 학기당 등록금 50%(최대 250만원)",
+  "purpose": "마음공부를 기반으로 청년들이 스스로 성장하고, 다양한 청년 활동에 주도적으로 참여할 수 있도록 설계된 연간 과정",
+  "evaluation_points": [
+    "인재상: 마음을 알고, 마음을 지키고, 마음을 잘 사용하는 인재"
+  ],
+  "recruit_start": "2026-11-23T00:00:00+09:00",
+  "deadlines": {
+    "school": null,
+    "foundation": "2026-12-13T22:00:00+09:00"
+  },
+  "announce_at": null,
+  "rolling": false,
+  "conditions": [
+    {
+      "type": "required",
+      "field": "degree",
+      "op": "in",
+      "value": [
+        "학부",
+        "대학원"
+      ],
+      "unit": null,
+      "exception": null,
+      "judgeable": true,
+      "evidence": "모집대상: 서울·경기 소재의 사립대학교 (학부·대학원) 8명",
+      "page": 1,
+      "file": "EX-2026-012_notice.pdf"
+    },
+    {
+      "type": "required",
+      "field": "enrollment_status",
+      "op": "in",
+      "value": [
+        "재학"
+      ],
+      "unit": null,
+      "exception": null,
+      "judgeable": true,
+      "evidence": "재학증명서",
+      "page": 2,
+      "file": "EX-2026-012_notice.pdf"
+    },
+    {
+      "type": "required",
+      "field": "activities",
+      "op": "manual",
+      "value": "2027년 장학 활동(2027 겨울청년마음훈련, 2027 여름청년마음훈련, 장학생 독서모임 및 마음공부, 청년법회 월 1회 이상 참석)에 성실히 참여",
+      "unit": null,
+      "exception": null,
+      "judgeable": false,
+      "evidence": "최종 합격자는 2027 겨울청년마음훈련을 시작으로, 안내된 활동내용에 성실히 참여해야 합니다.",
+      "page": 1,
+      "file": "EX-2026-012_guide.pdf"
+    }
+  ],
+  "duplicate_policy": null,
+  "documents": [
+    {
+      "name": "신청서 (이메일 제출)",
+      "required": true,
+      "issuer_id": null
+    },
+    {
+      "name": "자기소개서",
+      "required": true,
+      "issuer_id": null
+    },
+    {
+      "name": "개인정보 활용동의서",
+      "required": true,
+      "issuer_id": null
+    },
+    {
+      "name": "재학증명서 (3개월 이내 발급)",
+      "required": true,
+      "issuer_id": null
+    },
+    {
+      "name": "직전학기까지의 성적증명서 (3개월 이내 발급)",
+      "required": true,
+      "issuer_id": null
+    }
+  ],
+  "application": {
+    "method": "email",
+    "submit_url": "www.wongangnam.com",
+    "forms": [],
+    "writing_rules": [
+      "신청서는 이메일 제출: won204-19@naver.com",
+      "메일 및 파일 제목 형식: 강남장학생19기_이름_학교_핸드폰번호 뒷자리 (예: 강남장학생19기_홍길동_한국대학교_1234)",
+      "재학증명서와 성적증명서는 3개월 이내 발급받은 서류만 가능",
+      "접수 경로: www.wongangnam.com - 소식 - 꿈밭작은도서관"
+    ],
+    "ai_policy": null,
+    "evaluation": [
+      {
+        "item": "서류 심사",
+        "weight": null
+      },
+      {
+        "item": "면접",
+        "weight": null
+      }
+    ],
+    "interview": {
+      "required": true,
+      "note": "2026년 12월 21일(월) 18:00 ~ 22:00 / 원불교 강남교당 (서울시 강남구 자곡로 204-19)"
+    },
+    "recommendation": null,
+    "essays": []
+  },
+  "source_url": "https://www.yonsei.ac.kr/bbs/sc/58/944647/artclView.do",
+  "raw_files": [
+    "data/raw/originals/EX-2026-012_notice.pdf",
+    "data/raw/originals/EX-2026-012_guide.pdf"
+  ],
+  "posted_at": null,
+  "collected_at": null,
+  "review": {
+    "status": "draft",
+    "reviewer": null,
+    "reviewed_at": null
+  }
+}

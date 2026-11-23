@@ -1,0 +1,209 @@
+{
+  "id": "EX-2026-019",
+  "source": "external",
+  "name": "2027년도 두산연강재단 장학생 선발 안내",
+  "group_id": "DOOSAN-YEONKANG-SCHOLARSHIP",
+  "organization": "(재)두산연강재단",
+  "category": "생활",
+  "quota": null,
+  "amount": "학기당 400만원(졸업 시까지)",
+  "purpose": "故연강 박두병 두산 초대 회장의 유지를 받들어 전국의 우수한 대학생을 장학생으로 선발하여 장학금을 지원",
+  "evaluation_points": [],
+  "recruit_start": "2026-10-14T09:00:00+09:00",
+  "deadlines": {
+    "school": null,
+    "foundation": "2026-11-13T18:00:00+09:00"
+  },
+  "announce_at": null,
+  "rolling": false,
+  "conditions": [
+    {
+      "type": "required",
+      "field": "degree",
+      "op": "==",
+      "value": "학부",
+      "unit": null,
+      "exception": null,
+      "judgeable": true,
+      "evidence": "국내 대학교 중 4년제 학과에 소속된 대한민국 국적의 학부생",
+      "page": 1,
+      "file": "EX-2026-019_notice.pdf"
+    },
+    {
+      "type": "required",
+      "field": "other",
+      "op": "manual",
+      "value": "대한민국 국적",
+      "unit": null,
+      "exception": null,
+      "judgeable": false,
+      "evidence": "국내 대학교 중 4년제 학과에 소속된 대한민국 국적의 학부생",
+      "page": 1,
+      "file": "EX-2026-019_notice.pdf"
+    },
+    {
+      "type": "exclude",
+      "field": "other",
+      "op": "manual",
+      "value": "6년제 학과(의예과, 수의예과, 치의예과 등) 또는 5년제 학과(건축학과 등) 소속 학부생",
+      "unit": null,
+      "exception": null,
+      "judgeable": false,
+      "evidence": "6년제 학과(의예과, 수의예과, 치의예과 등) 또는 5년제 학과(건축학과 등)의 소속 학부생은 지원이 불가합니다.",
+      "page": 1,
+      "file": "EX-2026-019_guide_2.pdf"
+    },
+    {
+      "type": "required",
+      "field": "current_semester",
+      "op": "==",
+      "value": 3,
+      "unit": "학기(2027년 3월 기준)",
+      "exception": null,
+      "judgeable": true,
+      "evidence": "2027년 3월(1학기) 기준, 2학년 1학기 진학 예정자",
+      "page": 1,
+      "file": "EX-2026-019_notice.pdf"
+    },
+    {
+      "type": "required",
+      "field": "other",
+      "op": "manual",
+      "value": "선발 후 2027년 1학기·2학기 모두 재학 가능",
+      "unit": null,
+      "exception": null,
+      "judgeable": false,
+      "evidence": "선발 후 2027년 1학기, 2학기 모두 재학이 가능한 자",
+      "page": 1,
+      "file": "EX-2026-019_notice.pdf"
+    },
+    {
+      "type": "required",
+      "field": "gpa_total",
+      "op": ">=",
+      "value": 3.0,
+      "unit": "4.5 만점",
+      "exception": "공고일 현재 1학년 2학기에 재학 중인 경우 1학년 1학기 성적으로 지원",
+      "judgeable": true,
+      "evidence": "전체 학기 성적 평점 평균이 3.0/4.5 이상인 자(공고일 현재 1학년 2학기에 재학 중인 경우에는 1학년 1학기 성적으로 지원)",
+      "page": 1,
+      "file": "EX-2026-019_notice.pdf"
+    },
+    {
+      "type": "required",
+      "field": "income_bracket",
+      "op": "<=",
+      "value": 6,
+      "unit": "분위",
+      "exception": "2026년 2학기 소득분위가 없는 경우(군 복무·휴학 등) 대체 서류(건강보험료 납부확인서, 지방세 과세증명서, 원천징수 영수증 또는 소득금액증명원, 학자금 지원구간 통지서)로 대체 가능",
+      "judgeable": true,
+      "evidence": "한국장학재단 소득분위(2026년 2학기 기준) 6분위 이내인 자",
+      "page": 1,
+      "file": "EX-2026-019_notice.pdf"
+    },
+    {
+      "type": "required",
+      "field": "other",
+      "op": "manual",
+      "value": "재단 주최 행사(2027.2.22 장학증서 수여식 등) 참석 가능",
+      "unit": null,
+      "exception": "수여식 일정·방식은 재단 사정에 따라 변경될 수 있음",
+      "judgeable": false,
+      "evidence": "수여식 등 재단에서 주최하는 행사에 참석이 가능한 자",
+      "page": 1,
+      "file": "EX-2026-019_notice.pdf"
+    }
+  ],
+  "duplicate_policy": {
+    "allowed": false,
+    "note": "선발 후 타 장학금과 중복 수혜 불가. 한국장학재단 국가장학금 및 교내장학금(성적우수 등)은 중복 수혜 가능. 선발 전 수혜 장학금은 문제없음(FAQ 기준).",
+    "evidence": "타 장학금과 중복 수혜 불가(단, 한국장학재단의 국가장학금 및 교내장학금(성적우수 등)은 중복 수혜 가능)",
+    "page": 2,
+    "file": "EX-2026-019_notice.pdf"
+  },
+  "documents": [
+    {
+      "name": "추천서(재단 양식, 소속 학과장 또는 지도교수 작성 및 날인)",
+      "required": true,
+      "issuer_id": null
+    },
+    {
+      "name": "재학(휴학) 증명서",
+      "required": true,
+      "issuer_id": null
+    },
+    {
+      "name": "성적 증명서",
+      "required": true,
+      "issuer_id": null
+    },
+    {
+      "name": "가족관계증명서(부 또는 모 기준 '상세', 공고일 2026.10.14 이후 발급, 주민등록번호 뒷자리 마스킹)",
+      "required": true,
+      "issuer_id": null
+    },
+    {
+      "name": "소득분위서류(2026년 2학기 한국장학재단 학자금 지원구간 통지서. 미보유 시 대체서류 4종을 하나의 PDF로 스캔: 건강보험료 납부확인서 최근 12개월, 2026년 지방세 세목별 과세증명서, 2025년 근로소득 원천징수영수증 또는 소득금액증명원, 학자금 지원구간 통지서)",
+      "required": true,
+      "issuer_id": null
+    },
+    {
+      "name": "가계곤란 증빙서류(수급자 증명서, 차상위계층 확인서 등 해당자만, 공고일 이후 발급)",
+      "required": false,
+      "issuer_id": null
+    }
+  ],
+  "application": {
+    "method": "foundation_site",
+    "submit_url": null,
+    "forms": [
+      {
+        "name": "추천서 양식",
+        "required": true,
+        "raw_file": "data/raw/originals/EX-2026-019_recommendation_form.pdf",
+        "download_url": null,
+        "feedback_upload": false
+      }
+    ],
+    "writing_rules": [
+      "두산연강재단 홈페이지 > 지원신청 > '2027년 두산연강 대학 장학생 선발 안내'에서 신청서 작성 후 서류 스캔 파일 업로드",
+      "서류는 반드시 스캔 파일로 제출(식별 불가 시 검토 불가)",
+      "서류는 한 장씩 스캔하여 PDF로 업로드, ZIP 등 묶음 파일 업로드 금지",
+      "증명사진은 JPG 파일로 업로드",
+      "대법원 전자가족관계등록시스템 PDF 원본이나 학교 발급 증명서 원본 PDF는 업로드 오류가 날 수 있으므로 출력 후 스캔하여 제출",
+      "파일 크기 10MB 이내 권장",
+      "주민등록번호 뒷자리 삭제 또는 마스킹 필수(미준수 시 접수 대상 제외)",
+      "대체서류 4종은 하나의 PDF 파일로 스캔하여 제출",
+      "접수 마감 전까지 수정 가능, 마감 후 수정·추가 접수 불가",
+      "추천서는 교수 서명 또는 인장 날인 필수(누락 시 서류 심사 제외)",
+      "홈페이지 제출 자료는 마감 후 확인 불가하므로 본인이 별도 저장",
+      "접수 기간: 2026.10.14(수) 09:00 ~ 2026.11.13(금) 18:00(한국시간)"
+    ],
+    "ai_policy": null,
+    "evaluation": [],
+    "interview": {
+      "required": true,
+      "note": "서류 합격자 대상 면접 전형(사전 테스트 면접, 본 면접), 2027년 1월 초 예정. 사전 테스트 면접 불참 시 선발 제외."
+    },
+    "recommendation": {
+      "required": true,
+      "from": "소속 학과장 또는 지도교수"
+    },
+    "essays": []
+  },
+  "source_url": "https://www.skku.edu/skku/campus/skk_comm/notice06.do?mode=view&articleNo=140562 | https://snowe.sookmyung.ac.kr/bbs5/boards/notice/1207130?boardKey=1&sort=sequence&order=desc&rows=20&messageCategoryKey=3&pageNumber=1&viewType=noticeGeneric&targetType=12&targetKey=1&status=&period=&startdt=&enddt=&queryField=&query=&validDateType=1&processStatusType=&boardDiv=",
+  "raw_files": [
+    "data/raw/originals/EX-2026-019_notice.pdf",
+    "data/raw/originals/EX-2026-019_notice_internal.pdf",
+    "data/raw/originals/EX-2026-019_guide_1.pdf",
+    "data/raw/originals/EX-2026-019_guide_2.pdf",
+    "data/raw/originals/EX-2026-019_recommendation_form.pdf"
+  ],
+  "posted_at": null,
+  "collected_at": null,
+  "review": {
+    "status": "draft",
+    "reviewer": null,
+    "reviewed_at": null
+  }
+}

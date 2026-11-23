@@ -1,0 +1,149 @@
+{
+  "id": "EX-2026-008",
+  "source": "external",
+  "name": "다자녀가구 등록금 지원",
+  "group_id": "JECHEON-MULTICHILD-TUITION",
+  "organization": "제천시청",
+  "category": "생활",
+  "quota": null,
+  "amount": "2026 2학기 등록금 최대 100만원 이내 지원",
+  "purpose": "다자녀가구의 경제적 부담을 경감함으로써 출산과 양육에 유리한 환경을 조성하여 제천시의 지속적인 발전에 이바지함",
+  "evaluation_points": [],
+  "recruit_start": "2026-11-02T00:00:00+09:00",
+  "deadlines": {
+    "school": null,
+    "foundation": "2026-11-30T23:59:00+09:00"
+  },
+  "announce_at": null,
+  "rolling": false,
+  "conditions": [
+    {
+      "type": "required",
+      "field": "degree",
+      "op": "==",
+      "value": "학부",
+      "unit": null,
+      "exception": null,
+      "judgeable": true,
+      "evidence": "“대상 학생”이란 고등교육기관의 학사과정에 재학(입학 또는 복학 예정인 경우를 포함한다) 중인 학생을 말한다.",
+      "page": 1,
+      "file": "EX-2026-008_notice_1.pdf"
+    },
+    {
+      "type": "required",
+      "field": "enrollment_status",
+      "op": "==",
+      "value": "재학",
+      "unit": null,
+      "exception": "입학 또는 복학 예정인 경우도 대상에 포함",
+      "judgeable": true,
+      "evidence": "“대상 학생”이란 고등교육기관의 학사과정에 재학(입학 또는 복학 예정인 경우를 포함한다) 중인 학생을 말한다.",
+      "page": 1,
+      "file": "EX-2026-008_notice_1.pdf"
+    },
+    {
+      "type": "required",
+      "field": "residence_region",
+      "op": "manual",
+      "value": "제천시에 신청일 현재 3년 이상 계속 주민등록(보호자와 대학생 모두)",
+      "unit": null,
+      "exception": null,
+      "judgeable": false,
+      "evidence": "지원대상은 신청일 현재 보호자와 자녀 모두 제천시(이하 “시”라 한다)에 3년 이상 계속하여 주민등록을 두고 거주하는 다자녀가구의 대상 학생으로 한다.",
+      "page": 1,
+      "file": "EX-2026-008_notice_1.pdf"
+    },
+    {
+      "type": "required",
+      "field": "special_status",
+      "op": "==",
+      "value": "다자녀",
+      "unit": null,
+      "exception": null,
+      "judgeable": true,
+      "evidence": "“다자녀가구”란 둘 이상 자녀를 둔 가구를 말한다.",
+      "page": 1,
+      "file": "EX-2026-008_notice_1.pdf"
+    },
+    {
+      "type": "exclude",
+      "field": "other",
+      "op": "manual",
+      "value": "학점은행제 및 외국 대학",
+      "unit": null,
+      "exception": null,
+      "judgeable": false,
+      "evidence": "학점은행제와 외국 대학은 지원 대상에서 제외된다.",
+      "page": 1,
+      "file": "EX-2026-008_notice_2.pdf"
+    }
+  ],
+  "duplicate_policy": {
+    "allowed": true,
+    "note": "다른 학자금 지원액(법령에 따른 학자금, 학교·직장 등에서 받은 학자금)은 공제 후 차액만 지원. 대가성 장학금, 1회성 포상 상금 또는 지원금, 시장이 인정한 경우는 공제하지 않음. 중복 수혜 시 지급액 환수 또는 지원 중지 대상",
+    "evidence": "등록금은 다음 각 호에 따른 지원 금액을 공제한 후 지원한다.",
+    "page": 1,
+    "file": "EX-2026-008_notice_1.pdf"
+  },
+  "documents": [
+    {
+      "name": "지원신청서(별지 제1호 서식)",
+      "required": true,
+      "issuer_id": null
+    },
+    {
+      "name": "신청서·동의서",
+      "required": true,
+      "issuer_id": null
+    },
+    {
+      "name": "재학증명서(2026. 11. 2. 이후 발급분만 인정)",
+      "required": true,
+      "issuer_id": null
+    },
+    {
+      "name": "등록금 납입증명서(2026. 11. 2. 이후 발급분만 인정)",
+      "required": true,
+      "issuer_id": null
+    },
+    {
+      "name": "예금통장 사본",
+      "required": true,
+      "issuer_id": null
+    },
+    {
+      "name": "가족관계증명서(상세, 보호자 기준, 2026. 11. 2. 이후 발급분만 인정)",
+      "required": true,
+      "issuer_id": null
+    }
+  ],
+  "application": {
+    "method": "visit",
+    "submit_url": null,
+    "forms": [],
+    "writing_rules": [
+      "대학생 자녀 주소지 읍·면·동 행정복지센터에 방문하여 접수",
+      "우편 또는 팩스로는 신청할 수 없음",
+      "증명서류는 신청 시작일인 2026. 11. 2. 이후 발급분만 인정",
+      "학기마다 신청해야 함",
+      "세부 서류 목록과 신청 서식은 제천시 누리집 고시·공고에서 확인"
+    ],
+    "ai_policy": null,
+    "evaluation": [],
+    "interview": null,
+    "recommendation": null,
+    "essays": []
+  },
+  "source_url": "https://www.bokjiro.go.kr/ssis-tbu/twataa/wlfareInfo/moveTWAT52011M.do?wlfareInfoId=WLF00005464&wlfareInfoReldBztpCd=02, http://www.jbjn.kr/news/view.php?no=10871#none;",
+  "raw_files": [
+    "data/raw/originals/EX-2026-008_notice_1.pdf",
+    "data/raw/originals/EX-2026-008_notice_2.pdf"
+  ],
+  "posted_at": null,
+  "collected_at": null,
+  "review": {
+    "status": "draft",
+    "reviewer": null,
+    "reviewed_at": null
+  }
+}

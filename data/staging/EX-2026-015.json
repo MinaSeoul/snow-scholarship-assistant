@@ -1,0 +1,97 @@
+{
+  "id": "EX-2026-015",
+  "source": "external",
+  "name": "<박신양 FUN 장학회> 2027년 제19기 장학생 모집",
+  "group_id": "PARK-SHINYANG-FUN-SCHOLARSHIP",
+  "organization": "박신양FUN장학회",
+  "category": "활동",
+  "quota": null,
+  "amount": "100만원",
+  "purpose": "연기와 극작을 포함해 공연과 영상예술, 미술과 예술 분야의 인재를 선발하고 응원하는 취지로 설립되었으며, 연극, 영화, 드라마 그리고 미술과 예술 '전문가'로 성장할 수 있도록 응원하고자 함",
+  "evaluation_points": [],
+  "recruit_start": null,
+  "deadlines": {
+    "school": null,
+    "foundation": "2026-12-31T23:59:00+09:00"
+  },
+  "announce_at": null,
+  "rolling": false,
+  "conditions": [
+    {
+      "type": "required",
+      "field": "other",
+      "op": "manual",
+      "value": "연극·영화·미술·예술 분야 지원자(창작지원금 대상, 학교·학과·국적·직업·나이 제한 없음)",
+      "unit": null,
+      "exception": "창작지원금 대상은 학교, 학과, 전공, 나이, 재학 기간과 무관함. 연기·극작 전형은 서울예술대학교·동국대학교 해당 전공자 전용이라 숙명여대 학생은 지원 대상이 아님",
+      "judgeable": false,
+      "evidence": "[창작지원금 대상 장학생 00 명] 연극, 영화, 미술、예술 / 학교, 학과, 국적, 직업, 나이등 제한 없음.",
+      "page": 1,
+      "file": "EX-2026-015_notice.pdf"
+    },
+    {
+      "type": "required",
+      "field": "enrollment_status",
+      "op": "manual",
+      "value": "2026년 기준 최소 1학기 이상 재학기간이 남아있는 학생 및 지망생",
+      "unit": null,
+      "exception": "창작지원금의 경우 학교, 학과, 전공, 나이, 재학 기간과 무관함",
+      "judgeable": false,
+      "evidence": "2026 년 기준 최소 1 학기 이상의 재학기간이 남아있는 학생 및 지망생",
+      "page": 1,
+      "file": "EX-2026-015_notice.pdf"
+    }
+  ],
+  "duplicate_policy": null,
+  "documents": [
+    {
+      "name": "지원신청서(MS 워드 doc/docx, 장학회 블로그에서 양식 다운로드, 사진은 신청서 내 첨부)",
+      "required": true,
+      "issuer_id": null
+    },
+    {
+      "name": "자기소개 동영상(1분 이내, 기타전공 기준, 맨 처음에 이름-학교-학년-전공-2027 표시, MP4)",
+      "required": true,
+      "issuer_id": null
+    },
+    {
+      "name": "활동 내역",
+      "required": true,
+      "issuer_id": null
+    }
+  ],
+  "application": {
+    "method": "email",
+    "submit_url": null,
+    "forms": [],
+    "writing_rules": [
+      "신청서는 장학회 블로그(http://blog.naver.com/pscholarship)에서 다운로드하여 작성",
+      "parkshinyangfun@gmail.com 으로 2026년 12월 31일까지 신청(마감 시각 원문 없음)",
+      "메일 및 모든 파일명은 '이름-학교-학년-전공 2027' 형식으로 작성 (예: 홍길동-서울예대-2 학년-연기-2027)",
+      "신청서는 반드시 MS 워드(doc, docx)로 작성, 사진은 신청서 내에 첨부",
+      "동영상은 MP4 확장자로 통일(MOV 불가), 1080p, 개인당 300MB 미만, BGM 없이 촬영",
+      "동영상 맨 처음에 이름-학교-학년-전공-2027을 자막 또는 종이에 크게 써서 화면 전체에 3초 이상 표시",
+      "기타전공 기준 1분 이내 자기소개 동영상과 신청서, 활동 내역을 함께 전송",
+      "기존 출연 영화·드라마 영상은 오디션 심사 대상에서 제외"
+    ],
+    "ai_policy": null,
+    "evaluation": [],
+    "interview": {
+      "required": true,
+      "note": "2차 동영상 오디션: 1차 심사 통과자 대상, 개별 통보(이메일 또는 문자), 2027년 1월경. 3차 오디션: 2차 통과자 대상, 선배 장학생 및 장학회 운영진 심사, 2027년 2월경. 상황에 따라 4차 오디션 진행 가능"
+    },
+    "recommendation": null,
+    "essays": []
+  },
+  "source_url": "https://uds.korea.ac.kr/bbs/cwms/507/183808/download.do",
+  "raw_files": [
+    "data/raw/originals/EX-2026-015_notice.pdf"
+  ],
+  "posted_at": null,
+  "collected_at": null,
+  "review": {
+    "status": "draft",
+    "reviewer": null,
+    "reviewed_at": null
+  }
+}
