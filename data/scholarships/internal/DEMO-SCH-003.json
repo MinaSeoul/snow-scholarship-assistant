@@ -1,0 +1,50 @@
+{
+  "id": "DEMO-SCH-003",
+  "source": "internal",
+  "name": "데모 전용 가상 장학금 (4학년 대상)",
+  "group_id": "DEMO-SCH",
+  "organization": "데모 발급처",
+  "category": "기타",
+  "deadlines": {
+    "school": "2027-01-20T23:59:00+09:00",
+    "foundation": null
+  },
+  "conditions": [
+    {
+      "type": "required",
+      "field": "enrollment_status",
+      "op": "==",
+      "value": "재학",
+      "judgeable": true,
+      "evidence": "재학생 대상 (데모 전용 가상 조건)",
+      "page": 1
+    },
+    {
+      "type": "required",
+      "field": "current_year",
+      "op": ">=",
+      "value": 4,
+      "judgeable": true,
+      "evidence": "4학년 이상 (데모 전용 가상 조건)",
+      "page": 1,
+      "unit": "학년"
+    }
+  ],
+  "documents": [
+    {
+      "name": "재학증명서",
+      "required": true,
+      "issuer_id": "school-cert"
+    },
+    {
+      "name": "성적증명서",
+      "required": true,
+      "issuer_id": "school-transcript"
+    }
+  ],
+  "review": {
+    "status": "approved",
+    "reviewer": "데모",
+    "reviewed_at": "2026-11-19"
+  }
+}
