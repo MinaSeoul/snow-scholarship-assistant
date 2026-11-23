@@ -1,0 +1,173 @@
+{
+  "id": "EX-YE-2026-029",
+  "source": "external",
+  "name": "한국고등교육재단_문우림 제6기 장학생 선발(~12.11(금))",
+  "group_id": "KFAS-MUNWOORIM",
+  "organization": "(재)한국고등교육재단",
+  "category": "활동",
+  "quota": 10,
+  "amount": "장학금(연간 800만원), 문우림 프로그램 교육비 및 답사비 전액 지원, 교통비 지원(수도권 외 거주자)",
+  "purpose": "동아시아의 역사와 현재, 그리고 미래에 남다른 흥미와 관심이 있는 학부생을 선발하여 인재 양성",
+  "evaluation_points": [
+    "나와 이웃을 이해하고 소통하는 인재",
+    "동아시아 고전에 대한 문해력을 갖춘 인재",
+    "고전의 지혜를 현재와 미래에 적용하는 해결력을 갖춘 인재",
+    "인간과 역사에 대한 통찰력을 갖춘 인재",
+    "지식을 가치로 바꾸고, 세상에 이로움을 더하는 인재"
+  ],
+  "recruit_start": "2026-11-09T00:00:00+09:00",
+  "deadlines": {
+    "school": null,
+    "foundation": "2026-12-11T23:59:00+09:00"
+  },
+  "announce_at": "2027-02-10",
+  "conditions": [
+    {
+      "type": "required",
+      "field": "other",
+      "op": "manual",
+      "value": "대한민국 국적 (복수국적 가능)",
+      "unit": null,
+      "exception": null,
+      "judgeable": false,
+      "evidence": "대한민국 국적 보유자 ※복수국적자 지원 가능",
+      "page": 4,
+      "file": "guide.pdf"
+    },
+    {
+      "type": "required",
+      "field": "degree",
+      "op": "in",
+      "value": [
+        "학부"
+      ],
+      "unit": null,
+      "exception": null,
+      "judgeable": true,
+      "evidence": "학부 2, 3 학년이며 2 개 학기 이상 이수자 (학년 수료 기준은 재학 중인 학교 기준을 따름)",
+      "page": 4,
+      "file": "guide.pdf"
+    },
+    {
+      "type": "required",
+      "field": "completed_semesters",
+      "op": ">=",
+      "value": 2,
+      "unit": "학기",
+      "exception": "이수 학기 개수에 계절 학기는 불포함",
+      "judgeable": true,
+      "evidence": "학부 2, 3 학년이며 2 개 학기 이상 이수자 (학년 수료 기준은 재학 중인 학교 기준을 따름)",
+      "page": 4,
+      "file": "guide.pdf"
+    },
+    {
+      "type": "required",
+      "field": "other",
+      "op": "manual",
+      "value": "학부 2, 3학년 (2026년 10월 기준, 1학년 2학기 이수 후~3학년 2학기 이수 후 휴학 중인 자 포함)",
+      "unit": null,
+      "exception": "학제가 5년 혹은 6년인 전공은 각각 2~4학년과 2~5학년 재학자 가능",
+      "judgeable": false,
+      "evidence": "2026 년 10 월 기준, 1 학년 2 학기 이수 후~3 학년 2 학기 이수 후 휴학중인 자",
+      "page": 4,
+      "file": "guide.pdf"
+    },
+    {
+      "type": "required",
+      "field": "gpa_total",
+      "op": ">=",
+      "value": 3.5,
+      "unit": "4.5 만점",
+      "exception": null,
+      "judgeable": true,
+      "evidence": "평균 학점 3.5 이상인 자(4.5 만점 기준)",
+      "page": 4,
+      "file": "guide.pdf"
+    },
+    {
+      "type": "required",
+      "field": "other",
+      "op": "manual",
+      "value": "2년간 재단 연수 프로그램 대면 참여",
+      "unit": null,
+      "exception": "도중 어학연수 및 교환학생, 군 복무 등의 사유로 프로그램 중단 불가",
+      "judgeable": false,
+      "evidence": "2 년간 재단 연수 프로그램에 대면 참여할 수 있는 자",
+      "page": 4,
+      "file": "guide.pdf"
+    }
+  ],
+  "duplicate_policy": null,
+  "documents": [
+    {
+      "name": "온라인 지원서",
+      "required": true,
+      "issuer_id": null
+    },
+    {
+      "name": "대학교 성적증명서 (최근 학기 성적 반영, 공식 성적증명서)",
+      "required": true,
+      "issuer_id": null
+    },
+    {
+      "name": "추천서",
+      "required": false,
+      "issuer_id": null
+    },
+    {
+      "name": "공인 어학 성적증명서 (마감일 기준 2년 이내 성적)",
+      "required": false,
+      "issuer_id": null
+    }
+  ],
+  "application": {
+    "method": "foundation_site",
+    "submit_url": "https://apply.kfas.or.kr",
+    "forms": [],
+    "writing_rules": [
+      "essay: 각 항목당 국문 800 자 이내 (공백 포함)",
+      "대학 성적증명서는 원본 스캔본 또는 발급처에서 다운로드 한 파일만 제출 가능, 캡쳐본 제출 불가",
+      "편입생은 전 학교 성적증명서도 병합하여 제출",
+      "추천서를 받으려면 추천서 수신을 확인한 뒤 최종 제출"
+    ],
+    "ai_policy": null,
+    "evaluation": [],
+    "interview": {
+      "required": true,
+      "note": "2027. 2. 1.(월) 대면 면접심사, 필수 참석, 화상면접 전환 불가"
+    },
+    "recommendation": {
+      "required": false,
+      "from": "지원자의 학업 능력, 연구 관심, 성품 등을 잘 평가할 수 있는 분 (지도교수가 아니어도 됨)"
+    },
+    "essays": [
+      {
+        "title": "진로 목표와 프로그램 연계성",
+        "prompt": "진로 목표와 프로그램 연계성",
+        "limit": "국문 800자 이내 (공백 포함)"
+      },
+      {
+        "title": "개인의 문제의식 및 고전과의 연계",
+        "prompt": "개인의 문제의식 및 고전과의 연계",
+        "limit": "국문 800자 이내 (공백 포함)"
+      },
+      {
+        "title": "학업 공동체 경험",
+        "prompt": "학업 공동체 경험",
+        "limit": "국문 800자 이내 (공백 포함)"
+      }
+    ]
+  },
+  "source_url": "https://snowe.sookmyung.ac.kr/bbs5/boards/notice/1207926",
+  "raw_files": [
+    "data/raw/external/EX-YE-2026-029/notice.pdf",
+    "data/raw/external/EX-YE-2026-029/guide.pdf"
+  ],
+  "posted_at": "2026-11-10",
+  "collected_at": "2026-11-22",
+  "review": {
+    "status": "approved",
+    "reviewer": "유은서",
+    "reviewed_at": "2026-11-23"
+  }
+}
