@@ -19,8 +19,8 @@
     "id": "family-relation-cert",
     "document": "가족관계증명서",
     "where": "외부",
-    "how": "정부24에서 신청하면 대법원 전자가족관계등록시스템으로 연결돼 발급(본인 인증 필요)",
-    "url": "https://efamily.scourt.go.kr/pt/PtFrrpApplrInfoInqW.do?menuFg=02&authFg=Y&agreeNext=undefined&errorCode=&reAuth=N&firstAuth=N",
+    "how": "정부24 안내 페이지에서 신청하면 대법원 전자가족관계등록시스템으로 연결돼 발급(본인 인증 필요)",
+    "url": "https://plus.gov.kr/search/searchdtl?srvcId=97400000004&typeSn=11",
     "lead_days": 0
   }
 ]
