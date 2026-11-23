@@ -1,0 +1,179 @@
+{
+  "id": "EX-YE-2026-016",
+  "source": "external",
+  "name": "[공모] 2027년도 명도회 장학금 지원 대상자 공모",
+  "group_id": "CBCK-MYEONGDOHOE",
+  "organization": "한국천주교주교회의 평신도인재양성·기금위원회",
+  "category": "기타",
+  "quota": null,
+  "amount": "별도 책정(학기당 최대 300만 원 분할 지급, 총 2학기)",
+  "purpose": "유능한 평신도 인재를 발굴하여 한국 천주교회의 미래를 준비",
+  "evaluation_points": [],
+  "recruit_start": "2026-09-14T00:00:00+09:00",
+  "deadlines": {
+    "school": null,
+    "foundation": "2026-12-11T23:59:00+09:00"
+  },
+  "announce_at": null,
+  "conditions": [
+    {
+      "type": "required",
+      "field": "other",
+      "op": "manual",
+      "value": "가톨릭 평신도",
+      "unit": null,
+      "exception": null,
+      "judgeable": false,
+      "evidence": "제3조(지원 대상) 지원 대상은 가톨릭 평신도로 한다.",
+      "page": 1,
+      "file": "guide.pdf"
+    },
+    {
+      "type": "required",
+      "field": "other",
+      "op": "manual",
+      "value": "천주교 관련 학문 전공·연구",
+      "unit": null,
+      "exception": null,
+      "judgeable": false,
+      "evidence": "국내외에서 천주교와 관련된 학문을 연구하는 다음 각 과정의 학생",
+      "page": 1,
+      "file": "notice.pdf"
+    },
+    {
+      "type": "required",
+      "field": "other",
+      "op": "manual",
+      "value": "교회에 가치 있는 주제 연구 또는 학업 성적 우수",
+      "unit": null,
+      "exception": null,
+      "judgeable": false,
+      "evidence": "교회에 가치 있다고 판단되는 주제를 연구하고 있거나 학업 성적이 우수한 자",
+      "page": 1,
+      "file": "notice.pdf"
+    }
+  ],
+  "duplicate_policy": {
+    "allowed": false,
+    "note": "타 기관 장학금 수혜자는 지원 불가. 단, 등록금의 50% 이하 교내 성적 장학금 또는 국가 장학금 수혜 중이면 지원 가능",
+    "evidence": "타 기관으로부터 장학금을 받고 있지 않은 자",
+    "page": 1,
+    "file": "notice.pdf"
+  },
+  "documents": [
+    {
+      "name": "장학금 신청서 (소정 양식)",
+      "required": true,
+      "issuer_id": null
+    },
+    {
+      "name": "자기소개서",
+      "required": true,
+      "issuer_id": null
+    },
+    {
+      "name": "입학/재학 증빙 서류",
+      "required": true,
+      "issuer_id": null
+    },
+    {
+      "name": "대학 및 대학원 전 학년 성적 증명서 (해당자)",
+      "required": true,
+      "issuer_id": null
+    },
+    {
+      "name": "수상 경력 증빙 서류 (해당자)",
+      "required": false,
+      "issuer_id": null
+    },
+    {
+      "name": "지도 교수의 추천서 (소정 양식, 대학 입학 예정자는 고등학교 담임교사)",
+      "required": true,
+      "issuer_id": null
+    },
+    {
+      "name": "학업 계획서 (소정 양식)",
+      "required": true,
+      "issuer_id": null
+    },
+    {
+      "name": "주임 신부 추천서 (개별 양식)",
+      "required": true,
+      "issuer_id": null
+    },
+    {
+      "name": "개인정보 수집 및 활용 동의서 (소정 양식)",
+      "required": true,
+      "issuer_id": null
+    }
+  ],
+  "application": {
+    "method": null,
+    "submit_url": null,
+    "forms": [
+      {
+        "name": "장학금 신청서",
+        "required": true,
+        "raw_file": "data/raw/external/EX-YE-2026-016/essay_form.docx",
+        "download_url": null,
+        "feedback_upload": false
+      },
+      {
+        "name": "자기 소개서",
+        "required": true,
+        "raw_file": "data/raw/external/EX-YE-2026-016/essay_form.docx",
+        "download_url": null,
+        "feedback_upload": true
+      },
+      {
+        "name": "지도 교수 추천서",
+        "required": true,
+        "raw_file": "data/raw/external/EX-YE-2026-016/essay_form.docx",
+        "download_url": null,
+        "feedback_upload": false
+      },
+      {
+        "name": "학업 계획서",
+        "required": true,
+        "raw_file": "data/raw/external/EX-YE-2026-016/essay_form.docx",
+        "download_url": null,
+        "feedback_upload": true
+      },
+      {
+        "name": "개인정보 수집 및 활용 동의서",
+        "required": true,
+        "raw_file": "data/raw/external/EX-YE-2026-016/essay_form.docx",
+        "download_url": null,
+        "feedback_upload": false
+      }
+    ],
+    "writing_rules": [
+      "제출처: 04918 서울시 광진구 면목로 74 주교회의 평신도인재양성‧기금위원회 / 전자우편 cafl@cbck.kr",
+      "구비 서류 누락 시 심사 대상에서 제외"
+    ],
+    "ai_policy": null,
+    "evaluation": [],
+    "interview": {
+      "required": true,
+      "note": "서류 심사 및 면접을 원칙으로 함 (세칙 제7조)"
+    },
+    "recommendation": {
+      "required": true,
+      "from": "지도 교수(대학 입학 예정자는 고등학교 담임교사), 주임 신부"
+    },
+    "essays": []
+  },
+  "source_url": "https://www.cbck.or.kr/cafl/Resources?no=20261403",
+  "raw_files": [
+    "data/raw/external/EX-YE-2026-016/notice.pdf",
+    "data/raw/external/EX-YE-2026-016/guide.pdf",
+    "data/raw/external/EX-YE-2026-016/essay_form.docx"
+  ],
+  "posted_at": "2026-09-01",
+  "collected_at": "2026-11-21",
+  "review": {
+    "status": "approved",
+    "reviewer": "유은서",
+    "reviewed_at": "2026-11-23"
+  }
+}

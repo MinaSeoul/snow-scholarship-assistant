@@ -1,0 +1,88 @@
+{
+  "id": "EX-YE-2026-004",
+  "source": "external",
+  "name": "<박신양 FUN 장학회> 2027년 제19기 장학생 모집",
+  "group_id": "PARKSHINYANG-FUN",
+  "organization": "박신양 FUN 장학회",
+  "category": "활동",
+  "quota": null,
+  "amount": "선발된 장학생들에게 장학금 각 100 만원 지원",
+  "purpose": "연기와 극작을 포함해 공연과 영상예술, 미술과 예술 분야의 인재를 선발하고 응원",
+  "evaluation_points": [],
+  "recruit_start": null,
+  "deadlines": {
+    "school": null,
+    "foundation": "2026-12-31T23:59:00+09:00"
+  },
+  "announce_at": null,
+  "conditions": [
+    {
+      "type": "required",
+      "field": "other",
+      "op": "manual",
+      "value": "연극, 영화, 미술, 예술 분야 (창작지원금 전형)",
+      "unit": null,
+      "exception": "서울예술대학교·동국대학교 연기·극작 장학생 전형은 해당 대학 전공자 전용. 창작지원금은 학교, 학과, 전공, 나이, 재학 기간과 무관",
+      "judgeable": false,
+      "evidence": "[창작지원금 대상 장학생 00 명] 연극, 영화, 미술、예술 / 학교, 학과, 국적, 직업, 나이등",
+      "page": 1,
+      "file": "notice.pdf"
+    }
+  ],
+  "duplicate_policy": null,
+  "documents": [
+    {
+      "name": "예술 장학생 지원신청서 (MS 워드)",
+      "required": true,
+      "issuer_id": null
+    },
+    {
+      "name": "동영상 (1분 이내 자기소개)",
+      "required": true,
+      "issuer_id": null
+    },
+    {
+      "name": "활동 내역",
+      "required": true,
+      "issuer_id": null
+    }
+  ],
+  "application": {
+    "method": "email",
+    "submit_url": null,
+    "forms": [
+      {
+        "name": "지원신청서",
+        "required": true,
+        "raw_file": null,
+        "download_url": "http://blog.naver.com/pscholarship",
+        "feedback_upload": false
+      }
+    ],
+    "writing_rules": [
+      "parkshinyangfun@gmail.com 으로 신청",
+      "메일 및 모든 파일명: 이름-학교-학년-전공-2027",
+      "신청서는 반드시 MS 워드(doc,docx)로 작성, 사진은 신청서 내에 첨부",
+      "동영상: 1080p, 개인당 300MB 미만, MP4 (MOV 불가), BGM 없이 촬영"
+    ],
+    "ai_policy": null,
+    "evaluation": [],
+    "interview": {
+      "required": true,
+      "note": "1차 서류 및 동영상 오디션, 2차 동영상 오디션(2027년 1월경), 3차 오디션(2027년 2월경), 상황에 따라 4차"
+    },
+    "recommendation": null,
+    "essays": []
+  },
+  "source_url": "https://uds.korea.ac.kr/bbs/cwms/507/183808/download.do",
+  "raw_files": [
+    "data/raw/external/EX-YE-2026-004/notice.pdf"
+  ],
+  "posted_at": null,
+  "collected_at": "2026-11-21",
+  "review": {
+    "status": "approved",
+    "reviewer": "유은서",
+    "reviewed_at": "2026-11-23"
+  }
+}

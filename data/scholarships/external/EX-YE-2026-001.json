@@ -1,0 +1,127 @@
+{
+  "id": "EX-YE-2026-001",
+  "source": "external",
+  "name": "2027학년도 강남장학회 장학생 모집 안내",
+  "group_id": "GANGNAM-JANGHAKHOE",
+  "organization": "강남장학회 (원불교 강남교당 주관)",
+  "category": "활동",
+  "quota": 8,
+  "amount": "서울대학교(학부·대학원) : 학기당 등록금 전액 지원 / 서울·경기 소재 사립대학교(학부·대학원) : 학기당 등록금의 50% 지원 (최대 250만원)",
+  "purpose": "'마음공부'를 기반으로 청년들이 스스로 성장하고, 다양한 청년 활동에 주도적으로 참여할 수 있도록 설계된 연간 과정",
+  "evaluation_points": [],
+  "recruit_start": "2026-11-23T00:00:00+09:00",
+  "deadlines": {
+    "school": null,
+    "foundation": "2026-12-13T22:00:00+09:00"
+  },
+  "announce_at": "2026-12-23",
+  "conditions": [
+    {
+      "type": "required",
+      "field": "degree",
+      "op": "in",
+      "value": [
+        "학부",
+        "대학원"
+      ],
+      "unit": null,
+      "exception": null,
+      "judgeable": true,
+      "evidence": "서울대학교(학부·대학원) 및 서울·경기 소재의 사립대학교 (학부·대학원) 8명",
+      "page": 1,
+      "file": "guide.pdf"
+    },
+    {
+      "type": "required",
+      "field": "other",
+      "op": "manual",
+      "value": "2027년 연간 활동 참여 (청년마음훈련, 독서모임·마음공부, 청년법회 월 1회 이상)",
+      "unit": null,
+      "exception": null,
+      "judgeable": false,
+      "evidence": "최종 합격자는 2027 겨울청년마음훈련을 시작으로, 안내된 활동내용에 성실히 참여해야 합니다.",
+      "page": 1,
+      "file": "guide.pdf"
+    }
+  ],
+  "duplicate_policy": null,
+  "documents": [
+    {
+      "name": "신청서",
+      "required": true,
+      "issuer_id": null
+    },
+    {
+      "name": "자기소개서",
+      "required": true,
+      "issuer_id": null
+    },
+    {
+      "name": "개인정보 활용동의서",
+      "required": true,
+      "issuer_id": null
+    },
+    {
+      "name": "재학증명서 (3개월 이내 발급)",
+      "required": true,
+      "issuer_id": null
+    },
+    {
+      "name": "직전학기까지의 성적증명서 (3개월 이내 발급)",
+      "required": true,
+      "issuer_id": null
+    }
+  ],
+  "application": {
+    "method": "email",
+    "submit_url": "http://www.wongangnam.com",
+    "forms": [
+      {
+        "name": "신청서",
+        "required": true,
+        "raw_file": null,
+        "download_url": null,
+        "feedback_upload": false
+      },
+      {
+        "name": "자기소개서",
+        "required": true,
+        "raw_file": null,
+        "download_url": null,
+        "feedback_upload": true
+      },
+      {
+        "name": "개인정보 활용동의서",
+        "required": true,
+        "raw_file": null,
+        "download_url": null,
+        "feedback_upload": false
+      }
+    ],
+    "writing_rules": [
+      "신청서는 www.wongangnam.com - 소식 - 꿈밭작은도서관에서 받아 E-mail 제출 (won204-19@naver.com)",
+      "메일&파일제목 : 강남장학생19기_이름_학교_핸드폰번호 뒷자리",
+      "3개월 이내 발급받은 서류만 가능"
+    ],
+    "ai_policy": null,
+    "evaluation": [],
+    "interview": {
+      "required": true,
+      "note": "2026년 12월 21일(월) 18:00 ~ 22:00 / 원불교 강남교당 (서울시 강남구 자곡로 204-19)"
+    },
+    "recommendation": null,
+    "essays": []
+  },
+  "source_url": "https://www.yonsei.ac.kr/bbs/sc/58/944647/artclView.do",
+  "raw_files": [
+    "data/raw/external/EX-YE-2026-001/notice.pdf",
+    "data/raw/external/EX-YE-2026-001/guide.pdf"
+  ],
+  "posted_at": "2026-11-13",
+  "collected_at": "2026-11-21",
+  "review": {
+    "status": "approved",
+    "reviewer": "유은서",
+    "reviewed_at": "2026-11-23"
+  }
+}

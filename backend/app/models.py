@@ -129,6 +129,7 @@ class Condition(_Base):
     judgeable: bool = Field(description="코드가 판정할 수 있으면 true, 사람이 판단해야 하면 false")
     evidence: str = Field(min_length=1, description="원문 문구(그대로)")
     page: Optional[int] = Field(default=None, ge=1, description="원문 쪽수")
+    file: Optional[str] = Field(default=None, description="근거가 있는 원문 파일명(data/raw/.../<ID>/ 안의 이름). 비우면 공고 원문(notice.pdf)")
 
     @field_validator("judgeable")
     @classmethod
@@ -143,6 +144,7 @@ class DuplicatePolicy(_Base):
     note: Optional[str] = None
     evidence: Optional[str] = None
     page: Optional[int] = None
+    file: Optional[str] = None
 
 class Document(_Base):
     name: str
