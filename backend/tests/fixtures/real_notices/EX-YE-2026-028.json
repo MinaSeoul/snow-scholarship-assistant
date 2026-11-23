@@ -1,0 +1,204 @@
+{
+  "id": "EX-YE-2026-028",
+  "source": "external",
+  "name": "인석장학회_2026학년도 하반기 인석장학금 장학생 선발 안내(11. 18.(수) 10:00 ~ 11. 26.(목) 16:00까지)",
+  "group_id": "INSEOK-SCHOLARSHIP",
+  "organization": "재단법인 인석장학회",
+  "category": "생활",
+  "quota": null,
+  "amount": "연간 400만 원 (학기당 200만 원 분할 지급 / 2026-2학기 및 2027-1학기 지원)",
+  "purpose": null,
+  "evaluation_points": [],
+  "recruit_start": "2026-11-18T10:00:00+09:00",
+  "deadlines": {
+    "school": null,
+    "foundation": "2026-11-26T16:00:00+09:00"
+  },
+  "announce_at": null,
+  "conditions": [
+    {
+      "type": "required",
+      "field": "gpa_total",
+      "op": ">=",
+      "value": 3.0,
+      "unit": "4.5 만점",
+      "exception": "신입생(상반기 접수)은 평점 대신 수능성적표 또는 고등학교 생활기록부로 판단. 4.3 만점은 4.5로 환산해 제출",
+      "judgeable": true,
+      "evidence": "신입생을 제외한 학생의 경우 : 총 평균평점 4.5만점에 3.0이상",
+      "page": 1,
+      "file": "guide.pdf"
+    },
+    {
+      "type": "required",
+      "field": "income_bracket",
+      "op": "<=",
+      "value": 6,
+      "unit": "구간",
+      "exception": "유형 Ⅱ(생활비)로 지원할 때만 해당. 유형 Ⅰ(등록금)에는 소득 기준이 없음",
+      "judgeable": false,
+      "evidence": "한국장학재단 학자금지원구간 중 0분위~6분위",
+      "page": 2,
+      "file": "guide.pdf"
+    },
+    {
+      "type": "exclude",
+      "field": "other",
+      "op": "manual",
+      "value": "9학기 진학자",
+      "unit": null,
+      "exception": null,
+      "judgeable": false,
+      "evidence": "지원 제외: 9학기 진학자 및 부분 등록자",
+      "page": 1,
+      "file": "notice.pdf"
+    },
+    {
+      "type": "exclude",
+      "field": "other",
+      "op": "manual",
+      "value": "부분 등록자",
+      "unit": null,
+      "exception": null,
+      "judgeable": false,
+      "evidence": "지원 제외: 9학기 진학자 및 부분 등록자",
+      "page": 1,
+      "file": "notice.pdf"
+    }
+  ],
+  "duplicate_policy": {
+    "allowed": null,
+    "note": "유형 Ⅰ(등록금)은 중복 수혜 불가(타 장학금이 등록금에 미달하면 차액 범위 내 지급 가능), 유형 Ⅱ(생활비)는 중복 수혜 가능",
+    "evidence": "유형 Ⅰ(등록금): 중복 수혜 불가 (단, 타 장학금 액수가 등록금에 미달 시 차액 범위 내 지급 가능)",
+    "page": 1,
+    "file": "notice.pdf"
+  },
+  "documents": [
+    {
+      "name": "답변서",
+      "required": true,
+      "issuer_id": null
+    },
+    {
+      "name": "학교발행 장학금 수혜확인서",
+      "required": true,
+      "issuer_id": null
+    },
+    {
+      "name": "장학금지원받은 내용 (인석장학회 서식 3-2, 최근 2년)",
+      "required": true,
+      "issuer_id": null
+    },
+    {
+      "name": "전학년도 성적증명서 (신입생은 수능성적표 또는 고등학교 생활기록부)",
+      "required": true,
+      "issuer_id": null
+    },
+    {
+      "name": "주민등록등본",
+      "required": true,
+      "issuer_id": null
+    },
+    {
+      "name": "국민건강보험 납부 증명서 (부, 모 각각, 유형 Ⅰ)",
+      "required": true,
+      "issuer_id": null
+    },
+    {
+      "name": "세목별 과세증명서 (부, 모 각각, 유형 Ⅰ)",
+      "required": true,
+      "issuer_id": null
+    },
+    {
+      "name": "부모 소득금액 증명원 또는 원천징수영수증 (부모가 급여소득자인 경우, 유형 Ⅰ)",
+      "required": true,
+      "issuer_id": null
+    },
+    {
+      "name": "한국장학재단 학자금지원구간통지서 (유형 Ⅱ 필수, 유형 Ⅰ은 건강보험·과세증명서 대체 가능)",
+      "required": true,
+      "issuer_id": null
+    },
+    {
+      "name": "서약서 (인석장학회 서식 5)",
+      "required": true,
+      "issuer_id": null
+    },
+    {
+      "name": "개인정보수집, 이용제공 동의서 (인석장학회 서식 6)",
+      "required": true,
+      "issuer_id": null
+    },
+    {
+      "name": "지원자명의 보통예금 통장 사본",
+      "required": true,
+      "issuer_id": null
+    },
+    {
+      "name": "증명서 (한부모가정, 장애인등록증, 부모 구직등록서류 등)",
+      "required": false,
+      "issuer_id": null
+    },
+    {
+      "name": "기타서류 (추천서, 수상경력 등)",
+      "required": false,
+      "issuer_id": null
+    }
+  ],
+  "application": {
+    "method": "foundation_site",
+    "submit_url": "http://www.inseok.org",
+    "forms": [
+      {
+        "name": "답변서",
+        "required": true,
+        "raw_file": null,
+        "download_url": null,
+        "feedback_upload": true
+      },
+      {
+        "name": "장학금지원받은 내용 (서식 3-2)",
+        "required": true,
+        "raw_file": null,
+        "download_url": null,
+        "feedback_upload": false
+      },
+      {
+        "name": "서약서 (서식 5)",
+        "required": true,
+        "raw_file": null,
+        "download_url": null,
+        "feedback_upload": false
+      },
+      {
+        "name": "개인정보수집, 이용제공 동의서 (서식 6)",
+        "required": true,
+        "raw_file": null,
+        "download_url": null,
+        "feedback_upload": false
+      }
+    ],
+    "writing_rules": [
+      "답변서: 10장내외, 글자크기 11포인트, 줄간격 180",
+      "장학금지원신청서에 빈칸없이 모두 기재",
+      "서식은 다운받아 작성",
+      "첨부서류는 일괄PDF로 스캔하여 첨부"
+    ],
+    "ai_policy": null,
+    "evaluation": [],
+    "interview": null,
+    "recommendation": null,
+    "essays": []
+  },
+  "source_url": "https://snowe.sookmyung.ac.kr/bbs5/boards/notice/1207224",
+  "raw_files": [
+    "data/raw/external/EX-YE-2026-028/notice.pdf",
+    "data/raw/external/EX-YE-2026-028/guide.pdf"
+  ],
+  "posted_at": "2026-10-16",
+  "collected_at": "2026-11-22",
+  "review": {
+    "status": "approved",
+    "reviewer": "유은서",
+    "reviewed_at": "2026-11-23"
+  }
+}
