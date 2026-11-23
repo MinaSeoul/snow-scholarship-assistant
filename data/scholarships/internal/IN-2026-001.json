@@ -1,0 +1,245 @@
+{
+  "id": "IN-2026-001",
+  "source": "internal",
+  "name": "[장학] ★ 26-2 국가우수(이공계) 일시지원 장학생 선발 안내",
+  "group_id": "NATIONAL-EXCELLENCE-STEM-ONETIME",
+  "organization": "학생지원센터",
+  "category": "성적",
+  "quota": null,
+  "amount": null,
+  "purpose": "우수 재학생을 지원하여 이공계 학업 장려 및 진출 유도",
+  "evaluation_points": [
+    "성적(50%)",
+    "전공분야우수성(30%)",
+    "사회공헌활동·계획(10%)",
+    "경제적수준(10%, 기초생활수급자·차상위계층 등 저소득층 우대)"
+  ],
+  "recruit_start": "2026-11-17T00:00:00+09:00",
+  "deadlines": {
+    "school": "2026-11-24T17:00:00+09:00",
+    "foundation": "2026-11-27T12:00:00+09:00"
+  },
+  "announce_at": null,
+  "rolling": false,
+  "conditions": [
+    {
+      "type": "required",
+      "field": "enrollment_status",
+      "op": "in",
+      "value": [
+        "재학"
+      ],
+      "unit": null,
+      "exception": null,
+      "judgeable": true,
+      "evidence": "3학년 정규학기 재학생",
+      "page": 1,
+      "file": "IN-2026-001_notice.pdf"
+    },
+    {
+      "type": "required",
+      "field": "current_year",
+      "op": "==",
+      "value": 3,
+      "unit": "학년",
+      "exception": null,
+      "judgeable": true,
+      "evidence": "3학년 정규학기 재학생",
+      "page": 1,
+      "file": "IN-2026-001_notice.pdf"
+    },
+    {
+      "type": "required",
+      "field": "department",
+      "op": "manual",
+      "value": "자연과학·공학계열",
+      "unit": null,
+      "exception": null,
+      "judgeable": false,
+      "evidence": "자연과학·공학계열 학과(부)",
+      "page": 1,
+      "file": "IN-2026-001_notice.pdf"
+    },
+    {
+      "type": "required",
+      "field": "other",
+      "op": "manual",
+      "value": "국가우수(이공계) 장학생 선발이력 없음",
+      "unit": null,
+      "exception": "일시지원(한학기지원) 유형으로 선발되어 수혜받은 자는 선발 가능. 선발이력이 있어도 선발 시 대학을 자퇴한 후 동대학에 신입학하거나 타대학으로 신·편입학한 경우 선발 가능(붙임1 p.1)",
+      "judgeable": false,
+      "evidence": "선발이력이 없는 자연과학·공학계열",
+      "page": 1,
+      "file": "IN-2026-001_notice.pdf"
+    },
+    {
+      "type": "required",
+      "field": "prev_semester_credits",
+      "op": ">=",
+      "value": 9,
+      "unit": "학점",
+      "exception": "붙임1 p.2에는 직전학기 12학점 이상으로 적혀 있음. 심사학기가 졸업학기이면 직전학기 최소 3학점 이상 적용, 소속대학 최소 이수학점이 12학점 미만이면 대학 기준 적용",
+      "judgeable": true,
+      "evidence": "직전학기 이수학점 9학점 이상",
+      "page": 1,
+      "file": "IN-2026-001_notice.pdf"
+    },
+    {
+      "type": "required",
+      "field": "other",
+      "op": "manual",
+      "value": "직전학기 백분위 87점 이상",
+      "unit": "백분위",
+      "exception": "또는 직전학기 3.5 이상/4.5만점 기준(3.3 이상/4.3만점 기준)을 충족하면 됨(붙임1 p.2)",
+      "judgeable": false,
+      "evidence": "직전학기 백분위 87점 이상",
+      "page": 1,
+      "file": "IN-2026-001_notice.pdf"
+    },
+    {
+      "type": "exclude",
+      "field": "other",
+      "op": "manual",
+      "value": "전액장학금 수혜자",
+      "unit": null,
+      "exception": null,
+      "judgeable": false,
+      "evidence": "전액장학금 수혜자 및 편입생은 선발 제외",
+      "page": 1,
+      "file": "IN-2026-001_notice.pdf"
+    },
+    {
+      "type": "exclude",
+      "field": "admission_type",
+      "op": "manual",
+      "value": "편입생",
+      "unit": null,
+      "exception": "붙임1 p.1에 따르면 선발이력이 있어 타대학에서 신·편입학한 경우는 선발 가능",
+      "judgeable": false,
+      "evidence": "전액장학금 수혜자 및 편입생은 선발 제외",
+      "page": 1,
+      "file": "IN-2026-001_notice.pdf"
+    },
+    {
+      "type": "exclude",
+      "field": "other",
+      "op": "manual",
+      "value": "국가우수장학금(이공계) 자격유지자",
+      "unit": null,
+      "exception": null,
+      "judgeable": false,
+      "evidence": "국가우수장학금(이공계) 자격유지자",
+      "page": 1,
+      "file": "IN-2026-001_guide.pdf"
+    },
+    {
+      "type": "exclude",
+      "field": "other",
+      "op": "manual",
+      "value": "정규수업연한초과이수자",
+      "unit": null,
+      "exception": null,
+      "judgeable": false,
+      "evidence": "정규수업연한초과이수자(복수전공, 미졸업등)",
+      "page": 1,
+      "file": "IN-2026-001_guide.pdf"
+    },
+    {
+      "type": "exclude",
+      "field": "other",
+      "op": "manual",
+      "value": "국가우수장학금(이공계) 지원종료자",
+      "unit": null,
+      "exception": null,
+      "judgeable": false,
+      "evidence": "지원종료된자(조기졸업, 정규졸업등)",
+      "page": 1,
+      "file": "IN-2026-001_guide.pdf"
+    },
+    {
+      "type": "exclude",
+      "field": "other",
+      "op": "manual",
+      "value": "국가우수장학금(이공계) 영구탈락자",
+      "unit": null,
+      "exception": "자퇴·포기 등으로 영구탈락한 자가 동일대학에 신입학하거나 타대학으로 신·편입학한 경우에는 신청 가능",
+      "judgeable": false,
+      "evidence": "국가우수장학금(이공계) 영구탈락자",
+      "page": 1,
+      "file": "IN-2026-001_guide.pdf"
+    }
+  ],
+  "duplicate_policy": null,
+  "documents": [
+    {
+      "name": "성적증명서 1부(전체학기 성적증명서 스캔 후 PDF)",
+      "required": true,
+      "issuer_id": null
+    },
+    {
+      "name": "각종 수상실적 및 봉사활동 증빙 각 1부",
+      "required": true,
+      "issuer_id": null
+    },
+    {
+      "name": "학업계획서 1부(A4용지 1매)",
+      "required": true,
+      "issuer_id": null
+    },
+    {
+      "name": "지도교수추천서 1부(자유양식)",
+      "required": true,
+      "issuer_id": null
+    }
+  ],
+  "application": {
+    "method": "email",
+    "submit_url": "https://www.kosaf.go.kr",
+    "forms": [],
+    "writing_rules": [
+      "1차: 이메일 scholarship@sookmyung.ac.kr로 신청, 제목 양식 [국가우수_이공계_장학금 신청] 학번_성명",
+      "성적증명서는 전체학기 성적증명서를 스캔한 PDF 파일로 제출",
+      "학업계획서는 A4용지 1매",
+      "교내 신청 마감 2026-11-24 17:00 (확인된 값)",
+      "대학 추천을 받은 학생은 한국장학재단 홈페이지(www.kosaf.go.kr)에서 온라인 개별 신청을 재단 마감 11.27(금) 12:00까지 완료, 신청 시 본인 공인인증서 필요",
+      "장학금 신청 메뉴: 한국장학재단 홈페이지 → 장학금 → 국가장학금(이공계) → 장학금 신청하기"
+    ],
+    "ai_policy": null,
+    "evaluation": [
+      {
+        "item": "성적",
+        "weight": 0.5
+      },
+      {
+        "item": "전공분야우수성",
+        "weight": 0.3
+      },
+      {
+        "item": "사회공헌활동·계획",
+        "weight": 0.1
+      },
+      {
+        "item": "경제적수준",
+        "weight": 0.1
+      }
+    ],
+    "interview": null,
+    "recommendation": {
+      "required": true,
+      "from": "지도교수"
+    },
+    "essays": []
+  },
+  "source_url": "https://snowe.sookmyung.ac.kr/bbs5/boards/notice/1208112?boardKey=1&boardName=notice&viewType=noticeGeneric&rows=20&sort=sequence&order=desc&pageNumber=1&messageCategoryKey=3&status=&period=&starPointdt=&enddt=&queryField=&query=#.",
+  "raw_files": [
+    "data/raw/originals/IN-2026-001_notice.pdf",
+    "data/raw/originals/IN-2026-001_guide.pdf"
+  ],
+  "posted_at": null,
+  "collected_at": null,
+  "review": {
+    "status": "approved",
+    "reviewer": "유은서",
+    "reviewed_at": "2026-11-23"
+  }
+}

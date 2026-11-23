@@ -1,0 +1,181 @@
+{
+  "id": "EX-2026-021",
+  "source": "external",
+  "name": "[외부장학/재공지] 2027년도 해동과학문화재단 장학생 모집 공고",
+  "group_id": "HAEDONG-SCHOLARSHIP",
+  "organization": "재단법인 해동과학문화재단",
+  "category": "생활",
+  "quota": null,
+  "amount": "월 100만원(연 1,200만원)",
+  "purpose": null,
+  "evaluation_points": [],
+  "recruit_start": "2026-10-01T00:00:00+09:00",
+  "deadlines": {
+    "school": null,
+    "foundation": "2026-11-04T23:59:00+09:00"
+  },
+  "announce_at": "2026-11-23",
+  "rolling": false,
+  "conditions": [
+    {
+      "type": "required",
+      "field": "department",
+      "op": "in",
+      "value": [
+        "전자공학",
+        "반도체공학",
+        "화학공학",
+        "신소재공학",
+        "재료공학",
+        "인공지능공학",
+        "로봇공학"
+      ],
+      "unit": null,
+      "exception": null,
+      "judgeable": true,
+      "evidence": "전자공학, 반도체공학, 화학공학, 신소재공학, 재료공학, 인공지능공학, 로봇공학 中 1",
+      "page": 1,
+      "file": "EX-2026-021_notice.pdf"
+    },
+    {
+      "type": "required",
+      "field": "income_bracket",
+      "op": "<=",
+      "value": 4,
+      "unit": "구간(분위)",
+      "exception": null,
+      "judgeable": true,
+      "evidence": "소득분위 4구간 이내",
+      "page": 1,
+      "file": "EX-2026-021_notice.pdf"
+    },
+    {
+      "type": "required",
+      "field": "current_semester",
+      "op": ">=",
+      "value": 2,
+      "unit": "학기",
+      "exception": null,
+      "judgeable": true,
+      "evidence": "27년 1학기 기준 2-1,2-2.3-1 진학",
+      "page": 1,
+      "file": "EX-2026-021_notice.pdf"
+    },
+    {
+      "type": "required",
+      "field": "current_semester",
+      "op": "<=",
+      "value": 4,
+      "unit": "학기",
+      "exception": null,
+      "judgeable": true,
+      "evidence": "27년 1학기 기준 2-1,2-2.3-1 진학",
+      "page": 1,
+      "file": "EX-2026-021_notice.pdf"
+    },
+    {
+      "type": "required",
+      "field": "other",
+      "op": "manual",
+      "value": "2학기 이상 연속 학업 가능한 자",
+      "unit": null,
+      "exception": null,
+      "judgeable": false,
+      "evidence": "2학기이상연속학업가능한자",
+      "page": 1,
+      "file": "EX-2026-021_guide.pdf"
+    }
+  ],
+  "duplicate_policy": {
+    "allowed": null,
+    "note": "학업장려금성 장학금과는 중복수혜 불가. 국가장학금 및 교내장학금, 등록금 장학금과는 중복수혜 가능.",
+    "evidence": "학업장려금성장학금중복수혜불가",
+    "page": 1,
+    "file": "EX-2026-021_guide.pdf"
+  },
+  "documents": [
+    {
+      "name": "장학금 신청서(대학 장학 담당처 접수)",
+      "required": true,
+      "issuer_id": null
+    },
+    {
+      "name": "자기소개서",
+      "required": true,
+      "issuer_id": null
+    },
+    {
+      "name": "추천서(대학 추천)",
+      "required": true,
+      "issuer_id": null
+    },
+    {
+      "name": "성적증명서(4.5점 기준, 2026년 1학기 포함 — 원문에 2026-2학기 포함으로도 적혀 있음)",
+      "required": true,
+      "issuer_id": null
+    },
+    {
+      "name": "한국장학재단 소득분위 확인서(2026년 1학기 기준)",
+      "required": true,
+      "issuer_id": null
+    },
+    {
+      "name": "개인정보 수집·이용·제공 동의서",
+      "required": true,
+      "issuer_id": null
+    }
+  ],
+  "application": {
+    "method": null,
+    "submit_url": null,
+    "forms": [
+      {
+        "name": "자기소개서 양식",
+        "required": true,
+        "raw_file": "data/raw/originals/EX-2026-021_essay_form.pdf",
+        "download_url": null,
+        "feedback_upload": true
+      }
+    ],
+    "writing_rules": [
+      "접수처: 대학 장학 담당처(소속 대학 기준)",
+      "제출 방법은 원문에 한양대 학부 메일(phoo1111@hanyang.ac.kr)로 적혀 있으나 이는 한양대 학부 공지 기준이므로 숙명여대 지원자에게 적용되는지 확인 필요",
+      "(한양대 학부 공지 기준) 메일 제목: [해동과학문화재단] 성명(학번)",
+      "(한양대 학부 공지 기준) 메일 내용: 학과 / 학년 / 학번 / 성명 / 누적평점(2026-2학기 성적포함)",
+      "(한양대 학부 공지 기준) 행정팀에서 1차 선발된 학생만 서류 제출"
+    ],
+    "ai_policy": null,
+    "evaluation": [
+      {
+        "item": "서류심사",
+        "weight": null
+      },
+      {
+        "item": "면접심사",
+        "weight": null
+      }
+    ],
+    "interview": {
+      "required": true,
+      "note": "면접심사 2026.11.17~2026.11.18 (개별 연락 예정)"
+    },
+    "recommendation": {
+      "required": true,
+      "from": "대학 추천(추천인원 제한없음, 신청자 전원 접수 후 재단에서 선발)"
+    },
+    "essays": []
+  },
+  "source_url": "https://hyds.hanyang.ac.kr/front/notice/unN/notice-view?id=1899&page=1",
+  "raw_files": [
+    "data/raw/originals/EX-2026-021_notice.pdf",
+    "data/raw/originals/EX-2026-021_guide.pdf",
+    "data/raw/originals/EX-2026-021_essay_form.pdf"
+  ],
+  "posted_at": null,
+  "collected_at": null,
+  "review": {
+    "status": "approved",
+    "reviewer": "유은서",
+    "reviewed_at": "2026-11-23"
+  }
+}

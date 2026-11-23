@@ -38,7 +38,7 @@ JSON 객체 하나만 출력해. 설명, 마크다운 울타리(```)는 쓰지 �
 - 지원 자격, 지원 제외, 우대 조건을 빠짐없이 넣어. 선발 후 의무(활동 참여 등)도 지원 전에 약속해야 하면 required로 넣어.
 - `type`: 지원 자격 → required, 지원 제외 대상 → exclude, 가산점·우대 → preferred.
 - `field` 허용 목록(학생 정보 이름과 같아야 해):
-  - 학적·성적: degree(학부/대학원), enrollment_status(재학/휴학/수료/졸업), current_semester(지금 몇 학기째), completed_semesters(이수한 학기 수), department(학과), gpa_prev(직전 학기 평점), gpa_total(전체 평점), prev_semester_credits(직전 학기 이수 학점), is_graduating_semester, admission_type
+  - 학적·성적: degree(학부/대학원), enrollment_status(재학/휴학/수료/졸업), current_year(지금 몇 학년, 숫자), current_semester(지금 몇 학기째), completed_semesters(이수한 학기 수), department(학과), gpa_prev(직전 학기 평점), gpa_total(전체 평점), prev_semester_credits(직전 학기 이수 학점), is_graduating_semester, admission_type
   - 경제: income_bracket(한국장학재단 학자금 지원구간 숫자)
   - 지역: hometown_region(출신 지역), residence_region(본인·보호자 거주지), housing_type
   - 특수 자격: special_status (값은 다자녀, 국가보훈, 장애, 다문화, 한부모가족, 기초생활수급, 차상위 중에서만)
@@ -49,8 +49,11 @@ JSON 객체 하나만 출력해. 설명, 마크다운 울타리(```)는 쓰지 �
   - 평점은 4.5 만점 숫자로(`unit: "4.5 만점"`). 4.3 만점이나 백분위로만 적혀 있으면 변환하지 말고 other/manual.
   - "N구간(분위) 이하" → income_bracket, op "<=", value N. "중위소득 N% 이하"처럼 구간이 아니면 other/manual.
   - 여러 값 중 하나면 op "in"과 목록. 학적·학제 값은 위 괄호 안 단어만.
+  - 학년 조건("2, 3학년", "3학년 재학생")은 current_year로(예: op "in", value [2, 3]). "N학년 M학기"처럼 학기까지 정해지면 current_semester로.
+  - 기준 시점이 다음 학기·내년이면(예: "2027년 1학기 기준 2학년 진학 예정자") 지금(공고 시점) 학년·학기로 바꿔서 넣고(이 예는 current_year 1), 원래 표현은 evidence로 남겨.
   - 거주 지역 조건은 residence_region, op "manual", value에 지역과 기간(예: "영주시 1년 이상 거주")을 적고 judgeable false.
 - 예외가 붙은 조건은 조건은 그대로 두고 `exception`에 예외를 요약해.
+- 지원 유형·전형 중 일부에만 적용되는 조건(예: "유형 Ⅱ만 소득 0~6분위")은 `judgeable: false`로 두고 `exception`에 적용 대상을 적어. 학생이 어느 유형으로 지원할지 코드가 모르기 때문이야.
 - 숙명여대는 서울 소재 4년제 사립대학교야. 숙명여대 학생이면 항상 충족되는 학교 조건(학교 소재지, 4년제, 사립대 등)은 따로 조건으로 만들지 말고, 학부·대학원 구분이 함께 있으면 degree 조건으로만 넣어(evidence는 그 문구).
 - 숙명여대 학생이 지원할 수 없는 전형(특정 대학 전용 전형 등)은 조건으로 넣지 말고 notes에 적어.
 - 중복 수혜 규정은 조건이 아니라 duplicate_policy에 넣어.

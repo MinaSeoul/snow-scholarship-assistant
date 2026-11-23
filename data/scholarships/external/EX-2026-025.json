@@ -1,0 +1,187 @@
+{
+  "id": "EX-2026-025",
+  "source": "external",
+  "name": "문우림 제6기 장학생 선발",
+  "group_id": "MUNURIM-SCHOLARSHIP",
+  "organization": "(재)한국고등교육재단",
+  "category": "활동",
+  "quota": "10명 내외",
+  "amount": "연 800만원 + 교육비·답사비 전액(수도권 외 거주자 교통비)",
+  "purpose": "동아시아 고전이 가진 지혜를 현재의 문제 대응과 미래 대비에 적용할 수 있는 인재 양성",
+  "evaluation_points": [
+    "나와 이웃을 이해하고 소통하는 인재",
+    "동아시아 고전에 대한 문해력을 갖춘 인재",
+    "고전의 지혜를 현재와 미래에 적용하는 해결력을 갖춘 인재",
+    "인간과 역사에 대한 통찰력을 갖춘 인재",
+    "지식을 가치로 바꾸고, 세상에 이로움을 더하는 인재",
+    "essay 내용 안내: 진로 목표와 프로그램 연계성, 개인의 문제의식 및 고전과의 연계, 학업 공동체 경험"
+  ],
+  "recruit_start": "2026-11-09T00:00:00+09:00",
+  "deadlines": {
+    "school": null,
+    "foundation": "2026-12-11T23:59:00+09:00"
+  },
+  "announce_at": "2027-02-10",
+  "rolling": false,
+  "conditions": [
+    {
+      "type": "required",
+      "field": "other",
+      "op": "manual",
+      "value": "대한민국 국적 보유자 (복수국적자 지원 가능)",
+      "unit": null,
+      "exception": "복수국적자 지원 가능",
+      "judgeable": false,
+      "evidence": "대한민국 국적 보유자 ※복수국적자 지원 가능",
+      "page": 4,
+      "file": "EX-2026-025_guide.pdf"
+    },
+    {
+      "type": "required",
+      "field": "degree",
+      "op": "==",
+      "value": "학부",
+      "unit": null,
+      "exception": null,
+      "judgeable": true,
+      "evidence": "학부 2, 3 학년이며 2 개 학기 이상 이수자",
+      "page": 4,
+      "file": "EX-2026-025_guide.pdf"
+    },
+    {
+      "type": "required",
+      "field": "current_year",
+      "op": ">=",
+      "value": 2,
+      "unit": "학년",
+      "exception": "2026년 10월 기준 1학년 2학기 이수 후 휴학 중인 자 포함. 학년 수료 기준은 재학 중인 학교 기준",
+      "judgeable": true,
+      "evidence": "학부 2, 3 학년이며 2 개 학기 이상 이수자",
+      "page": 4,
+      "file": "EX-2026-025_guide.pdf"
+    },
+    {
+      "type": "required",
+      "field": "current_year",
+      "op": "<=",
+      "value": 3,
+      "unit": "학년",
+      "exception": "학제가 5년·6년인 전공은 각각 4학년, 5학년까지 가능. 3학년 2학기 이수 후 휴학 중인 자 포함",
+      "judgeable": true,
+      "evidence": "학부 2, 3 학년이며 2 개 학기 이상 이수자",
+      "page": 4,
+      "file": "EX-2026-025_guide.pdf"
+    },
+    {
+      "type": "required",
+      "field": "completed_semesters",
+      "op": ">=",
+      "value": 2,
+      "unit": "학기",
+      "exception": "이수 학기 개수에 계절 학기는 불포함. 2026년 10월 기준 1학년 2학기 이수 후부터 3학년 2학기 이수 후 휴학 중인 자 포함",
+      "judgeable": true,
+      "evidence": "2 개 학기 이상 이수자",
+      "page": 4,
+      "file": "EX-2026-025_guide.pdf"
+    },
+    {
+      "type": "required",
+      "field": "gpa_total",
+      "op": ">=",
+      "value": 3.5,
+      "unit": "4.5 만점",
+      "exception": null,
+      "judgeable": true,
+      "evidence": "평균 학점 3.5 이상인 자(4.5 만점 기준)",
+      "page": 4,
+      "file": "EX-2026-025_guide.pdf"
+    },
+    {
+      "type": "required",
+      "field": "other",
+      "op": "manual",
+      "value": "2년간 재단 연수 프로그램 대면 참여 가능자",
+      "unit": null,
+      "exception": "도중 어학연수 및 교환학생, 군 복무 등의 사유로 프로그램 중단 불가",
+      "judgeable": false,
+      "evidence": "2 년간 재단 연수 프로그램에 대면 참여할 수 있는 자",
+      "page": 4,
+      "file": "EX-2026-025_guide.pdf"
+    }
+  ],
+  "duplicate_policy": null,
+  "documents": [
+    {
+      "name": "온라인 지원서 (기본사항·학력사항 작성, essay 3개 문항 작성 후 최종 제출)",
+      "required": true,
+      "issuer_id": null
+    },
+    {
+      "name": "대학교 성적증명서 (최근 학기 성적 반영, 공식 성적증명서만 인정, 원본 스캔본 또는 발급처 다운로드 파일)",
+      "required": true,
+      "issuer_id": null
+    },
+    {
+      "name": "추천서 1부 (추천인 요청 후 2026.12.11까지 제출)",
+      "required": false,
+      "issuer_id": null
+    },
+    {
+      "name": "공인 어학 성적증명서 (마감일 기준 2년 이내 성적)",
+      "required": false,
+      "issuer_id": null
+    }
+  ],
+  "application": {
+    "method": "online",
+    "submit_url": "https://apply.kfas.or.kr",
+    "forms": [],
+    "writing_rules": [
+      "홈페이지 가입 후 apply.kfas.or.kr > 인재양성 프로그램 > 문우림에서 지원서 작성",
+      "기본사항과 학력사항은 저장 시 수정 불가",
+      "학력사항은 고등학교, 대학교 순으로 모두 기입. 고등학교는 최종 졸업한 학교만 기입",
+      "학점은 해당 대학 학점 체계(4.5, 4.3, 4.0 만점 등)에 맞추어 기입",
+      "추천서 요청 이후에는 기본사항 및 학력사항 수정 불가",
+      "essay는 3개 문항, 각 항목당 국문 800자 이내(공백 포함)",
+      "최종 제출 후 온라인 지원서 내용 수정 불가. 최종 제출을 하지 않으면 미제출로 간주",
+      "필수 서류 누락, 공식 성적증명서가 아닌 경우, 허위 기재나 위·변조가 확인되면 서류심사를 하지 않음",
+      "성적증명서 캡쳐본 제출 불가"
+    ],
+    "ai_policy": null,
+    "evaluation": [
+      {
+        "item": "진로 목표와 프로그램 연계성 (essay 작성 내용 안내, 배점 없음)",
+        "weight": null
+      },
+      {
+        "item": "개인의 문제의식 및 고전과의 연계 (essay 작성 내용 안내, 배점 없음)",
+        "weight": null
+      },
+      {
+        "item": "학업 공동체 경험 (essay 작성 내용 안내, 배점 없음)",
+        "weight": null
+      }
+    ],
+    "interview": {
+      "required": true,
+      "note": "2027. 2. 1.(월) 대면 면접. 세부 시간 및 장소 별도 공지. 필수 참석, 화상면접 전환 불가"
+    },
+    "recommendation": {
+      "required": false,
+      "from": "지도교수가 아니어도 학업 능력·연구 관심·성품을 평가할 수 있는 분 (공식 소속기관 이메일 계정 사용)"
+    },
+    "essays": []
+  },
+  "source_url": "https://snowe.sookmyung.ac.kr/bbs5/boards/notice/1207926",
+  "raw_files": [
+    "data/raw/originals/EX-2026-025_notice.pdf",
+    "data/raw/originals/EX-2026-025_guide.pdf"
+  ],
+  "posted_at": null,
+  "collected_at": null,
+  "review": {
+    "status": "approved",
+    "reviewer": "유은서",
+    "reviewed_at": "2026-11-23"
+  }
+}

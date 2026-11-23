@@ -1,0 +1,92 @@
+{
+  "id": "EX-2026-002",
+  "source": "external",
+  "name": "남원의 별 특별장학생",
+  "group_id": "NAMWON-STAR-SPECIAL-SCHOLARSHIP",
+  "organization": "춘향장학재단",
+  "category": "기타",
+  "quota": null,
+  "amount": "대회수상 장학금: 50만원(개인)~1700만원(단체) / 국가대표선발 장학금: 400만원",
+  "purpose": null,
+  "evaluation_points": [],
+  "recruit_start": "2026-01-26T00:00:00+09:00",
+  "deadlines": {
+    "school": null,
+    "foundation": "2026-12-31T23:59:00+09:00"
+  },
+  "announce_at": null,
+  "rolling": true,
+  "conditions": [
+    {
+      "type": "required",
+      "field": "residence_region",
+      "op": "manual",
+      "value": "남원시 3년 이상 주민등록상 주소지(본인 또는 보호자, 수상 기준일 기준)",
+      "unit": null,
+      "exception": "②(본인이 남원시 보조금 운영 기관·단체 소속 청소년)에 해당하면 이 조건 대신 충족 가능. ①과 ②는 택일로 해석됨",
+      "judgeable": false,
+      "evidence": "① 수상 기준일(국가대표 선발일) 본인 또는 보호자가 남원시에 3년 이상 주민등록상 주소지를 두고 있는 초·중·고·대학교 학생",
+      "page": 1,
+      "file": "EX-2026-002_notice.pdf"
+    },
+    {
+      "type": "required",
+      "field": "other",
+      "op": "manual",
+      "value": "본인이 「지방재정법」 제17조에 따라 남원시 보조금을 교부받아 운영되는 기관·법인·단체에 소속(등록)되고, 「청소년 기본법」상 청소년(만 9세 이상 만 24세 이하)",
+      "unit": null,
+      "exception": "①(남원시 3년 이상 주민등록 학생)과 택일 가능한 대안 조건",
+      "judgeable": false,
+      "evidence": "② 「지방재정법」 제17조에 따라 남원시 보조금을 교부받아 운영되는 기관·법인·단체에 소속(등록)된 자로서, 「청소년 기본법」에 따른 청소년(만 9세 이상 만 24세 이하)에 해당하는 자",
+      "page": 1,
+      "file": "EX-2026-002_notice.pdf"
+    },
+    {
+      "type": "required",
+      "field": "other",
+      "op": "manual",
+      "value": "수상기준일(국가대표 선발일)로부터 1년 이내 신청",
+      "unit": null,
+      "exception": null,
+      "judgeable": false,
+      "evidence": "수상기준일(국가대표 선발일)로부터 1년 이내 신청자",
+      "page": 1,
+      "file": "EX-2026-002_notice.pdf"
+    }
+  ],
+  "duplicate_policy": null,
+  "documents": [
+    {
+      "name": "분야별 제출서류 및 증빙자료 (세부 목록은 원문 확인)",
+      "required": true,
+      "issuer_id": null
+    }
+  ],
+  "application": {
+    "method": "visit",
+    "submit_url": null,
+    "forms": [],
+    "writing_rules": [
+      "대상자 본인이 각 분야별 제출서류 및 증빙자료를 첨부하여 접수",
+      "접수방법: 방문접수",
+      "접수처: 남원시청 교육체육과(남원시청 4층)",
+      "문의: 남원시 교육체육과 063-620-5603"
+    ],
+    "ai_policy": null,
+    "evaluation": [],
+    "interview": null,
+    "recommendation": null,
+    "essays": []
+  },
+  "source_url": "https://www.namwon.net/index.php?mid=board_YrLv75&document_srl=160118",
+  "raw_files": [
+    "data/raw/originals/EX-2026-002_notice.pdf"
+  ],
+  "posted_at": null,
+  "collected_at": null,
+  "review": {
+    "status": "approved",
+    "reviewer": "유은서",
+    "reviewed_at": "2026-11-23"
+  }
+}

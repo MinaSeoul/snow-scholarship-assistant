@@ -1,0 +1,226 @@
+{
+  "id": "EX-2026-001",
+  "source": "external",
+  "name": "귀농인 대학생 자녀 장학금",
+  "group_id": "YEONGJU-RETURNEE-CHILD-SCHOLARSHIP",
+  "organization": "경상북도 영주시청",
+  "category": "기타",
+  "quota": "10세대(10농가)",
+  "amount": "100만원 범위 내 (입학금/등록금), 3년간 지원 가능",
+  "purpose": "귀농인이 농촌지역에 안정적이고 성공적인 정착을 유도하고 삶의 질 향상과 농가 소득증대 및 가계안정에 기여",
+  "evaluation_points": [
+    "세대주 연령",
+    "귀농한 가족수",
+    "귀농귀촌 후 영농정착 기간",
+    "영농규모(농지 보유 및 임차규모, 농업시설)",
+    "귀농농업 교육 이수시간",
+    "신청자 영농의지",
+    "마을 기여도(마을 화합 및 기여 실적)"
+  ],
+  "recruit_start": "2026-01-01T00:00:00+09:00",
+  "deadlines": {
+    "school": null,
+    "foundation": "2026-12-31T23:59:00+09:00"
+  },
+  "announce_at": null,
+  "rolling": true,
+  "conditions": [
+    {
+      "type": "required",
+      "field": "other",
+      "op": "manual",
+      "value": "세대주 65세 이하(1961. 1. 1. 이후 출생자)",
+      "unit": null,
+      "exception": null,
+      "judgeable": false,
+      "evidence": "세 이하로서 65 다른 지역에서 년 이상 거주 1 한 사람이",
+      "page": 2,
+      "file": "EX-2026-001_notice.pdf"
+    },
+    {
+      "type": "required",
+      "field": "residence_region",
+      "op": "manual",
+      "value": "영주시 외 농어촌 외 지역에서 1년 이상 거주 후 영주시 농촌지역으로 이주하여 주민등록 전입 및 실제 거주",
+      "unit": null,
+      "exception": null,
+      "judgeable": false,
+      "evidence": "다른 지역에서 년 이상 거주 1 한 사람이 농업 이외의 직업에 종사하다가 농업경영을 목적으로 가족이 영주시 농촌지역에 함께 이주하여 주민등록을 전입하고 실제 거주하면서 농업에 종사하는 자",
+      "page": 2,
+      "file": "EX-2026-001_notice.pdf"
+    },
+    {
+      "type": "required",
+      "field": "other",
+      "op": "manual",
+      "value": "전입한 지 5년 이내(2021. 1. 1. 이후 전입한 농가)",
+      "unit": null,
+      "exception": null,
+      "judgeable": false,
+      "evidence": "전입한지 년 이내인 자",
+      "page": 3,
+      "file": "EX-2026-001_notice.pdf"
+    },
+    {
+      "type": "required",
+      "field": "other",
+      "op": "manual",
+      "value": "가족(부부 이상, 부부는 반드시 전입하여 거주)이 함께 이주",
+      "unit": null,
+      "exception": "미혼·사별·이혼 등으로 혼자인 경우 가능(본인 기준 가족관계증명서 첨부)",
+      "judgeable": false,
+      "evidence": "부부이상 (부부는 반드시 전입하여 거주하여야 함) 미혼사별이혼 등의 사유로 혼자인 경우는 가능",
+      "page": 3,
+      "file": "EX-2026-001_notice.pdf"
+    },
+    {
+      "type": "required",
+      "field": "other",
+      "op": "manual",
+      "value": "농업경영 목적으로 농촌지역 이주 후 실제 농업에 종사",
+      "unit": null,
+      "exception": null,
+      "judgeable": false,
+      "evidence": "농업경영을 목적으로 가족이 영주시 농촌지역에 함께 이주하여 주민등록을 전입하고 실제 거주하면서 농업에 종사하는 자",
+      "page": 2,
+      "file": "EX-2026-001_notice.pdf"
+    },
+    {
+      "type": "required",
+      "field": "enrollment_status",
+      "op": "==",
+      "value": "재학",
+      "unit": null,
+      "exception": "신입생은 재학증명서 대신 합격증명서를 신청 시 제출하고 재학증명서는 보조금 청구 시 제출",
+      "judgeable": true,
+      "evidence": "재학증명서",
+      "page": 3,
+      "file": "EX-2026-001_notice.pdf"
+    },
+    {
+      "type": "exclude",
+      "field": "other",
+      "op": "manual",
+      "value": "농촌 외 지역에 주민등록을 두고 농업경영체를 등록한 지 2년이 경과한 경우",
+      "unit": null,
+      "exception": null,
+      "judgeable": false,
+      "evidence": "농촌 외 지역에 주민등록을 두고 농업경영체를 등록한 지 년이 경과한 경우는 사업 신청 제외",
+      "page": 3,
+      "file": "EX-2026-001_notice.pdf"
+    }
+  ],
+  "duplicate_policy": null,
+  "documents": [
+    {
+      "name": "사업신청서 1부(별지 1호 서식)",
+      "required": true,
+      "issuer_id": null
+    },
+    {
+      "name": "주민등록등본·초본(이주 전 타도시 주소 포함) 각 1부(업무담당자 공용발급)",
+      "required": true,
+      "issuer_id": null
+    },
+    {
+      "name": "가족관계증명서 1부(업무담당자 공용발급)",
+      "required": true,
+      "issuer_id": null
+    },
+    {
+      "name": "농업경영체등록확인서 1부",
+      "required": true,
+      "issuer_id": null
+    },
+    {
+      "name": "건강보험자격득실확인서 1부",
+      "required": true,
+      "issuer_id": null
+    },
+    {
+      "name": "재학증명서 1부(2026. 1. 1 기준, 신입생은 합격증명서)",
+      "required": true,
+      "issuer_id": null
+    },
+    {
+      "name": "등록금 납입증명서(고지서) 사본 1부(대상자 선정 후, 보조금 청구 시 추후 제출 가능)",
+      "required": false,
+      "issuer_id": null
+    },
+    {
+      "name": "통장사본 1부(보조금 청구 시)",
+      "required": true,
+      "issuer_id": null
+    },
+    {
+      "name": "귀농교육 수료증 사본(해당 시)",
+      "required": false,
+      "issuer_id": null
+    },
+    {
+      "name": "마을 화합 및 기여 실적(해당 시)",
+      "required": false,
+      "issuer_id": null
+    }
+  ],
+  "application": {
+    "method": "visit",
+    "submit_url": null,
+    "forms": [],
+    "writing_rules": [
+      "신청장소: 주소지 읍면동 행정복지센터(읍면동에서 농업정책과 귀농귀촌팀에 예산 잔액 사전 확인 후 신청서 접수)",
+      "신청자는 세대주",
+      "사업신청서는 별지 1호 서식 사용",
+      "초본·등본·가족관계증명서는 업무담당자 공용발급 후 제출",
+      "마을 화합 및 기여 실적은 이장 또는 새마을지도자 등 확인자 서명 필요"
+    ],
+    "ai_policy": null,
+    "evaluation": [
+      {
+        "item": "세대주 연령",
+        "weight": null
+      },
+      {
+        "item": "귀농한 가족수",
+        "weight": null
+      },
+      {
+        "item": "귀농귀촌 후 영농정착 기간",
+        "weight": null
+      },
+      {
+        "item": "영농규모(농지 보유 및 임차규모, 농업시설)",
+        "weight": null
+      },
+      {
+        "item": "귀농농업 교육 이수시간",
+        "weight": null
+      },
+      {
+        "item": "신청자 영농의지",
+        "weight": null
+      },
+      {
+        "item": "마을 기여도",
+        "weight": null
+      }
+    ],
+    "interview": null,
+    "recommendation": {
+      "required": false,
+      "from": null
+    },
+    "essays": []
+  },
+  "source_url": "https://www.yeongju.go.kr/atec/page.do?step=258&parm_bod_uid=1167553&srchVoteType=-1&pageOrder=0&pageNo=7&srchEnable=-1&srchBgpUid=-1&srchKeyword=&pagePrvNxt=1&srchSDate=1990-01-01&srchColumn=&pageRef=0&srchEDate=2100-01-01&mnu_uid=10795&",
+  "raw_files": [
+    "data/raw/originals/EX-2026-001_notice.pdf"
+  ],
+  "posted_at": null,
+  "collected_at": null,
+  "review": {
+    "status": "approved",
+    "reviewer": "유은서",
+    "reviewed_at": "2026-11-23"
+  }
+}
