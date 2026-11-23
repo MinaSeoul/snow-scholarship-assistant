@@ -72,7 +72,7 @@ def test_context_quotes_evidence_for_unchecked_condition(fake):
     _ask("VS-0002")
     content = fake.calls[0][1][0]["content"]
     assert (
-        '- 직전 학기 평점 | 필수 | 정보 부족 | 기준 3.5 이상 | 학생 값 없음 | 근거 "직전 학기 평점 3.5 이상 (데모 가상 문구)" (p.1)'
+        '- 직전 학기 평점 | 필수 | 정보 부족 | 기준 3.5 이상 | 학생 값 없음 | 근거 "직전 학기 평점 3.5 이상 (데모 가상 문구)" (원문 1쪽)'
         in content
     )
     assert "[충족한 조건] 학적(재학), 직전 학기 이수 학점(16)" in content
@@ -243,3 +243,52 @@ def test_client_bad_response():
     with pytest.raises(SnowchatError) as err:
         _client(lambda r: httpx.Response(200, json={"choices": []})).chat("1", [])
     assert err.value.kind == "bad_response"
+
+
+# --- 근거 원문 위치 (파일 + 쪽수) ---
+
+from types import SimpleNamespace
+
+import pytest as _pytest
+
+from app.snowchat.messages import _evidence, source_label
+
+
+@_pytest.mark.parametrize(
+    ("file", "label"),
+    [
+        (None, "공고문"),
+        ("EX-2026-005_notice.pdf", "공고문"),
+        ("EX-2026-014_guide.pdf", "안내문"),
+        ("EX-2026-009_notice_1.pdf", "공고문 1"),
+        ("EX-2026-025_guide_2.pdf", "안내문 2"),
+        ("IN-2026-005_essay_form.hwp", "자기소개서 양식"),
+        ("EX-2026-001_poster.png", "첨부 문서"),
+    ],
+)
+def test_source_label(file, label):
+    assert source_label(file) == label
+
+
+def test_source_label_without_file_field_is_neutral():
+    # 판정 결과가 아직 file을 넘기지 않으면 공고문이라고 단정하지 않는다
+    assert source_label() == "원문"
+
+
+def _reason(**ev):
+    return SimpleNamespace(evidence=SimpleNamespace(**ev))
+
+
+def test_evidence_includes_file_and_page():
+    r = _reason(quote="부모모두외국인전형 입학생 제외", page=1, file="IN-2026-005_guide.pdf")
+    assert _evidence(r) == '근거 "부모모두외국인전형 입학생 제외" (안내문 1쪽)'
+
+
+def test_evidence_numbered_file_uses_comma():
+    r = _reason(quote="직전 학기 평점 3.0 이상", page=2, file="EX-2026-009_notice_1.pdf")
+    assert _evidence(r) == '근거 "직전 학기 평점 3.0 이상" (공고문 1, 2쪽)'
+
+
+def test_evidence_without_page():
+    r = _reason(quote="재학생", page=None, file=None)
+    assert _evidence(r) == '근거 "재학생" (공고문)'

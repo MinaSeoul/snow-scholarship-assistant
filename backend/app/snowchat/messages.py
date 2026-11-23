@@ -65,14 +65,51 @@ def _criterion(reason: ConditionReason) -> str:
     return req  # eq, None(manual 등)
 
 
+# 원문 파일 종류 → 학생에게 보일 이름. 파일명 규칙은 pipeline/README.md (<ID>_<종류>[_번호].<확장자>)
+_FILE_KINDS = {
+    "notice": "공고문",
+    "guide": "안내문",
+    "essay_form": "자기소개서 양식",
+    "application_form": "신청서 양식",
+    "recommendation_form": "추천서 양식",
+}
+_MISSING = object()
+
+
+def source_label(file: Any = _MISSING) -> str:
+    """근거가 있는 원문 파일 이름을 학생이 알아볼 이름으로: 'EX-2026-014_guide.pdf' → '안내문'.
+
+    - file 값이 아예 없으면(판정 결과가 아직 file을 넘기지 않음) 어느 파일인지 모르므로 '원문'
+    - file이 None이면 공고 원문(notice)이라는 뜻이라 '공고문' (models.py Condition.file 설명과 같음)
+    - 같은 종류가 여러 개면 번호를 붙임: '..._notice_2.pdf' → '공고문 2'
+    """
+    if file is _MISSING:
+        return "원문"
+    if not file:
+        return "공고문"
+    stem = str(file).rsplit("/", 1)[-1].rsplit(".", 1)[0]  # EX-2026-009_notice_1
+    kind = stem.split("_", 1)[1] if "_" in stem else stem  # notice_1
+    num = None
+    head, _, tail = kind.rpartition("_")
+    if head and tail.isdigit():
+        kind, num = head, tail
+    label = _FILE_KINDS.get(kind, "첨부 문서")
+    return f"{label} {num}" if num else label
+
+
 def _evidence(reason: ConditionReason) -> str | None:
+    """근거 "원문 문구" (공고문 1쪽). 같은 종류 파일이 여러 개면 (공고문 2, 3쪽)."""
     ev = reason.evidence
     if ev is None:
         return None
-    text = f'근거 "{ev.quote}"'
-    if ev.page is not None:
-        text += f" (p.{ev.page})"
-    return text
+    label = source_label(getattr(ev, "file", _MISSING))
+    if ev.page is None:
+        where = label
+    elif label[-1].isdigit():
+        where = f"{label}, {ev.page}쪽"
+    else:
+        where = f"{label} {ev.page}쪽"
+    return f'근거 "{ev.quote}" ({where})'
 
 
 def _check_line(reason: ConditionReason) -> str:
