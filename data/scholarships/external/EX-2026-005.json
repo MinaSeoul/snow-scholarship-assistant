@@ -1,0 +1,316 @@
+{
+  "id": "EX-2026-005",
+  "source": "external",
+  "name": "대학생장학금",
+  "group_id": "INJE-TALENT-FUND-UNIV",
+  "organization": "(재)인제군장학회",
+  "category": "성적",
+  "quota": null,
+  "amount": "500만원",
+  "purpose": "우리 고장에 대한 애향심 및 자긍심을 고취시키고, 지역 우수 인재 육성",
+  "evaluation_points": [
+    "선발기준 충족 시 접수순으로 예산의 범위 내에서 선발",
+    "저소득층, 장애인자녀, 예체능특기자 우선 선발"
+  ],
+  "recruit_start": "2026-01-19T00:00:00+09:00",
+  "deadlines": {
+    "school": null,
+    "foundation": "2026-12-04T23:59:00+09:00"
+  },
+  "announce_at": null,
+  "rolling": true,
+  "conditions": [
+    {
+      "type": "required",
+      "field": "residence_region",
+      "op": "manual",
+      "value": "인제군 관내 2년 이상 계속 거주(보호자 중 한 명 이상, 신청일 기준)",
+      "unit": null,
+      "exception": "군 소재 (고등)학교 재학생, 또는 부모·보호자가 신청일 기준 군 관내에 2년 이상 거주하며 학업을 위해 주소지를 이전한 학생은 예외",
+      "judgeable": false,
+      "evidence": "부모 또는 부양 사실이 입증되는 보호자 중 한 명 이상이 신청일 기준 군 관내에 2년 이상 계속하여 거주하여야 한다",
+      "page": 1,
+      "file": "EX-2026-005_notice.pdf"
+    },
+    {
+      "type": "required",
+      "field": "degree",
+      "op": "==",
+      "value": "학부",
+      "unit": null,
+      "exception": null,
+      "judgeable": true,
+      "evidence": "나. 대 학 생 : 국내·외대학교 신입생 및 재학생",
+      "page": 1,
+      "file": "EX-2026-005_notice.pdf"
+    },
+    {
+      "type": "required",
+      "field": "enrollment_status",
+      "op": "in",
+      "value": [
+        "재학"
+      ],
+      "unit": null,
+      "exception": null,
+      "judgeable": true,
+      "evidence": "나. 대 학 생 : 국내·외대학교 신입생 및 재학생",
+      "page": 1,
+      "file": "EX-2026-005_notice.pdf"
+    },
+    {
+      "type": "required",
+      "field": "other",
+      "op": "manual",
+      "value": "재학생(국내대학생): 직전학년 1, 2학기 평점 평균 2.5 이상(4.5 만점)",
+      "unit": "4.5 만점",
+      "exception": "신입생은 성적에 관계없이 대학진학자 전원 지급, 만학도도 같은 기준 적용(원문에 따름)",
+      "judgeable": false,
+      "evidence": "직전학년 1, 2학기 평점 평균 2.5점 이상(4.5점 만점 기준)",
+      "page": 1,
+      "file": "EX-2026-005_notice.pdf"
+    },
+    {
+      "type": "required",
+      "field": "prev_semester_credits",
+      "op": ">=",
+      "value": 12,
+      "unit": "학점",
+      "exception": "신입생에게는 적용되지 않음(재학생 기준)",
+      "judgeable": true,
+      "evidence": "학기당 12학점 이상 이수",
+      "page": 1,
+      "file": "EX-2026-005_notice.pdf"
+    },
+    {
+      "type": "required",
+      "field": "other",
+      "op": "manual",
+      "value": "예체능 특기자: 직전 학년도 도 공인대회 2위 이내 또는 전국공인대회 3위 이내 입상경력(단체전 포함)",
+      "unit": null,
+      "exception": "일반 대학생 기준과 별도로 적용되는 경로이며 개별 신청. 국외대학생 예체능 특기자는 기금운용심의위원회 결정",
+      "judgeable": false,
+      "evidence": "직전 학년도에 도 공인대회 2위 이내 입상경력이 있거나 전국공인대회 3위 이내 입상경력이 있는 사람으로 단체전 입상자를 포함하며",
+      "page": 1,
+      "file": "EX-2026-005_notice.pdf"
+    },
+    {
+      "type": "required",
+      "field": "other",
+      "op": "manual",
+      "value": "만학도: 입학년도 3월 1일 기준 만 30세 이상으로 대학에 입학",
+      "unit": null,
+      "exception": "그 외 장학금 지급 규정은 일반 대학생과 동일",
+      "judgeable": false,
+      "evidence": "만학도 : 입학년도 3월 1일 기준 만 30세 이상으로 대학에 입학한 사람",
+      "page": 1,
+      "file": "EX-2026-005_notice.pdf"
+    },
+    {
+      "type": "exclude",
+      "field": "degree",
+      "op": "==",
+      "value": "대학원",
+      "unit": null,
+      "exception": null,
+      "judgeable": true,
+      "evidence": "대학원생",
+      "page": 1,
+      "file": "EX-2026-005_notice.pdf"
+    },
+    {
+      "type": "exclude",
+      "field": "is_graduating_semester",
+      "op": "bool",
+      "value": true,
+      "unit": null,
+      "exception": null,
+      "judgeable": true,
+      "evidence": "대학졸업예정자",
+      "page": 1,
+      "file": "EX-2026-005_notice.pdf"
+    },
+    {
+      "type": "exclude",
+      "field": "other",
+      "op": "manual",
+      "value": "휴학예정자",
+      "unit": null,
+      "exception": "복학 시 신청 가능",
+      "judgeable": false,
+      "evidence": "휴학예정자(복학 시 신청가능)",
+      "page": 1,
+      "file": "EX-2026-005_notice.pdf"
+    },
+    {
+      "type": "exclude",
+      "field": "other",
+      "op": "manual",
+      "value": "신청학년 성적으로 기 장학금을 지급받은 이력이 있는 자",
+      "unit": null,
+      "exception": null,
+      "judgeable": false,
+      "evidence": "신청학년 성적으로 기 장학금을 지급받은 이력이 있는 자",
+      "page": 1,
+      "file": "EX-2026-005_notice.pdf"
+    },
+    {
+      "type": "exclude",
+      "field": "other",
+      "op": "manual",
+      "value": "복학·편입·재입학 등으로 같은 학년을 중복하여 다니는 경우(학년별 1회만 지급)",
+      "unit": null,
+      "exception": null,
+      "judgeable": false,
+      "evidence": "지원받은 학년 중복지급 불가",
+      "page": 1,
+      "file": "EX-2026-005_notice.pdf"
+    },
+    {
+      "type": "exclude",
+      "field": "other",
+      "op": "manual",
+      "value": "원격대학(사이버대학, 방송통신대학), 야간대학 등",
+      "unit": null,
+      "exception": null,
+      "judgeable": false,
+      "evidence": "원격대학(사이버대학, 방송통신대학), 야간대학 등",
+      "page": 1,
+      "file": "EX-2026-005_notice.pdf"
+    },
+    {
+      "type": "exclude",
+      "field": "other",
+      "op": "manual",
+      "value": "어학연수, Certificate(수료증), Foundation(대학예비과정) 등",
+      "unit": null,
+      "exception": null,
+      "judgeable": false,
+      "evidence": "어학연수, Certificate(수료증), Foundation(대학예비과정) 등",
+      "page": 1,
+      "file": "EX-2026-005_notice.pdf"
+    },
+    {
+      "type": "preferred",
+      "field": "other",
+      "op": "manual",
+      "value": "저소득층, 장애인자녀, 예체능특기자 우선 선발",
+      "unit": null,
+      "exception": null,
+      "judgeable": false,
+      "evidence": "(단, 저소득층, 장애인자녀, 예체능특기자 우선 선발)",
+      "page": 2,
+      "file": "EX-2026-005_notice.pdf"
+    }
+  ],
+  "duplicate_policy": {
+    "allowed": true,
+    "note": "타 장학금과 생활비 명목으로 중복 지급 가능. (재)인제군장학회 장학금과는 중복 지원 불가",
+    "evidence": "타 장학금과의 중복지급이 가능하나, (재)인제군장학회 장학금과 중복지원은 불가함",
+    "page": 3,
+    "file": "EX-2026-005_notice.pdf"
+  },
+  "documents": [
+    {
+      "name": "장학생지원서 및 개인정보 수집·이용제공 및 조회 동의서(장학관리시스템에서 작성)",
+      "required": true,
+      "issuer_id": null
+    },
+    {
+      "name": "인제군에 2년 이상 계속 거주한 부 또는 모의 주민등록등본(주소변동사항 포함, 제출일 기준 1개월 내 발급). 부 또는 모가 세대주가 아니면 주민등록초본(주소변동사항 포함) 추가",
+      "required": true,
+      "issuer_id": null
+    },
+    {
+      "name": "통장사본(지원서에 기입한 친권자 또는 학생 본인)",
+      "required": true,
+      "issuer_id": null
+    },
+    {
+      "name": "가족관계증명서(등본상 친권자와 자녀의 주소가 다른 경우에 한함, 제출일 기준 1개월 내 발급)",
+      "required": false,
+      "issuer_id": null
+    },
+    {
+      "name": "재학생: 재학증명서(2026년 1, 2학기 기준 학년으로 발급, 제출일 기준 1개월 내 발급)",
+      "required": true,
+      "issuer_id": null
+    },
+    {
+      "name": "재학생: 성적증명서(전체 학년 성적이 나오도록 발급, 제출일 기준 1개월 내 발급)",
+      "required": true,
+      "issuer_id": null
+    },
+    {
+      "name": "신입생: 등록금 납부확인서(3월 이후 신청자는 재학증명서 추가)",
+      "required": true,
+      "issuer_id": null
+    },
+    {
+      "name": "편입생: 합격증명서, 재학증명서, 前학교 성적증명서(제출일 기준 1개월 내 발급)",
+      "required": true,
+      "issuer_id": null
+    },
+    {
+      "name": "예체능 특기자: 재학증명서, 전년도 수상실적 증명서류(상장 등, 수상자명·순위·대회 규모가 모두 기재된 서류)",
+      "required": true,
+      "issuer_id": null
+    },
+    {
+      "name": "국민기초생활수급자는 수급자증명서, 장애인의 자녀는 장애인증명서 등 입증 서류(우선 선발 대상인 경우)",
+      "required": false,
+      "issuer_id": null
+    },
+    {
+      "name": "친권자가 부 또는 모가 아닌 경우 위탁아동증명서 등 입증 서류",
+      "required": false,
+      "issuer_id": null
+    },
+    {
+      "name": "전공심화 과정 재학생의 경우 전공심화 증빙서류(재학증명서, 전공심화과정 합격증명서 등)",
+      "required": false,
+      "issuer_id": null
+    }
+  ],
+  "application": {
+    "method": "online",
+    "submit_url": "http://www.inje.go.kr/talent",
+    "forms": [],
+    "writing_rules": [
+      "장학생지원서와 개인정보 수집·이용제공 및 조회 동의서는 장학관리시스템 홈페이지 내에서 작성",
+      "첨부서류는 장학관리시스템 홈페이지 내에 업로드",
+      "오프라인 신청 불가(방문, 등기우편, 읍·면행정복지센터 신청 불가)",
+      "첨부서류는 제출일 기준 1개월 내 발급 서류를 제출",
+      "성적증명서는 전체 학년 성적이 모두 나오도록 발급",
+      "재학증명서는 2026년 1, 2학기 기준 학년으로 발급(초기 신청 시 전년도 학년으로 발급되면 서류 보충 요청 가능)",
+      "성적증명서가 4.5점 만점이 아니면 해당 대학 교무처 등에 문의하여 변경 제출",
+      "전공심화 과정 재학생은 증빙서류 별첨",
+      "지급 방법은 신청서에 기재된 계좌로 지급",
+      "문의: 인제군청 관광경제국 문화교육과 교육협력팀 ☏ 033-460-4308"
+    ],
+    "ai_policy": null,
+    "evaluation": [
+      {
+        "item": "선발기준 충족 시 접수순으로 예산의 범위 내에서 선발(저소득층, 장애인자녀, 예체능특기자 우선)",
+        "weight": null
+      }
+    ],
+    "interview": null,
+    "recommendation": {
+      "required": false,
+      "from": null
+    },
+    "essays": []
+  },
+  "source_url": "https://m.blog.naver.com/skyinjegun/224169014203",
+  "raw_files": [
+    "data/raw/originals/EX-2026-005_notice.pdf"
+  ],
+  "posted_at": null,
+  "collected_at": null,
+  "review": {
+    "status": "approved",
+    "reviewer": "유은서",
+    "reviewed_at": "2026-11-23"
+  }
+}

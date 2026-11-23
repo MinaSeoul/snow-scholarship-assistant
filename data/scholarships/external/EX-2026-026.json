@@ -1,0 +1,204 @@
+{
+  "id": "EX-2026-026",
+  "source": "external",
+  "name": "2027학년도 외부재단 장학생 교내 추천자 모집 (관정재단)",
+  "group_id": "GWANJEONG-SCHOLARSHIP",
+  "organization": "관정이종환교육재단",
+  "category": "성적",
+  "quota": null,
+  "amount": "600만원(성적우수) 또는 400만원(학업장려) 택1, 최대 4학기",
+  "purpose": null,
+  "evaluation_points": [
+    "소득 수준에 따른 평가가 심사 시 이뤄짐"
+  ],
+  "recruit_start": "2026-11-03T00:00:00+09:00",
+  "deadlines": {
+    "school": "2026-11-11T11:00:00+09:00",
+    "foundation": "2026-12-16T23:59:00+09:00"
+  },
+  "announce_at": null,
+  "rolling": false,
+  "conditions": [
+    {
+      "type": "required",
+      "field": "current_semester",
+      "op": "==",
+      "value": 4,
+      "unit": null,
+      "exception": null,
+      "judgeable": true,
+      "evidence": "2027-1학기 재학 및 5학기 진학예정자",
+      "page": 1,
+      "file": "EX-2026-026_notice.pdf"
+    },
+    {
+      "type": "required",
+      "field": "other",
+      "op": "manual",
+      "value": "1~3학기 총 평점평균 3.8/4.3 이상",
+      "unit": "4.3 만점",
+      "exception": null,
+      "judgeable": false,
+      "evidence": "1~3학기 총 평점평균 3.8/4.3이상",
+      "page": 1,
+      "file": "EX-2026-026_notice.pdf"
+    },
+    {
+      "type": "required",
+      "field": "other",
+      "op": "manual",
+      "value": "2003년 1월 1일 이후 출생자(만 24세 이하, 27년 기준)",
+      "unit": null,
+      "exception": null,
+      "judgeable": false,
+      "evidence": "만24세이하(27년기준 2003년 1월1일 이후 출생자)",
+      "page": 1,
+      "file": "EX-2026-026_notice.pdf"
+    },
+    {
+      "type": "required",
+      "field": "other",
+      "op": "manual",
+      "value": "대한민국 국적 보유자로 대한민국에서 고등학교를 졸업한 자",
+      "unit": null,
+      "exception": null,
+      "judgeable": false,
+      "evidence": "대한민국 국적 보유자로 대한민국에서 고등학교를 졸업한 자",
+      "page": 1,
+      "file": "EX-2026-026_notice.pdf"
+    },
+    {
+      "type": "exclude",
+      "field": "admission_type",
+      "op": "==",
+      "value": "편입",
+      "unit": null,
+      "exception": null,
+      "judgeable": false,
+      "evidence": "편입생은 지원대상에서 제외",
+      "page": 1,
+      "file": "EX-2026-026_notice.pdf"
+    },
+    {
+      "type": "exclude",
+      "field": "enrollment_status",
+      "op": "==",
+      "value": "휴학",
+      "unit": null,
+      "exception": "2027-1학기 휴학예정자 대상이며 현재 휴학 여부와 다를 수 있음",
+      "judgeable": true,
+      "evidence": "2027-1학기 휴학예정자 지원불가",
+      "page": 1,
+      "file": "EX-2026-026_notice.pdf"
+    }
+  ],
+  "duplicate_policy": {
+    "allowed": null,
+    "note": "성적우수장학금(600만원)은 타 장학금(국가장학금 포함) 중복수혜 불가. 학업장려장학금(400만원)은 타 민간재단 장학금 중복수혜 불가이며 국가·교내 장학금은 수혜 가능. 두 장학금은 택 1 지급.",
+    "evidence": "관정성적우수장학금: 타장학금 중복수혜불가(국가장학금 포함)",
+    "page": 1,
+    "file": "EX-2026-026_notice.pdf"
+  },
+  "documents": [
+    {
+      "name": "자기소개서 1부 (재단 서식, 본인 직접 작성)",
+      "required": true,
+      "issuer_id": null
+    },
+    {
+      "name": "성적증명서 1부",
+      "required": true,
+      "issuer_id": null
+    },
+    {
+      "name": "소득분위확인서 1부 (한국장학재단 소득구간 통지서 필수)",
+      "required": true,
+      "issuer_id": null
+    },
+    {
+      "name": "장학금수혜증명서 1부",
+      "required": true,
+      "issuer_id": null
+    },
+    {
+      "name": "고등학교 학교생활기록부 사본 1부 (1차 온라인 심사 필수, 가이드 기준)",
+      "required": true,
+      "issuer_id": null
+    },
+    {
+      "name": "소속대학 1,2학년 성적증명서 원본 1부 (1차 온라인 심사 필수, 가이드 기준)",
+      "required": true,
+      "issuer_id": null
+    },
+    {
+      "name": "소속대학 재학증명서 원본 1부 (1차 온라인 심사 필수, 가이드 기준)",
+      "required": true,
+      "issuer_id": null
+    },
+    {
+      "name": "주민등록등본 1부 (2027년도 관정 국내장학생 선발공고 이후 발급, 1차 합격 후 제출, 가이드 기준)",
+      "required": false,
+      "issuer_id": null
+    },
+    {
+      "name": "가족관계증명서 (상세/보호자 명의, 부모와 전가족 나오도록, 2027년도 관정 국내장학생 선발공고 이후 발급, 1차 합격 후 제출, 가이드 기준)",
+      "required": false,
+      "issuer_id": null
+    },
+    {
+      "name": "지도교수 추천서 (1차 합격 후 제출, 부득이 시 지도교수 외 추천서 및 대체 추천 사유서 제출 가능, 가이드 기준)",
+      "required": true,
+      "issuer_id": null
+    }
+  ],
+  "application": {
+    "method": "online",
+    "submit_url": "https://forms.gle/kA2i9hvKo4AxUoGg9",
+    "forms": [
+      {
+        "name": "자기소개서 양식",
+        "required": true,
+        "raw_file": "data/raw/originals/EX-2026-026_essay_form.pdf",
+        "download_url": null,
+        "feedback_upload": true
+      }
+    ],
+    "writing_rules": [
+      "교내 접수는 구글폼으로 제출",
+      "제출 서류는 아래 순서대로 한 개의 PDF 파일로 제출 (파일명: 관정_학번_이름)",
+      "최종교내추천자로 선정된 경우 붙임파일의 서류를 재단으로 학생이 직접 제출해야 함",
+      "홈페이지를 통한 온라인 지원 시 '향후 연구계획서' 항목은 작성하지 않아도 됨(1차 합격 이후 작성)",
+      "서류는 거짓이 없어야 하며 자기소개서는 학생 본인이 직접 작성해야 함"
+    ],
+    "ai_policy": "서류는 거짓이 없어야 하며 자기소개서는 진실에 근거하여 학생 본인이 직접 작성하여야 합니다 (AI 활용시 탈락)",
+    "evaluation": [
+      {
+        "item": "소득 수준에 따른 평가(소득수준 심사서류 기준)",
+        "weight": null
+      }
+    ],
+    "interview": {
+      "required": true,
+      "note": "3차 면접, 2027.02 둘째주 예정"
+    },
+    "recommendation": {
+      "required": true,
+      "from": "지도교수(부득이한 경우 지도교수 외 추천인 가능, 단 대체 추천 사유서 함께 제출)"
+    },
+    "essays": []
+  },
+  "source_url": "https://snowe.sookmyung.ac.kr/bbs5/boards/notice/1207695 | https://snowe.sookmyung.ac.kr/bbs5/boards/notice/1207695?boardKey=1&sort=sequence&order=desc&rows=20&messageCategoryKey=3&pageNumber=1&viewType=noticeGeneric&targetType=12&targetKey=1&status=&period=&startdt=&enddt=&queryField=&query=&validDateType=1&processStatusType=&boardDiv=",
+  "raw_files": [
+    "data/raw/originals/EX-2026-026_notice.pdf",
+    "data/raw/originals/EX-2026-026_notice_internal.pdf",
+    "data/raw/originals/EX-2026-026_guide.pdf",
+    "data/raw/originals/EX-2026-026_essay_form.pdf"
+  ],
+  "posted_at": null,
+  "collected_at": null,
+  "review": {
+    "status": "approved",
+    "reviewer": "유은서",
+    "reviewed_at": "2026-11-23"
+  }
+}
