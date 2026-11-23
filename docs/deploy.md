@@ -92,10 +92,17 @@ $tmp = "$env:TEMP\ssa-front-deploy"
 Remove-Item $tmp -Recurse -Force -ErrorAction SilentlyContinue
 robocopy frontend $tmp /E /XD node_modules dist .git
 cd $tmp
-npx vercel --prod
 ```
 
-`robocopy`가 `.vercel/`(프로젝트 연결 정보)도 같이 복사해서 같은 프로젝트로 올라가요. `frontend/.vercel/`은 `.gitignore`에 있어요. 커밋하지 않아요.
+복사한 폴더에 `.vercel/`(프로젝트 연결 정보)이 **없으면** Vercel이 폴더 이름(`ssa-front-deploy`)으로 새 프로젝트를 만들어 올려요. 이 프로젝트에는 `VITE_API_BASE_URL`이 없어서 서버를 못 찾는 빌드가 돼요. 그래서 배포 전에 기존 프로젝트에 연결하고, 연결하면서 생기는 `.env.local`(인증 토큰)은 지워요.
+
+```powershell
+npx vercel link --yes --project snow-scholarship-assistant
+Remove-Item .env.local -Force -ErrorAction SilentlyContinue
+npx vercel --prod --yes
+```
+
+`.vercel/project.json`의 `projectName`이 `snow-scholarship-assistant`인지 확인하세요. 배포 결과의 Production URL이 `https://snow-scholarship-assistant.vercel.app`이어야 해요. 다른 주소(`ssa-front-deploy...`)가 나오면 새 프로젝트로 올라간 것이니 위 순서로 다시 해요. `frontend/.vercel/`은 `.gitignore`에 있어요. 커밋하지 않아요.
 
 배포 후에는 화면의 API 주소가 바뀌었는지 번들로 확인할 수 있어요. 번들 안에 `localhost:8000`이 남아 있으면 환경변수가 반영되지 않은 빌드예요.
 
@@ -130,6 +137,7 @@ python scripts/smoke_demo.py --chat   # 챗봇도 한 번 호출 (크레딧 약 
 | 브라우저 콘솔에 CORS 오류 | Render의 `CORS_ORIGINS`가 **프론트 주소와 정확히 같은지** (`https://`, 끝의 `/` 없음). Vercel 미리보기 주소는 `CORS_ORIGIN_REGEX` 필요 |
 | 첫 접속이 수십 초 걸림 | 무료 플랜은 15분쯤 요청이 없으면 잠들었다 깨어나요. 시연 전에 `/health`를 한 번 열어 깨워 두거나, 시연 기간만 Starter 이상으로 올려요 |
 | Vercel 배포가 `TEAM_ACCESS_REQUIRED`로 막힘 | 최신 커밋 작성자가 Vercel 팀 멤버가 아니에요. 위 "다시 배포할 때"처럼 저장소 밖으로 복사해서 배포해요 |
+| 배포 결과 주소가 `ssa-front-deploy...`임 | 복사본이 기존 프로젝트와 연결되지 않아 새 프로젝트로 올라갔어요. 위 "다시 배포할 때"의 `vercel link`를 하고 다시 배포해요 |
 | 프론트가 `localhost:8000`을 호출함 | `VITE_API_BASE_URL`이 없거나 넣은 뒤 다시 배포하지 않은 빌드예요. `npx vercel env ls`로 Production에 있는지 확인하고 다시 배포해요 |
 | Vercel *Add New → Project*에 저장소가 안 뜸 | 소유주 개인 계정의 비공개 저장소라서 그래요. CLI로 배포해요 |
 | 리스트가 비어 있음 | 공고 JSON이 `data/scholarships/{internal,external}/`에 있고 `id`·`conditions`가 있는지, `main`에 반영돼 다시 배포됐는지 |
