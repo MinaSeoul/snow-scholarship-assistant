@@ -1,1 +1,26 @@
-[]
+[
+  {
+    "id": "school-cert",
+    "document": "재학증명서",
+    "where": "교내",
+    "how": "인터넷 증명발급센터(1,000원) 또는 학생회관 3층 증명서 발급기(평일 09:00~22:30)",
+    "url": "https://sites.google.com/sookmyung.ac.kr/sm-certificate",
+    "lead_days": 0
+  },
+  {
+    "id": "school-transcript",
+    "document": "성적증명서",
+    "where": "교내",
+    "how": "인터넷 증명발급센터(1,000원) 또는 학생회관 3층 증명서 발급기(평일 09:00~22:30)",
+    "url": "https://sites.google.com/sookmyung.ac.kr/sm-certificate",
+    "lead_days": 0
+  },
+  {
+    "id": "family-relation-cert",
+    "document": "가족관계증명서",
+    "where": "외부",
+    "how": "정부24에서 신청하면 대법원 전자가족관계등록시스템으로 연결돼 발급(본인 인증 필요)",
+    "url": "https://efamily.scourt.go.kr/pt/PtFrrpApplrInfoInqW.do?menuFg=02&authFg=Y&agreeNext=undefined&errorCode=&reAuth=N&firstAuth=N",
+    "lead_days": 0
+  }
+]
