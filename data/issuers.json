@@ -22,5 +22,229 @@
     "how": "정부24 안내 페이지에서 신청하면 대법원 전자가족관계등록시스템으로 연결돼 발급(본인 인증 필요)",
     "url": "https://plus.gov.kr/search/searchdtl?srvcId=97400000004&typeSn=11",
     "lead_days": 0
+  },
+  {
+    "id": "school-enrollment-record",
+    "document": "재적증명서(휴학 사실 확인용)",
+    "where": "교내",
+    "how": "학교 발급 목록에 휴학증명서가 따로 없어 재적증명서(국문)로 발급. 인터넷 증명발급센터(1,000원) 또는 학생회관 3층 증명서 발급기(평일 09:00~22:30)",
+    "url": "https://sites.google.com/sookmyung.ac.kr/sm-certificate",
+    "lead_days": 0
+  },
+  {
+    "id": "school-tuition-receipt",
+    "document": "등록금 납입증명서(납부 영수증·고지서)",
+    "where": "교내",
+    "how": "숙명포털 > 학사 > 등록에서 출력. 납입 증명은 '등록금 납부 영수증 출력', 고지서는 '등록고지서 출력', 납부 여부는 '등록금납부내역조회'",
+    "url": "https://portal.sookmyung.ac.kr/irj/portal",
+    "lead_days": 0
+  },
+  {
+    "id": "school-scholarship-cert",
+    "document": "장학금 수혜사실 증명원",
+    "where": "교내",
+    "how": "인터넷 증명발급센터(1,000원) 또는 학생회관 3층 증명서 발급기(평일 09:00~22:30). 비수혜 확인이 필요하면 장학금 비수혜 확인서(국문)",
+    "url": "https://sites.google.com/sookmyung.ac.kr/sm-certificate",
+    "lead_days": 0
+  },
+  {
+    "id": "school-admission-cert",
+    "document": "대학입학확인서(신입생 합격·입학 증빙)",
+    "where": "교내",
+    "how": "인터넷 증명발급센터(1,000원) 또는 학생회관 3층 증명서 발급기(평일 09:00~22:30)",
+    "url": "https://sites.google.com/sookmyung.ac.kr/sm-certificate",
+    "lead_days": 0
+  },
+  {
+    "id": "resident-register",
+    "document": "주민등록등본",
+    "where": "외부",
+    "how": "정부24에서 온라인 발급(본인 인증) 또는 주민센터·무인민원발급기",
+    "url": "https://www.gov.kr",
+    "lead_days": 0
+  },
+  {
+    "id": "resident-abstract",
+    "document": "주민등록초본(주소변동 이력 포함)",
+    "where": "외부",
+    "how": "정부24에서 온라인 발급(주소 변동 사항 포함 선택) 또는 주민센터·무인민원발급기",
+    "url": "https://www.gov.kr",
+    "lead_days": 0
+  },
+  {
+    "id": "basic-cert",
+    "document": "기본증명서",
+    "where": "외부",
+    "how": "대법원 전자가족관계등록시스템 또는 정부24에서 온라인 발급",
+    "url": "https://efamily.scourt.go.kr",
+    "lead_days": 0
+  },
+  {
+    "id": "nhis-qualification",
+    "document": "건강보험 자격득실확인서·자격확인서",
+    "where": "외부",
+    "how": "국민건강보험공단 홈페이지·The건강보험 앱·정부24 온라인 발급, 무인민원발급기",
+    "url": "https://www.nhis.or.kr",
+    "lead_days": 0
+  },
+  {
+    "id": "nhis-payment",
+    "document": "건강보험료 납부확인서",
+    "where": "외부",
+    "how": "국민건강보험공단 홈페이지·The건강보험 앱·정부24 온라인 발급, 무인민원발급기",
+    "url": "https://www.nhis.or.kr",
+    "lead_days": 0
+  },
+  {
+    "id": "local-tax-cert",
+    "document": "지방세 세목별 과세증명서",
+    "where": "외부",
+    "how": "위택스 또는 정부24에서 온라인 발급(과세 사실이 없으면 미과세 증명)",
+    "url": "https://www.wetax.go.kr",
+    "lead_days": 0
+  },
+  {
+    "id": "income-cert",
+    "document": "소득금액증명원",
+    "where": "외부",
+    "how": "국세청 홈택스 또는 정부24에서 온라인 발급(소득이 없으면 사실증명)",
+    "url": "https://www.hometax.go.kr",
+    "lead_days": 0
+  },
+  {
+    "id": "fact-cert",
+    "document": "사실증명(소득 없음)",
+    "where": "외부",
+    "how": "국세청 홈택스에서 온라인 발급",
+    "url": "https://www.hometax.go.kr",
+    "lead_days": 0
+  },
+  {
+    "id": "withholding-receipt",
+    "document": "근로소득 원천징수영수증",
+    "where": "외부",
+    "how": "근무하는 회사에서 발급(또는 홈택스 지급명세서 조회)",
+    "url": "https://www.hometax.go.kr",
+    "lead_days": 0
+  },
+  {
+    "id": "employment-cert",
+    "document": "재직증명서",
+    "where": "외부",
+    "how": "근무하는 회사에서 발급",
+    "url": null,
+    "lead_days": 0
+  },
+  {
+    "id": "kosaf-income-bracket",
+    "document": "한국장학재단 학자금 지원구간 통지서(소득분위 확인서)",
+    "where": "외부",
+    "how": "한국장학재단 홈페이지에서 출력. 지원구간이 아직 없으면 국가장학금·학자금대출 등 신청 후 산정까지 최대 8주",
+    "url": "https://www.kosaf.go.kr",
+    "lead_days": 0
+  },
+  {
+    "id": "welfare-recipient-cert",
+    "document": "국민기초생활수급자 증명서",
+    "where": "외부",
+    "how": "정부24·복지로 온라인 발급 또는 주민센터",
+    "url": "https://www.gov.kr",
+    "lead_days": 0
+  },
+  {
+    "id": "near-poverty-cert",
+    "document": "차상위계층 확인서",
+    "where": "외부",
+    "how": "정부24·복지로 온라인 발급 또는 주민센터",
+    "url": "https://www.gov.kr",
+    "lead_days": 0
+  },
+  {
+    "id": "nhis-near-poverty-cert",
+    "document": "차상위 본인부담경감 증명서",
+    "where": "외부",
+    "how": "국민건강보험공단 홈페이지·앱 또는 정부24 온라인 발급",
+    "url": "https://www.nhis.or.kr",
+    "lead_days": 0
+  },
+  {
+    "id": "single-parent-cert",
+    "document": "한부모가족 증명서",
+    "where": "외부",
+    "how": "정부24·복지로 온라인 신청 또는 주민센터(한부모가족 지정이 필요하며 심사를 거칠 수 있음)",
+    "url": "https://www.gov.kr",
+    "lead_days": 0
+  },
+  {
+    "id": "disability-cert",
+    "document": "장애인증명서",
+    "where": "외부",
+    "how": "정부24 온라인 발급 또는 주민센터",
+    "url": "https://www.gov.kr",
+    "lead_days": 0
+  },
+  {
+    "id": "care-leaver-cert",
+    "document": "보호종료확인서",
+    "where": "외부",
+    "how": "정부24 온라인 즉시 발급(2020.10.1 이후 보호종료자), 그 전 보호종료자는 행정복지센터",
+    "url": "https://www.gov.kr",
+    "lead_days": 0
+  },
+  {
+    "id": "care-facility-cert",
+    "document": "시설재원증명서·가정위탁 보호확인서",
+    "where": "외부",
+    "how": "보호받은 아동복지시설 또는 가정위탁지원센터에 요청",
+    "url": null,
+    "lead_days": 0
+  },
+  {
+    "id": "farm-registration-cert",
+    "document": "농업경영체 등록확인서",
+    "where": "외부",
+    "how": "정부24·농업e지 온라인 무료 발급, 무인민원발급기, 읍면동 주민센터",
+    "url": "https://www.gov.kr",
+    "lead_days": 0
+  },
+  {
+    "id": "volunteer-cert",
+    "document": "봉사활동 확인서",
+    "where": "외부",
+    "how": "1365자원봉사포털 또는 VMS 사회복지자원봉사인증관리에서 온라인 발급",
+    "url": "https://www.1365.go.kr",
+    "lead_days": 0
+  },
+  {
+    "id": "school-record-hs",
+    "document": "고등학교 학교생활기록부",
+    "where": "외부",
+    "how": "졸업한 고등학교 또는 정부24 온라인 발급(졸업생)",
+    "url": "https://www.gov.kr",
+    "lead_days": 0
+  },
+  {
+    "id": "graduation-cert-k12",
+    "document": "초·중·고 졸업증명서",
+    "where": "외부",
+    "how": "정부24 온라인 발급 또는 졸업한 학교",
+    "url": "https://www.gov.kr",
+    "lead_days": 0
+  },
+  {
+    "id": "bank-account-copy",
+    "document": "통장 사본",
+    "where": "외부",
+    "how": "본인 은행 앱·인터넷뱅킹에서 통장 사본(계좌개설확인서) 출력",
+    "url": null,
+    "lead_days": 0
+  },
+  {
+    "id": "language-score",
+    "document": "공인 어학 성적증명서",
+    "where": "외부",
+    "how": "해당 시험 주관 기관 홈페이지에서 발급",
+    "url": null,
+    "lead_days": 0
   }
 ]
