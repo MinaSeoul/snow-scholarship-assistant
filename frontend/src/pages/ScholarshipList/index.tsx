@@ -6,17 +6,15 @@ import { Layout } from "@/components/common/Layout";
 import { Loading } from "@/components/common/Loading";
 import { ScholarshipCard } from "@/components/common/ScholarshipCard";
 import { formatDeadline } from "@/lib/format";
-import { FIELD_LABELS, SOURCE_LABELS, STATUS_LABELS, STATUS_ORDER, type ScholarshipStatus } from "@/lib/constants";
+import { SOURCE_LABELS, STATUS_LABELS, STATUS_ORDER, type ScholarshipStatus } from "@/lib/constants";
 import { cn } from "@/lib/utils";
 import { useStudent } from "@/hooks/useStudent";
 
 type Filter = "all" | ScholarshipStatus;
 
 function conditionNotes(item: ScholarshipListItem): string[] {
-  const { met, total } = item.summary;
-  const notes = [`조건 ${met}/${total} 충족`];
-  for (const field of item.missing_fields) notes.push(`${FIELD_LABELS[field] ?? field} 확인 필요`);
-  return notes;
+  const { met, total, waived } = item.summary;
+  return [`조건 ${met}/${total - waived} 충족`];
 }
 
 export default function ScholarshipListPage() {
@@ -58,9 +56,6 @@ export default function ScholarshipListPage() {
       <header className="mb-7">
         <p className="eyebrow">MY SCHOLARSHIPS</p>
         <h1 className="mt-2 text-3xl font-extrabold tracking-tight">내 맞춤 장학 리스트</h1>
-        <p className="mt-2 text-sm text-slate-500">
-          {student ? `${student.display_name} 기준으로 ` : ""}지원 가능한 장학금부터 마감이 임박한 순서로 보여드려요.
-        </p>
       </header>
 
       {!loading && !error && (data?.warnings ?? []).length > 0 && (
@@ -113,12 +108,17 @@ export default function ScholarshipListPage() {
                   key={item.scholarship_id}
                   id={item.scholarship_id}
                   name={item.name}
-                  category={SOURCE_LABELS[item.source]}
+                  sourceLabel={SOURCE_LABELS[item.source]}
+                  category={item.category}
+                  amount={item.amount}
+                  quota={item.quota}
+                  rolling={item.rolling}
                   status={item.status}
                   dday={item.dday}
                   deadline={formatDeadline(item.deadline_school ?? item.deadline_foundation)}
                   isClosed={item.closed}
                   conditions={conditionNotes(item)}
+                  checkCount={item.status === "needs_check" ? item.summary.to_check : null}
                 />
               ))}
             </div>

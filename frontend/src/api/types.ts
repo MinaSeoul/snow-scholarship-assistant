@@ -161,6 +161,40 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/scholarships/{scholarship_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Read Scholarship */
+        get: operations["read_scholarship_scholarships__scholarship_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/scholarships/{scholarship_id}/files/{filename}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Read Scholarship File */
+        get: operations["read_scholarship_file_scholarships__scholarship_id__files__filename__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/health": {
         parameters: {
             query?: never;
@@ -182,6 +216,28 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        /** Application */
+        Application: {
+            /** Method */
+            method?: ("online" | "email" | "visit" | "foundation_site") | null;
+            /** Submit Url */
+            submit_url?: string | null;
+            /** Forms */
+            forms?: components["schemas"]["Form"][];
+            /** Writing Rules */
+            writing_rules?: string[];
+            /**
+             * Ai Policy
+             * @description AI 활용 관련 규정 원문(없으면 null)
+             */
+            ai_policy?: string | null;
+            /** Evaluation */
+            evaluation?: components["schemas"]["EvaluationItem"][];
+            interview?: components["schemas"]["Interview"] | null;
+            recommendation?: components["schemas"]["Recommendation"] | null;
+            /** Essays */
+            essays?: components["schemas"]["Essay"][];
+        };
         /** ChatTurn */
         ChatTurn: {
             /**
@@ -191,6 +247,58 @@ export interface components {
             role: "user" | "assistant";
             /** Content */
             content: string;
+        };
+        /** Condition */
+        Condition: {
+            /**
+             * Type
+             * @enum {string}
+             */
+            type: "required" | "exclude" | "preferred";
+            /**
+             * Field
+             * @enum {string}
+             */
+            field: "degree" | "enrollment_status" | "current_year" | "current_semester" | "completed_semesters" | "college" | "department" | "majors" | "academic_fields" | "gpa_prev" | "gpa_total" | "prev_semester_credits" | "is_graduating_semester" | "admission_type" | "program_length_years" | "income_bracket" | "nationality" | "hometown_region" | "residence_region" | "housing_type" | "special_status" | "employed" | "volunteer_hours" | "activities" | "can_attend_required_programs" | "other";
+            /**
+             * Op
+             * @enum {string}
+             */
+            op: ">=" | "<=" | "==" | "in" | "not_in" | "bool" | "manual";
+            /** Value */
+            value?: number | string | boolean | string[] | number[] | null;
+            /**
+             * Unit
+             * @example 4.5 만점
+             * @example 학점
+             * @example 시간
+             */
+            unit?: string | null;
+            /**
+             * Exception
+             * @description 예외 조항(원문 요약)
+             */
+            exception?: string | null;
+            /**
+             * Judgeable
+             * @description 코드가 판정할 수 있으면 true, 사람이 판단해야 하면 false
+             */
+            judgeable: boolean;
+            /**
+             * Evidence
+             * @description 원문 문구(그대로)
+             */
+            evidence: string;
+            /**
+             * Page
+             * @description 원문 쪽수
+             */
+            page?: number | null;
+            /**
+             * File
+             * @description 근거가 있는 원문 파일명(data/raw/.../<ID>/ 안의 이름). 비우면 공고 원문(notice.pdf)
+             */
+            file?: string | null;
         };
         /** ConditionReason */
         ConditionReason: {
@@ -238,6 +346,12 @@ export interface components {
              */
             message: string;
             evidence?: components["schemas"]["JudgeEvidence"] | null;
+            /**
+             * Waived
+             * @description 택일 조건 중 다른 조건을 충족해 최종 판정에서 제외됨. result는 이 조건 자체의 판정 결과를 그대로 둔다
+             * @default false
+             */
+            waived: boolean;
         };
         /** CounselRequest */
         CounselRequest: {
@@ -291,6 +405,34 @@ export interface components {
             school?: components["schemas"]["DdayInfo"] | null;
             foundation?: components["schemas"]["DdayInfo"] | null;
         };
+        /** Deadlines */
+        Deadlines: {
+            /**
+             * School
+             * @description 교내 제출 마감(교내 추천이 필요한 외부 장학 포함)
+             */
+            school?: string | null;
+            /**
+             * Foundation
+             * @description 재단 접수 마감(없으면 null)
+             */
+            foundation?: string | null;
+        };
+        /** Document */
+        Document: {
+            /** Name */
+            name: string;
+            /**
+             * Required
+             * @default true
+             */
+            required: boolean;
+            /**
+             * Issuer Id
+             * @description issuers 발급처 ID. 학생이 직접 쓰는 서류는 null
+             */
+            issuer_id?: string | null;
+        };
         /** DocumentItem */
         DocumentItem: {
             /** Name */
@@ -331,10 +473,78 @@ export interface components {
              */
             warnings: string[];
         };
+        /** DuplicatePolicy */
+        DuplicatePolicy: {
+            /** Allowed */
+            allowed?: boolean | null;
+            /** Note */
+            note?: string | null;
+            /** Evidence */
+            evidence?: string | null;
+            /** Page */
+            page?: number | null;
+            /** File */
+            file?: string | null;
+        };
+        /**
+         * Essay
+         * @description 공고 본문에 문항이 직접 적혀 있을 때만 채움 (첨부 양식 속 문항은 추출하지 않음).
+         */
+        Essay: {
+            /** Title */
+            title?: string | null;
+            /**
+             * Prompt
+             * @description 원문 그대로
+             */
+            prompt: string;
+            /**
+             * Limit
+             * @example 1,000자 이내
+             */
+            limit?: string | null;
+        };
+        /** EvaluationItem */
+        EvaluationItem: {
+            /** Item */
+            item: string;
+            /** Weight */
+            weight?: number | null;
+        };
+        /** Form */
+        Form: {
+            /** Name */
+            name: string;
+            /**
+             * Required
+             * @default true
+             */
+            required: boolean;
+            /**
+             * Raw File
+             * @description data/raw/ 안 보관용 원본 경로
+             */
+            raw_file?: string | null;
+            /** Download Url */
+            download_url?: string | null;
+            /**
+             * Feedback Upload
+             * @description 자기소개서·학업계획서처럼 글을 쓰는 양식만 true
+             * @default false
+             */
+            feedback_upload: boolean;
+        };
         /** HTTPValidationError */
         HTTPValidationError: {
             /** Detail */
             detail?: components["schemas"]["ValidationError"][];
+        };
+        /** Interview */
+        Interview: {
+            /** Required */
+            required?: boolean | null;
+            /** Note */
+            note?: string | null;
         };
         /** IssuerInfo */
         IssuerInfo: {
@@ -366,6 +576,11 @@ export interface components {
              * @description 원문 출처(공고 ID 등)
              */
             source_id?: string | null;
+            /**
+             * File
+             * @description 근거가 있는 원문 파일명
+             */
+            file?: string | null;
         };
         /** JudgeResult */
         JudgeResult: {
@@ -393,6 +608,11 @@ export interface components {
             reasons?: components["schemas"]["ConditionReason"][];
             /** Missing Fields */
             missing_fields?: string[];
+            /**
+             * Check Items
+             * @description 확인 필요일 때 더 확인받아야 하는 정보: 사람 확인 조건 이름과 '…정보 없음' (필수·제외 조건, 판정 제외 빼고). 개수는 summary.to_check
+             */
+            check_items?: string[];
         };
         /** JudgeSummary */
         JudgeSummary: {
@@ -417,10 +637,27 @@ export interface components {
              */
             manual: number;
             /**
+             * Waived
+             * @default 0
+             */
+            waived: number;
+            /**
              * Total
              * @default 0
              */
             total: number;
+            /**
+             * To Check
+             * @description 확인할 항목 수: 필수·제외 조건 중 사람 확인(manual)과 정보 부족(missing) (판정 제외·우대 제외). 목록 정렬에 쓴다
+             * @default 0
+             */
+            to_check: number;
+            /**
+             * Auto Cleared
+             * @description 학생 프로필로 판정한 필수·제외 조건이 1개 이상 있고 모두 충족했으며, 사람 확인 조건만 남았는지 (status는 needs_check)
+             * @default false
+             */
+            auto_cleared: boolean;
         };
         /** ListItem */
         ListItem: {
@@ -433,6 +670,17 @@ export interface components {
              * @enum {string}
              */
             source: "internal" | "external";
+            /** Category */
+            category: string;
+            /** Amount */
+            amount?: string | null;
+            /** Quota */
+            quota?: string | null;
+            /**
+             * Rolling
+             * @default false
+             */
+            rolling: boolean;
             /** Deadline School */
             deadline_school?: string | null;
             /** Deadline Foundation */
@@ -453,6 +701,11 @@ export interface components {
             summary: components["schemas"]["JudgeSummary"];
             /** Missing Fields */
             missing_fields: string[];
+            /**
+             * Check Items
+             * @default []
+             */
+            check_items: string[];
         };
         /** ListResponse */
         ListResponse: {
@@ -486,6 +739,108 @@ export interface components {
              * @default true
              */
             authenticated: boolean;
+        };
+        /** Recommendation */
+        Recommendation: {
+            /** Required */
+            required?: boolean | null;
+            /** From */
+            from?: string | null;
+        };
+        /** Review */
+        Review: {
+            /**
+             * Status
+             * @default draft
+             * @enum {string}
+             */
+            status: "draft" | "approved";
+            /** Reviewer */
+            reviewer?: string | null;
+            /** Reviewed At */
+            reviewed_at?: string | null;
+        };
+        /**
+         * Scholarship
+         * @description 공고 1건 = JSON 1개. review.status == 'approved' 인 것만 DB에 시드.
+         */
+        Scholarship: {
+            /**
+             * Id
+             * @example IN-2026-001
+             * @example EX-0153
+             */
+            id: string;
+            /**
+             * Source
+             * @enum {string}
+             */
+            source: "internal" | "external";
+            /**
+             * Name
+             * @description 공고명(원문 그대로)
+             */
+            name: string;
+            /**
+             * Group Id
+             * @description 해마다 이름이 달라도 같은 장학을 묶는 ID
+             */
+            group_id: string;
+            /** Organization */
+            organization: string;
+            /**
+             * Category
+             * @enum {string}
+             */
+            category: "성적" | "생활" | "유학" | "근로" | "활동" | "기타";
+            /**
+             * Quota
+             * @description 선발 규모(원문 표기 그대로)
+             * @example 20명 내외
+             * @example 미정(서류전형)
+             */
+            quota?: string | null;
+            /**
+             * Amount
+             * @description 지원 금액(원문 그대로 문자열)
+             */
+            amount?: string | null;
+            /**
+             * Purpose
+             * @description 장학 취지. 지원서 피드백 기준
+             */
+            purpose?: string | null;
+            /**
+             * Evaluation Points
+             * @description 평가 요소. 지원서 피드백 기준
+             */
+            evaluation_points?: string[];
+            /** Recruit Start */
+            recruit_start?: string | null;
+            deadlines?: components["schemas"]["Deadlines"];
+            /** Announce At */
+            announce_at?: string | null;
+            /**
+             * Rolling
+             * @description 연중 수시 모집이면 true (예산 소진 시 마감 등). 마감일은 회계연도 말 등으로 둠
+             * @default false
+             */
+            rolling: boolean;
+            /** Conditions */
+            conditions?: components["schemas"]["Condition"][];
+            duplicate_policy?: components["schemas"]["DuplicatePolicy"] | null;
+            /** Documents */
+            documents?: components["schemas"]["Document"][];
+            application?: components["schemas"]["Application"];
+            /** Source Url */
+            source_url?: string | null;
+            /** Raw Files */
+            raw_files?: string[];
+            /** Posted At */
+            posted_at?: string | null;
+            /** Collected At */
+            collected_at?: string | null;
+            review?: components["schemas"]["Review"];
         };
         /** ScholarshipHistoryItem */
         ScholarshipHistoryItem: {
@@ -583,8 +938,14 @@ export interface components {
             current_semester?: number | null;
             /** Completed Semesters */
             completed_semesters?: number | null;
+            /** College */
+            college?: ("문과대학" | "이과대학" | "공과대학" | "생활과학대학" | "사회과학대학" | "법과대학" | "경상대학" | "음악대학" | "약학대학" | "미술대학" | "글로벌서비스학부" | "영어영문학부" | "미디어학부" | "순헌칼리지") | null;
             /** Department */
             department?: string | null;
+            /** Majors */
+            majors?: string[] | null;
+            /** Academic Fields */
+            academic_fields?: ("인문" | "자연" | "예체능")[] | null;
             /**
              * Gpa Prev
              * @description 직전 학기 평점, 4.5 만점
@@ -605,6 +966,8 @@ export interface components {
              * @example 편입
              */
             admission_type?: string | null;
+            /** Program Length Years */
+            program_length_years?: number | null;
             /**
              * Income Bracket
              * @description 한국장학재단 학자금 지원구간. 11은 정보 없음
@@ -612,6 +975,8 @@ export interface components {
             income_bracket?: number | null;
             /** Scholarship History */
             scholarship_history?: components["schemas"]["ScholarshipHistoryItem"][] | null;
+            /** Nationality */
+            nationality?: string | null;
             /** Hometown Region */
             hometown_region?: string | null;
             /** Residence Region */
@@ -626,6 +991,8 @@ export interface components {
             volunteer_hours?: number | null;
             /** Activities */
             activities?: string[] | null;
+            /** Can Attend Required Programs */
+            can_attend_required_programs?: boolean | null;
         };
     };
     responses: never;
@@ -866,6 +1233,71 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["DocumentsResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    read_scholarship_scholarships__scholarship_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                scholarship_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Scholarship"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    read_scholarship_file_scholarships__scholarship_id__files__filename__get: {
+        parameters: {
+            query?: {
+                download?: boolean;
+            };
+            header?: never;
+            path: {
+                scholarship_id: string;
+                filename: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
                 };
             };
             /** @description Validation Error */

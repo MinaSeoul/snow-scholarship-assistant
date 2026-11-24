@@ -11,6 +11,8 @@ export interface StudentProfileSectionProps {
 }
 
 export function AcademicProfileSection({ student, variant = "full" }: StudentProfileSectionProps) {
+  const majors = student.majors == null ? "미입력" : student.majors.length ? student.majors.join(", ") : "해당 없음";
+  const academicFields = student.academic_fields == null ? "미입력" : student.academic_fields.length ? student.academic_fields.join(", ") : "해당 없음";
   return (
     <ProfileSection number={1} title="학적·성적" icon={GraduationCap} variant={variant}>
       <ProfileField label="학위 과정" value={displayValue(student.degree)} variant={variant} />
@@ -18,12 +20,16 @@ export function AcademicProfileSection({ student, variant = "full" }: StudentPro
       <ProfileField label="현재 학년" value={displayValue(student.current_year, "학년")} variant={variant} />
       <ProfileField label="현재 학기" value={displayValue(student.current_semester, "학기")} variant={variant} />
       <ProfileField label="전체 이수학기" value={displayValue(student.completed_semesters, "학기")} variant={variant} />
-      <ProfileField label="학과·전공" value={displayValue(student.department)} variant={variant} />
+      <ProfileField label="단과대학" value={displayValue(student.college)} variant={variant} />
+      <ProfileField label="학부·학과" value={displayValue(student.department)} variant={variant} />
+      <ProfileField label="전공" value={majors} variant={variant} />
+      <ProfileField label="전공 계열" value={academicFields} variant={variant} />
       <ProfileField label="직전 학기 평점" value={formatGpa(student.gpa_prev)} variant={variant} />
       <ProfileField label="전체 평점" value={formatGpa(student.gpa_total)} variant={variant} />
       <ProfileField label="직전 학기 이수학점" value={formatNumber(student.prev_semester_credits, "학점")} variant={variant} />
       <ProfileField label="졸업학기 여부" value={formatBoolean(student.is_graduating_semester)} variant={variant} />
       <ProfileField label="입학 유형" value={displayValue(student.admission_type)} variant={variant} />
+      <ProfileField label="수업연한" value={displayValue(student.program_length_years, "년")} variant={variant} />
     </ProfileSection>
   );
 }
@@ -46,6 +52,7 @@ export function FinancialProfileSection({ student, variant = "full" }: StudentPr
 export function RegionProfileSection({ student, variant = "full" }: StudentProfileSectionProps) {
   return (
     <ProfileSection number={3} title="지역·기본 자격" icon={MapPin} variant={variant}>
+      <ProfileField label="국적" value={displayValue(student.nationality)} variant={variant} />
       <ProfileField label="출신 지역" value={displayValue(student.hometown_region)} variant={variant} />
       <ProfileField label="현재 거주 지역" value={displayValue(student.residence_region)} variant={variant} />
       <ProfileField label="주거 형태" value={displayValue(student.housing_type)} variant={variant} />
@@ -69,6 +76,7 @@ export function ActivityProfileSection({ student, variant = "full" }: StudentPro
       <ProfileField label="재직 여부" value={formatBoolean(student.employed, "재직", "미재직")} variant={variant} />
       <ProfileField label="봉사활동 시간" value={formatNumber(student.volunteer_hours, "시간")} variant={variant} />
       <ProfileField label="교내외 활동" value={activities} variant={variant} />
+      <ProfileField label="필수 프로그램 참석" value={formatBoolean(student.can_attend_required_programs, "가능", "불가능")} variant={variant} />
     </ProfileSection>
   );
 }

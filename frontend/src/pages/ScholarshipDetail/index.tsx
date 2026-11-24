@@ -1,17 +1,20 @@
-import { ArrowLeft, CheckCircle2, CircleAlert, CircleX, Clock, ExternalLink, FileText, MessageCircle } from "lucide-react";
+import { ArrowLeft, CheckCircle2, CircleAlert, CircleMinus, CircleX, Clock, Download, ExternalLink, FileText, MessageCircle } from "lucide-react";
 import { useCallback, useEffect, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import {
   ApiError,
+  scholarshipFileUrl,
   scholarshipApi,
   type ConditionReason,
   type DdayResult,
   type DocumentItem,
   type DocumentsResult,
   type JudgeResult,
+  type ScholarshipDetail,
 } from "@/api/client";
 import { DdayBadge } from "@/components/common/DdayBadge";
 import { EmptyState } from "@/components/common/EmptyState";
+import { CheckItemsBadge } from "@/components/common/CheckItemsBadge";
 import { EvidenceQuote } from "@/components/common/EvidenceQuote";
 import { Layout } from "@/components/common/Layout";
 import { Loading } from "@/components/common/Loading";
@@ -41,52 +44,77 @@ const RESULT_STYLES = {
   },
 } as const;
 
+const WAIVED_STYLE = {
+  label: "판정 제외", icon: CircleMinus, box: "border-slate-200 bg-slate-50", text: "text-slate-500",
+  hint: null,
+} as const;
+
+const REASON_ORDER: Record<ConditionReason["result"], number> = { unmet: 0, missing: 1, manual: 2, met: 3 };
+
+function sortReasons(reasons: ConditionReason[]): ConditionReason[] {
+  const rank = (r: ConditionReason) => (r.type === "preferred" ? 5 : r.waived ? 4 : REASON_ORDER[r.result]);
+  return reasons.map((r, i) => ({ r, i })).sort((a, b) => rank(a.r) - rank(b.r) || a.i - b.i).map(({ r }) => r);
+}
+
 function formatValue(value: unknown): string {
   if (value === null || value === undefined) return "정보 없음";
+  if (typeof value === "boolean") return value ? "예" : "아니요";
   if (Array.isArray(value)) return value.join(", ");
   return String(value);
 }
 
-function ConditionRow({ condition }: { condition: ConditionReason }) {
-  const style = RESULT_STYLES[condition.result];
+function ConditionRow({ condition, scholarshipId }: { condition: ConditionReason; scholarshipId: string }) {
+  const style = condition.waived ? WAIVED_STYLE : RESULT_STYLES[condition.result];
   const Icon = style.icon;
   return (
     <li className={cn("rounded-xl border p-4", style.box)}>
       <div className="flex flex-wrap items-center gap-2">
         <Icon className={cn("h-5 w-5", style.text)} />
-        <h3 className="font-bold text-slate-900">{condition.label}</h3>
+        <h3 className="text-wrap-ko min-w-0 font-bold text-slate-900">{condition.label}</h3>
         <span className={cn("rounded-full bg-white px-2 py-0.5 text-xs font-bold", style.text)}>{style.label}</span>
+        {condition.waived && (
+          <span className="rounded-full bg-white px-2 py-0.5 text-xs font-semibold text-slate-500">
+            이 조건 결과: {RESULT_STYLES[condition.result].label}
+          </span>
+        )}
         {condition.type === "preferred" && <span className="rounded-full bg-white px-2 py-0.5 text-xs font-bold text-slate-500">우대</span>}
         {condition.type === "exclude" && <span className="rounded-full bg-white px-2 py-0.5 text-xs font-bold text-slate-500">제외 조건</span>}
       </div>
-      <p className="mt-2 text-sm text-slate-700">{condition.message}</p>
+      {!(condition.operator === "manual" && condition.actual == null) && (
+        <p className="text-wrap-ko mt-2 text-sm text-slate-700">{condition.message}</p>
+      )}
       {style.hint && <p className={cn("mt-1 text-xs font-semibold", style.text)}>{style.hint}</p>}
-      <dl className="mt-2 flex flex-wrap gap-x-6 gap-y-1 text-xs text-slate-500">
-        <div className="flex gap-1">
-          <dt className="font-semibold">공고 기준</dt>
-          <dd>{formatValue(condition.required)}</dd>
-        </div>
-        <div className="flex gap-1">
-          <dt className="font-semibold">내 정보</dt>
-          <dd>{formatValue(condition.actual)}</dd>
-        </div>
-      </dl>
+      {!(condition.operator === "manual" && condition.actual == null) && (
+        <dl className="text-wrap-ko mt-2 flex flex-wrap gap-x-6 gap-y-1 text-xs text-slate-500">
+          {condition.operator !== "manual" && (
+            <div className="flex gap-1">
+              <dt className="font-semibold">공고 기준</dt>
+              <dd>{formatValue(condition.required)}</dd>
+            </div>
+          )}
+          <div className="flex gap-1">
+            <dt className="font-semibold">내 정보</dt>
+            <dd>{formatValue(condition.actual)}</dd>
+          </div>
+        </dl>
+      )}
       {condition.evidence && (
         <div className="mt-3">
-          <EvidenceQuote quote={condition.evidence.quote} source={condition.evidence.source_id} page={condition.evidence.page} />
+          <EvidenceQuote quote={condition.evidence.quote} source={condition.evidence.source_id} file={condition.evidence.file} page={condition.evidence.page} href={condition.evidence.file ? scholarshipFileUrl(scholarshipId, condition.evidence.file, condition.evidence.page) : null} />
         </div>
       )}
     </li>
   );
 }
 
-function DeadlineCard({ title, info }: { title: string; info: DdayResult["school"] }) {
+function DeadlineCard({ title, info }: { title: string; info: NonNullable<DdayResult["school"]> }) {
+  const shown = info.deadline.includes("T23:59") ? info.deadline.slice(0, 10) : formatDeadline(info.deadline);
   return (
     <div className="surface flex items-center gap-4 p-4">
-      <DdayBadge label={info?.label} deadline={info?.deadline} isClosed={info?.closed} className="h-12 min-w-20" />
+      <DdayBadge label={info.label} deadline={info.deadline} isClosed={info.closed} className="h-12 min-w-20" />
       <div>
         <p className="text-sm font-bold text-slate-900">{title}</p>
-        <p className="text-xs text-slate-500">{info ? formatDeadline(info.deadline) : "마감 정보가 없어요."}</p>
+        <p className="text-xs text-slate-500">{shown}</p>
       </div>
     </div>
   );
@@ -106,13 +134,17 @@ function safeUrl(url: string | null | undefined): string | null {
   return url && /^https?:\/\//i.test(url) ? url : null;
 }
 
+function firstSourceUrl(url: string | null | undefined): string | null {
+  return safeUrl(url?.split(" | ")[0].trim());
+}
+
 function DocumentRow({ item }: { item: DocumentItem }) {
   const url = safeUrl(item.issuer?.url);
   return (
     <li className="surface p-4">
       <div className="flex flex-wrap items-center gap-2">
         <FileText className="h-5 w-5 text-slate-400" />
-        <h3 className="font-bold text-slate-900">{item.name}</h3>
+        <h3 className="text-wrap-ko min-w-0 font-bold text-slate-900">{item.name}</h3>
         <span
           className={cn(
             "rounded-full px-2 py-0.5 text-xs font-bold",
@@ -209,6 +241,7 @@ export default function ScholarshipDetailPage() {
   const [judge, setJudge] = useState<JudgeResult | null>(null);
   const [dday, setDday] = useState<DdayResult | null>(null);
   const [documents, setDocuments] = useState<DocumentsResult | null>(null);
+  const [scholarship, setScholarship] = useState<ScholarshipDetail | null>(null);
   const [documentsFailed, setDocumentsFailed] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
@@ -223,15 +256,17 @@ export default function ScholarshipDetailPage() {
         (value) => ({ value, failed: false }),
         () => ({ value: null, failed: true }),
       );
-      const [j, d, docs] = await Promise.all([scholarshipApi.judge(studentId, id), scholarshipApi.dday(id), documentsRequest]);
+      const [j, d, docs, scholarshipDetail] = await Promise.all([scholarshipApi.judge(studentId, id), scholarshipApi.dday(id), documentsRequest, scholarshipApi.get(id)]);
       setJudge(j);
       setDday(d);
       setDocuments(docs.value);
       setDocumentsFailed(docs.failed);
+      setScholarship(scholarshipDetail);
     } catch (e) {
       setJudge(null);
       setDday(null);
       setDocuments(null);
+      setScholarship(null);
       setError(e instanceof ApiError ? e.message : "장학금 정보를 불러오지 못했습니다.");
     } finally {
       setLoading(false);
@@ -250,7 +285,7 @@ export default function ScholarshipDetailPage() {
   );
 
   if (loading) return <Layout>{back}<Loading label="판정 결과를 불러오고 있어요." /></Layout>;
-  if (error || !judge || !dday) {
+  if (error || !judge || !dday || !scholarship) {
     return (
       <Layout>
         {back}
@@ -270,34 +305,52 @@ export default function ScholarshipDetailPage() {
       {back}
       <header className="mb-6">
         <p className="eyebrow">SCHOLARSHIP DETAIL</p>
-        <h1 className="mt-2 text-3xl font-extrabold tracking-tight">{judge.scholarship_name ?? judge.scholarship_id}</h1>
+        <h1 className="text-wrap-ko mt-2 text-3xl font-extrabold tracking-tight">{judge.scholarship_name ?? judge.scholarship_id}</h1>
         <div className="mt-4 flex flex-wrap items-center gap-3">
           <StatusBadge status={status} className="text-sm" />
+          {status === "needs_check" && <CheckItemsBadge count={judge.summary.to_check} />}
           <span className="text-sm text-slate-600">{STATUS_MESSAGES[status]}</span>
+        </div>
+        <dl className="text-wrap-ko mt-4 grid gap-2 rounded-xl border bg-white p-4 text-sm sm:grid-cols-2">
+          <div><dt className="text-xs font-bold text-slate-500">기관 · 유형</dt><dd className="mt-1 font-semibold">{scholarship.organization} · {scholarship.category}</dd></div>
+          <div><dt className="text-xs font-bold text-slate-500">지원 금액</dt><dd className="mt-1 font-semibold">{scholarship.amount || "공고 확인 필요"}</dd></div>
+          <div><dt className="text-xs font-bold text-slate-500">선발 규모</dt><dd className="mt-1 font-semibold">{scholarship.quota || "공고 확인 필요"}</dd></div>
+          <div><dt className="text-xs font-bold text-slate-500">추천서</dt><dd className="mt-1 font-semibold">{scholarship.application?.recommendation?.required ? `필요${scholarship.application.recommendation.from ? ` · ${scholarship.application.recommendation.from}` : ""}` : "필요 없음"}</dd></div>
+        </dl>
+        <div className="mt-3 flex flex-wrap items-center gap-3 text-sm">
+          {firstSourceUrl(scholarship.source_url) ? (
+            <a href={firstSourceUrl(scholarship.source_url) ?? undefined} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 font-bold text-primary hover:underline">공고 원문 보기 <ExternalLink className="h-4 w-4" /></a>
+          ) : (
+            <span className="rounded-full bg-slate-100 px-3 py-1 text-xs font-bold text-slate-600">원문 없음, CSV 기준</span>
+          )}
+          {scholarship.duplicate_policy?.note && <span className="text-wrap-ko min-w-0 text-xs text-slate-500">메모: {scholarship.duplicate_policy.note}</span>}
         </div>
       </header>
 
-      <section className="mb-8">
-        <h2 className="mb-3 text-lg font-extrabold">마감 일정</h2>
-        <div className="grid gap-3 sm:grid-cols-2">
-          <DeadlineCard title="교내 마감" info={dday.school} />
-          <DeadlineCard title="재단 마감" info={dday.foundation} />
-        </div>
-      </section>
+      {(dday.school || dday.foundation) && (
+        <section className="mb-8">
+          <h2 className="mb-3 text-lg font-extrabold">마감 일정</h2>
+          <div className="grid gap-3">
+            {dday.school && <DeadlineCard title="교내 마감" info={dday.school} />}
+            {dday.foundation && <DeadlineCard title="재단 마감" info={dday.foundation} />}
+          </div>
+        </section>
+      )}
 
       <section className="mb-8">
         <div className="mb-3 flex items-end justify-between gap-3">
           <h2 className="text-lg font-extrabold">자격 조건 판정</h2>
           <span className="text-xs text-slate-500">
-            {judge.summary.total}개 중 {judge.summary.met}개 충족
+            {judge.summary.total - judge.summary.waived}개 중 {judge.summary.met}개 충족
             {judge.summary.missing > 0 && ` · ${judge.summary.missing}개 정보 필요`}
             {judge.summary.manual > 0 && ` · ${judge.summary.manual}개 직접 확인`}
             {judge.summary.unmet > 0 && ` · ${judge.summary.unmet}개 미충족`}
+            {judge.summary.waived > 0 && ` · ${judge.summary.waived}개 판정 제외(택일)`}
           </span>
         </div>
         <ul className="grid gap-3">
-          {(judge.reasons ?? []).map((condition) => (
-            <ConditionRow key={`${condition.field}-${condition.label}`} condition={condition} />
+          {sortReasons(judge.reasons ?? []).map((condition) => (
+            <ConditionRow key={`${condition.field}-${condition.label}`} condition={condition} scholarshipId={scholarship.id} />
           ))}
         </ul>
         {(judge.missing_fields ?? []).length > 0 && (
@@ -311,6 +364,23 @@ export default function ScholarshipDetailPage() {
         <h2 className="mb-3 text-lg font-extrabold">제출 서류</h2>
         <DocumentsSection documents={documents} failed={documentsFailed} />
       </section>
+
+      {scholarship.application?.forms && scholarship.application.forms.length > 0 && (
+        <section className="mb-8">
+          <h2 className="mb-3 text-lg font-extrabold">지원 양식</h2>
+          <ul className="grid gap-3">
+            {scholarship.application.forms.map((form, index) => {
+              const href = safeUrl(form.download_url) ?? (form.raw_file ? scholarshipFileUrl(scholarship.id, form.raw_file, null, true) : null);
+              return (
+                <li key={`${form.name}-${index}`} className="surface flex flex-wrap items-center justify-between gap-3 p-4">
+                  <div className="min-w-0"><p className="text-wrap-ko font-bold text-slate-900">{form.name}</p><p className="mt-1 text-xs text-slate-500">{form.required ? "필수 양식" : "선택 양식"}</p></div>
+                  {href ? <Button asChild size="sm" variant="outline"><a href={href} target="_blank" rel="noreferrer"><Download className="h-4 w-4" />양식 다운로드</a></Button> : <span className="text-xs text-slate-500">공고 원문에서 확인</span>}
+                </li>
+              );
+            })}
+          </ul>
+        </section>
+      )}
 
       <div className="flex flex-wrap gap-3">
         <Button onClick={() => navigate(`/chat?scholarship_id=${encodeURIComponent(judge.scholarship_id)}`)}>

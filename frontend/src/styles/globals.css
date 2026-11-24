@@ -21,6 +21,13 @@
   button, a { -webkit-tap-highlight-color: transparent; }
 }
 
+@layer utilities {
+  .text-wrap-ko {
+    word-break: keep-all;
+    overflow-wrap: anywhere;
+  }
+}
+
 @layer components {
   .surface { @apply rounded-xl border bg-card text-card-foreground shadow-card; }
   .eyebrow { @apply text-xs font-bold uppercase tracking-[0.12em] text-[#5270a2]; }

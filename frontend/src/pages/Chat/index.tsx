@@ -1,4 +1,4 @@
-import { ArrowLeft, ArrowRight, CheckCircle2, CircleAlert, CircleX, Compass, LoaderCircle, RotateCcw, ShieldCheck, TriangleAlert } from "lucide-react";
+import { ArrowLeft, ArrowRight, CheckCircle2, CircleAlert, CircleMinus, CircleX, Compass, LoaderCircle, RotateCcw, ShieldCheck, TriangleAlert } from "lucide-react";
 import { useCallback, useEffect, useRef, useState, type FormEvent, type KeyboardEvent, type ReactNode } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { ApiError, chatApi, scholarshipApi, type ChatTurn, type ConditionReason, type JudgeResult } from "@/api/client";
@@ -8,6 +8,7 @@ import { Loading } from "@/components/common/Loading";
 import { StatusBadge } from "@/components/common/StatusBadge";
 import { ProfileSections } from "@/components/common/profile/ProfileSections";
 import { Button } from "@/components/ui/button";
+import { CheckItemsBadge } from "@/components/common/CheckItemsBadge";
 import { useStudent } from "@/hooks/useStudent";
 import type { ScholarshipStatus } from "@/lib/constants";
 import { cn } from "@/lib/utils";
@@ -51,7 +52,7 @@ function BotBubble({ children, className, wide }: { children: ReactNode; classNa
   return (
     <div className={cn("flex items-start gap-2.5", wide ? "max-w-[94%]" : "max-w-[86%]")}>
       <BotAvatar />
-      <div className={cn("min-w-0 rounded-[4px_16px_16px_16px] border border-[#DCE3EC] bg-white px-4 py-3 text-sm leading-6 text-[#151E2E]", className)}>
+      <div className={cn("text-wrap-ko min-w-0 rounded-[4px_16px_16px_16px] border border-[#DCE3EC] bg-white px-4 py-3 text-sm leading-6 text-[#151E2E]", className)}>
         {children}
       </div>
     </div>
@@ -61,7 +62,7 @@ function BotBubble({ children, className, wide }: { children: ReactNode; classNa
 function UserBubble({ children }: { children: ReactNode }) {
   return (
     <div className="flex justify-end">
-      <div className="max-w-[80%] whitespace-pre-wrap rounded-[16px_4px_16px_16px] bg-[#DFE9F8] px-4 py-3 text-sm leading-6 text-[#151E2E]">{children}</div>
+      <div className="text-wrap-ko max-w-[80%] whitespace-pre-wrap rounded-[16px_4px_16px_16px] bg-[#DFE9F8] px-4 py-3 text-sm leading-6 text-[#151E2E]">{children}</div>
     </div>
   );
 }
@@ -73,17 +74,20 @@ const RESULT_STYLES = {
   manual: { label: "직접 확인", icon: CircleAlert, color: "text-[#9C3F1F]", chip: "bg-[#F7E5DC] text-[#9C3F1F]" },
 } as const;
 
+const WAIVED_STYLE = { label: "판정 제외", icon: CircleMinus, color: "text-[#5B6678]", chip: "bg-[#EEF1F5] text-[#5B6678]" } as const;
+
 /** 왼쪽 카드의 조건 한 줄: 조건 이름 · (우대/제외) · 판정 결과 */
 function ConditionItem({ condition }: { condition: ConditionReason }) {
-  const style = RESULT_STYLES[condition.result];
+  const style = condition.waived ? WAIVED_STYLE : RESULT_STYLES[condition.result];
   const Icon = style.icon;
   return (
     <li className="flex items-center gap-2 py-2.5 text-[13px]">
       <Icon className={cn("h-4 w-4 shrink-0", style.color)} />
-      <span className="min-w-0 flex-1 text-[#151E2E]">
+      <span className="text-wrap-ko min-w-0 flex-1 text-[#151E2E]">
         {condition.label}
         {condition.type === "preferred" && <span className="ml-1 text-xs text-[#5B6678]">· 우대</span>}
         {condition.type === "exclude" && <span className="ml-1 text-xs text-[#5B6678]">· 제외 조건</span>}
+        {condition.waived && <span className="ml-1 text-xs text-[#5B6678]">· 택일, 이 조건 결과 {RESULT_STYLES[condition.result].label}</span>}
       </span>
       <span className={cn("shrink-0 rounded-full px-2 py-0.5 text-xs font-bold", style.chip)}>{style.label}</span>
     </li>
@@ -242,11 +246,13 @@ function ChatRoom({ studentId, scholarshipId }: { studentId: string; scholarship
       <aside className="grid gap-3">
         <section className="rounded-2xl border border-[#DCE3EC] bg-white px-5 py-[18px]">
           <p className="text-xs text-[#5B6678]">상담 중인 장학금</p>
-          <h2 className="mt-1 text-[17px] font-bold leading-snug text-[#151E2E]">{name}</h2>
+          <h2 className="text-wrap-ko mt-1 text-[17px] font-bold leading-snug text-[#151E2E]">{name}</h2>
           <div className="mt-3 flex flex-wrap items-center gap-2">
             <StatusBadge status={status} />
+            {status === "needs_check" && <CheckItemsBadge count={judge.summary.to_check} />}
             <span className="text-xs text-[#5B6678]">
-              {judge.summary.total}개 조건 중 {judge.summary.met}개 충족
+              {judge.summary.total - judge.summary.waived}개 조건 중 {judge.summary.met}개 충족
+              {judge.summary.waived > 0 && ` · ${judge.summary.waived}개 판정 제외(택일)`}
             </span>
           </div>
           {/* 판정은 코드(왼쪽), 설명은 AI(오른쪽). 원문 인용은 상세 화면에만 둠 */}

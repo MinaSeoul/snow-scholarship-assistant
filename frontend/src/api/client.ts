@@ -17,6 +17,13 @@ export class ApiError extends Error {
 
 const API_BASE_URL = (import.meta.env.VITE_API_BASE_URL ?? "http://localhost:8000").replace(/\/$/, "");
 
+export function scholarshipFileUrl(scholarshipId: string, file: string, page?: number | string | null, download = false): string {
+  const filename = file.split("/").pop() ?? file;
+  const query = download ? "?download=true" : "";
+  const fragment = page ? `#page=${page}` : "";
+  return `${API_BASE_URL}/scholarships/${encodeURIComponent(scholarshipId)}/files/${encodeURIComponent(filename)}${query}${fragment}`;
+}
+
 async function request<T>(path: string, init?: RequestInit): Promise<T> {
   let response: Response;
   try {
@@ -65,6 +72,7 @@ export type ConditionReason = components["schemas"]["ConditionReason"];
 export type DdayResult = components["schemas"]["DdayResponse"];
 export type DocumentsResult = components["schemas"]["DocumentsResponse"];
 export type DocumentItem = components["schemas"]["DocumentItem"];
+export type ScholarshipDetail = components["schemas"]["Scholarship"];
 
 export const scholarshipApi = {
   judge: (studentId: string, scholarshipId: string) =>
@@ -77,6 +85,8 @@ export const scholarshipApi = {
     request<DocumentsResult>(`/documents?scholarship_id=${encodeURIComponent(scholarshipId)}`),
   list: (studentId: string) =>
     request<ScholarshipListResponse>(`/list?student_id=${encodeURIComponent(studentId)}`),
+  get: (scholarshipId: string) =>
+    request<ScholarshipDetail>(`/scholarships/${encodeURIComponent(scholarshipId)}`),
 };
 
 export type ChatTurn = components["schemas"]["ChatTurn"];
