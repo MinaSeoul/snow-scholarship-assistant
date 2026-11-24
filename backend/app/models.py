@@ -59,7 +59,7 @@ ConditionField = Literal[
     # 4. 특수 자격
     "special_status",
     # 5. 취업·재직·활동
-    "employed", "volunteer_hours", "activities", "can_attend_required_programs",
+    "employed", "volunteer_hours", "activities",
     # 목록에 없는 조건 → judgeable: false 로 저장
     "other",
 ]
@@ -126,7 +126,6 @@ class VirtualStudent(_Base):
     employed: Optional[bool] = None
     volunteer_hours: Optional[float] = Field(default=None, ge=0)
     activities: Optional[list[str]] = None
-    can_attend_required_programs: Optional[bool] = None
 
 
 class MockPortalLoginRequest(_Base):

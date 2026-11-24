@@ -78,7 +78,6 @@ FIELD_LABELS: dict[str, str] = {
     "employed": "재직 여부",
     "volunteer_hours": "봉사 시간",
     "activities": "활동",
-    "can_attend_required_programs": "필수 프로그램 참석 가능 여부",
     "other": "직접 확인",
 }
 

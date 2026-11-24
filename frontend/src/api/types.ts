@@ -259,7 +259,7 @@ export interface components {
              * Field
              * @enum {string}
              */
-            field: "degree" | "enrollment_status" | "current_year" | "current_semester" | "completed_semesters" | "college" | "department" | "majors" | "academic_fields" | "gpa_prev" | "gpa_total" | "prev_semester_credits" | "is_graduating_semester" | "admission_type" | "program_length_years" | "income_bracket" | "nationality" | "hometown_region" | "residence_region" | "housing_type" | "special_status" | "employed" | "volunteer_hours" | "activities" | "can_attend_required_programs" | "other";
+            field: "degree" | "enrollment_status" | "current_year" | "current_semester" | "completed_semesters" | "college" | "department" | "majors" | "academic_fields" | "gpa_prev" | "gpa_total" | "prev_semester_credits" | "is_graduating_semester" | "admission_type" | "program_length_years" | "income_bracket" | "nationality" | "hometown_region" | "residence_region" | "housing_type" | "special_status" | "employed" | "volunteer_hours" | "activities" | "other";
             /**
              * Op
              * @enum {string}
@@ -991,8 +991,6 @@ export interface components {
             volunteer_hours?: number | null;
             /** Activities */
             activities?: string[] | null;
-            /** Can Attend Required Programs */
-            can_attend_required_programs?: boolean | null;
         };
     };
     responses: never;

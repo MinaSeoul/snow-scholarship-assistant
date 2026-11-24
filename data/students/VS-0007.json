@@ -1,18 +1,18 @@
 {
   "degree": "학부",
   "enrollment_status": "재학",
-  "current_year": 4,
-  "current_semester": 8,
-  "completed_semesters": 7,
+  "current_year": 2,
+  "current_semester": 4,
+  "completed_semesters": 3,
   "majors": [
-    "법학부"
+    "컴퓨터과학전공"
   ],
   "gpa_prev": 3.8,
   "gpa_total": 3.7,
   "prev_semester_credits": 15.0,
-  "is_graduating_semester": true,
+  "is_graduating_semester": false,
   "admission_type": "신입",
-  "income_bracket": 3,
+  "income_bracket": 11,
   "nationality": "대한민국",
   "hometown_region": "서울특별시",
   "residence_region": "서울특별시",
@@ -23,16 +23,15 @@
   "activities": [
     "교내 멘토링"
   ],
-  "can_attend_required_programs": true,
   "scholarship_history": [],
   "demo_only": true,
   "student_id": "VS-0007",
   "display_name": "가상 학생 07",
-  "scenario_description": "법학부 4학년 졸업학기 학생",
-  "college": "법과대학",
-  "department": "법학부",
+  "scenario_description": "소득구간이 미입력된 재학생",
+  "college": "공과대학",
+  "department": "소프트웨어학부",
   "academic_fields": [
-    "인문"
+    "자연"
   ],
   "program_length_years": 4
 }

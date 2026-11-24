@@ -8,6 +8,7 @@ from app.services.judge import judge
 from app.services.mock_portal import get_student
 from app.services.scholarships import get_scholarship
 from app.snowchat.messages import build_context
+from profile_factory import profile
 
 client = TestClient(app)
 
@@ -49,22 +50,28 @@ def test_waived_is_listed_separately_in_chat_context(monkeypatch):
 
 
 def test_multi_child_list_comparison():
-    reason = next(r for r in _judge("VS-0009", "EX-2026-008")["reasons"] if r["field"] == "special_status")
-    assert reason["result"] == "met"
+    result = judge(profile(special_status=["다자녀"]), get_scholarship("EX-2026-008"), student_id="VS-0001")
+    assert next(r for r in result.reasons if r.field == "special_status").result == "met"
 
 
 def test_stx_targets_fourth_semester():
-    reason = next(r for r in _judge("VS-0001", "EX-2026-013")["reasons"] if r["field"] == "current_semester")
-    assert reason["result"] == "met"
-    reason = next(r for r in _judge("VS-0007", "EX-2026-013")["reasons"] if r["field"] == "current_semester")
-    assert reason["result"] == "manual"
+    fourth = profile(current_year=2, current_semester=4, completed_semesters=3)
+    reason = next(r for r in judge(fourth, get_scholarship("EX-2026-013"), student_id="VS-0001").reasons
+                  if r.field == "current_semester")
+    assert reason.result == "met"
+    graduating = profile(current_year=4, current_semester=8, completed_semesters=7, is_graduating_semester=True)
+    reason = next(r for r in judge(graduating, get_scholarship("EX-2026-013"), student_id="VS-0001").reasons
+                  if r.field == "current_semester")
+    assert reason.result == "manual"
 
 
 def test_doosan_targets_second_semester():
-    body = _judge("VS-0001", "EX-2026-019")
-    assert next(r for r in body["reasons"] if r["field"] == "current_semester")["result"] == "unmet"
-    body = _judge("VS-0011", "EX-2026-019")
-    assert next(r for r in body["reasons"] if r["field"] == "current_semester")["result"] == "met"
+    fourth = profile(current_year=2, current_semester=4, completed_semesters=3)
+    result = judge(fourth, get_scholarship("EX-2026-019"), student_id="VS-0001")
+    assert next(r for r in result.reasons if r.field == "current_semester").result == "unmet"
+    second = profile(current_year=1, current_semester=2, completed_semesters=1)
+    result = judge(second, get_scholarship("EX-2026-019"), student_id="VS-0001")
+    assert next(r for r in result.reasons if r.field == "current_semester").result == "met"
 
 
 def test_transfer_exclusion_uses_admission_type():

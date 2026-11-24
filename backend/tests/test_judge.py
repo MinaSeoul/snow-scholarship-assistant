@@ -22,7 +22,7 @@ def results(res):
 
 
 @pytest.mark.parametrize(
-    "sid,status", [("VS-0001", "needs_check"), ("VS-0012", "needs_check"), ("VS-0006", "ineligible")]
+    "sid,status", [("VS-0001", "needs_check"), ("VS-0005", "needs_check"), ("VS-0012", "ineligible")]
 )
 def test_students_via_api(sid, status):
     res = client.get("/judge", params={"student_id": sid, "scholarship_id": "EX-2026-017"})
@@ -48,7 +48,7 @@ def test_response_shape():
 
 
 def test_missing_department_listed():
-    body = client.get("/judge", params={"student_id": "VS-0012", "scholarship_id": "IN-2026-002"}).json()
+    body = client.get("/judge", params={"student_id": "VS-0005", "scholarship_id": "IN-2026-002"}).json()
     assert body["missing_fields"] == ["department"]
     assert body["label"] == "확인 필요"
     field = next(r for r in body["reasons"] if r["field"] == "department")

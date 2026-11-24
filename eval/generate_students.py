@@ -15,25 +15,26 @@ BASE_STUDENT = {
     "income_bracket": 3, "nationality": "대한민국", "hometown_region": "서울특별시",
     "residence_region": "서울특별시", "housing_type": "자취", "special_status": [],
     "employed": False, "volunteer_hours": 20.0, "activities": ["교내 멘토링"],
-    "can_attend_required_programs": True,
     "scholarship_history": [], "demo_only": True,
 }
 
 PROGRAM_LENGTH_YEARS = {"약학부": 6}
 
 SCENARIOS = [
-    ("컴퓨터과학전공과 경영학부를 복수전공하는 성적우수 재학생", {"majors": ["컴퓨터과학전공", "경영학부"]}),
-    ("인공지능공학부 2학년 재학생", {"majors": ["인공지능공학부"], "current_semester": 3, "completed_semesters": 2}),
-    ("성적 기준 미달 가능성이 있는 통계학과 재학생", {"majors": ["통계학과"], "gpa_prev": 2.4, "gpa_total": 2.5}),
-    ("경영학부 차상위 재학생", {"majors": ["경영학부"], "income_bracket": 2, "special_status": ["차상위"]}),
-    ("화학과 대학원 과정 재학생", {"majors": ["화학과"], "degree": "대학원", "current_year": 2, "current_semester": 3, "completed_semesters": 2}),
-    ("휴학 중인 역사문화학과 학생", {"majors": ["역사문화학과"], "enrollment_status": "휴학"}),
-    ("법학부 4학년 졸업학기 학생", {"majors": ["법학부"], "current_year": 4, "current_semester": 8, "completed_semesters": 7, "is_graduating_semester": True}),
-    ("베트남 국적의 부모모두외국인전형 학생", {"majors": ["중어중문학부"], "admission_type": "부모모두외국인전형", "nationality": "베트남"}),
+    # 12명의 결과가 다양하게 갈리도록 설계 (사람 확인 조건은 빼고, 프로필로 판정되는 조건만 기준)
+    # 세 학생(VS-0001~0003)은 각각 지원 가능(자동 판정 조건 모두 충족)·확인 필요·지원 불가가 가장 많이 나오는 대표 학생
+    ("자동 판정 조건을 가장 많이 충족하는 경제학부 2학년 학생 (지원 가능 대표)", {"majors": ["경제학부"], "special_status": ["기초생활수급", "다자녀"]}),
+    ("학적·전공·이수 학점·특수 자격 정보가 넘어오지 않은 학생 (확인 필요 대표)", {"degree": None, "enrollment_status": None, "current_year": None, "current_semester": None, "completed_semesters": None, "majors": None, "prev_semester_credits": None, "special_status": None}),
+    ("휴학 중인 대학원 신입생 (지원 불가 대표)", {"degree": "대학원", "enrollment_status": "휴학", "current_year": 1, "current_semester": 1, "completed_semesters": 0, "prev_semester_credits": 0.0, "majors": ["한국어문학부"]}),
+    ("성적이 보통인 경제학부 2학년 재학생", {"majors": ["경제학부"], "gpa_prev": 3.2, "gpa_total": 3.3}),
+    ("전공·직전 학기 이수 학점·특수 자격이 미입력된 학생", {"majors": None, "prev_semester_credits": None, "special_status": None}),
     ("강원 고성군에 사는 가족자원경영학과 다자녀 가구 학생", {"majors": ["가족자원경영학과"], "hometown_region": "강원특별자치도 고성군", "residence_region": "강원특별자치도 고성군", "special_status": ["다자녀"], "income_bracket": 6}),
-    ("6년제 약학부 1학년 2학기 학생", {"majors": ["약학부"], "current_year": 1, "current_semester": 2, "completed_semesters": 1}),
-    ("피아노과(기악) 1학년 학생", {"majors": ["피아노과"], "current_year": 1, "current_semester": 2, "completed_semesters": 1}),
-    ("소득구간과 주요 정보가 미입력된 학생", {"income_bracket": 11, "majors": None, "gpa_prev": None, "gpa_total": None, "prev_semester_credits": None, "special_status": None, "activities": None}),
+    ("소득구간이 미입력된 재학생", {"income_bracket": 11}),
+    ("소득구간과 성적이 미입력된 재학생", {"income_bracket": 11, "gpa_prev": None, "gpa_total": None}),
+    ("성적과 이수 학점이 아직 없는 인공지능공학부 1학년 1학기 신입생", {"majors": ["인공지능공학부"], "current_year": 1, "current_semester": 1, "completed_semesters": 0, "gpa_prev": None, "gpa_total": None, "prev_semester_credits": None}),
+    ("베트남 국적의 부모모두외국인전형 학생", {"majors": ["중어중문학부"], "admission_type": "부모모두외국인전형", "nationality": "베트남"}),
+    ("법학부 4학년 졸업학기 학생", {"majors": ["법학부"], "current_year": 4, "current_semester": 8, "completed_semesters": 7, "is_graduating_semester": True}),
+    ("휴학 중인 역사문화학과 학생", {"majors": ["역사문화학과"], "enrollment_status": "휴학"}),
 ]
 
 

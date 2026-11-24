@@ -1,15 +1,15 @@
 {
-  "degree": "학부",
-  "enrollment_status": "재학",
-  "current_year": 2,
-  "current_semester": 4,
-  "completed_semesters": 3,
+  "degree": "대학원",
+  "enrollment_status": "휴학",
+  "current_year": 1,
+  "current_semester": 1,
+  "completed_semesters": 0,
   "majors": [
-    "통계학과"
+    "한국어문학부"
   ],
-  "gpa_prev": 2.4,
-  "gpa_total": 2.5,
-  "prev_semester_credits": 15.0,
+  "gpa_prev": 3.8,
+  "gpa_total": 3.7,
+  "prev_semester_credits": 0.0,
   "is_graduating_semester": false,
   "admission_type": "신입",
   "income_bracket": 3,
@@ -23,16 +23,15 @@
   "activities": [
     "교내 멘토링"
   ],
-  "can_attend_required_programs": true,
   "scholarship_history": [],
   "demo_only": true,
   "student_id": "VS-0003",
   "display_name": "가상 학생 03",
-  "scenario_description": "성적 기준 미달 가능성이 있는 통계학과 재학생",
-  "college": "이과대학",
-  "department": "통계학과",
+  "scenario_description": "휴학 중인 대학원 신입생 (지원 불가 대표)",
+  "college": "문과대학",
+  "department": "한국어문학부",
   "academic_fields": [
-    "자연"
+    "인문"
   ],
   "program_length_years": 4
 }
