@@ -257,3 +257,6 @@ pgdata/
 data/raw/originals/
 # 파이프라인 실행 결과(모델 목록, 테스트 출력)
 pipeline/out/
+
+# 검수 엑셀 (eval/review_workbook.py로 다시 만들 수 있음)
+eval/review/

@@ -1,0 +1,188 @@
+{
+  "evaluated_at": "2026-11-24",
+  "expectations_reviewed": false,
+  "reviewed_pair_count": 0,
+  "review_completion_rate": 0.0,
+  "student_count": 12,
+  "scholarship_count": 31,
+  "pair_count": 372,
+  "matched": 372,
+  "agreement_rate": 1.0,
+  "expected_status_counts": {
+    "eligible": 0,
+    "needs_check": 273,
+    "ineligible": 99
+  },
+  "actual_status_counts": {
+    "eligible": 0,
+    "needs_check": 273,
+    "ineligible": 99
+  },
+  "mismatches": [],
+  "stale_expectations": [],
+  "review_progress": {
+    "자동충족": {
+      "total": 48
+    },
+    "표본": {
+      "total": 37
+    }
+  },
+  "scholarship_status_counts": {
+    "EX-2026-001": {
+      "eligible": 0,
+      "needs_check": 12,
+      "ineligible": 0
+    },
+    "EX-2026-002": {
+      "eligible": 0,
+      "needs_check": 12,
+      "ineligible": 0
+    },
+    "EX-2026-003": {
+      "eligible": 0,
+      "needs_check": 12,
+      "ineligible": 0
+    },
+    "EX-2026-004": {
+      "eligible": 0,
+      "needs_check": 12,
+      "ineligible": 0
+    },
+    "EX-2026-005": {
+      "eligible": 0,
+      "needs_check": 9,
+      "ineligible": 3
+    },
+    "EX-2026-006": {
+      "eligible": 0,
+      "needs_check": 10,
+      "ineligible": 2
+    },
+    "EX-2026-007": {
+      "eligible": 0,
+      "needs_check": 12,
+      "ineligible": 0
+    },
+    "EX-2026-008": {
+      "eligible": 0,
+      "needs_check": 11,
+      "ineligible": 1
+    },
+    "EX-2026-009": {
+      "eligible": 0,
+      "needs_check": 12,
+      "ineligible": 0
+    },
+    "EX-2026-010": {
+      "eligible": 0,
+      "needs_check": 12,
+      "ineligible": 0
+    },
+    "EX-2026-011": {
+      "eligible": 0,
+      "needs_check": 2,
+      "ineligible": 10
+    },
+    "EX-2026-012": {
+      "eligible": 0,
+      "needs_check": 11,
+      "ineligible": 1
+    },
+    "EX-2026-013": {
+      "eligible": 0,
+      "needs_check": 12,
+      "ineligible": 0
+    },
+    "EX-2026-014": {
+      "eligible": 0,
+      "needs_check": 11,
+      "ineligible": 1
+    },
+    "EX-2026-015": {
+      "eligible": 0,
+      "needs_check": 12,
+      "ineligible": 0
+    },
+    "EX-2026-016": {
+      "eligible": 0,
+      "needs_check": 2,
+      "ineligible": 10
+    },
+    "EX-2026-017": {
+      "eligible": 0,
+      "needs_check": 11,
+      "ineligible": 1
+    },
+    "EX-2026-018": {
+      "eligible": 0,
+      "needs_check": 12,
+      "ineligible": 0
+    },
+    "EX-2026-019": {
+      "eligible": 0,
+      "needs_check": 1,
+      "ineligible": 11
+    },
+    "EX-2026-020": {
+      "eligible": 0,
+      "needs_check": 12,
+      "ineligible": 0
+    },
+    "EX-2026-021": {
+      "eligible": 0,
+      "needs_check": 2,
+      "ineligible": 10
+    },
+    "EX-2026-022": {
+      "eligible": 0,
+      "needs_check": 7,
+      "ineligible": 5
+    },
+    "EX-2026-023": {
+      "eligible": 0,
+      "needs_check": 12,
+      "ineligible": 0
+    },
+    "EX-2026-024": {
+      "eligible": 0,
+      "needs_check": 12,
+      "ineligible": 0
+    },
+    "EX-2026-025": {
+      "eligible": 0,
+      "needs_check": 10,
+      "ineligible": 2
+    },
+    "EX-2026-026": {
+      "eligible": 0,
+      "needs_check": 7,
+      "ineligible": 5
+    },
+    "IN-2026-001": {
+      "eligible": 0,
+      "needs_check": 0,
+      "ineligible": 12
+    },
+    "IN-2026-002": {
+      "eligible": 0,
+      "needs_check": 2,
+      "ineligible": 10
+    },
+    "IN-2026-003": {
+      "eligible": 0,
+      "needs_check": 2,
+      "ineligible": 10
+    },
+    "IN-2026-004": {
+      "eligible": 0,
+      "needs_check": 9,
+      "ineligible": 3
+    },
+    "IN-2026-005": {
+      "eligible": 0,
+      "needs_check": 10,
+      "ineligible": 2
+    }
+  }
+}

@@ -19,6 +19,11 @@ dependencies = [
     "pytest",
 ]
 
+[project.optional-dependencies]
+eval = [
+    "openpyxl",           # 검수표 엑셀 (eval/review_workbook.py)
+]
+
 [build-system]
 requires = ["setuptools>=68"]
 build-backend = "setuptools.build_meta"

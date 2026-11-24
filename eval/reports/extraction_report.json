@@ -1,0 +1,416 @@
+{
+  "evaluated_at": "2026-11-24",
+  "predicted_source": "c3d1c6a:data/staging",
+  "gold_count": 31,
+  "predicted_count": 31,
+  "evaluated_count": 31,
+  "missing_predictions": [],
+  "unknown_predictions": [],
+  "metrics": {
+    "condition_precision": 0.962,
+    "condition_recall": 0.9465,
+    "condition_f1": 0.9542,
+    "document_precision": 1.0,
+    "document_recall": 1.0,
+    "scalar_accuracy": 1.0,
+    "deadline_accuracy": 1.0
+  },
+  "items": {
+    "EX-2026-001": {
+      "condition_matches": 7,
+      "gold_conditions": 7,
+      "predicted_conditions": 7,
+      "document_matches": 10,
+      "gold_documents": 10,
+      "predicted_documents": 10,
+      "scalar_matches": 6,
+      "scalar_total": 6,
+      "deadlines_match": true
+    },
+    "EX-2026-002": {
+      "condition_matches": 3,
+      "gold_conditions": 3,
+      "predicted_conditions": 3,
+      "document_matches": 1,
+      "gold_documents": 1,
+      "predicted_documents": 1,
+      "scalar_matches": 6,
+      "scalar_total": 6,
+      "deadlines_match": true
+    },
+    "EX-2026-003": {
+      "condition_matches": 2,
+      "gold_conditions": 2,
+      "predicted_conditions": 2,
+      "document_matches": 1,
+      "gold_documents": 1,
+      "predicted_documents": 1,
+      "scalar_matches": 6,
+      "scalar_total": 6,
+      "deadlines_match": true
+    },
+    "EX-2026-004": {
+      "condition_matches": 8,
+      "gold_conditions": 8,
+      "predicted_conditions": 8,
+      "document_matches": 4,
+      "gold_documents": 4,
+      "predicted_documents": 4,
+      "scalar_matches": 6,
+      "scalar_total": 6,
+      "deadlines_match": true
+    },
+    "EX-2026-005": {
+      "condition_matches": 15,
+      "gold_conditions": 15,
+      "predicted_conditions": 15,
+      "document_matches": 12,
+      "gold_documents": 12,
+      "predicted_documents": 12,
+      "scalar_matches": 6,
+      "scalar_total": 6,
+      "deadlines_match": true
+    },
+    "EX-2026-006": {
+      "condition_matches": 7,
+      "gold_conditions": 7,
+      "predicted_conditions": 7,
+      "document_matches": 6,
+      "gold_documents": 6,
+      "predicted_documents": 6,
+      "scalar_matches": 6,
+      "scalar_total": 6,
+      "deadlines_match": true
+    },
+    "EX-2026-007": {
+      "condition_matches": 3,
+      "gold_conditions": 3,
+      "predicted_conditions": 3,
+      "document_matches": 6,
+      "gold_documents": 6,
+      "predicted_documents": 6,
+      "scalar_matches": 6,
+      "scalar_total": 6,
+      "deadlines_match": true
+    },
+    "EX-2026-008": {
+      "condition_matches": 5,
+      "gold_conditions": 5,
+      "predicted_conditions": 5,
+      "document_matches": 6,
+      "gold_documents": 6,
+      "predicted_documents": 6,
+      "scalar_matches": 6,
+      "scalar_total": 6,
+      "deadlines_match": true
+    },
+    "EX-2026-009": {
+      "condition_matches": 9,
+      "gold_conditions": 9,
+      "predicted_conditions": 9,
+      "document_matches": 12,
+      "gold_documents": 12,
+      "predicted_documents": 12,
+      "scalar_matches": 6,
+      "scalar_total": 6,
+      "deadlines_match": true
+    },
+    "EX-2026-010": {
+      "condition_matches": 6,
+      "gold_conditions": 6,
+      "predicted_conditions": 6,
+      "document_matches": 11,
+      "gold_documents": 11,
+      "predicted_documents": 11,
+      "scalar_matches": 6,
+      "scalar_total": 6,
+      "deadlines_match": true
+    },
+    "EX-2026-011": {
+      "condition_matches": 9,
+      "gold_conditions": 9,
+      "predicted_conditions": 9,
+      "document_matches": 7,
+      "gold_documents": 7,
+      "predicted_documents": 7,
+      "scalar_matches": 6,
+      "scalar_total": 6,
+      "deadlines_match": true
+    },
+    "EX-2026-012": {
+      "condition_matches": 3,
+      "gold_conditions": 3,
+      "predicted_conditions": 3,
+      "document_matches": 5,
+      "gold_documents": 5,
+      "predicted_documents": 5,
+      "scalar_matches": 6,
+      "scalar_total": 6,
+      "deadlines_match": true
+    },
+    "EX-2026-013": {
+      "condition_matches": 4,
+      "gold_conditions": 4,
+      "predicted_conditions": 4,
+      "document_matches": 5,
+      "gold_documents": 5,
+      "predicted_documents": 5,
+      "scalar_matches": 6,
+      "scalar_total": 6,
+      "deadlines_match": true
+    },
+    "EX-2026-014": {
+      "condition_matches": 9,
+      "gold_conditions": 9,
+      "predicted_conditions": 9,
+      "document_matches": 7,
+      "gold_documents": 7,
+      "predicted_documents": 7,
+      "scalar_matches": 6,
+      "scalar_total": 6,
+      "deadlines_match": true
+    },
+    "EX-2026-015": {
+      "condition_matches": 2,
+      "gold_conditions": 2,
+      "predicted_conditions": 2,
+      "document_matches": 3,
+      "gold_documents": 3,
+      "predicted_documents": 3,
+      "scalar_matches": 6,
+      "scalar_total": 6,
+      "deadlines_match": true
+    },
+    "EX-2026-016": {
+      "condition_matches": 3,
+      "gold_conditions": 3,
+      "predicted_conditions": 3,
+      "document_matches": 5,
+      "gold_documents": 5,
+      "predicted_documents": 5,
+      "scalar_matches": 6,
+      "scalar_total": 6,
+      "deadlines_match": true
+    },
+    "EX-2026-017": {
+      "condition_matches": 2,
+      "gold_conditions": 2,
+      "predicted_conditions": 2,
+      "document_matches": 2,
+      "gold_documents": 2,
+      "predicted_documents": 2,
+      "scalar_matches": 6,
+      "scalar_total": 6,
+      "deadlines_match": true
+    },
+    "EX-2026-018": {
+      "condition_matches": 5,
+      "gold_conditions": 5,
+      "predicted_conditions": 5,
+      "document_matches": 8,
+      "gold_documents": 8,
+      "predicted_documents": 8,
+      "scalar_matches": 6,
+      "scalar_total": 6,
+      "deadlines_match": true
+    },
+    "EX-2026-019": {
+      "condition_matches": 7,
+      "gold_conditions": 8,
+      "predicted_conditions": 8,
+      "document_matches": 6,
+      "gold_documents": 6,
+      "predicted_documents": 6,
+      "scalar_matches": 6,
+      "scalar_total": 6,
+      "deadlines_match": true
+    },
+    "EX-2026-020": {
+      "condition_matches": 11,
+      "gold_conditions": 11,
+      "predicted_conditions": 11,
+      "document_matches": 5,
+      "gold_documents": 5,
+      "predicted_documents": 5,
+      "scalar_matches": 6,
+      "scalar_total": 6,
+      "deadlines_match": true
+    },
+    "EX-2026-021": {
+      "condition_matches": 3,
+      "gold_conditions": 5,
+      "predicted_conditions": 4,
+      "document_matches": 6,
+      "gold_documents": 6,
+      "predicted_documents": 6,
+      "scalar_matches": 6,
+      "scalar_total": 6,
+      "deadlines_match": true
+    },
+    "EX-2026-022": {
+      "condition_matches": 6,
+      "gold_conditions": 6,
+      "predicted_conditions": 6,
+      "document_matches": 6,
+      "gold_documents": 6,
+      "predicted_documents": 6,
+      "scalar_matches": 6,
+      "scalar_total": 6,
+      "deadlines_match": true
+    },
+    "EX-2026-023": {
+      "condition_matches": 5,
+      "gold_conditions": 5,
+      "predicted_conditions": 5,
+      "document_matches": 9,
+      "gold_documents": 9,
+      "predicted_documents": 9,
+      "scalar_matches": 6,
+      "scalar_total": 6,
+      "deadlines_match": true
+    },
+    "EX-2026-024": {
+      "condition_matches": 1,
+      "gold_conditions": 4,
+      "predicted_conditions": 3,
+      "document_matches": 14,
+      "gold_documents": 14,
+      "predicted_documents": 14,
+      "scalar_matches": 6,
+      "scalar_total": 6,
+      "deadlines_match": true
+    },
+    "EX-2026-025": {
+      "condition_matches": 5,
+      "gold_conditions": 7,
+      "predicted_conditions": 6,
+      "document_matches": 4,
+      "gold_documents": 4,
+      "predicted_documents": 4,
+      "scalar_matches": 6,
+      "scalar_total": 6,
+      "deadlines_match": true
+    },
+    "EX-2026-026": {
+      "condition_matches": 6,
+      "gold_conditions": 6,
+      "predicted_conditions": 6,
+      "document_matches": 10,
+      "gold_documents": 10,
+      "predicted_documents": 10,
+      "scalar_matches": 6,
+      "scalar_total": 6,
+      "deadlines_match": true
+    },
+    "IN-2026-001": {
+      "condition_matches": 11,
+      "gold_conditions": 12,
+      "predicted_conditions": 12,
+      "document_matches": 4,
+      "gold_documents": 4,
+      "predicted_documents": 4,
+      "scalar_matches": 6,
+      "scalar_total": 6,
+      "deadlines_match": true
+    },
+    "IN-2026-002": {
+      "condition_matches": 3,
+      "gold_conditions": 3,
+      "predicted_conditions": 3,
+      "document_matches": 2,
+      "gold_documents": 2,
+      "predicted_documents": 2,
+      "scalar_matches": 6,
+      "scalar_total": 6,
+      "deadlines_match": true
+    },
+    "IN-2026-003": {
+      "condition_matches": 4,
+      "gold_conditions": 4,
+      "predicted_conditions": 4,
+      "document_matches": 2,
+      "gold_documents": 2,
+      "predicted_documents": 2,
+      "scalar_matches": 6,
+      "scalar_total": 6,
+      "deadlines_match": true
+    },
+    "IN-2026-004": {
+      "condition_matches": 4,
+      "gold_conditions": 5,
+      "predicted_conditions": 5,
+      "document_matches": 3,
+      "gold_documents": 3,
+      "predicted_documents": 3,
+      "scalar_matches": 6,
+      "scalar_total": 6,
+      "deadlines_match": true
+    },
+    "IN-2026-005": {
+      "condition_matches": 9,
+      "gold_conditions": 9,
+      "predicted_conditions": 9,
+      "document_matches": 1,
+      "gold_documents": 1,
+      "predicted_documents": 1,
+      "scalar_matches": 6,
+      "scalar_total": 6,
+      "deadlines_match": true
+    }
+  },
+  "condition_diffs": {
+    "EX-2026-019": {
+      "draft_only": [
+        "[필수·자동] current_semester == 3 — “2027년 3월(1학기) 기준, 2학년 1학기 진학 예정자”"
+      ],
+      "approved_only": [
+        "[필수·자동] current_year == 1 — “2027년 3월(1학기) 기준, 2학년 1학기 진학 예정자”"
+      ]
+    },
+    "EX-2026-021": {
+      "draft_only": [
+        "[필수·사람 확인] current_semester in [3, 4, 5] — “27년 1학기 기준 2-1,2-2.3-1 진학”"
+      ],
+      "approved_only": [
+        "[필수·자동] current_semester >= 2 — “27년 1학기 기준 2-1,2-2.3-1 진학”",
+        "[필수·자동] current_semester <= 4 — “27년 1학기 기준 2-1,2-2.3-1 진학”"
+      ]
+    },
+    "EX-2026-024": {
+      "draft_only": [
+        "[필수·자동] income_bracket <= 6 — “한국장학재단 학자금지원구간 중 0분위~6분위”",
+        "[제외·사람 확인] other manual 9학기 진학자 및 부분 등록자 — “지원 제외: 9학기 진학자 및 부분 등록자”"
+      ],
+      "approved_only": [
+        "[필수·사람 확인] income_bracket <= 6 — “한국장학재단 학자금지원구간 중 0분위~6분위”",
+        "[제외·자동] current_semester >= 8 — “지원 제외: 9학기 진학자 및 부분 등록자”",
+        "[제외·사람 확인] other manual 부분 등록자 — “지원 제외: 9학기 진학자 및 부분 등록자”"
+      ]
+    },
+    "EX-2026-025": {
+      "draft_only": [
+        "[필수·사람 확인] other manual 학부 2·3학년 (5년 또는 6년제 전공은 각각 2~4학년·2~5학년 재학자) — “학제가 5년 혹은 6년인 전공에 한하여, 각각 2~4학년과 2~5학년에 재학중인 자”"
+      ],
+      "approved_only": [
+        "[필수·자동] current_year >= 2 — “학부 2, 3 학년이며 2 개 학기 이상 이수자”",
+        "[필수·자동] current_year <= 3 — “학부 2, 3 학년이며 2 개 학기 이상 이수자”"
+      ]
+    },
+    "IN-2026-001": {
+      "draft_only": [
+        "[필수·사람 확인] other manual 3학년 정규학기 — “3학년 정규학기 재학생”"
+      ],
+      "approved_only": [
+        "[필수·자동] current_year == 3 — “3학년 정규학기 재학생”"
+      ]
+    },
+    "IN-2026-004": {
+      "draft_only": [
+        "[필수·자동] current_semester in [1, 2, 3, 4] — “학부 1~2학년(1~4학기) 재학생”"
+      ],
+      "approved_only": [
+        "[필수·자동] current_semester <= 4 — “학부 1~2학년(1~4학기) 재학생”"
+      ]
+    }
+  }
+}
