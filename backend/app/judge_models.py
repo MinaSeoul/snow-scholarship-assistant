@@ -29,6 +29,10 @@ class ListItem(BaseModel):
     scholarship_id: str
     name: str
     source: Literal["internal", "external"]
+    category: str
+    amount: str | None = None
+    quota: str | None = None
+    rolling: bool = False
     deadline_school: str | None = None      # 교내 마감 원본 표기
     deadline_foundation: str | None = None  # 재단 마감 원본 표기
     dday_school: DdayInfo | None = None
@@ -39,6 +43,7 @@ class ListItem(BaseModel):
     label: str
     summary: JudgeSummary
     missing_fields: list[str]
+    check_items: list[str] = []
 
 
 class ListResponse(BaseModel):

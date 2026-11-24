@@ -34,25 +34,25 @@ def fake():
     app.dependency_overrides.clear()
 
 
-def _ask(sid: str, question: str = "지원할 수 있어요?", history=None):
+def _ask(sid: str, question: str = "지원할 수 있어요?", history=None, nid: str = "EX-2026-017"):
     return client.post(
         "/chat/counsel",
-        json={"student_id": sid, "scholarship_id": "DEMO-SCH-001", "question": question, "history": history or []},
+        json={"student_id": sid, "scholarship_id": nid, "question": question, "history": history or []},
     )
 
 
 # --- 맥락 블록 ---------------------------------------------------------------
 
 @pytest.mark.parametrize(
-    "sid,status,head,ask",
+    "sid,nid,status,head,ask",
     [
-        ("VS-0001", "eligible", "[판정] 지원 가능 (eligible) — 충족 3 · 미충족 0 · 정보 부족 0", "[되물을 정보] 없음"),
-        ("VS-0002", "needs_check", "[판정] 확인 필요 (needs_check) — 충족 2 · 미충족 0 · 정보 부족 1", "[되물을 정보] 직전 학기 평점"),
-        ("VS-0003", "ineligible", "[판정] 미충족 (ineligible) — 충족 2 · 미충족 1 · 정보 부족 0", "[되물을 정보] 없음"),
+        ("VS-0001", "EX-2026-017", "needs_check", "[판정] 확인 필요 (needs_check) — 충족 1 · 미충족 0 · 정보 부족 0 · 직접 확인 1", "[되물을 정보] 없음"),
+        ("VS-0012", "IN-2026-002", "needs_check", "[판정] 확인 필요 (needs_check) — 충족 1 · 미충족 0 · 정보 부족 1 · 직접 확인 1", "[되물을 정보] 학과"),
+        ("VS-0006", "EX-2026-017", "ineligible", "[판정] 미충족 (ineligible) — 충족 0 · 미충족 1 · 정보 부족 0", "[되물을 정보] 없음"),
     ],
 )
-def test_counsel_context_per_demo_student(fake, sid, status, head, ask):
-    res = _ask(sid)
+def test_counsel_context_per_demo_student(fake, sid, nid, status, head, ask):
+    res = _ask(sid, nid=nid)
     assert res.status_code == 200
     body = res.json()
     assert body["status"] == status  # 챗봇 답과 상관없이 코드 판정 그대로
@@ -62,20 +62,18 @@ def test_counsel_context_per_demo_student(fake, sid, status, head, ask):
     _, messages = fake.calls[0]
     content = messages[0]["content"]
     assert messages[0]["role"] == "user"
-    assert content.startswith("[장학금] 데모 전용 가상 장학금 (DEMO-SCH-001) · 교내 마감 ")
+    assert content.startswith("[장학금] ") and f"({nid})" in content.splitlines()[0]
     assert head in content
     assert ask in content
     assert content.endswith("[학생 질문] 지원할 수 있어요?")
 
 
 def test_context_quotes_evidence_for_unchecked_condition(fake):
-    _ask("VS-0002")
+    _ask("VS-0012")
     content = fake.calls[0][1][0]["content"]
-    assert (
-        '- 직전 학기 평점 | 필수 | 정보 부족 | 기준 3.5 이상 | 학생 값 없음 | 근거 "직전 학기 평점 3.5 이상 (데모 가상 문구)" (원문 1쪽)'
-        in content
-    )
-    assert "[충족한 조건] 학적(재학), 직전 학기 이수 학점(16)" in content
+    assert "직접 확인" in content and "학생 값 없음" in content
+    assert '근거 "엔지니어링 및 에너지 분야 관련 학과 재학생" (공고문 1쪽)' in content
+    assert "[충족한 조건] 학적(재학)" in content
 
 
 def test_context_has_no_full_profile(fake):
@@ -92,11 +90,11 @@ def test_history_is_sent_and_context_attached_once(fake):
         {"role": "user", "content": "첫 질문"},
         {"role": "assistant", "content": "첫 답"},
     ]
-    _ask("VS-0002", "평점이 3.8이면요?", history)
+    _ask("VS-0012", "전공이 공학이면요?", history)
     messages = fake.calls[0][1]
     assert [m["role"] for m in messages] == ["user", "assistant", "user"]
     assert messages[0]["content"].endswith("[학생 질문] 첫 질문")
-    assert messages[2]["content"] == "평점이 3.8이면요?"
+    assert messages[2]["content"] == "전공이 공학이면요?"
     assert sum("[판정]" in m["content"] for m in messages) == 1
 
 

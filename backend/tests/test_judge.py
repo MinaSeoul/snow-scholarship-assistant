@@ -21,47 +21,43 @@ def results(res):
     return [r.result for r in res.reasons]
 
 
-# --- 데모 공고 (API) ---------------------------------------------------------
-
 @pytest.mark.parametrize(
-    "sid,status", [("VS-0001", "eligible"), ("VS-0002", "needs_check"), ("VS-0003", "ineligible")]
+    "sid,status", [("VS-0001", "needs_check"), ("VS-0012", "needs_check"), ("VS-0006", "ineligible")]
 )
-def test_demo_students_via_api(sid, status):
-    res = client.get("/judge", params={"student_id": sid, "scholarship_id": "DEMO-SCH-001"})
+def test_students_via_api(sid, status):
+    res = client.get("/judge", params={"student_id": sid, "scholarship_id": "EX-2026-017"})
     assert res.status_code == 200
     body = res.json()
     assert body["status"] == status
-    assert body["summary"]["total"] == 3
-    assert body["scholarship_name"] == "데모 전용 가상 장학금"
+    assert body["summary"]["total"] == 2
+    assert body["scholarship_name"] == "2027년도 제2기 장학생 모집 공고"
 
 
 def test_response_shape():
-    body = client.get("/judge", params={"student_id": "VS-0001", "scholarship_id": "DEMO-SCH-001"}).json()
+    body = client.get("/judge", params={"student_id": "VS-0001", "scholarship_id": "EX-2026-017"}).json()
     assert set(body) == {
         "student_id", "scholarship_id", "scholarship_name", "status", "label",
-        "summary", "reasons", "missing_fields",
+        "summary", "reasons", "missing_fields", "check_items",
     }
-    assert set(body["summary"]) == {"met", "unmet", "missing", "manual", "total"}
+    assert set(body["summary"]) == {"met", "unmet", "missing", "manual", "waived", "total", "to_check", "auto_cleared"}
     assert set(body["reasons"][0]) == {
-        "field", "type", "label", "operator", "required", "actual", "result", "message", "evidence",
+        "field", "type", "label", "operator", "required", "actual", "result", "message", "evidence", "waived",
     }
-    assert set(body["reasons"][0]["evidence"]) == {"quote", "page", "source_id"}
+    assert set(body["reasons"][0]["evidence"]) == {"quote", "page", "source_id", "file"}
     assert all(r["type"] == "required" for r in body["reasons"])
 
 
-def test_missing_gpa_listed():
-    body = client.get("/judge", params={"student_id": "VS-0002", "scholarship_id": "DEMO-SCH-001"}).json()
-    assert body["missing_fields"] == ["gpa_prev"]
+def test_missing_department_listed():
+    body = client.get("/judge", params={"student_id": "VS-0012", "scholarship_id": "IN-2026-002"}).json()
+    assert body["missing_fields"] == ["department"]
     assert body["label"] == "확인 필요"
-    assert body["summary"] == {"met": 2, "unmet": 0, "missing": 1, "manual": 0, "total": 3}
-    gpa = next(r for r in body["reasons"] if r["field"] == "gpa_prev")
-    assert gpa["result"] == "missing" and gpa["operator"] == "gte"
-    assert gpa["evidence"]["page"] == 1 and "3.5" in gpa["evidence"]["quote"]
-    assert gpa["required"] == 3.5 and gpa["actual"] is None and gpa["label"] == "직전 학기 평점"
+    field = next(r for r in body["reasons"] if r["field"] == "department")
+    assert field["result"] == "missing" and field["operator"] == "in"
+    assert field["required"] == ["경제학부", "경영학부"] and field["actual"] is None and field["label"] == "학과"
 
 
 def test_not_found():
-    p = {"student_id": "VS-9999", "scholarship_id": "DEMO-SCH-001"}
+    p = {"student_id": "VS-9999", "scholarship_id": "EX-2026-017"}
     assert client.get("/judge", params=p).status_code == 404
     p = {"student_id": "VS-0001", "scholarship_id": "NOPE"}
     assert client.get("/judge", params=p).status_code == 404
@@ -189,9 +185,10 @@ def test_judgeable_false_is_not_calculated_even_with_field():
     assert results(res) == ["manual"] and res.status == "needs_check"
 
 
-def test_long_manual_label_is_shortened():
+def test_long_manual_label_is_not_shortened():
     res = run([manual("가" * 100)])
-    assert len(res.reasons[0].label) <= 40 and res.reasons[0].label.endswith("…")
+    assert res.reasons[0].label == "가" * 100
+    assert res.check_items == ["가" * 100]
 
 
 def test_type_mismatch_becomes_manual():

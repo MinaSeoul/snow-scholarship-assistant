@@ -45,7 +45,7 @@ def test_invalid_student_ids_are_rejected(student_id: str) -> None:
     ("field", "value"),
     [
         ("current_semester", 13),
-        ("completed_semesters", 0),
+        ("completed_semesters", -1),
         ("current_year", 7),
         ("enrollment_status", "자퇴"),
         ("special_status", ["기타"]),
@@ -58,6 +58,10 @@ def test_agreed_student_constraints_are_enforced(field: str, value: object) -> N
 
 def test_income_bracket_11_means_information_unavailable() -> None:
     assert VirtualStudent.model_validate(student(income_bracket=11)).income_bracket == 11
+
+
+def test_first_semester_student_can_have_zero_completed_semesters() -> None:
+    assert VirtualStudent.model_validate(student(completed_semesters=0)).completed_semesters == 0
 
 
 def test_scholarship_history_v2() -> None:

@@ -29,6 +29,7 @@ from app.models import (
     JudgeSummary,
     Scholarship,
 )
+from app.services.condition_links import alternative_groups, effective_conditions, uncertain_values
 
 # 😎(공고 추출)에게 확인받아야 하는 해석. 다르면 이 파일의 해당 부분만 고치면 된다.
 ASSUMPTIONS = (
@@ -38,6 +39,9 @@ ASSUMPTIONS = (
     "exception(예외 조항)이 있는 조건이 unmet이면 단정하지 않고 manual (예외에 해당할 수 있어서)",
     "department의 in/not_in: 학생 학과가 목록과 같거나 목록의 학부명을 포함하면 해당",
     "list 필드(special_status, activities)의 in/not_in: 학생 값 중 하나라도 목록에 있으면 해당",
+    "조건 연결표(data/condition_links.json)가 있으면 공고 원문 조건 대신 연결된 판정 규칙으로 판정",
+    "택일 묶음(condition_links.json의 groups) 중 하나라도 충족하면 나머지 조건은 최종 상태에 반영하지 않음",
+    "연결표의 uncertain_values에 학생 값이 있으면(예: 이공계 해당 여부가 갈리는 학과) 충족·미충족 대신 확인 필요",
 )
 
 # True면 예외 조항이 있는 조건의 unmet을 manual(확인 필요)로 낮춘다. 잘못 "미충족"이라 단정하는 것을 막는다.
@@ -55,13 +59,18 @@ FIELD_LABELS: dict[str, str] = {
     "current_year": "현재 학년",
     "current_semester": "현재 학기",
     "completed_semesters": "전체 이수학기",
+    "college": "단과대학",
     "department": "학과",
+    "majors": "전공",
+    "academic_fields": "전공 계열",
     "gpa_prev": "직전 학기 평점",
     "gpa_total": "전체 평점",
     "prev_semester_credits": "직전 학기 이수 학점",
     "is_graduating_semester": "졸업 학기 여부",
     "admission_type": "입학 유형",
+    "program_length_years": "소속 과정 수업연한",
     "income_bracket": "학자금 지원구간",
+    "nationality": "국적",
     "hometown_region": "출신 지역",
     "residence_region": "거주 지역",
     "housing_type": "주거 형태",
@@ -69,12 +78,11 @@ FIELD_LABELS: dict[str, str] = {
     "employed": "재직 여부",
     "volunteer_hours": "봉사 시간",
     "activities": "활동",
+    "can_attend_required_programs": "필수 프로그램 참석 가능 여부",
     "other": "직접 확인",
 }
 
 OPERATOR_NAMES = {">=": "gte", "<=": "lte", "==": "eq", "in": "in", "not_in": "not_in", "bool": "bool", "manual": "manual"}
-
-_LABEL_MAX = 40
 
 
 @dataclass
@@ -83,6 +91,7 @@ class _Outcome:
     actual: Any = None
     hit: bool | None = None  # 조건에 해당하는지 (met/unmet 계산 전의 값)
     note: str = ""         # manual이 된 이유: "manual" / "mismatch" / "exception"
+    waived: bool = False
 
 
 _DIGIT_HAS_BATCHIM = {"0": True, "1": True, "2": False, "3": True, "4": False,
@@ -117,6 +126,7 @@ def _value_text(field: str, value: Any) -> str:
             "prev_semester_credits": "학점",
             "income_bracket": "구간",
             "volunteer_hours": "시간",
+            "program_length_years": "년",
         }.get(field, "")
         return f"{number}{suffix}"
     return str(value)
@@ -200,10 +210,18 @@ def _evaluate(cond: Condition, student: Any) -> _Outcome:
     return _Outcome(result, actual=actual, hit=hit)
 
 
+def _is_uncertain(cond: Condition, out: _Outcome, values: list[Any]) -> bool:
+    items = out.actual if isinstance(out.actual, list) else [out.actual]
+    if not any(item in values for item in items):
+        return False
+    if isinstance(out.actual, list) and cond.op == "in" and isinstance(cond.value, list):
+        return not any(item in cond.value and item not in values for item in items)
+    return True
+
+
 def _label(cond: Condition) -> str:
     if cond.field == "other" or cond.op == "manual":
-        text = str(cond.value) if cond.value is not None else FIELD_LABELS["other"]
-        return text if len(text) <= _LABEL_MAX else text[: _LABEL_MAX - 1] + "…"
+        return str(cond.value) if cond.value is not None else FIELD_LABELS["other"]
     return FIELD_LABELS.get(cond.field, cond.field)
 
 
@@ -214,6 +232,8 @@ def _message(cond: Condition, label: str, out: _Outcome) -> str:
         return "이 조건은 코드로 판정하지 못해요. 공고 원문을 직접 확인해 주세요."
     if out.note == "mismatch":
         return "값을 비교하지 못했어요. 공고 원문을 직접 확인해 주세요."
+    if out.note == "uncertain":
+        return f"{_topic(label + ' ' + _value_text(cond.field, out.actual))} 이 조건에 해당하는지 프로필 정보만으로는 알 수 없어요. 공고 원문과 함께 직접 확인해 주세요."
 
     actual = _topic(_value_text(cond.field, out.actual))
     target = _condition_text(cond)
@@ -233,6 +253,17 @@ def _message(cond: Condition, label: str, out: _Outcome) -> str:
     return met if out.result == "met" else unmet
 
 
+def _check_item(cond: Condition, out: _Outcome) -> str:
+    label = FIELD_LABELS.get(cond.field, cond.field)
+    if out.result == "missing":
+        return f"{label} 정보 없음"
+    if cond.field == "other" or cond.op == "manual":
+        text = str(cond.value) if cond.value not in (None, "") else " ".join(cond.evidence.split())
+    else:
+        text = " ".join(cond.evidence.split())
+    return f"제외 대상: {text}" if cond.type == "exclude" else text
+
+
 def aggregate_status(reasons: list[ConditionReason]) -> JudgeStatus:
     counted = [r for r in reasons if r.type != "preferred"]
     if any(r.result == "unmet" for r in counted):
@@ -243,29 +274,52 @@ def aggregate_status(reasons: list[ConditionReason]) -> JudgeStatus:
 
 
 def judge(student: Any, scholarship: Scholarship, *, student_id: str) -> JudgeResult:
-    reasons: list[ConditionReason] = []
-    missing: list[str] = []
-    for cond in scholarship.conditions:
+    conditions = effective_conditions(scholarship)
+    uncertain = uncertain_values(scholarship)
+    outcomes: list[_Outcome] = []
+    for index, cond in enumerate(conditions):
         out = _evaluate(cond, student)
-        label = _label(cond)
-        if out.result == "missing" and cond.field not in missing:
-            missing.append(cond.field)
-        reasons.append(
-            ConditionReason(
-                field=cond.field,
-                type=cond.type,
-                label=label,
-                operator=OPERATOR_NAMES.get(cond.op, cond.op),
-                required=cond.value,
-                actual=out.actual,
-                result=out.result,
-                message=_message(cond, label, out),
-                evidence=JudgeEvidence(quote=cond.evidence, page=cond.page),
-            )
-        )
+        if index in uncertain and out.result in ("met", "unmet") and _is_uncertain(cond, out, uncertain[index]):
+            out = _Outcome("manual", actual=out.actual, hit=out.hit, note="uncertain")
+        outcomes.append(out)
+    for indexes in alternative_groups(scholarship):
+        if any(outcomes[i].result == "met" for i in indexes):
+            for i in indexes:
+                if outcomes[i].result != "met":
+                    outcomes[i].waived = True
+                    if outcomes[i].note == "exception":
+                        outcomes[i].result, outcomes[i].note = "unmet", ""
 
-    status = aggregate_status(reasons)
-    results = [r.result for r in reasons]
+    reasons: list[ConditionReason] = []
+    counted: list[ConditionReason] = []
+    missing: list[str] = []
+    for cond, out in zip(conditions, outcomes):
+        label = _label(cond)
+        if out.result == "missing" and cond.field not in missing and not out.waived:
+            missing.append(cond.field)
+        message = _message(cond, label, out)
+        if out.waived:
+            message += " (택일 조건 중 다른 조건을 충족해 판정에 반영하지 않아요)"
+        reason = ConditionReason(
+            field=cond.field,
+            type=cond.type,
+            label=label,
+            operator=OPERATOR_NAMES.get(cond.op, cond.op),
+            required=cond.value,
+            actual=out.actual,
+            result=out.result,
+            message=message,
+            evidence=JudgeEvidence(quote=cond.evidence, page=cond.page, source_id=scholarship.id, file=cond.file),
+            waived=out.waived,
+        )
+        reasons.append(reason)
+        if not out.waived:
+            counted.append(reason)
+
+    status = aggregate_status(counted)
+    results = [r.result for r in counted]
+    deciding = [r.result for r in counted if r.type != "preferred"]
+    to_check = deciding.count("manual") + deciding.count("missing")
     return JudgeResult(
         student_id=student_id,
         scholarship_id=scholarship.id,
@@ -277,8 +331,16 @@ def judge(student: Any, scholarship: Scholarship, *, student_id: str) -> JudgeRe
             unmet=results.count("unmet"),
             missing=results.count("missing"),
             manual=results.count("manual"),
-            total=len(results),
+            waived=len(reasons) - len(counted),
+            total=len(reasons),
+            to_check=to_check,
+            auto_cleared=(status == "needs_check" and "unmet" not in deciding and "missing" not in deciding
+                          and to_check > 0 and "met" in deciding),
         ),
         reasons=reasons,
         missing_fields=missing,
+        check_items=[
+            _check_item(cond, out) for cond, out in zip(conditions, outcomes)
+            if not out.waived and cond.type != "preferred" and out.result in ("manual", "missing")
+        ],
     )

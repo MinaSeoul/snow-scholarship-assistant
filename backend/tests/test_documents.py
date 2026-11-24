@@ -168,21 +168,21 @@ def test_issuer_warnings_are_passed_to_response():
 
 # --- API ------------------------------------------------------------------
 
-def test_documents_api_for_demo_scholarship(tmp_path, monkeypatch):
+def test_documents_api_for_real_scholarship(tmp_path, monkeypatch):
     path = tmp_path / "issuers.json"
     path.write_text(json.dumps([CERT, INCOME], ensure_ascii=False), encoding="utf-8")
     monkeypatch.setattr(docs, "ISSUERS_PATH", path)
-    res = client.get("/documents", params={"scholarship_id": "DEMO-SCH-001"})
+    res = client.get("/documents", params={"scholarship_id": "IN-2026-004"})
     assert res.status_code == 200
     body = res.json()
-    assert body["scholarship_id"] == "DEMO-SCH-001"
-    assert body["documents"], "데모 공고에는 서류가 있어야 해요"
+    assert body["scholarship_id"] == "IN-2026-004"
+    assert body["documents"]
     assert {d["kind"] for d in body["documents"]} <= {"self", "issuer", "unknown_issuer"}
 
 
 def test_documents_api_works_without_issuer_db(tmp_path, monkeypatch):
     monkeypatch.setattr(docs, "ISSUERS_PATH", tmp_path / "missing.json")
-    res = client.get("/documents", params={"scholarship_id": "DEMO-SCH-001"})
+    res = client.get("/documents", params={"scholarship_id": "IN-2026-004"})
     assert res.status_code == 200
     assert all(d["start_by"] is None for d in res.json()["documents"])
 

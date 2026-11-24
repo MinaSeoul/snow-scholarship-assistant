@@ -41,20 +41,25 @@ Degree = Literal["학부", "대학원"]
 EnrollmentStatus = Literal["재학", "휴학", "수료", "졸업"]
 SpecialStatus = Literal["다자녀", "국가보훈", "장애", "다문화", "한부모가족", "기초생활수급", "차상위"]
 StudentId = Annotated[str, Field(pattern=r"^(VS|RS)-\d{4}$")]
+College = Literal[
+    "문과대학", "이과대학", "공과대학", "생활과학대학", "사회과학대학", "법과대학", "경상대학",
+    "음악대학", "약학대학", "미술대학", "글로벌서비스학부", "영어영문학부", "미디어학부", "순헌칼리지",
+]
+AcademicField = Literal["인문", "자연", "예체능"]
 
 ConditionField = Literal[
     # 1. 학적·성적
-    "degree", "enrollment_status", "current_year", "current_semester", "completed_semesters", "department",
+    "degree", "enrollment_status", "current_year", "current_semester", "completed_semesters", "college", "department", "majors", "academic_fields",
     "gpa_prev", "gpa_total", "prev_semester_credits",
-    "is_graduating_semester", "admission_type",
+    "is_graduating_semester", "admission_type", "program_length_years",
     # 2. 경제 상황·기존 지원
     "income_bracket",
     # 3. 지역·기본 자격
-    "hometown_region", "residence_region", "housing_type",
+    "nationality", "hometown_region", "residence_region", "housing_type",
     # 4. 특수 자격
     "special_status",
     # 5. 취업·재직·활동
-    "employed", "volunteer_hours", "activities",
+    "employed", "volunteer_hours", "activities", "can_attend_required_programs",
     # 목록에 없는 조건 → judgeable: false 로 저장
     "other",
 ]
@@ -89,13 +94,17 @@ class VirtualStudent(_Base):
     enrollment_status: Optional[EnrollmentStatus] = Field(default=None, examples=["재학"])
     current_year: Optional[int] = Field(default=None, ge=1, le=6, description="현재 학년")
     current_semester: Optional[int] = Field(default=None, ge=1, le=12)
-    completed_semesters: Optional[int] = Field(default=None, ge=1, le=12)
+    completed_semesters: Optional[int] = Field(default=None, ge=0, le=12)
+    college: Optional[College] = None
     department: Optional[str] = None
+    majors: Optional[list[str]] = None
+    academic_fields: Optional[list[AcademicField]] = None
     gpa_prev: Optional[float] = Field(default=None, ge=0, le=4.5, description="직전 학기 평점, 4.5 만점")
     gpa_total: Optional[float] = Field(default=None, ge=0, le=4.5, description="전체 평점, 4.5 만점")
     prev_semester_credits: Optional[float] = Field(default=None, ge=0)
     is_graduating_semester: Optional[bool] = None
     admission_type: Optional[str] = Field(default=None, examples=["신입", "편입"])
+    program_length_years: Optional[int] = Field(default=None, ge=1, le=6)
 
     # 2. 경제 상황·기존 지원
     income_bracket: Optional[int] = Field(
@@ -105,6 +114,7 @@ class VirtualStudent(_Base):
     scholarship_history: Optional[list[ScholarshipHistoryItem]] = None
 
     # 3. 지역·기본 자격
+    nationality: Optional[str] = None
     hometown_region: Optional[str] = None
     residence_region: Optional[str] = None
     housing_type: Optional[str] = None
@@ -116,6 +126,7 @@ class VirtualStudent(_Base):
     employed: Optional[bool] = None
     volunteer_hours: Optional[float] = Field(default=None, ge=0)
     activities: Optional[list[str]] = None
+    can_attend_required_programs: Optional[bool] = None
 
 
 class MockPortalLoginRequest(_Base):
@@ -318,6 +329,7 @@ class JudgeEvidence(_Base):
     quote: str = Field(description="공고 원문 문구")
     page: Optional[int] = None
     source_id: Optional[str] = Field(default=None, description="원문 출처(공고 ID 등)")
+    file: Optional[str] = Field(default=None, description="근거가 있는 원문 파일명")
 
 
 class ConditionReason(_Base):
@@ -330,6 +342,10 @@ class ConditionReason(_Base):
     result: ReasonResult
     message: str = Field(description="학생에게 보여줄 설명")
     evidence: Optional[JudgeEvidence] = None
+    waived: bool = Field(
+        default=False,
+        description="택일 조건 중 다른 조건을 충족해 최종 판정에서 제외됨. result는 이 조건 자체의 판정 결과를 그대로 둔다",
+    )
 
 
 class JudgeSummary(_Base):
@@ -337,7 +353,13 @@ class JudgeSummary(_Base):
     unmet: int = 0
     missing: int = 0
     manual: int = 0
+    waived: int = 0
     total: int = 0
+    to_check: int = Field(default=0, description="확인할 항목 수: 필수·제외 조건 중 사람 확인(manual)과 정보 부족(missing) (판정 제외·우대 제외). 목록 정렬에 쓴다")
+    auto_cleared: bool = Field(
+        default=False,
+        description="학생 프로필로 판정한 필수·제외 조건이 1개 이상 있고 모두 충족했으며, 사람 확인 조건만 남았는지 (status는 needs_check)",
+    )
 
 
 class JudgeResult(_Base):
@@ -349,6 +371,10 @@ class JudgeResult(_Base):
     summary: JudgeSummary
     reasons: list[ConditionReason] = Field(default_factory=list)
     missing_fields: list[str] = Field(default_factory=list)
+    check_items: list[str] = Field(
+        default_factory=list,
+        description="확인 필요일 때 더 확인받아야 하는 정보: 사람 확인 조건 이름과 '…정보 없음' (필수·제외 조건, 판정 제외 빼고). 개수는 summary.to_check",
+    )
 
 # ---------------------------------------------------------------------------
 # 지원서 피드백 (요청 처리 중에만 존재, 저장하지 않음)

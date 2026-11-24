@@ -107,27 +107,32 @@ def test_list_api():
     res = client.get("/list", params={"student_id": "VS-0001"})
     assert res.status_code == 200
     body = res.json()
-    demo = next(i for i in body["items"] if i["scholarship_id"] == "DEMO-SCH-001")
-    assert demo["status"] == "eligible" and demo["deadline_school"] == "2026-12-31T23:59:00+09:00"
-    assert demo["dday_school"]["deadline"] == "2026-12-31T23:59:00+09:00" and "dday" in demo
-    assert body["counts"]["eligible"] >= 1
+    item = next(i for i in body["items"] if i["scholarship_id"] == "EX-2026-017")
+    assert item["status"] == "needs_check" and item["deadline_foundation"] == "2026-11-13T23:59:00+09:00"
+    assert item["dday_foundation"]["deadline"] == "2026-11-13T23:59:00+09:00" and "dday" in item
+    assert len(body["items"]) == 31
+    assert body["counts"]["eligible"] == 0 and body["counts"]["needs_check"] >= 1
+    open_checks = [i for i in body["items"] if i["status"] == "needs_check" and not i["closed"]]
+    counts = [i["summary"]["to_check"] for i in open_checks]
+    assert counts == sorted(counts) and any(i["summary"]["auto_cleared"] for i in open_checks)
     assert body["warnings"] == []  # 저장소에 들어 있는 공고는 모두 읽혀야 한다
 
 
 def test_list_api_filter_and_errors():
     res = client.get("/list", params={"student_id": "VS-0003", "status": "eligible"})
-    assert res.status_code == 200 and res.json()["items"] == []
+    assert res.status_code == 200
+    assert all(item["status"] == "eligible" for item in res.json()["items"])
     assert client.get("/list", params={"student_id": "VS-9999"}).status_code == 404
     assert client.get("/list", params={"student_id": "VS-0001", "status": "bogus"}).status_code == 422
 
 
 def test_dday_api():
-    res = client.get("/dday", params={"scholarship_id": "DEMO-SCH-001"})
+    res = client.get("/dday", params={"scholarship_id": "EX-2026-017"})
     assert res.status_code == 200
     body = res.json()
-    assert body["school"]["deadline"] == "2026-12-31T23:59:00+09:00"
-    assert body["foundation"]["deadline"] == "2027-01-10T17:00:00+09:00"
-    assert set(body["school"]) == {"deadline", "days_left", "closed", "label"}
+    assert body["school"] is None
+    assert body["foundation"]["deadline"] == "2026-11-13T23:59:00+09:00"
+    assert set(body["foundation"]) == {"deadline", "days_left", "closed", "label"}
 
 
 def test_dday_api_404():

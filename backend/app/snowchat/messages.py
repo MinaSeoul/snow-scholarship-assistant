@@ -150,17 +150,23 @@ def build_context(
         "[장학금] " + " · ".join(head),
         (
             f"[판정] {judge.label} ({judge.status}) — 충족 {s.met} · 미충족 {s.unmet} · "
-            f"정보 부족 {s.missing} · 직접 확인 {s.manual} (전체 {s.total})"
+            f"정보 부족 {s.missing} · 직접 확인 {s.manual}"
+            + (f" · 판정 제외 {s.waived}" if s.waived else "")
+            + f" (전체 {s.total})"
         ),
     ]
 
     reasons = list(judge.reasons)
-    checks = sorted((r for r in reasons if r.result != "met"), key=lambda r: _RESULT_ORDER.get(r.result, 9))
-    met = [r for r in reasons if r.result == "met"]
+    counted = [r for r in reasons if not r.waived]
+    checks = sorted((r for r in counted if r.result != "met"), key=lambda r: _RESULT_ORDER.get(r.result, 9))
+    met = [r for r in counted if r.result == "met"]
 
     lines.append("[확인할 조건]" + ("" if checks else " 없음"))
     lines += [_check_line(r) for r in checks]
     lines.append("[충족한 조건] " + (", ".join(_met_item(r) for r in met) if met else "없음"))
+    waived = [r for r in reasons if r.waived]
+    if waived:
+        lines.append("[판정 제외(택일)] " + ", ".join(f"{r.label}({RESULT_LABELS.get(r.result, r.result)})" for r in waived))
 
     # missing_fields(학생 필드명)를 같은 field의 reasons[].label로 바꿔서 되묻게 한다
     labels = {r.field: r.label for r in reasons}

@@ -1,0 +1,38 @@
+{
+  "degree": "대학원",
+  "enrollment_status": "재학",
+  "current_year": 2,
+  "current_semester": 3,
+  "completed_semesters": 2,
+  "majors": [
+    "화학과"
+  ],
+  "gpa_prev": 3.8,
+  "gpa_total": 3.7,
+  "prev_semester_credits": 15.0,
+  "is_graduating_semester": false,
+  "admission_type": "신입",
+  "income_bracket": 3,
+  "nationality": "대한민국",
+  "hometown_region": "서울특별시",
+  "residence_region": "서울특별시",
+  "housing_type": "자취",
+  "special_status": [],
+  "employed": false,
+  "volunteer_hours": 20.0,
+  "activities": [
+    "교내 멘토링"
+  ],
+  "can_attend_required_programs": true,
+  "scholarship_history": [],
+  "demo_only": true,
+  "student_id": "VS-0005",
+  "display_name": "가상 학생 05",
+  "scenario_description": "화학과 대학원 과정 재학생",
+  "college": "이과대학",
+  "department": "화학과",
+  "academic_fields": [
+    "자연"
+  ],
+  "program_length_years": 4
+}
