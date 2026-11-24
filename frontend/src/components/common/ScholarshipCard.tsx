@@ -2,6 +2,7 @@ import { Link } from "react-router-dom";
 import { DdayBadge } from "./DdayBadge";
 import { StatusBadge } from "./StatusBadge";
 import { CheckItemsBadge } from "./CheckItemsBadge";
+import { AutoClearedBadge } from "./AutoClearedBadge";
 import { Button } from "@/components/ui/button";
 import type { ScholarshipStatus } from "@/lib/constants";
 
@@ -19,9 +20,10 @@ interface ScholarshipCardProps {
   isClosed?: boolean;
   conditions: string[];
   checkCount?: number | null;
+  autoCleared?: boolean;
 }
 
-export function ScholarshipCard({ id, name, sourceLabel, category, amount, quota, rolling, status, dday, deadline, isClosed, conditions, checkCount }: ScholarshipCardProps) {
+export function ScholarshipCard({ id, name, sourceLabel, category, amount, quota, rolling, status, dday, deadline, isClosed, conditions, checkCount, autoCleared }: ScholarshipCardProps) {
   return (
     <article className="surface flex h-full flex-col gap-3 p-4 sm:p-5">
       <div className="flex items-start gap-3.5">
@@ -29,6 +31,7 @@ export function ScholarshipCard({ id, name, sourceLabel, category, amount, quota
         <div className="min-w-0 flex-1">
           <div className="mb-1.5 flex flex-wrap items-center gap-1.5">
             <StatusBadge status={status} />
+            {autoCleared && <AutoClearedBadge />}
             {checkCount != null && <CheckItemsBadge count={checkCount} />}
             <span className="text-xs font-semibold text-slate-500">{sourceLabel}</span>
             <span className="rounded-full bg-slate-100 px-2 py-0.5 text-xs font-semibold text-slate-600">{category}</span>

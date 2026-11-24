@@ -113,8 +113,8 @@ def test_list_api():
     assert len(body["items"]) == 31
     assert body["counts"]["eligible"] == 0 and body["counts"]["needs_check"] >= 1
     open_checks = [i for i in body["items"] if i["status"] == "needs_check" and not i["closed"]]
-    counts = [i["summary"]["to_check"] for i in open_checks]
-    assert counts == sorted(counts) and any(i["summary"]["auto_cleared"] for i in open_checks)
+    keys = [(not i["summary"]["auto_cleared"], i["summary"]["to_check"]) for i in open_checks]
+    assert keys == sorted(keys) and any(i["summary"]["auto_cleared"] for i in open_checks)
     assert body["warnings"] == []  # 저장소에 들어 있는 공고는 모두 읽혀야 한다
 
 

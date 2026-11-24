@@ -128,6 +128,7 @@ export default function ScholarshipListPage() {
                   isClosed={item.closed}
                   conditions={conditionNotes(item)}
                   checkCount={item.status === "needs_check" ? item.summary.to_check : null}
+                  autoCleared={item.status === "needs_check" && item.summary.auto_cleared}
                 />
               ))}
             </div>

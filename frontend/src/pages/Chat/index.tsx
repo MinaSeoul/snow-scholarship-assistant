@@ -9,6 +9,7 @@ import { StatusBadge } from "@/components/common/StatusBadge";
 import { ProfileSections } from "@/components/common/profile/ProfileSections";
 import { Button } from "@/components/ui/button";
 import { CheckItemsBadge } from "@/components/common/CheckItemsBadge";
+import { AutoClearedBadge } from "@/components/common/AutoClearedBadge";
 import { useStudent } from "@/hooks/useStudent";
 import type { ScholarshipStatus } from "@/lib/constants";
 import { cn } from "@/lib/utils";
@@ -248,6 +249,7 @@ function ChatRoom({ studentId, scholarshipId }: { studentId: string; scholarship
           <h2 className="text-wrap-ko mt-1 text-[17px] font-bold leading-snug text-ink">{name}</h2>
           <div className="mt-3 flex flex-wrap items-center gap-2">
             <StatusBadge status={status} />
+            {status === "needs_check" && judge.summary.auto_cleared && <AutoClearedBadge />}
             {status === "needs_check" && <CheckItemsBadge count={judge.summary.to_check} />}
             <span className="text-xs text-ink-muted">
               {judge.summary.total - judge.summary.waived}개 조건 중 {judge.summary.met}개 충족

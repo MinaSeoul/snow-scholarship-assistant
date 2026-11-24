@@ -15,6 +15,7 @@ import {
 import { DdayBadge } from "@/components/common/DdayBadge";
 import { EmptyState } from "@/components/common/EmptyState";
 import { CheckItemsBadge } from "@/components/common/CheckItemsBadge";
+import { AutoClearedBadge } from "@/components/common/AutoClearedBadge";
 import { EvidenceQuote } from "@/components/common/EvidenceQuote";
 import { Layout } from "@/components/common/Layout";
 import { Loading } from "@/components/common/Loading";
@@ -295,6 +296,7 @@ export default function ScholarshipDetailPage() {
         <h1 className="text-wrap-ko mt-2 text-3xl font-extrabold tracking-tight">{judge.scholarship_name ?? judge.scholarship_id}</h1>
         <div className="mt-4 flex flex-wrap items-center gap-3">
           <StatusBadge status={status} className="text-sm" />
+          {status === "needs_check" && judge.summary.auto_cleared && <AutoClearedBadge />}
           {status === "needs_check" && <CheckItemsBadge count={judge.summary.to_check} />}
           <span className="text-sm text-slate-600">{STATUS_MESSAGES[status]}</span>
         </div>
