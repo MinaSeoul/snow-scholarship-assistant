@@ -5,8 +5,7 @@
   "current_semester": 4,
   "completed_semesters": 3,
   "majors": [
-    "컴퓨터과학전공",
-    "경영학부"
+    "경제학부"
   ],
   "gpa_prev": 3.8,
   "gpa_total": 3.7,
@@ -18,23 +17,24 @@
   "hometown_region": "서울특별시",
   "residence_region": "서울특별시",
   "housing_type": "자취",
-  "special_status": [],
+  "special_status": [
+    "기초생활수급",
+    "다자녀"
+  ],
   "employed": false,
   "volunteer_hours": 20.0,
   "activities": [
     "교내 멘토링"
   ],
-  "can_attend_required_programs": true,
   "scholarship_history": [],
   "demo_only": true,
   "student_id": "VS-0001",
   "display_name": "가상 학생 01",
-  "scenario_description": "컴퓨터과학전공과 경영학부를 복수전공하는 성적우수 재학생",
-  "college": "공과대학",
-  "department": "소프트웨어학부",
+  "scenario_description": "자동 판정 조건을 가장 많이 충족하는 경제학부 2학년 학생 (지원 가능 대표)",
+  "college": "경상대학",
+  "department": "경제학부",
   "academic_fields": [
-    "인문",
-    "자연"
+    "인문"
   ],
   "program_length_years": 4
 }

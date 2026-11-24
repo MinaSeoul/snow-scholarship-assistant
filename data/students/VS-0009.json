@@ -1,40 +1,37 @@
 {
   "degree": "학부",
   "enrollment_status": "재학",
-  "current_year": 2,
-  "current_semester": 4,
-  "completed_semesters": 3,
+  "current_year": 1,
+  "current_semester": 1,
+  "completed_semesters": 0,
   "majors": [
-    "가족자원경영학과"
+    "인공지능공학부"
   ],
-  "gpa_prev": 3.8,
-  "gpa_total": 3.7,
-  "prev_semester_credits": 15.0,
+  "gpa_prev": null,
+  "gpa_total": null,
+  "prev_semester_credits": null,
   "is_graduating_semester": false,
   "admission_type": "신입",
-  "income_bracket": 6,
+  "income_bracket": 3,
   "nationality": "대한민국",
-  "hometown_region": "강원특별자치도 고성군",
-  "residence_region": "강원특별자치도 고성군",
+  "hometown_region": "서울특별시",
+  "residence_region": "서울특별시",
   "housing_type": "자취",
-  "special_status": [
-    "다자녀"
-  ],
+  "special_status": [],
   "employed": false,
   "volunteer_hours": 20.0,
   "activities": [
     "교내 멘토링"
   ],
-  "can_attend_required_programs": true,
   "scholarship_history": [],
   "demo_only": true,
   "student_id": "VS-0009",
   "display_name": "가상 학생 09",
-  "scenario_description": "강원 고성군에 사는 가족자원경영학과 다자녀 가구 학생",
-  "college": "생활과학대학",
-  "department": "가족자원경영학과",
+  "scenario_description": "성적과 이수 학점이 아직 없는 인공지능공학부 1학년 1학기 신입생",
+  "college": "공과대학",
+  "department": "인공지능공학부",
   "academic_fields": [
-    "인문"
+    "자연"
   ],
   "program_length_years": 4
 }

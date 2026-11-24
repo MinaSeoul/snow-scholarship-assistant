@@ -47,8 +47,8 @@ def _ask(sid: str, question: str = "지원할 수 있어요?", history=None, nid
     "sid,nid,status,head,ask",
     [
         ("VS-0001", "EX-2026-017", "needs_check", "[판정] 확인 필요 (needs_check) — 충족 1 · 미충족 0 · 정보 부족 0 · 직접 확인 1", "[되물을 정보] 없음"),
-        ("VS-0012", "IN-2026-002", "needs_check", "[판정] 확인 필요 (needs_check) — 충족 1 · 미충족 0 · 정보 부족 1 · 직접 확인 1", "[되물을 정보] 학과"),
-        ("VS-0006", "EX-2026-017", "ineligible", "[판정] 미충족 (ineligible) — 충족 0 · 미충족 1 · 정보 부족 0", "[되물을 정보] 없음"),
+        ("VS-0005", "IN-2026-002", "needs_check", "[판정] 확인 필요 (needs_check) — 충족 1 · 미충족 0 · 정보 부족 1 · 직접 확인 1", "[되물을 정보] 학과"),
+        ("VS-0012", "EX-2026-017", "ineligible", "[판정] 미충족 (ineligible) — 충족 0 · 미충족 1 · 정보 부족 0", "[되물을 정보] 없음"),
     ],
 )
 def test_counsel_context_per_demo_student(fake, sid, nid, status, head, ask):
@@ -69,7 +69,7 @@ def test_counsel_context_per_demo_student(fake, sid, nid, status, head, ask):
 
 
 def test_context_quotes_evidence_for_unchecked_condition(fake):
-    _ask("VS-0012")
+    _ask("VS-0005")
     content = fake.calls[0][1][0]["content"]
     assert "직접 확인" in content and "학생 값 없음" in content
     assert '근거 "엔지니어링 및 에너지 분야 관련 학과 재학생" (공고문 1쪽)' in content
@@ -79,7 +79,7 @@ def test_context_quotes_evidence_for_unchecked_condition(fake):
 def test_context_has_no_full_profile(fake):
     _ask("VS-0001")
     content = fake.calls[0][1][0]["content"]
-    for private in ("컴퓨터과학전공", "서울특별시", "멘토링", "가상 학생 A"):
+    for private in ("경제학부", "서울특별시", "멘토링", "가상 학생 01"):
         assert private not in content
 
 
@@ -90,7 +90,7 @@ def test_history_is_sent_and_context_attached_once(fake):
         {"role": "user", "content": "첫 질문"},
         {"role": "assistant", "content": "첫 답"},
     ]
-    _ask("VS-0012", "전공이 공학이면요?", history)
+    _ask("VS-0005", "전공이 공학이면요?", history)
     messages = fake.calls[0][1]
     assert [m["role"] for m in messages] == ["user", "assistant", "user"]
     assert messages[0]["content"].endswith("[학생 질문] 첫 질문")

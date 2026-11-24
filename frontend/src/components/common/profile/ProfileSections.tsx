@@ -76,7 +76,6 @@ export function ActivityProfileSection({ student, variant = "full" }: StudentPro
       <ProfileField label="재직 여부" value={formatBoolean(student.employed, "재직", "미재직")} variant={variant} />
       <ProfileField label="봉사활동 시간" value={formatNumber(student.volunteer_hours, "시간")} variant={variant} />
       <ProfileField label="교내외 활동" value={activities} variant={variant} />
-      <ProfileField label="필수 프로그램 참석" value={formatBoolean(student.can_attend_required_programs, "가능", "불가능")} variant={variant} />
     </ProfileSection>
   );
 }

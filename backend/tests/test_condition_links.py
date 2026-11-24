@@ -6,7 +6,9 @@ from app.main import app
 from app.models import Scholarship
 from app.services import condition_links
 from app.services.condition_links import ConditionLinkError, effective_conditions
+from app.services.judge import judge
 from app.services.scholarships import get_scholarship
+from profile_factory import profile
 
 client = TestClient(app)
 
@@ -14,6 +16,12 @@ client = TestClient(app)
 def _reason(student_id: str, scholarship_id: str, field: str) -> tuple[str, dict]:
     body = client.get("/judge", params={"student_id": student_id, "scholarship_id": scholarship_id}).json()
     return body["status"], next(r for r in body["reasons"] if r["field"] == field)
+
+
+def _judged(student, scholarship_id: str, field: str):
+    """학생 ID가 아니라 특성을 직접 정한 학생으로 판정하고, (전체 판정, field 조건)을 돌려준다."""
+    result = judge(student, get_scholarship(scholarship_id), student_id="VS-0001")
+    return result, next(r for r in result.reasons if r.field == field)
 
 
 def test_every_link_matches_original_evidence():
@@ -31,10 +39,10 @@ def test_links_do_not_change_original_scholarship():
 
 
 def test_foreign_nationality_is_not_concluded_unmet():
-    _, reason = _reason("VS-0008", "EX-2026-016", "nationality")
-    assert reason["result"] == "manual" and reason["actual"] == "베트남" and reason["label"] == "국적"
-    assert "복수국적" in reason["message"]
-    assert reason["evidence"]["quote"] == "대한민국 국적의 만 18세~ 30세 (공고일 기준)"
+    _, reason = _judged(profile(nationality="베트남"), "EX-2026-016", "nationality")
+    assert reason.result == "manual" and reason.actual == "베트남" and reason.label == "국적"
+    assert "복수국적" in reason.message
+    assert reason.evidence.quote == "대한민국 국적의 만 18세~ 30세 (공고일 기준)"
 
 
 def test_korean_nationality_is_met():
@@ -43,27 +51,28 @@ def test_korean_nationality_is_met():
 
 
 def test_dual_nationality_exception_keeps_needs_check():
-    status, reason = _reason("VS-0008", "EX-2026-025", "nationality")
-    assert status == "needs_check" and reason["result"] == "manual"
+    result, reason = _judged(profile(nationality="베트남"), "EX-2026-025", "nationality")
+    assert result.status == "needs_check" and reason.result == "manual"
 
 
 def test_six_year_program_is_excluded():
-    status, reason = _reason("VS-0010", "EX-2026-019", "program_length_years")
-    assert status == "ineligible" and reason["result"] == "unmet" and reason["actual"] == 6
+    pharmacy = profile(majors=["약학부"], current_year=1, current_semester=2, completed_semesters=1)
+    result, reason = _judged(pharmacy, "EX-2026-019", "program_length_years")
+    assert result.status == "ineligible" and reason.result == "unmet" and reason.actual == 6
 
 
 def test_department_names_are_mapped_to_sookmyung_majors():
-    status, reason = _reason("VS-0002", "EX-2026-021", "majors")
-    assert status == "needs_check" and reason["result"] == "met" and reason["actual"] == ["인공지능공학부"]
-    _, reason = _reason("VS-0001", "EX-2026-021", "majors")
-    assert reason["result"] == "unmet"
+    result, reason = _judged(profile(majors=["인공지능공학부"]), "EX-2026-021", "majors")
+    assert result.status == "needs_check" and reason.result == "met" and reason.actual == ["인공지능공학부"]
+    _, reason = _judged(profile(majors=["경제학부"]), "EX-2026-021", "majors")
+    assert reason.result == "unmet"
 
 
 def test_instrumental_or_vocal_majors():
-    _, reason = _reason("VS-0011", "EX-2026-016", "majors")
-    assert reason["result"] == "met"
-    _, reason = _reason("VS-0001", "EX-2026-016", "majors")
-    assert reason["result"] == "unmet"
+    _, reason = _judged(profile(majors=["피아노과"]), "EX-2026-016", "majors")
+    assert reason.result == "met"
+    _, reason = _judged(profile(majors=["경제학부"]), "EX-2026-016", "majors")
+    assert reason.result == "unmet"
 
 
 def test_future_enrollment_plan_is_not_judged_from_profile():
@@ -74,17 +83,17 @@ def test_future_enrollment_plan_is_not_judged_from_profile():
 
 
 def test_multi_child_without_label_is_not_concluded_unmet():
-    _, reason = _reason("VS-0001", "EX-2026-008", "special_status")
-    assert reason["result"] == "manual"
+    _, reason = _judged(profile(special_status=[]), "EX-2026-008", "special_status")
+    assert reason.result == "manual"
 
 
 def test_natural_science_engineering_departments():
-    _, reason = _reason("VS-0003", "IN-2026-001", "department")
-    assert reason["result"] == "met"
-    _, reason = _reason("VS-0004", "IN-2026-001", "department")
-    assert reason["result"] == "unmet"
-    _, reason = _reason("VS-0010", "IN-2026-001", "department")
-    assert reason["result"] == "manual" and "프로필 정보만으로는 알 수 없어요" in reason["message"]
+    _, reason = _judged(profile(majors=["통계학과"]), "IN-2026-001", "department")
+    assert reason.result == "met"
+    _, reason = _judged(profile(majors=["경영학부"]), "IN-2026-001", "department")
+    assert reason.result == "unmet"
+    _, reason = _judged(profile(majors=["약학부"]), "IN-2026-001", "department")
+    assert reason.result == "manual" and "프로필 정보만으로는 알 수 없어요" in reason.message
 
 
 def test_changed_evidence_skips_link():
@@ -117,9 +126,10 @@ def test_auto_cleared_needs_at_least_one_profile_condition():
 
 
 def test_check_items_name_what_to_confirm():
-    body = client.get("/judge", params={"student_id": "VS-0012", "scholarship_id": "IN-2026-002"}).json()
-    assert body["status"] == "needs_check" and body["summary"]["to_check"] == 2
-    assert body["check_items"] == ["학과 정보 없음", "가정형편이 어려운 학생"]
+    no_major = judge(profile(majors=None), get_scholarship("IN-2026-002"), student_id="VS-0001")
+    assert no_major.status == "needs_check" and no_major.summary.to_check == 2
+    assert no_major.check_items == ["학과 정보 없음", "가정형편이 어려운 학생"]
     body = client.get("/judge", params={"student_id": "VS-0001", "scholarship_id": "IN-2026-004"}).json()
     assert body["check_items"] == ["제외 대상: 2026학년도 2학기(~2027.02.28)까지 제적"]
-    assert client.get("/judge", params={"student_id": "VS-0006", "scholarship_id": "EX-2026-017"}).json()["status"] == "ineligible"
+    on_leave = profile(enrollment_status="휴학", majors=["역사문화학과"])
+    assert judge(on_leave, get_scholarship("EX-2026-017"), student_id="VS-0001").status == "ineligible"
