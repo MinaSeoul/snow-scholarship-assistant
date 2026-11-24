@@ -167,12 +167,12 @@
     {
       "student_id": "VS-0002",
       "scholarship_id": "IN-2026-002",
-      "expected_status": "needs_check"
+      "expected_status": "ineligible"
     },
     {
       "student_id": "VS-0002",
       "scholarship_id": "IN-2026-003",
-      "expected_status": "needs_check"
+      "expected_status": "ineligible"
     },
     {
       "student_id": "VS-0002",
@@ -262,7 +262,7 @@
     {
       "student_id": "VS-0002",
       "scholarship_id": "EX-2026-016",
-      "expected_status": "needs_check"
+      "expected_status": "ineligible"
     },
     {
       "student_id": "VS-0002",
@@ -632,12 +632,12 @@
     {
       "student_id": "VS-0005",
       "scholarship_id": "IN-2026-002",
-      "expected_status": "needs_check"
+      "expected_status": "ineligible"
     },
     {
       "student_id": "VS-0005",
       "scholarship_id": "IN-2026-003",
-      "expected_status": "needs_check"
+      "expected_status": "ineligible"
     },
     {
       "student_id": "VS-0005",
@@ -727,7 +727,7 @@
     {
       "student_id": "VS-0005",
       "scholarship_id": "EX-2026-016",
-      "expected_status": "needs_check"
+      "expected_status": "ineligible"
     },
     {
       "student_id": "VS-0005",
@@ -752,7 +752,7 @@
     {
       "student_id": "VS-0005",
       "scholarship_id": "EX-2026-021",
-      "expected_status": "needs_check"
+      "expected_status": "ineligible"
     },
     {
       "student_id": "VS-0005",

@@ -24,10 +24,10 @@ SCENARIOS = [
     # 12명의 결과가 다양하게 갈리도록 설계 (사람 확인 조건은 빼고, 프로필로 판정되는 조건만 기준)
     # 세 학생(VS-0001~0003)은 각각 지원 가능(자동 판정 조건 모두 충족)·확인 필요·지원 불가가 가장 많이 나오는 대표 학생
     ("자동 판정 조건을 가장 많이 충족하는 경제학부 2학년 학생 (지원 가능 대표)", {"majors": ["경제학부"], "special_status": ["기초생활수급", "다자녀"]}),
-    ("학적·전공·이수 학점·특수 자격 정보가 넘어오지 않은 학생 (확인 필요 대표)", {"degree": None, "enrollment_status": None, "current_year": None, "current_semester": None, "completed_semesters": None, "majors": None, "prev_semester_credits": None, "special_status": None}),
+    ("학적·이수 학점·특수 자격 정보가 넘어오지 않은 화공생명공학부 학생 (확인 필요 대표)", {"majors": ["화공생명공학부"], "degree": None, "enrollment_status": None, "current_year": None, "current_semester": None, "completed_semesters": None, "prev_semester_credits": None, "special_status": None}),
     ("휴학 중인 대학원 신입생 (지원 불가 대표)", {"degree": "대학원", "enrollment_status": "휴학", "current_year": 1, "current_semester": 1, "completed_semesters": 0, "prev_semester_credits": 0.0, "majors": ["한국어문학부"]}),
     ("성적이 보통인 경제학부 2학년 재학생", {"majors": ["경제학부"], "gpa_prev": 3.2, "gpa_total": 3.3}),
-    ("전공·직전 학기 이수 학점·특수 자격이 미입력된 학생", {"majors": None, "prev_semester_credits": None, "special_status": None}),
+    ("직전 학기 이수 학점·특수 자격이 미입력된 화학과 학생", {"majors": ["화학과"], "prev_semester_credits": None, "special_status": None}),
     ("강원 고성군에 사는 가족자원경영학과 다자녀 가구 학생", {"majors": ["가족자원경영학과"], "hometown_region": "강원특별자치도 고성군", "residence_region": "강원특별자치도 고성군", "special_status": ["다자녀"], "income_bracket": 6}),
     ("소득구간이 미입력된 재학생", {"income_bracket": 11}),
     ("소득구간과 성적이 미입력된 재학생", {"income_bracket": 11, "gpa_prev": None, "gpa_total": None}),
