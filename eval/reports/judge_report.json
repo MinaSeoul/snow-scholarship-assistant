@@ -1,8 +1,5 @@
 {
   "evaluated_at": "2026-11-24",
-  "expectations_reviewed": false,
-  "reviewed_pair_count": 0,
-  "review_completion_rate": 0.0,
   "student_count": 12,
   "scholarship_count": 31,
   "pair_count": 372,
@@ -20,14 +17,6 @@
   },
   "mismatches": [],
   "stale_expectations": [],
-  "review_progress": {
-    "자동충족": {
-      "total": 48
-    },
-    "표본": {
-      "total": 37
-    }
-  },
   "scholarship_status_counts": {
     "EX-2026-001": {
       "eligible": 0,
