@@ -11,6 +11,30 @@ import { cn } from "@/lib/utils";
 import { useStudent } from "@/hooks/useStudent";
 
 type Filter = "all" | ScholarshipStatus;
+type SortOrder = "recommended" | "deadline";
+
+const CATEGORIES = ["성적", "생활", "유학", "근로", "활동", "기타"] as const;
+const FILTER_BUTTON = "whitespace-nowrap rounded-full border px-3.5 py-1.5 text-sm font-bold transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2";
+
+function deadlineTime(deadline: string): number {
+  if (deadline.length === 10) return Date.parse(`${deadline}T23:59:59.999+09:00`);
+  return Date.parse(/(?:Z|[+-]\d{2}:\d{2})$/i.test(deadline) ? deadline : `${deadline}+09:00`);
+}
+
+function nextDeadline(item: ScholarshipListItem) {
+  const school = item.dday_school;
+  const foundation = item.dday_foundation;
+  const openSchool = school && !school.closed ? school : null;
+  const openFoundation = foundation && !foundation.closed ? foundation : null;
+  if (!openSchool || !openFoundation) return openSchool ?? openFoundation;
+  return deadlineTime(openSchool.deadline) <= deadlineTime(openFoundation.deadline) ? openSchool : openFoundation;
+}
+
+function deadlineRank(item: ScholarshipListItem, deadline: ReturnType<typeof nextDeadline>): number {
+  if (item.closed) return Number.MAX_VALUE;
+  if (item.rolling || !deadline) return Number.MAX_SAFE_INTEGER;
+  return deadlineTime(deadline.deadline);
+}
 
 function conditionNotes(item: ScholarshipListItem): string[] {
   const { met, total, waived } = item.summary;
@@ -24,6 +48,16 @@ export default function ScholarshipListPage() {
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
   const [filter, setFilter] = useState<Filter>("all");
+  const [category, setCategory] = useState<(typeof CATEGORIES)[number] | null>(null);
+  const [excludeClosed, setExcludeClosed] = useState(false);
+  const [sortOrder, setSortOrder] = useState<SortOrder>("recommended");
+
+  function resetFilters() {
+    setFilter("all");
+    setCategory(null);
+    setExcludeClosed(false);
+    setSortOrder("recommended");
+  }
 
   const load = useCallback(async () => {
     if (!studentId) return;
@@ -44,11 +78,19 @@ export default function ScholarshipListPage() {
   }, [load]);
 
   const items = data?.items ?? [];
-  const shown = filter === "all" ? items : items.filter((item) => item.status === filter);
-  const count = (status: ScholarshipStatus) => data?.counts[status] ?? 0;
+  const categories = CATEGORIES.filter((option) => items.some((item) => item.category === option));
+  const matching = items.filter((item) =>
+    (category === null || item.category === category) && (!excludeClosed || !item.closed),
+  );
+  const shown = matching
+    .filter((item) => filter === "all" || item.status === filter)
+    .map((item) => ({ item, deadline: nextDeadline(item) }));
+  if (sortOrder === "deadline") {
+    shown.sort((a, b) => deadlineRank(a.item, a.deadline) - deadlineRank(b.item, b.deadline));
+  }
   const tabs: { key: Filter; label: string; n: number }[] = [
-    { key: "all", label: "전체", n: items.length },
-    ...STATUS_ORDER.map((s) => ({ key: s as Filter, label: STATUS_LABELS[s], n: count(s) })),
+    { key: "all", label: "전체", n: matching.length },
+    ...STATUS_ORDER.map((s) => ({ key: s, label: STATUS_LABELS[s], n: matching.filter((item) => item.status === s).length })),
   ];
 
   return (
@@ -77,21 +119,66 @@ export default function ScholarshipListPage() {
 
       {!loading && !error && data && (
         <>
-          <div className="mb-5 flex flex-wrap gap-2" role="tablist" aria-label="판정 상태 필터">
-            {tabs.map((tab) => (
-              <button
-                key={tab.key}
-                role="tab"
-                aria-selected={filter === tab.key}
-                onClick={() => setFilter(tab.key)}
+          <div className="mb-5 flex flex-wrap items-center gap-x-4 gap-y-3 xl:justify-between">
+            <div className="flex flex-wrap gap-2" role="group" aria-label="판정 상태 필터">
+              {tabs.map((tab) => (
+                <button
+                  key={tab.key}
+                  type="button"
+                  aria-pressed={filter === tab.key}
+                  onClick={() => setFilter(tab.key)}
+                  className={cn(
+                    FILTER_BUTTON,
+                    filter === tab.key ? "border-primary bg-primary text-white" : "bg-white text-slate-600 hover:bg-slate-50",
+                  )}
+                >
+                  {tab.label} <span className="ml-1 opacity-80">{tab.n}</span>
+                </button>
+              ))}
+            </div>
+            <div className="flex flex-wrap gap-2" role="group" aria-label="장학 유형 필터">
+              {[null, ...categories].map((option) => (
+                <button
+                  key={option ?? "all"}
+                  type="button"
+                  aria-pressed={category === option}
+                  onClick={() => setCategory(option)}
+                  className={cn(
+                    FILTER_BUTTON,
+                    category === option ? "border-brand bg-brand-soft text-brand" : "border-brand-line bg-white text-brand hover:bg-brand-soft",
+                  )}
+                >
+                  {option ?? "전체 유형"}
+                </button>
+              ))}
+            </div>
+            <div className="flex flex-wrap items-center gap-2" role="group" aria-label="마감 필터 및 정렬">
+              <label className={cn(
+                "inline-flex cursor-pointer items-center gap-2 whitespace-nowrap rounded-full border px-3.5 py-1.5 text-sm font-bold text-soon hover:bg-soon-soft",
+                excludeClosed ? "border-soon bg-soon-soft" : "border-soon-line bg-white",
+              )}>
+                <input
+                  type="checkbox"
+                  checked={excludeClosed}
+                  onChange={(event) => setExcludeClosed(event.target.checked)}
+                  className="accent-soon"
+                />
+                마감 공고 제외
+              </label>
+              <select
+                aria-label="장학 공고 정렬"
+                value={sortOrder}
+                onChange={(event) => setSortOrder(event.target.value === "deadline" ? "deadline" : "recommended")}
                 className={cn(
-                  "rounded-full border px-3.5 py-1.5 text-sm font-bold transition-colors",
-                  filter === tab.key ? "border-primary bg-primary text-white" : "bg-white text-slate-600 hover:bg-slate-50",
+                  FILTER_BUTTON,
+                  "cursor-pointer text-soon",
+                  sortOrder === "deadline" ? "border-soon bg-soon-soft" : "border-soon-line bg-white",
                 )}
               >
-                {tab.label} <span className="ml-1 opacity-80">{tab.n}</span>
-              </button>
-            ))}
+                <option value="recommended">추천순</option>
+                <option value="deadline">마감 임박순</option>
+              </select>
+            </div>
           </div>
 
           <p className="mb-4 flex flex-wrap items-center gap-x-3 gap-y-1.5 text-xs text-slate-500" aria-label="마감 색 안내">
@@ -103,16 +190,17 @@ export default function ScholarshipListPage() {
             <span className="inline-flex items-center gap-1"><span className="h-2.5 w-2.5 rounded-full bg-rolling-solid" />상시</span>
           </p>
 
+          <p role="status" className="mb-3 text-sm font-semibold text-slate-600">장학 공고 {shown.length}건</p>
           {shown.length === 0 ? (
             <EmptyState
               title="해당하는 장학금이 없어요"
-              description={items.length === 0 ? "아직 등록된 장학 공고가 없어요." : "다른 탭에서 확인해 보세요."}
-              actionLabel={filter === "all" ? undefined : "전체 보기"}
-              onAction={filter === "all" ? undefined : () => setFilter("all")}
+              description={items.length === 0 ? "아직 등록된 장학 공고가 없어요." : "선택한 조건에 맞는 공고가 없어요."}
+              actionLabel={items.length > 0 ? "필터 초기화" : undefined}
+              onAction={items.length > 0 ? resetFilters : undefined}
             />
           ) : (
             <div className="grid gap-3 lg:grid-cols-2 lg:gap-4">
-              {shown.map((item) => (
+              {shown.map(({ item, deadline }) => (
                 <ScholarshipCard
                   key={item.scholarship_id}
                   id={item.scholarship_id}
@@ -121,10 +209,10 @@ export default function ScholarshipListPage() {
                   category={item.category}
                   amount={item.amount}
                   quota={item.quota}
-                  rolling={item.rolling}
+                  rolling={item.rolling && !item.closed}
                   status={item.status}
-                  dday={item.dday}
-                  deadline={formatDeadline(item.deadline_school ?? item.deadline_foundation)}
+                  dday={deadline?.label ?? item.dday}
+                  deadline={formatDeadline(deadline?.deadline ?? item.deadline_school ?? item.deadline_foundation)}
                   isClosed={item.closed}
                   conditions={conditionNotes(item)}
                   checkCount={item.status === "needs_check" ? item.summary.to_check : null}
