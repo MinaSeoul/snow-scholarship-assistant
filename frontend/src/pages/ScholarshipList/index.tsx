@@ -59,7 +59,7 @@ export default function ScholarshipListPage() {
       </header>
 
       {!loading && !error && (data?.warnings ?? []).length > 0 && (
-        <details className="mb-5 rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-800">
+        <details className="mb-5 rounded-xl border border-check-line bg-check-soft p-4 text-sm text-check">
           <summary className="cursor-pointer font-bold">
             일부 공고({data?.warnings?.length}건)를 불러오지 못했어요
           </summary>
@@ -94,6 +94,15 @@ export default function ScholarshipListPage() {
             ))}
           </div>
 
+          <p className="mb-4 flex flex-wrap items-center gap-x-3 gap-y-1.5 text-xs text-slate-500" aria-label="마감 색 안내">
+            <span className="font-semibold text-slate-600">마감</span>
+            <span className="inline-flex items-center gap-1"><span className="h-2.5 w-2.5 rounded-full bg-urgent-solid" />3일 이내</span>
+            <span className="inline-flex items-center gap-1"><span className="h-2.5 w-2.5 rounded-full bg-soon-solid" />7일 이내</span>
+            <span className="inline-flex items-center gap-1"><span className="h-2.5 w-2.5 rounded-full bg-blue-700" />30일 이내</span>
+            <span className="inline-flex items-center gap-1"><span className="h-2.5 w-2.5 rounded-full border border-blue-300 bg-white" />그 이후</span>
+            <span className="inline-flex items-center gap-1"><span className="h-2.5 w-2.5 rounded-full bg-rolling-solid" />상시</span>
+          </p>
+
           {shown.length === 0 ? (
             <EmptyState
               title="해당하는 장학금이 없어요"
@@ -102,7 +111,7 @@ export default function ScholarshipListPage() {
               onAction={filter === "all" ? undefined : () => setFilter("all")}
             />
           ) : (
-            <div className="grid gap-3">
+            <div className="grid gap-3 lg:grid-cols-2 lg:gap-4">
               {shown.map((item) => (
                 <ScholarshipCard
                   key={item.scholarship_id}

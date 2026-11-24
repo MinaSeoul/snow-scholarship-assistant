@@ -14,11 +14,13 @@ SSA 화면 4개를 Claude Design으로 만든 시안이에요. 화면을 만들 
 | `1_list.html` | 내 장학 리스트 | `/scholarships` | 지은 | 구현됨 (시안과 일부 다름) |
 | `2_chat.html` | AI 자격 진단 (상담 채팅) | `/chat?scholarship_id=` | 미나 | 구현됨 (아래 "시안과 다른 점" 참고) |
 | `3_result.html` | 진단 결과 (판정 근거) | `/scholarships/:id` | 지은 | 결과 상세 화면이 이 역할을 함 |
-| `4_prepare.html` | 지원 준비 (서류 체크리스트, 지원서 피드백) | `/feedback`, `/timing` | — | 미구현 (플레이스홀더) |
+| `4_prepare.html` | 지원 준비 (서류 체크리스트, 지원서 피드백) | `/prepare?scholarship_id=` | 미나 | 구현됨 (피드백 점검 버튼은 피드백 챗봇 연결 후 동작) |
 
 ## 색과 모양
 
-시안에서 반복해서 쓰는 값이에요. 채팅 화면(`frontend/src/pages/Chat/index.tsx`)은 이 값을 그대로 쓰고 있어요.
+> **11/24부터 앱 색은 숙명여대 공식 팔레트로 통일했어요.** 실제 색은 [palette.md](palette.md)와 `frontend/src/lib/palette.ts`를 따르고, 아래 표는 시안 원래 값이라 참고만 해요.
+
+시안에서 반복해서 쓰는 값이에요.
 
 | 용도 | 값 |
 | --- | --- |
@@ -44,7 +46,7 @@ SSA 화면 4개를 Claude Design으로 만든 시안이에요. 화면을 만들 
 **공통 (아직 정하지 않음)**
 
 - **헤더:** 시안의 메뉴 이름("진단 결과", "지원 준비")과 부제("숙명 장학 내비게이터")는 앱과 달라요. 바꾸려면 `Header.tsx` 담당과 정해야 해요.
-- **판정 배지(`StatusBadge`) 색:** 앱은 지금 emerald/amber/rose예요. 시안의 초록/주황으로 바꾸면 모든 화면에 같이 적용되니 팀에서 정한 뒤 바꿔요.
+- **판정 배지(`StatusBadge`) 색:** 숙명 공식 색으로 정했어요. 지원 가능 = Light Blue, 확인 필요 = Yellow, 미충족 = Orange (PPT와 같음).
 
 **2_chat.html (AI 자격 진단)**
 

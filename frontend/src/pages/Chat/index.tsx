@@ -13,8 +13,7 @@ import { useStudent } from "@/hooks/useStudent";
 import type { ScholarshipStatus } from "@/lib/constants";
 import { cn } from "@/lib/utils";
 
-// 색·간격은 Claude Design 시안(2_자격진단.html) 값을 그대로 씀
-// navy #132A4F · 아이콘 #9EC1F2 · 버튼 #1F4E95 · 내 말풍선 #DFE9F8 · 대화 배경 #F7F9FC · 보조 글씨 #5B6678
+// 레이아웃·간격은 Claude Design 시안(2_자격진단.html), 색은 숙명 공식 팔레트(src/lib/palette.ts)
 
 const SUGGESTED_QUESTIONS = ["저 지원할 수 있어요?", "왜 이렇게 나와요?", "마감이 언제예요?"];
 const QUESTION_MAX = 1000; // 서버 CounselRequest.question 최대 길이
@@ -39,7 +38,7 @@ function BotAvatar({ size = "sm" }: { size?: "sm" | "md" }) {
   return (
     <span
       className={cn(
-        "grid shrink-0 place-items-center bg-[#132A4F] text-[#9EC1F2]",
+        "grid shrink-0 place-items-center bg-brand-deep text-blue-200",
         size === "md" ? "h-[34px] w-[34px] rounded-[10px]" : "h-[30px] w-[30px] rounded-full",
       )}
     >
@@ -52,7 +51,7 @@ function BotBubble({ children, className, wide }: { children: ReactNode; classNa
   return (
     <div className={cn("flex items-start gap-2.5", wide ? "max-w-[94%]" : "max-w-[86%]")}>
       <BotAvatar />
-      <div className={cn("text-wrap-ko min-w-0 rounded-[4px_16px_16px_16px] border border-[#DCE3EC] bg-white px-4 py-3 text-sm leading-6 text-[#151E2E]", className)}>
+      <div className={cn("text-wrap-ko min-w-0 rounded-[4px_16px_16px_16px] border border-line bg-white px-4 py-3 text-sm leading-6 text-ink", className)}>
         {children}
       </div>
     </div>
@@ -62,19 +61,19 @@ function BotBubble({ children, className, wide }: { children: ReactNode; classNa
 function UserBubble({ children }: { children: ReactNode }) {
   return (
     <div className="flex justify-end">
-      <div className="text-wrap-ko max-w-[80%] whitespace-pre-wrap rounded-[16px_4px_16px_16px] bg-[#DFE9F8] px-4 py-3 text-sm leading-6 text-[#151E2E]">{children}</div>
+      <div className="text-wrap-ko max-w-[80%] whitespace-pre-wrap rounded-[16px_4px_16px_16px] bg-blue-100 px-4 py-3 text-sm leading-6 text-ink">{children}</div>
     </div>
   );
 }
 
 const RESULT_STYLES = {
-  met: { label: "충족", icon: CheckCircle2, color: "text-[#2D6A4B]", chip: "bg-[#E4F0E8] text-[#2D6A4B]" },
-  unmet: { label: "미충족", icon: CircleX, color: "text-[#9C3F1F]", chip: "bg-[#F7E5DC] text-[#9C3F1F]" },
-  missing: { label: "정보 필요", icon: CircleAlert, color: "text-[#9C3F1F]", chip: "bg-[#F7E5DC] text-[#9C3F1F]" },
-  manual: { label: "직접 확인", icon: CircleAlert, color: "text-[#9C3F1F]", chip: "bg-[#F7E5DC] text-[#9C3F1F]" },
+  met: { label: "충족", icon: CheckCircle2, color: "text-eligible", chip: "bg-eligible-soft text-eligible" },
+  unmet: { label: "미충족", icon: CircleX, color: "text-ineligible", chip: "bg-ineligible-soft text-ineligible" },
+  missing: { label: "정보 필요", icon: CircleAlert, color: "text-check", chip: "bg-check-soft text-check" },
+  manual: { label: "직접 확인", icon: CircleAlert, color: "text-check", chip: "bg-check-soft text-check" },
 } as const;
 
-const WAIVED_STYLE = { label: "판정 제외", icon: CircleMinus, color: "text-[#5B6678]", chip: "bg-[#EEF1F5] text-[#5B6678]" } as const;
+const WAIVED_STYLE = { label: "판정 제외", icon: CircleMinus, color: "text-ink-muted", chip: "bg-slate-100 text-ink-muted" } as const;
 
 /** 왼쪽 카드의 조건 한 줄: 조건 이름 · (우대/제외) · 판정 결과 */
 function ConditionItem({ condition }: { condition: ConditionReason }) {
@@ -83,11 +82,11 @@ function ConditionItem({ condition }: { condition: ConditionReason }) {
   return (
     <li className="flex items-center gap-2 py-2.5 text-[13px]">
       <Icon className={cn("h-4 w-4 shrink-0", style.color)} />
-      <span className="text-wrap-ko min-w-0 flex-1 text-[#151E2E]">
+      <span className="text-wrap-ko min-w-0 flex-1 text-ink">
         {condition.label}
-        {condition.type === "preferred" && <span className="ml-1 text-xs text-[#5B6678]">· 우대</span>}
-        {condition.type === "exclude" && <span className="ml-1 text-xs text-[#5B6678]">· 제외 조건</span>}
-        {condition.waived && <span className="ml-1 text-xs text-[#5B6678]">· 택일, 이 조건 결과 {RESULT_STYLES[condition.result].label}</span>}
+        {condition.type === "preferred" && <span className="ml-1 text-xs text-ink-muted">· 우대</span>}
+        {condition.type === "exclude" && <span className="ml-1 text-xs text-ink-muted">· 제외 조건</span>}
+        {condition.waived && <span className="ml-1 text-xs text-ink-muted">· 택일, 이 조건 결과 {RESULT_STYLES[condition.result].label}</span>}
       </span>
       <span className={cn("shrink-0 rounded-full px-2 py-0.5 text-xs font-bold", style.chip)}>{style.label}</span>
     </li>
@@ -112,12 +111,12 @@ function ErrorNotice({ error, judge, onRetry }: { error: ChatError; judge: Judge
   if (error.kind === "fallback") {
     const reasons = (judge.reasons ?? []).filter((r) => r.type !== "preferred");
     return (
-      <BotBubble wide className="border-[#EBCFC1] bg-[#FFFAF7]">
-        <p className="flex items-center gap-1.5 font-bold text-[#9C3F1F]"><TriangleAlert className="h-4 w-4" />{error.message}</p>
-        <p className="mt-3 text-xs font-bold text-[#5B6678]">판정 코드가 계산한 조건별 설명</p>
+      <BotBubble wide className="border-ineligible-line bg-ineligible-soft">
+        <p className="flex items-center gap-1.5 font-bold text-ineligible"><TriangleAlert className="h-4 w-4" />{error.message}</p>
+        <p className="mt-3 text-xs font-bold text-ink-muted">판정 코드가 계산한 조건별 설명</p>
         <ul className="mt-1 grid gap-1">
-          {reasons.map((r) => (
-            <li key={`${r.field}-${r.label}`}><span className="font-semibold">{r.label}</span> · {r.message}</li>
+          {reasons.map((r, index) => (
+            <li key={`${r.field}-${r.label}-${index}`}><span className="font-semibold">{r.label}</span> · {r.message}</li>
           ))}
         </ul>
       </BotBubble>
@@ -126,15 +125,15 @@ function ErrorNotice({ error, judge, onRetry }: { error: ChatError; judge: Judge
 
   if (error.kind === "notice") {
     return (
-      <p className="flex items-center justify-end gap-1.5 text-xs text-[#475367]">
+      <p className="flex items-center justify-end gap-1.5 text-xs text-ink-sub">
         <ShieldCheck className="h-3.5 w-3.5" />{error.message}
       </p>
     );
   }
 
   return (
-    <BotBubble className="border-[#EBCFC1] bg-[#FFFAF7]">
-      <p className="text-[#7E3418]">{error.message}</p>
+    <BotBubble className="border-ineligible-line bg-ineligible-soft">
+      <p className="text-ineligible">{error.message}</p>
       <Button size="sm" variant="outline" className="mt-3" onClick={onRetry} disabled={left > 0}>
         <RotateCcw className="h-3.5 w-3.5" />
         {left > 0 ? `${left}초 후 다시 시도` : "다시 시도"}
@@ -243,53 +242,53 @@ function ChatRoom({ studentId, scholarshipId }: { studentId: string; scholarship
 
   return (
     <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,400px)_minmax(0,1fr)]">
-      <aside className="grid gap-3">
-        <section className="rounded-2xl border border-[#DCE3EC] bg-white px-5 py-[18px]">
-          <p className="text-xs text-[#5B6678]">상담 중인 장학금</p>
-          <h2 className="text-wrap-ko mt-1 text-[17px] font-bold leading-snug text-[#151E2E]">{name}</h2>
+      <aside className="order-2 grid gap-3 lg:order-1">
+        <section className="rounded-2xl border border-line bg-white px-5 py-[18px]">
+          <p className="text-xs text-ink-muted">상담 중인 장학금</p>
+          <h2 className="text-wrap-ko mt-1 text-[17px] font-bold leading-snug text-ink">{name}</h2>
           <div className="mt-3 flex flex-wrap items-center gap-2">
             <StatusBadge status={status} />
             {status === "needs_check" && <CheckItemsBadge count={judge.summary.to_check} />}
-            <span className="text-xs text-[#5B6678]">
+            <span className="text-xs text-ink-muted">
               {judge.summary.total - judge.summary.waived}개 조건 중 {judge.summary.met}개 충족
               {judge.summary.waived > 0 && ` · ${judge.summary.waived}개 판정 제외(택일)`}
             </span>
           </div>
           {/* 판정은 코드(왼쪽), 설명은 AI(오른쪽). 원문 인용은 상세 화면에만 둠 */}
-          <ul className="mt-4 divide-y divide-[#E8EDF3] border-t border-[#E8EDF3]">
-            {(judge.reasons ?? []).map((condition) => (
-              <ConditionItem key={`${condition.field}-${condition.label}`} condition={condition} />
+          <ul className="mt-4 divide-y divide-slate-100 border-t border-slate-100">
+            {(judge.reasons ?? []).map((condition, index) => (
+              <ConditionItem key={`${condition.field}-${condition.label}-${index}`} condition={condition} />
             ))}
           </ul>
         </section>
         {student && (
           <>
             <ProfileSections student={student} variant="compact" />
-            <p className="px-1 text-xs leading-5 text-[#5B6678]">
+            <p className="px-1 text-xs leading-5 text-ink-muted">
               연동 정보는 저장하지 않고, 상담할 때마다 다시 조회해 판정해요.
             </p>
           </>
         )}
       </aside>
 
-      <section className="flex h-[calc(100vh-12rem)] min-h-[560px] flex-col overflow-hidden rounded-[18px] border border-[#DCE3EC] bg-white">
-        <header className="flex flex-wrap items-center gap-2.5 border-b border-[#E8EDF3] px-[22px] py-4">
+      <section className="order-1 flex h-[calc(100vh-12rem)] min-h-[560px] flex-col lg:order-2 overflow-hidden rounded-[18px] border border-line bg-white">
+        <header className="flex flex-wrap items-center gap-2.5 border-b border-slate-100 px-[22px] py-4">
           <BotAvatar size="md" />
           <div className="flex min-w-0 flex-col leading-tight">
-            <span className="text-[15px] font-bold text-[#151E2E]">SSA 장학 상담</span>
-            <span className="text-xs text-[#5B6678]">공고 원문 근거와 함께 답해요</span>
+            <span className="text-[15px] font-bold text-ink">SSA 장학 상담</span>
+            <span className="text-xs text-ink-muted">공고 원문 근거와 함께 답해요</span>
           </div>
           <button
             type="button"
             onClick={resetChat}
             disabled={messages.length === 0 && pending === null}
-            className="ml-auto min-h-10 rounded-[10px] border border-[#DCE3EC] bg-white px-3.5 text-[13px] font-medium text-[#475367] hover:bg-[#F7F9FC] disabled:opacity-50"
+            className="ml-auto min-h-10 rounded-[10px] border border-line bg-white px-3.5 text-[13px] font-medium text-ink-sub hover:bg-sunken disabled:opacity-50"
           >
             새 상담
           </button>
         </header>
 
-        <div ref={scrollRef} className="flex flex-1 flex-col gap-[18px] overflow-y-auto bg-[#F7F9FC] px-[22px] py-6" aria-live="polite">
+        <div ref={scrollRef} className="flex flex-1 flex-col gap-[18px] overflow-y-auto bg-sunken px-[22px] py-6" aria-live="polite">
           <BotBubble>
             {name} 판정 결과와 포털 학사정보를 불러왔어요. 궁금한 점을 편하게 물어봐 주세요.
           </BotBubble>
@@ -301,7 +300,7 @@ function ChatRoom({ studentId, scholarshipId }: { studentId: string; scholarship
                   key={q}
                   type="button"
                   onClick={() => void send(q)}
-                  className="rounded-full bg-[#EBF0F6] px-3 py-[7px] text-[13px] text-[#475367] transition-colors hover:bg-[#DFE9F8]"
+                  className="rounded-full bg-slate-100 px-3 py-[7px] text-[13px] text-ink-sub transition-colors hover:bg-blue-100"
                 >
                   {q}
                 </button>
@@ -316,7 +315,7 @@ function ChatRoom({ studentId, scholarshipId }: { studentId: string; scholarship
               <BotBubble key={i}>
                 <p className="whitespace-pre-wrap">{m.content}</p>
                 {i === lastAnswerIndex && pending === null && (
-                  <p className="mt-3 text-xs text-[#5B6678]">조건 비교와 D-day는 판정·계산 코드가 산출했고, AI는 결과를 설명만 해요.</p>
+                  <p className="mt-3 text-xs text-ink-muted">조건 비교와 D-day는 판정·계산 코드가 산출했고, AI는 결과를 설명만 해요.</p>
                 )}
               </BotBubble>
             ),
@@ -325,7 +324,7 @@ function ChatRoom({ studentId, scholarshipId }: { studentId: string; scholarship
           {pending !== null && <UserBubble>{pending}</UserBubble>}
           {isSending && (
             <BotBubble>
-              <span className="flex items-center gap-2 text-[#5B6678]" role="status">
+              <span className="flex items-center gap-2 text-ink-muted" role="status">
                 <LoaderCircle className="h-4 w-4 animate-spin" />답변을 만드는 중…
               </span>
             </BotBubble>
@@ -333,8 +332,8 @@ function ChatRoom({ studentId, scholarshipId }: { studentId: string; scholarship
           {error && <ErrorNotice error={error} judge={judge} onRetry={() => error.kind === "retry" && void send(error.question)} />}
         </div>
 
-        <form onSubmit={onSubmit} className="flex flex-col gap-2 border-t border-[#E8EDF3] px-[18px] pb-4 pt-3.5">
-          <div className="flex items-end gap-2 rounded-[14px] border border-[#C5CFDD] bg-white py-1.5 pl-4 pr-1.5 focus-within:border-[#1F4E95]">
+        <form onSubmit={onSubmit} className="flex flex-col gap-2 border-t border-slate-100 px-[18px] pb-4 pt-3.5">
+          <div className="flex items-end gap-2 rounded-[14px] border border-slate-300 bg-white py-1.5 pl-4 pr-1.5 focus-within:border-brand">
             <textarea
               value={input}
               onChange={(e) => setInput(e.target.value)}
@@ -344,18 +343,18 @@ function ChatRoom({ studentId, scholarshipId }: { studentId: string; scholarship
               rows={1}
               placeholder={isSending ? "답변을 만드는 중…" : "궁금한 점을 이어서 물어보세요"}
               aria-label="질문 입력"
-              className="max-h-32 min-h-11 flex-1 resize-none bg-transparent py-2.5 text-sm text-[#151E2E] outline-none placeholder:text-[#5B6678] disabled:cursor-not-allowed"
+              className="max-h-32 min-h-11 flex-1 resize-none bg-transparent py-2.5 text-sm text-ink outline-none placeholder:text-ink-muted disabled:cursor-not-allowed"
             />
             <button
               type="submit"
               disabled={isSending || !input.trim()}
               aria-label="질문 보내기"
-              className="grid h-11 w-11 shrink-0 place-items-center rounded-[10px] bg-[#1F4E95] text-white hover:bg-[#173C75] disabled:opacity-50"
+              className="grid h-11 w-11 shrink-0 place-items-center rounded-[10px] bg-brand text-white hover:bg-brand-deep disabled:opacity-50"
             >
               <ArrowRight className="h-[18px] w-[18px]" />
             </button>
           </div>
-          <span className="pl-1 text-xs text-[#5B6678]">
+          <span className="pl-1 text-xs text-ink-muted">
             이름·학번·연락처는 입력하지 마세요 · 판정은 프로그램이 공고 조건으로 계산하고, AI는 설명만 해요
           </span>
         </form>
@@ -375,15 +374,15 @@ export default function ChatPage() {
       {scholarshipId && (
         <Link
           to={`/scholarships/${encodeURIComponent(scholarshipId)}`}
-          className="mb-5 inline-flex items-center gap-1 text-[13px] text-[#5B6678] hover:text-[#151E2E]"
+          className="mb-5 inline-flex items-center gap-1 text-[13px] text-ink-muted hover:text-ink"
         >
           <ArrowLeft className="h-4 w-4" />
           결과 상세로
         </Link>
       )}
       <header className="mb-[22px] flex flex-col gap-1.5">
-        <h1 className="text-[28px] font-bold text-[#151E2E]">AI 자격 진단</h1>
-        <p className="text-[15px] text-[#475367]">판정 결과가 왜 이렇게 나왔는지 물어보세요. 자격 판정은 AI가 아닌 고정된 판정 코드가 해요.</p>
+        <h1 className="text-[28px] font-bold text-ink">AI 자격 진단</h1>
+        <p className="text-[15px] text-ink-sub">판정 결과가 왜 이렇게 나왔는지 물어보세요. 자격 판정은 AI가 아닌 고정된 판정 코드가 해요.</p>
       </header>
       {!scholarshipId || !studentId ? (
         <EmptyState

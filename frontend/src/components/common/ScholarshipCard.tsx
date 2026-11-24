@@ -23,25 +23,29 @@ interface ScholarshipCardProps {
 
 export function ScholarshipCard({ id, name, sourceLabel, category, amount, quota, rolling, status, dday, deadline, isClosed, conditions, checkCount }: ScholarshipCardProps) {
   return (
-    <article className="surface flex flex-col gap-4 p-4 sm:flex-row sm:items-center">
-      <DdayBadge label={rolling ? "상시" : dday} deadline={rolling ? null : deadline} isClosed={rolling ? false : isClosed} className="h-12 min-w-16 self-start" />
-      <div className="min-w-0 flex-1">
-        <div className="mb-2 flex flex-wrap items-center gap-2">
-          <StatusBadge status={status} />
-          {checkCount != null && <CheckItemsBadge count={checkCount} />}
-          <span className="text-xs font-semibold text-slate-500">{sourceLabel}</span>
-          <span className="rounded-full bg-slate-100 px-2 py-0.5 text-xs font-semibold text-slate-600">{category}</span>
+    <article className="surface flex h-full flex-col gap-3 p-4 sm:p-5">
+      <div className="flex items-start gap-3.5">
+        <DdayBadge label={dday} deadline={deadline} isClosed={isClosed} rolling={rolling} className="h-12 min-w-[4.25rem] shrink-0 text-base" />
+        <div className="min-w-0 flex-1">
+          <div className="mb-1.5 flex flex-wrap items-center gap-1.5">
+            <StatusBadge status={status} />
+            {checkCount != null && <CheckItemsBadge count={checkCount} />}
+            <span className="text-xs font-semibold text-slate-500">{sourceLabel}</span>
+            <span className="rounded-full bg-slate-100 px-2 py-0.5 text-xs font-semibold text-slate-600">{category}</span>
+          </div>
+          <h3 className="text-wrap-ko font-bold leading-6 text-slate-900">{name}</h3>
         </div>
-        <h3 className="text-wrap-ko font-bold leading-6 text-slate-900">{name}</h3>
-        {(amount || quota) && (
-          <dl className="text-wrap-ko mt-2 flex flex-wrap gap-x-5 gap-y-1 text-xs text-slate-600">
-            {amount && <div className="flex gap-1"><dt className="font-bold">지원 금액</dt><dd>{amount}</dd></div>}
-            {quota && <div className="flex gap-1"><dt className="font-bold">선발 규모</dt><dd>{quota}</dd></div>}
-          </dl>
-        )}
-        <ul className="text-wrap-ko mt-2 flex flex-wrap gap-x-4 gap-y-1 text-xs text-slate-500">{conditions.map((condition) => <li key={condition}>• {condition}</li>)}</ul>
       </div>
-      <Button asChild size="sm" className="shrink-0 self-end sm:self-center"><Link to={`/scholarships/${id}`}>상세 보기</Link></Button>
+      {(amount || quota) && (
+        <dl className="text-wrap-ko grid gap-1 text-xs text-slate-600">
+          {amount && <div className="flex gap-1.5"><dt className="shrink-0 font-bold">지원 금액</dt><dd className="line-clamp-2">{amount}</dd></div>}
+          {quota && <div className="flex gap-1.5"><dt className="shrink-0 font-bold">선발 규모</dt><dd className="line-clamp-2">{quota}</dd></div>}
+        </dl>
+      )}
+      <div className="mt-auto flex items-center justify-between gap-3 border-t border-slate-100 pt-3">
+        <ul className="text-wrap-ko flex flex-wrap gap-x-4 gap-y-1 text-xs text-slate-500">{conditions.map((condition) => <li key={condition}>• {condition}</li>)}</ul>
+        <Button asChild size="sm" className="shrink-0"><Link to={`/scholarships/${id}`}>상세 보기</Link></Button>
+      </div>
     </article>
   );
 }

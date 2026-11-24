@@ -10,7 +10,7 @@ export function CheckItemsBadge({ count, className }: CheckItemsBadgeProps) {
   return (
     <span
       className={cn(
-        "inline-flex items-center gap-1 rounded-full border border-sky-200 bg-sky-50 px-2 py-0.5 text-xs font-bold text-sky-800",
+        "inline-flex items-center gap-1 rounded-full border border-check-line bg-white px-2 py-0.5 text-xs font-bold text-check",
         className,
       )}
     >

@@ -1,4 +1,4 @@
-import { ArrowLeft, CheckCircle2, CircleAlert, CircleMinus, CircleX, Clock, Download, ExternalLink, FileText, MessageCircle } from "lucide-react";
+import { ArrowLeft, CheckCircle2, ClipboardList, CircleAlert, CircleMinus, CircleX, Clock, Download, ExternalLink, FileText, MessageCircle } from "lucide-react";
 import { useCallback, useEffect, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import {
@@ -21,7 +21,7 @@ import { Loading } from "@/components/common/Loading";
 import { StatusBadge } from "@/components/common/StatusBadge";
 import { Button } from "@/components/ui/button";
 import { FIELD_LABELS, type ScholarshipStatus } from "@/lib/constants";
-import { formatDeadline } from "@/lib/format";
+import { formatDeadline, formatMonthDay, isPlaceholderDocument, safeUrl } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import { useStudent } from "@/hooks/useStudent";
 
@@ -32,14 +32,14 @@ const STATUS_MESSAGES: Record<ScholarshipStatus, string> = {
 };
 
 const RESULT_STYLES = {
-  met: { label: "충족", icon: CheckCircle2, box: "border-emerald-200 bg-emerald-50/50", text: "text-emerald-700", hint: null },
-  unmet: { label: "미충족", icon: CircleX, box: "border-rose-200 bg-rose-50/50", text: "text-rose-700", hint: null },
+  met: { label: "충족", icon: CheckCircle2, box: "border-eligible-line bg-eligible-soft/50", text: "text-eligible", hint: null },
+  unmet: { label: "미충족", icon: CircleX, box: "border-ineligible-line bg-ineligible-soft/50", text: "text-ineligible", hint: null },
   missing: {
-    label: "정보 필요", icon: CircleAlert, box: "border-amber-200 bg-amber-50/50", text: "text-amber-700",
+    label: "정보 필요", icon: CircleAlert, box: "border-check-line bg-check-soft/50", text: "text-check",
     hint: "내 정보를 입력하면 정확히 확인할 수 있어요.",
   },
   manual: {
-    label: "직접 확인", icon: CircleAlert, box: "border-amber-200 bg-amber-50/50", text: "text-amber-700",
+    label: "직접 확인", icon: CircleAlert, box: "border-check-line bg-check-soft/50", text: "text-check",
     hint: "공고 원문을 직접 확인해 주세요.",
   },
 } as const;
@@ -120,20 +120,6 @@ function DeadlineCard({ title, info }: { title: string; info: NonNullable<DdayRe
   );
 }
 
-const WEEKDAYS = ["일", "월", "화", "수", "목", "금", "토"];
-
-/** "2026-12-08" → "12/08(화)". 서버가 날짜만 내려주므로 시간대 변환 없이 직접 계산한다. */
-function formatMonthDay(iso: string): string {
-  const [y, m, d] = iso.split("-").map(Number);
-  if (!y || !m || !d) return iso;
-  return `${String(m).padStart(2, "0")}/${String(d).padStart(2, "0")}(${WEEKDAYS[new Date(y, m - 1, d).getDay()]})`;
-}
-
-/** 발급처 링크는 http(s)만 연다. */
-function safeUrl(url: string | null | undefined): string | null {
-  return url && /^https?:\/\//i.test(url) ? url : null;
-}
-
 function firstSourceUrl(url: string | null | undefined): string | null {
   return safeUrl(url?.split(" | ")[0].trim());
 }
@@ -148,7 +134,7 @@ function DocumentRow({ item }: { item: DocumentItem }) {
         <span
           className={cn(
             "rounded-full px-2 py-0.5 text-xs font-bold",
-            item.required ? "bg-rose-50 text-rose-700" : "bg-slate-100 text-slate-500",
+            item.required ? "bg-brand-soft text-brand" : "bg-slate-100 text-slate-500",
           )}
         >
           {item.required ? "필수" : "선택"}
@@ -171,7 +157,7 @@ function DocumentRow({ item }: { item: DocumentItem }) {
               href={url}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex w-fit items-center gap-1 font-semibold text-[#1F4E95] hover:underline"
+              className="inline-flex w-fit items-center gap-1 font-semibold text-brand hover:underline"
             >
               발급처 열기
               <ExternalLink className="h-3.5 w-3.5" />
@@ -184,7 +170,7 @@ function DocumentRow({ item }: { item: DocumentItem }) {
         <p
           className={cn(
             "mt-3 flex items-start gap-2 rounded-lg px-3 py-2 text-sm font-semibold",
-            item.late ? "bg-rose-50 text-rose-700" : "bg-[#EDF3FC] text-[#173C75]",
+            item.late ? "bg-ineligible-soft text-ineligible" : "bg-brand-soft text-brand-deep",
           )}
         >
           <Clock className="mt-0.5 h-4 w-4 shrink-0" />
@@ -213,7 +199,8 @@ function DocumentsSection({ documents, failed }: { documents: DocumentsResult | 
     </div>
   );
   if (failed || !documents) return note("제출 서류 정보를 불러오지 못했어요. 공고 원문에서 직접 확인해 주세요.");
-  if (documents.documents.length === 0) return note("이 공고에는 제출 서류 정보가 아직 없어요. 공고 원문에서 직접 확인해 주세요.");
+  const shownDocuments = documents.documents.filter((d) => !isPlaceholderDocument(d.name));
+  if (shownDocuments.length === 0) return note("이 공고에는 제출 서류 정보가 아직 없어요. 공고 원문에서 직접 확인해 주세요.");
 
   const basisName = documents.basis === "school" ? "교내" : documents.basis === "foundation" ? "재단" : null;
   return (
@@ -226,7 +213,7 @@ function DocumentsSection({ documents, failed }: { documents: DocumentsResult | 
             : "마감일 정보가 없어 준비 일정은 계산하지 않았어요."}
       </p>
       <ul className="grid gap-3">
-        {documents.documents.map((item, index) => (
+        {shownDocuments.map((item, index) => (
           <DocumentRow key={`${item.name}-${index}`} item={item} />
         ))}
       </ul>
@@ -320,6 +307,8 @@ export default function ScholarshipDetailPage() {
         <div className="mt-3 flex flex-wrap items-center gap-3 text-sm">
           {firstSourceUrl(scholarship.source_url) ? (
             <a href={firstSourceUrl(scholarship.source_url) ?? undefined} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 font-bold text-primary hover:underline">공고 원문 보기 <ExternalLink className="h-4 w-4" /></a>
+          ) : scholarship.raw_files?.[0] ? (
+            <a href={scholarshipFileUrl(scholarship.id, scholarship.raw_files[0])} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 font-bold text-primary hover:underline">공고 원문 PDF 보기 <ExternalLink className="h-4 w-4" /></a>
           ) : (
             <span className="rounded-full bg-slate-100 px-3 py-1 text-xs font-bold text-slate-600">원문 없음, CSV 기준</span>
           )}
@@ -349,8 +338,8 @@ export default function ScholarshipDetailPage() {
           </span>
         </div>
         <ul className="grid gap-3">
-          {sortReasons(judge.reasons ?? []).map((condition) => (
-            <ConditionRow key={`${condition.field}-${condition.label}`} condition={condition} scholarshipId={scholarship.id} />
+          {sortReasons(judge.reasons ?? []).map((condition, index) => (
+            <ConditionRow key={`${condition.field}-${condition.label}-${index}`} condition={condition} scholarshipId={scholarship.id} />
           ))}
         </ul>
         {(judge.missing_fields ?? []).length > 0 && (
@@ -386,6 +375,10 @@ export default function ScholarshipDetailPage() {
         <Button onClick={() => navigate(`/chat?scholarship_id=${encodeURIComponent(judge.scholarship_id)}`)}>
           <MessageCircle className="h-4 w-4" />
           AI에게 자세히 묻기
+        </Button>
+        <Button variant="outline" onClick={() => navigate(`/prepare?scholarship_id=${encodeURIComponent(judge.scholarship_id)}`)}>
+          <ClipboardList className="h-4 w-4" />
+          지원 준비하기
         </Button>
         <Button variant="outline" onClick={() => navigate("/scholarships")}>
           리스트로 돌아가기

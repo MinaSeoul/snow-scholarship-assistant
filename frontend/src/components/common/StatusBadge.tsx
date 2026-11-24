@@ -3,9 +3,9 @@ import { STATUS_LABELS, type ScholarshipStatus } from "@/lib/constants";
 import { cn } from "@/lib/utils";
 
 const styles = {
-  eligible: "bg-emerald-50 text-emerald-700 border-emerald-200",
-  needs_check: "bg-amber-50 text-amber-700 border-amber-200",
-  ineligible: "bg-rose-50 text-rose-700 border-rose-200",
+  eligible: "bg-eligible-soft text-eligible border-eligible-line",
+  needs_check: "bg-check-soft text-check border-check-line",
+  ineligible: "bg-ineligible-soft text-ineligible border-ineligible-line",
 };
 const icons = { eligible: CheckCircle2, needs_check: CircleAlert, ineligible: CircleX };
 

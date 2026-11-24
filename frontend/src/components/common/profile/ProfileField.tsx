@@ -14,7 +14,7 @@ export function ProfileField({ label, value, variant, className, muted = false }
   return (
     <div className={className}>
       <dt className={cn("text-slate-400", variant === "compact" ? "text-[11px]" : "text-xs")}>{label}</dt>
-      <dd className={cn("mt-1 font-bold", variant === "compact" ? "text-xs" : "text-sm", missing ? "text-amber-600" : muted ? "text-slate-500" : "text-slate-800")}>
+      <dd className={cn("mt-1 font-bold", variant === "compact" ? "text-xs" : "text-sm", missing ? "text-check" : muted ? "text-slate-500" : "text-slate-800")}>
         {value}
       </dd>
     </div>

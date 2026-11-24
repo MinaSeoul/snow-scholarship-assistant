@@ -8,6 +8,7 @@ import ScholarshipDetailPage from "@/pages/ScholarshipDetail";
 import ScholarshipListPage from "@/pages/ScholarshipList";
 import PlaceholderPage from "@/pages/PlaceholderPage";
 import ChatPage from "@/pages/Chat";
+import PreparePage from "@/pages/Prepare";
 
 function ProtectedRoutes() {
   const { studentId, isLoading } = useStudent();
@@ -16,5 +17,5 @@ function ProtectedRoutes() {
 }
 
 export default function App() {
-  return <Routes><Route path="/login" element={<PortalLoginPage />} /><Route element={<ProtectedRoutes />}><Route path="/profile" element={<ProfilePage />} /><Route path="/scholarships" element={<ScholarshipListPage />} /><Route path="/scholarships/:id" element={<ScholarshipDetailPage />} /><Route path="/chat" element={<ChatPage />} /><Route path="/feedback" element={<PlaceholderPage title="지원서 피드백" description="장학 취지와 평가 요소를 기준으로 지원서를 점검합니다." />} /><Route path="/timing" element={<PlaceholderPage title="예년 공고 시기" description="이전 모집 이력을 바탕으로 다음 공고 시기를 준비합니다." />} /></Route><Route path="/" element={<Navigate to="/scholarships" replace />} /><Route path="*" element={<Navigate to="/" replace />} /></Routes>;
+  return <Routes><Route path="/login" element={<PortalLoginPage />} /><Route element={<ProtectedRoutes />}><Route path="/profile" element={<ProfilePage />} /><Route path="/scholarships" element={<ScholarshipListPage />} /><Route path="/scholarships/:id" element={<ScholarshipDetailPage />} /><Route path="/chat" element={<ChatPage />} /><Route path="/prepare" element={<PreparePage />} /><Route path="/feedback" element={<Navigate to="/prepare" replace />} /><Route path="/timing" element={<PlaceholderPage title="예년 공고 시기" description="이전 모집 이력을 바탕으로 다음 공고 시기를 준비합니다." />} /></Route><Route path="/" element={<Navigate to="/scholarships" replace />} /><Route path="*" element={<Navigate to="/" replace />} /></Routes>;
 }

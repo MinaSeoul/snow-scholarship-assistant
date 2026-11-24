@@ -78,7 +78,7 @@ export default function PortalLoginPage() {
                 <span>맞춤 장학금 추천을 위해 선택한 가상 학생의 학적·성적·경제·자격·장학 정보를 활용하는 데 동의합니다.</span>
               </label>
 
-              {error && <p role="alert" className="rounded-xl bg-red-50 px-4 py-3 text-sm font-semibold text-red-700">{error}</p>}
+              {error && <p role="alert" className="rounded-xl bg-ineligible-soft px-4 py-3 text-sm font-semibold text-ineligible">{error}</p>}
 
               <Button className="h-14 w-full bg-[var(--sm-royal-blue)] text-base hover:bg-[var(--sm-royal-blue-deep)]" size="lg" type="submit" disabled={!studentId.trim() || !password || !hasConsented || isLoading}>
                 {isLoading ? "학생 정보 연동 중..." : "로그인하고 장학금 확인하기"}

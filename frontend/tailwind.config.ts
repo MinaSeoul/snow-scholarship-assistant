@@ -1,21 +1,44 @@
 import type { Config } from "tailwindcss";
+import plugin from "tailwindcss/plugin";
+import { blue, brand, cssVariables, deadline, slate, status, surface, text } from "./src/lib/palette";
 
+// 색 값은 src/lib/palette.ts 한 곳에서만 고친다.
 export default {
   darkMode: ["class"],
   content: ["./index.html", "./src/**/*.{ts,tsx}"],
   theme: {
     extend: {
       colors: {
-        border: "hsl(var(--border))",
-        background: "hsl(var(--background))",
-        foreground: "hsl(var(--foreground))",
-        primary: { DEFAULT: "hsl(var(--primary))", foreground: "hsl(var(--primary-foreground))" },
-        muted: { DEFAULT: "hsl(var(--muted))", foreground: "hsl(var(--muted-foreground))" },
-        card: { DEFAULT: "hsl(var(--card))", foreground: "hsl(var(--card-foreground))" },
+        // Tailwind 기본 blue·slate를 숙명 Royal Blue·Cool Gray 단계로 바꿈
+        blue,
+        slate,
+        brand,
+        eligible: status.eligible,
+        check: status.check,
+        ineligible: status.ineligible,
+        urgent: deadline.urgent,
+        soon: deadline.soon,
+        rolling: deadline.rolling,
+        page: surface.page,
+        sunken: surface.sunken,
+        line: surface.line,
+        ink: text,
+        // shadcn 계열 이름 (button 등 공통 컴포넌트가 씀)
+        border: surface.line,
+        background: surface.page,
+        foreground: text.DEFAULT,
+        primary: { DEFAULT: brand.DEFAULT, foreground: "#FFFFFF" },
+        muted: { DEFAULT: slate[100], foreground: text.muted },
+        card: { DEFAULT: surface.card, foreground: text.DEFAULT },
       },
-      borderRadius: { xl: "var(--radius)" },
-      boxShadow: { card: "0 1px 3px rgba(17, 38, 75, 0.06), 0 8px 24px rgba(17, 38, 75, 0.04)" },
+      fontFamily: {
+        // 본문: Pretendard / 제목·큰 숫자: 숙명눈꽃체 (globals.css @font-face)
+        sans: ['"Pretendard Variable"', "Pretendard", '"Apple SD Gothic Neo"', '"Noto Sans KR"', "system-ui", "sans-serif"],
+        display: ['"SMU Snowflake"', '"Pretendard Variable"', "Pretendard", "sans-serif"],
+      },
+      borderRadius: { xl: "0.8rem" },
+      boxShadow: { card: "0 1px 3px rgba(0, 43, 92, 0.06), 0 8px 24px rgba(0, 43, 92, 0.04)" },
     },
   },
-  plugins: [],
+  plugins: [plugin(({ addBase }) => addBase({ ":root": cssVariables }))],
 } satisfies Config;

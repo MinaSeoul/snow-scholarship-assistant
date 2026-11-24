@@ -29,3 +29,43 @@ export function formatDeadline(value: string | null | undefined) {
   if (!value) return null;
   return value.slice(0, 16).replace("T", " ");
 }
+
+const WEEKDAYS = ["일", "월", "화", "수", "목", "금", "토"];
+
+/** "2026-12-08" → "12/08(화)". 서버가 날짜만 내려주므로 시간대 변환 없이 직접 계산한다. */
+export function formatMonthDay(iso: string): string {
+  const [y, m, d] = iso.slice(0, 10).split("-").map(Number);
+  if (!y || !m || !d) return iso;
+  return `${String(m).padStart(2, "0")}/${String(d).padStart(2, "0")}(${WEEKDAYS[new Date(y, m - 1, d).getDay()]})`;
+}
+
+/** 외부 링크는 http(s)만 연다. */
+export function safeUrl(url: string | null | undefined): string | null {
+  return url && /^https?:\/\//i.test(url) ? url : null;
+}
+
+// 원문 파일 종류 → 학생이 볼 이름. 백엔드 app/snowchat/messages.py source_label과 같은 규칙
+const FILE_KINDS: Record<string, string> = {
+  notice: "공고문",
+  guide: "안내문",
+  essay_form: "자기소개서 양식",
+  application_form: "신청서 양식",
+  recommendation_form: "추천서 양식",
+};
+
+/** "EX-2026-014_guide.pdf" → "안내문", "..._notice_2.pdf" → "공고문 2", 없으면 "공고문" */
+export function sourceLabel(file: string | null | undefined): string {
+  if (!file) return "공고문";
+  const stem = file.split("/").pop()!.replace(/\.[^.]+$/, "");
+  let kind = stem.includes("_") ? stem.slice(stem.indexOf("_") + 1) : stem;
+  const match = kind.match(/^(.*)_(\d+)$/);
+  const num = match ? match[2] : null;
+  if (match) kind = match[1];
+  const label = FILE_KINDS[kind] ?? "첨부 문서";
+  return num ? `${label} ${num}` : label;
+}
+
+/** 공고 데이터에 서류 대신 들어간 "없음(별도 신청절차 없음)" 같은 줄 */
+export function isPlaceholderDocument(name: string): boolean {
+  return /^없음/.test(name.trim());
+}

@@ -19,7 +19,9 @@ export const SOURCE_LABELS = {
 
 // 판정에서 비어 있던 학생 필드 → 화면 표시 이름
 export const FIELD_LABELS: Record<string, string> = {
+  degree: "학위 과정",
   enrollment_status: "학적",
+  current_year: "현재 학년",
   current_semester: "현재 학기",
   completed_semesters: "전체 이수학기",
   college: "단과대학",
@@ -29,4 +31,15 @@ export const FIELD_LABELS: Record<string, string> = {
   gpa_prev: "직전 학기 평점",
   gpa_total: "전체 평점",
   prev_semester_credits: "직전 학기 이수 학점",
+  is_graduating_semester: "졸업학기 여부",
+  admission_type: "입학 유형",
+  program_length_years: "수업연한",
+  nationality: "국적",
+  income_bracket: "학자금 지원구간",
+  residence_region: "현재 거주 지역",
+  hometown_region: "출신 지역",
+  special_status: "특수 자격",
+  activities: "교내외 활동",
+  volunteer_hours: "봉사활동 시간",
+  employed: "재직 여부",
 };

@@ -2,22 +2,25 @@
 @tailwind components;
 @tailwind utilities;
 
-@layer base {
-  :root {
-    --background: 218 33% 97%;
-    --foreground: 220 45% 16%;
-    --card: 0 0% 100%;
-    --card-foreground: 220 45% 16%;
-    --primary: 219 65% 27%;
-    --primary-foreground: 0 0% 100%;
-    --muted: 216 34% 95%;
-    --muted-foreground: 217 16% 46%;
-    --border: 216 25% 88%;
-    --radius: 0.8rem;
-  }
+/* 숙명눈꽃체: public/fonts에 KS X 1001 한글 + 영문만 남긴 웹용 파일 (원본: 숙명여대 전용서체) */
+@font-face {
+  font-family: "SMU Snowflake";
+  src: url("/fonts/SMUSnowflake-Regular.woff2") format("woff2");
+  font-weight: 400 500;
+  font-display: swap;
+}
+@font-face {
+  font-family: "SMU Snowflake";
+  src: url("/fonts/SMUSnowflake-Bold.woff2") format("woff2");
+  font-weight: 600 900;
+  font-display: swap;
+}
 
+@layer base {
   * { @apply border-border; }
-  body { @apply m-0 min-w-[320px] bg-background text-foreground antialiased; font-family: Pretendard, "Noto Sans KR", Inter, system-ui, sans-serif; }
+  body { @apply m-0 min-w-[320px] bg-background font-sans text-foreground antialiased; }
+  /* 화면 제목(h1·h2)은 숙명눈꽃체, 나머지는 Pretendard */
+  h1, h2 { @apply font-display; letter-spacing: -0.01em; }
   button, a { -webkit-tap-highlight-color: transparent; }
 }
 
@@ -30,5 +33,5 @@
 
 @layer components {
   .surface { @apply rounded-xl border bg-card text-card-foreground shadow-card; }
-  .eyebrow { @apply text-xs font-bold uppercase tracking-[0.12em] text-[#5270a2]; }
+  .eyebrow { @apply text-xs font-bold uppercase tracking-[0.12em] text-brand-light; }
 }
