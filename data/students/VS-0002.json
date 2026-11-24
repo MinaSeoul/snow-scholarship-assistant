@@ -4,7 +4,9 @@
   "current_year": null,
   "current_semester": null,
   "completed_semesters": null,
-  "majors": null,
+  "majors": [
+    "화공생명공학부"
+  ],
   "gpa_prev": 3.8,
   "gpa_total": 3.7,
   "prev_semester_credits": null,
@@ -25,9 +27,11 @@
   "demo_only": true,
   "student_id": "VS-0002",
   "display_name": "가상 학생 02",
-  "scenario_description": "학적·전공·이수 학점·특수 자격 정보가 넘어오지 않은 학생 (확인 필요 대표)",
-  "college": null,
-  "department": null,
-  "academic_fields": null,
-  "program_length_years": null
+  "scenario_description": "학적·이수 학점·특수 자격 정보가 넘어오지 않은 화공생명공학부 학생 (확인 필요 대표)",
+  "college": "공과대학",
+  "department": "화공생명공학부",
+  "academic_fields": [
+    "자연"
+  ],
+  "program_length_years": 4
 }

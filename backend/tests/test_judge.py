@@ -9,6 +9,8 @@ from scholarship_factory import cond, make, manual, student
 from app.main import app
 from app.models import ConditionReason
 from app.services.judge import aggregate_status, judge
+from app.services.scholarships import get_scholarship
+from profile_factory import profile
 
 client = TestClient(app)
 
@@ -48,12 +50,12 @@ def test_response_shape():
 
 
 def test_missing_department_listed():
-    body = client.get("/judge", params={"student_id": "VS-0005", "scholarship_id": "IN-2026-002"}).json()
-    assert body["missing_fields"] == ["department"]
-    assert body["label"] == "확인 필요"
-    field = next(r for r in body["reasons"] if r["field"] == "department")
-    assert field["result"] == "missing" and field["operator"] == "in"
-    assert field["required"] == ["경제학부", "경영학부"] and field["actual"] is None and field["label"] == "학과"
+    body = judge(profile(majors=None), get_scholarship("IN-2026-002"), student_id="VS-0001")
+    assert body.missing_fields == ["department"]
+    assert body.label == "확인 필요"
+    field = next(r for r in body.reasons if r.field == "department")
+    assert field.result == "missing" and field.operator == "in"
+    assert field.required == ["경제학부", "경영학부"] and field.actual is None and field.label == "학과"
 
 
 def test_not_found():

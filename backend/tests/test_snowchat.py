@@ -9,6 +9,7 @@ from fastapi.testclient import TestClient
 from app.main import app
 from app.snowchat.client import ChatCompletion, SnowchatClient, SnowchatError, get_snowchat_client
 from app.snowchat.messages import build_counsel_messages, trim_history
+from profile_factory import profile
 
 client = TestClient(app)
 OK_BODY = {"choices": [{"message": {"content": "설명이에요."}}], "credits": 5.3}
@@ -47,7 +48,6 @@ def _ask(sid: str, question: str = "지원할 수 있어요?", history=None, nid
     "sid,nid,status,head,ask",
     [
         ("VS-0001", "EX-2026-017", "needs_check", "[판정] 확인 필요 (needs_check) — 충족 1 · 미충족 0 · 정보 부족 0 · 직접 확인 1", "[되물을 정보] 없음"),
-        ("VS-0005", "IN-2026-002", "needs_check", "[판정] 확인 필요 (needs_check) — 충족 1 · 미충족 0 · 정보 부족 1 · 직접 확인 1", "[되물을 정보] 학과"),
         ("VS-0012", "EX-2026-017", "ineligible", "[판정] 미충족 (ineligible) — 충족 0 · 미충족 1 · 정보 부족 0", "[되물을 정보] 없음"),
     ],
 )
@@ -66,6 +66,16 @@ def test_counsel_context_per_demo_student(fake, sid, nid, status, head, ask):
     assert head in content
     assert ask in content
     assert content.endswith("[학생 질문] 지원할 수 있어요?")
+
+
+def test_counsel_context_asks_for_missing_department(fake, monkeypatch):
+    # 전공이 비어 있는 학생은 가상 학생 12명에 없어서, 그 상황을 직접 만들어 쓴다
+    monkeypatch.setattr("app.routers.judge.get_student", lambda student_id: profile(majors=None))
+    res = _ask("VS-0001", nid="IN-2026-002")
+    assert res.status_code == 200 and res.json()["status"] == "needs_check"
+    content = fake.calls[0][1][0]["content"]
+    assert "[판정] 확인 필요 (needs_check) — 충족 1 · 미충족 0 · 정보 부족 1 · 직접 확인 1" in content
+    assert "[되물을 정보] 학과" in content
 
 
 def test_context_quotes_evidence_for_unchecked_condition(fake):

@@ -81,13 +81,13 @@
     },
     "EX-2026-011": {
       "eligible": 0,
-      "needs_check": 2,
-      "ineligible": 10
+      "needs_check": 3,
+      "ineligible": 9
     },
     "EX-2026-012": {
       "eligible": 0,
-      "needs_check": 11,
-      "ineligible": 1
+      "needs_check": 10,
+      "ineligible": 2
     },
     "EX-2026-013": {
       "eligible": 0,
@@ -106,13 +106,13 @@
     },
     "EX-2026-016": {
       "eligible": 0,
-      "needs_check": 2,
-      "ineligible": 10
+      "needs_check": 0,
+      "ineligible": 12
     },
     "EX-2026-017": {
       "eligible": 0,
-      "needs_check": 11,
-      "ineligible": 1
+      "needs_check": 10,
+      "ineligible": 2
     },
     "EX-2026-018": {
       "eligible": 0,
@@ -131,13 +131,13 @@
     },
     "EX-2026-021": {
       "eligible": 0,
-      "needs_check": 2,
-      "ineligible": 10
+      "needs_check": 1,
+      "ineligible": 11
     },
     "EX-2026-022": {
       "eligible": 0,
-      "needs_check": 7,
-      "ineligible": 5
+      "needs_check": 9,
+      "ineligible": 3
     },
     "EX-2026-023": {
       "eligible": 0,
@@ -156,13 +156,13 @@
     },
     "EX-2026-026": {
       "eligible": 0,
-      "needs_check": 7,
-      "ineligible": 5
+      "needs_check": 9,
+      "ineligible": 3
     },
     "IN-2026-001": {
       "eligible": 0,
-      "needs_check": 0,
-      "ineligible": 12
+      "needs_check": 1,
+      "ineligible": 11
     },
     "IN-2026-002": {
       "eligible": 0,
@@ -181,8 +181,8 @@
     },
     "IN-2026-005": {
       "eligible": 0,
-      "needs_check": 10,
-      "ineligible": 2
+      "needs_check": 9,
+      "ineligible": 3
     }
   }
 }
