@@ -187,6 +187,14 @@
       "reviewed": false
     },
     {
+      "scholarship_id": "EX-2026-005",
+      "condition_index": 4,
+      "evidence": "학기당 12학점 이상 이수",
+      "action": "manual",
+      "rationale": "원문은 직전학년 1·2학기 각각 12학점 이상을 요구하지만 학생 프로필에는 직전 한 학기의 이수학점만 있어 두 학기 충족 여부를 단정할 수 없음.",
+      "reviewed": false
+    },
+    {
       "scholarship_id": "EX-2026-024",
       "condition_index": 2,
       "evidence": "지원 제외: 9학기 진학자 및 부분 등록자",

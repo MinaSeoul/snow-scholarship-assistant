@@ -95,7 +95,9 @@ def _apply(cond: Condition, link: ConditionLink) -> Condition:
                     link.scholarship_id, link.condition_index)
         return cond
     if link.action == "manual":
-        return cond.model_copy(update={"judgeable": False})
+        return cond.model_copy(update={
+            "field": "other", "op": "manual", "value": " ".join(cond.evidence.split()), "judgeable": False,
+        })
     return cond.model_copy(
         update={
             "field": link.field,

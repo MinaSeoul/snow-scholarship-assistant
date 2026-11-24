@@ -41,6 +41,15 @@ def test_ex005_late_entrant_is_not_an_alternative_to_gpa():
     assert alternative_groups(get_scholarship("EX-2026-005")) == [[3, 5]]
 
 
+def test_ex005_two_semester_credit_requirement_needs_check():
+    result = _judge("VS-0001", "EX-2026-005", prev_semester_credits=15.0)
+    reason = _reason(result, 4)
+    assert reason.result == "manual"
+    assert reason.label == "학기당 12학점 이상 이수"
+    assert reason.operator == "manual" and reason.actual is None
+    assert result.status == "needs_check"
+
+
 def _link_met(monkeypatch, scholarship_id: str, index: int):
     links = dict(condition_links.load_links())
     cond = get_scholarship(scholarship_id).conditions[index]
