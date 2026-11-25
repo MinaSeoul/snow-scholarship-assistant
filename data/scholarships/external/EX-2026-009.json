@@ -142,52 +142,52 @@
     {
       "name": "보호자의 주민등록초본 각 1부 (주소변동 내역 전체 포함, 주민등록번호 표시, 공고일 이후 발급분)",
       "required": true,
-      "issuer_id": null
+      "issuer_id": "resident-abstract"
     },
     {
       "name": "가족관계증명서 1부 (부 또는 모 명의, 상세주민등록번호 표시, 공고일 이후 발급분)",
       "required": true,
-      "issuer_id": null
+      "issuer_id": "family-relation-cert"
     },
     {
       "name": "보호자의 건강보험료 자격득실확인서 각 1부 (부모 또는 법정보호자 각각, 직장·지역가입자 확인용, 공고일 이후 발급분)",
       "required": true,
-      "issuer_id": null
+      "issuer_id": "nhis-qualification"
     },
     {
       "name": "등록금 납입을 증명하는 서류 1부 (2026년도 2학기 등록금, 휴학 후 복학생은 휴학 학기 기준)",
       "required": true,
-      "issuer_id": null
+      "issuer_id": "school-tuition-receipt"
     },
     {
       "name": "직전학기 성적증명서 1부 (이수학점·백분위 성적 기재, 복학생은 휴학 직전 학기 기준)",
       "required": true,
-      "issuer_id": null
+      "issuer_id": "school-transcript"
     },
     {
       "name": "대상 학생 명의 통장 사본 1부",
       "required": true,
-      "issuer_id": null
+      "issuer_id": "bank-account-copy"
     },
     {
       "name": "영광군 초·중·고 1개교 졸업증명서 1부 (거주요건 ㉯ 해당 시, 공고일 이후 발급분)",
       "required": false,
-      "issuer_id": null
+      "issuer_id": "graduation-cert-k12"
     },
     {
       "name": "보호자와의 관계 소명에 필요한 서류 1부 (시설재원증명서, 가정위탁 보호확인서, 기본증명서 특정미성년후견 등, 보호자가 부모가 아닌 경우)",
       "required": false,
-      "issuer_id": null
+      "issuer_id": "care-facility-cert"
     },
     {
       "name": "가족관계증명서 1부 (대상 학생 명의, 상세주민등록번호 표시, 보호자가 부모가 아닌 경우)",
       "required": false,
-      "issuer_id": null
+      "issuer_id": "family-relation-cert"
     },
     {
       "name": "법정 한부모가족 증명 서류 1부 (한부모가족 증명서, 거주요건 해당 시)",
       "required": false,
-      "issuer_id": null
+      "issuer_id": "single-parent-cert"
     },
     {
       "name": "기타 재단에서 사실확인을 위해 제출을 요구하는 서류",

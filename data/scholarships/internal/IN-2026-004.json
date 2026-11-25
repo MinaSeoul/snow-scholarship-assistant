@@ -95,7 +95,7 @@
     {
       "name": "학자금 지원구간 증빙서류 (한국장학재단 발급)",
       "required": true,
-      "issuer_id": null
+      "issuer_id": "kosaf-income-bracket"
     }
   ],
   "application": {

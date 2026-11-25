@@ -144,32 +144,32 @@
     {
       "name": "성적증명서(학교 발급)",
       "required": true,
-      "issuer_id": null
+      "issuer_id": "school-transcript"
     },
     {
       "name": "가족관계증명서",
       "required": true,
-      "issuer_id": null
+      "issuer_id": "family-relation-cert"
     },
     {
       "name": "2026년 지방세 세목별 과세증명서(부모 모두 제출, 과세사실이 없으면 미과세 증명)",
       "required": true,
-      "issuer_id": null
+      "issuer_id": "local-tax-cert"
     },
     {
       "name": "2025년 소득금액증명원(부모 모두 제출, 소득사실이 없으면 사실증명)",
       "required": true,
-      "issuer_id": null
+      "issuer_id": "income-cert"
     },
     {
       "name": "국민기초생활수급자 또는 차상위계층 확인자 증명서(해당자만)",
       "required": false,
-      "issuer_id": null
+      "issuer_id": "welfare-recipient-cert"
     },
     {
       "name": "조합원사 재직증명서(사업자등록번호 표기, 조합원전형만)",
       "required": false,
-      "issuer_id": null
+      "issuer_id": "employment-cert"
     }
   ],
   "application": {

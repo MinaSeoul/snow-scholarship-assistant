@@ -174,7 +174,7 @@
     {
       "name": "성적증명서 1부(전체학기 성적증명서 스캔 후 PDF)",
       "required": true,
-      "issuer_id": null
+      "issuer_id": "school-transcript"
     },
     {
       "name": "각종 수상실적 및 봉사활동 증빙 각 1부",

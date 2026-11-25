@@ -130,27 +130,27 @@
     {
       "name": "재학(휴학) 증명서",
       "required": true,
-      "issuer_id": null
+      "issuer_id": "school-enrollment-record"
     },
     {
       "name": "성적 증명서",
       "required": true,
-      "issuer_id": null
+      "issuer_id": "school-transcript"
     },
     {
       "name": "가족관계증명서(부 또는 모 기준 '상세', 공고일 2026.10.14 이후 발급, 주민등록번호 뒷자리 마스킹)",
       "required": true,
-      "issuer_id": null
+      "issuer_id": "family-relation-cert"
     },
     {
       "name": "소득분위서류(2026년 2학기 한국장학재단 학자금 지원구간 통지서. 미보유 시 대체서류 4종을 하나의 PDF로 스캔: 건강보험료 납부확인서 최근 12개월, 2026년 지방세 세목별 과세증명서, 2025년 근로소득 원천징수영수증 또는 소득금액증명원, 학자금 지원구간 통지서)",
       "required": true,
-      "issuer_id": null
+      "issuer_id": "kosaf-income-bracket"
     },
     {
       "name": "가계곤란 증빙서류(수급자 증명서, 차상위계층 확인서 등 해당자만, 공고일 이후 발급)",
       "required": false,
-      "issuer_id": null
+      "issuer_id": "welfare-recipient-cert"
     }
   ],
   "application": {

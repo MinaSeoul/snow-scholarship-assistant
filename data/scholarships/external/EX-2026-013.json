@@ -80,12 +80,12 @@
     {
       "name": "주민등록등본 1부",
       "required": true,
-      "issuer_id": null
+      "issuer_id": "resident-register"
     },
     {
       "name": "성적증명서(전 학년 수강내역) 각 1부. 재학중인 경우 2026년도 1학기 성적까지 반영된 성적증명서, 휴학중인 경우 이수한 4학기 성적까지 모두 반영",
       "required": true,
-      "issuer_id": null
+      "issuer_id": "school-transcript"
     },
     {
       "name": "인턴/대외활동증명서(지원서 기재항목, 사본 제출 가능)",
@@ -95,12 +95,12 @@
     {
       "name": "VMS,1365 기관에서 발급한 봉사활동 증명서(지원서 기재항목, 사본 제출 가능)",
       "required": true,
-      "issuer_id": null
+      "issuer_id": "volunteer-cert"
     },
     {
       "name": "2026년 2학기 기준 학자금지원구간통지서",
       "required": true,
-      "issuer_id": null
+      "issuer_id": "kosaf-income-bracket"
     }
   ],
   "application": {

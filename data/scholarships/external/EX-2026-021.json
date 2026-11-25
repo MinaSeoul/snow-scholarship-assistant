@@ -112,12 +112,12 @@
     {
       "name": "성적증명서(4.5점 기준, 2026년 1학기 포함 — 원문에 2026-2학기 포함으로도 적혀 있음)",
       "required": true,
-      "issuer_id": null
+      "issuer_id": "school-transcript"
     },
     {
       "name": "한국장학재단 소득분위 확인서(2026년 1학기 기준)",
       "required": true,
-      "issuer_id": null
+      "issuer_id": "kosaf-income-bracket"
     },
     {
       "name": "개인정보 수집·이용·제공 동의서",

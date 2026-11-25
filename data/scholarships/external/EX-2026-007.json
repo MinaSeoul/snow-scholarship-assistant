@@ -72,27 +72,27 @@
     {
       "name": "주민등록등본 1부",
       "required": true,
-      "issuer_id": null
+      "issuer_id": "resident-register"
     },
     {
       "name": "피부양자와의 관계 증명 서류(가족관계증명서 등) 1부 (주민등록등본으로 관계 확인 가능하면 생략)",
       "required": true,
-      "issuer_id": null
+      "issuer_id": "family-relation-cert"
     },
     {
       "name": "대학등록금 납부필증(납입증명서) 1부",
       "required": true,
-      "issuer_id": null
+      "issuer_id": "school-tuition-receipt"
     },
     {
       "name": "대학교 재학증명서 1부",
       "required": true,
-      "issuer_id": null
+      "issuer_id": "school-cert"
     },
     {
       "name": "학생 또는 보호자 명의의 통장사본 1부",
       "required": true,
-      "issuer_id": null
+      "issuer_id": "bank-account-copy"
     }
   ],
   "application": {

@@ -105,9 +105,14 @@
       "issuer_id": null
     },
     {
-      "name": "재학증명서 및 전학년 성적증명서(대학원 이상 지원자는 대학교 전학년 성적증명서 추가)",
+      "name": "재학증명서",
       "required": true,
-      "issuer_id": null
+      "issuer_id": "school-cert"
+    },
+    {
+      "name": "전학년 성적증명서(대학원 이상 지원자는 대학교 전학년 성적증명서 추가)",
+      "required": true,
+      "issuer_id": "school-transcript"
     },
     {
       "name": "소속학교 추천서(소정양식, 지도교수 또는 학장 작성 후 scholarship@sarang.org로 직접 메일 발송)",
@@ -117,7 +122,7 @@
     {
       "name": "가족관계증명서(외국인은 인적사항 증명 서류)",
       "required": true,
-      "issuer_id": null
+      "issuer_id": "family-relation-cert"
     },
     {
       "name": "기독교인인 경우 소속교회 담임목사 추천서(소정양식, 사랑의교회 교인은 소속부서 또는 지역 담당 교역자 추천서)",

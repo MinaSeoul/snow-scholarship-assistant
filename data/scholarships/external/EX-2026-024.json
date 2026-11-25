@@ -82,7 +82,7 @@
     {
       "name": "학교발행 장학금 수혜확인서",
       "required": true,
-      "issuer_id": null
+      "issuer_id": "school-scholarship-cert"
     },
     {
       "name": "장학금지원받은 내용(인석장학회 서식 3-2, 최근 2년)",
@@ -92,27 +92,27 @@
     {
       "name": "전학년도 성적증명서(신입생은 수능성적표 또는 고등학교 생활기록부, 4.3만점은 4.5로 환산하여 제출, 편입학은 전대학 성적증명서 함께 제출)",
       "required": true,
-      "issuer_id": null
+      "issuer_id": "school-transcript"
     },
     {
       "name": "주민등록등본(지원자 주민등록번호 기재, 가족은 주민번호 뒷자리 매직펜 등으로 지우고 체출)",
       "required": true,
-      "issuer_id": null
+      "issuer_id": "resident-register"
     },
     {
       "name": "국민건강보험 납부 증명서(부·모 각각, 납부완료가 아닌 최근 1년 납부금액 기재, 피부양자는 피부양자자격증명 또는 의료보험증 사본)",
       "required": true,
-      "issuer_id": null
+      "issuer_id": "nhis-payment"
     },
     {
       "name": "세목별 과세증명서(부·모 각각, 전국지자체, 최근 1년, 과세가 없어도 과세없음 증명 제출)",
       "required": true,
-      "issuer_id": null
+      "issuer_id": "local-tax-cert"
     },
     {
       "name": "부모 소득금액증명원 또는 원천징수영수증(급여소득자, 최근 1년, 유형 Ⅰ)",
       "required": true,
-      "issuer_id": null
+      "issuer_id": "income-cert"
     },
     {
       "name": "서약서(인석장학회 서식 5)",
@@ -127,17 +127,17 @@
     {
       "name": "지원자명의 보통예금 통장 사본",
       "required": true,
-      "issuer_id": null
+      "issuer_id": "bank-account-copy"
     },
     {
       "name": "한국장학재단 학자금지원구간통지서(유형 Ⅱ 필수, 유형 Ⅰ은 필수서류 ⑥·⑦ 대체용)",
       "required": true,
-      "issuer_id": null
+      "issuer_id": "kosaf-income-bracket"
     },
     {
       "name": "증명서(한부모가정, 장애인등록증, 지원자의 부모의 구직등록서류 등, 해당자 선택)",
       "required": false,
-      "issuer_id": null
+      "issuer_id": "single-parent-cert"
     },
     {
       "name": "기타서류(추천서, 수상경력 등 본인이 장학생 선발에 필요하다고 인정되는 서류, 선택)",

@@ -219,57 +219,77 @@
     {
       "name": "인제군에 2년 이상 계속 거주한 부 또는 모의 주민등록등본(주소변동사항 포함, 제출일 기준 1개월 내 발급). 부 또는 모가 세대주가 아니면 주민등록초본(주소변동사항 포함) 추가",
       "required": true,
-      "issuer_id": null
+      "issuer_id": "resident-register"
     },
     {
       "name": "통장사본(지원서에 기입한 친권자 또는 학생 본인)",
       "required": true,
-      "issuer_id": null
+      "issuer_id": "bank-account-copy"
     },
     {
       "name": "가족관계증명서(등본상 친권자와 자녀의 주소가 다른 경우에 한함, 제출일 기준 1개월 내 발급)",
       "required": false,
-      "issuer_id": null
+      "issuer_id": "family-relation-cert"
     },
     {
       "name": "재학생: 재학증명서(2026년 1, 2학기 기준 학년으로 발급, 제출일 기준 1개월 내 발급)",
       "required": true,
-      "issuer_id": null
+      "issuer_id": "school-cert"
     },
     {
       "name": "재학생: 성적증명서(전체 학년 성적이 나오도록 발급, 제출일 기준 1개월 내 발급)",
       "required": true,
-      "issuer_id": null
+      "issuer_id": "school-transcript"
     },
     {
-      "name": "신입생: 등록금 납부확인서(3월 이후 신청자는 재학증명서 추가)",
+      "name": "신입생: 등록금 납부확인서",
       "required": true,
-      "issuer_id": null
+      "issuer_id": "school-tuition-receipt"
     },
     {
-      "name": "편입생: 합격증명서, 재학증명서, 前학교 성적증명서(제출일 기준 1개월 내 발급)",
+      "name": "신입생(3월 이후 신청자): 재학증명서",
       "required": true,
-      "issuer_id": null
+      "issuer_id": "school-cert"
     },
     {
-      "name": "예체능 특기자: 재학증명서, 전년도 수상실적 증명서류(상장 등, 수상자명·순위·대회 규모가 모두 기재된 서류)",
+      "name": "편입생: 합격증명서(제출일 기준 1개월 내 발급)",
+      "required": true,
+      "issuer_id": "school-admission-cert"
+    },
+    {
+      "name": "편입생: 재학증명서(제출일 기준 1개월 내 발급)",
+      "required": true,
+      "issuer_id": "school-cert"
+    },
+    {
+      "name": "편입생: 前학교 성적증명서(제출일 기준 1개월 내 발급)",
+      "required": true,
+      "issuer_id": "school-transcript"
+    },
+    {
+      "name": "예체능 특기자: 재학증명서",
+      "required": true,
+      "issuer_id": "school-cert"
+    },
+    {
+      "name": "예체능 특기자: 전년도 수상실적 증명서류(상장 등, 수상자명·순위·대회 규모가 모두 기재된 서류)",
       "required": true,
       "issuer_id": null
     },
     {
       "name": "국민기초생활수급자는 수급자증명서, 장애인의 자녀는 장애인증명서 등 입증 서류(우선 선발 대상인 경우)",
       "required": false,
-      "issuer_id": null
+      "issuer_id": "welfare-recipient-cert"
     },
     {
       "name": "친권자가 부 또는 모가 아닌 경우 위탁아동증명서 등 입증 서류",
       "required": false,
-      "issuer_id": null
+      "issuer_id": "foster-child-cert"
     },
     {
       "name": "전공심화 과정 재학생의 경우 전공심화 증빙서류(재학증명서, 전공심화과정 합격증명서 등)",
       "required": false,
-      "issuer_id": null
+      "issuer_id": "school-cert"
     }
   ],
   "application": {

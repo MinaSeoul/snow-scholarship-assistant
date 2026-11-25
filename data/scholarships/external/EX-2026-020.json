@@ -163,17 +163,17 @@
     {
       "name": "보호종료확인서 (보호연장일 경우 보호확인서)",
       "required": true,
-      "issuer_id": null
+      "issuer_id": "care-leaver-cert"
     },
     {
       "name": "재학증명서 또는 휴학증명서",
       "required": true,
-      "issuer_id": null
+      "issuer_id": "school-cert"
     },
     {
       "name": "수급자/차상위 증명서 (선택)",
       "required": false,
-      "issuer_id": null
+      "issuer_id": "welfare-recipient-cert"
     },
     {
       "name": "부채증빙서류 (선택)",

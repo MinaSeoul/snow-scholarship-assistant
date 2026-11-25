@@ -99,22 +99,22 @@
     {
       "name": "재학증명서(2026. 11. 2. 이후 발급분만 인정)",
       "required": true,
-      "issuer_id": null
+      "issuer_id": "school-cert"
     },
     {
       "name": "등록금 납입증명서(2026. 11. 2. 이후 발급분만 인정)",
       "required": true,
-      "issuer_id": null
+      "issuer_id": "school-tuition-receipt"
     },
     {
       "name": "예금통장 사본",
       "required": true,
-      "issuer_id": null
+      "issuer_id": "bank-account-copy"
     },
     {
       "name": "가족관계증명서(상세, 보호자 기준, 2026. 11. 2. 이후 발급분만 인정)",
       "required": true,
-      "issuer_id": null
+      "issuer_id": "family-relation-cert"
     }
   ],
   "application": {

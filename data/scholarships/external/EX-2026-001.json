@@ -118,39 +118,44 @@
       "issuer_id": null
     },
     {
-      "name": "주민등록등본·초본(이주 전 타도시 주소 포함) 각 1부(업무담당자 공용발급)",
+      "name": "주민등록등본(이주 전 타도시 주소 포함) 1부(업무담당자 공용발급)",
       "required": true,
-      "issuer_id": null
+      "issuer_id": "resident-register"
+    },
+    {
+      "name": "주민등록초본(이주 전 타도시 주소 포함) 1부(업무담당자 공용발급)",
+      "required": true,
+      "issuer_id": "resident-abstract"
     },
     {
       "name": "가족관계증명서 1부(업무담당자 공용발급)",
       "required": true,
-      "issuer_id": null
+      "issuer_id": "family-relation-cert"
     },
     {
       "name": "농업경영체등록확인서 1부",
       "required": true,
-      "issuer_id": null
+      "issuer_id": "farm-registration-cert"
     },
     {
       "name": "건강보험자격득실확인서 1부",
       "required": true,
-      "issuer_id": null
+      "issuer_id": "nhis-qualification"
     },
     {
       "name": "재학증명서 1부(2026. 1. 1 기준, 신입생은 합격증명서)",
       "required": true,
-      "issuer_id": null
+      "issuer_id": "school-cert"
     },
     {
       "name": "등록금 납입증명서(고지서) 사본 1부(대상자 선정 후, 보조금 청구 시 추후 제출 가능)",
       "required": false,
-      "issuer_id": null
+      "issuer_id": "school-tuition-receipt"
     },
     {
       "name": "통장사본 1부(보조금 청구 시)",
       "required": true,
-      "issuer_id": null
+      "issuer_id": "bank-account-copy"
     },
     {
       "name": "귀농교육 수료증 사본(해당 시)",

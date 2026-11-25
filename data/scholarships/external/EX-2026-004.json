@@ -124,17 +124,22 @@
     {
       "name": "등록금 납부필증 또는 납입증명(확인)서 1부",
       "required": true,
-      "issuer_id": null
+      "issuer_id": "school-tuition-receipt"
     },
     {
       "name": "통장사본(보호자 또는 자녀) 1부",
       "required": true,
-      "issuer_id": null
+      "issuer_id": "bank-account-copy"
     },
     {
-      "name": "등본 및 가족관계증명서(보호자 기준) 각 1부",
+      "name": "주민등록등본(보호자 기준) 1부",
       "required": true,
-      "issuer_id": null
+      "issuer_id": "resident-register"
+    },
+    {
+      "name": "가족관계증명서(보호자 기준) 1부",
+      "required": true,
+      "issuer_id": "family-relation-cert"
     }
   ],
   "application": {

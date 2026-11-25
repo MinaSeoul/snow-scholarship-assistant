@@ -145,32 +145,32 @@
     {
       "name": "기초생활수급자 또는 차상위계층 증명서 / 공고일 이후 발급분",
       "required": true,
-      "issuer_id": null
+      "issuer_id": "welfare-recipient-cert"
     },
     {
       "name": "재학증명서 / 공고일 이후 발급분",
       "required": true,
-      "issuer_id": null
+      "issuer_id": "school-cert"
     },
     {
       "name": "성적증명서(2026년 1학기 성적, 평균 C학점 이상 확인용) / 공고일 이후 발급분",
       "required": true,
-      "issuer_id": null
+      "issuer_id": "school-transcript"
     },
     {
       "name": "생활기록부(통영시 관내학교 6년 이상 재학 사실 확인용, 초·중·고 중 확인 가능하면 됨) / 공고일 이후 발급분",
       "required": true,
-      "issuer_id": null
+      "issuer_id": "school-record-hs"
     },
     {
       "name": "주민등록초본(전체 주소이력 표시) / 공고일 이후 발급분",
       "required": true,
-      "issuer_id": null
+      "issuer_id": "resident-abstract"
     },
     {
       "name": "통장사본 / 공고일 이후 발급분",
       "required": true,
-      "issuer_id": null
+      "issuer_id": "bank-account-copy"
     }
   ],
   "application": {
