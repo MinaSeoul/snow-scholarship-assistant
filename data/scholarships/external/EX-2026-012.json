@@ -81,12 +81,12 @@
     {
       "name": "재학증명서 (3개월 이내 발급)",
       "required": true,
-      "issuer_id": null
+      "issuer_id": "school-cert"
     },
     {
       "name": "직전학기까지의 성적증명서 (3개월 이내 발급)",
       "required": true,
-      "issuer_id": null
+      "issuer_id": "school-transcript"
     }
   ],
   "application": {

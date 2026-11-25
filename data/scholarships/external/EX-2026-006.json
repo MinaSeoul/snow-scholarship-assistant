@@ -118,22 +118,22 @@
     {
       "name": "인제군에 2년 이상 계속하여 거주한 부 또는 모의 주민등록등본(주소변동사항 포함, 제출일 기준 1개월 내 발급). 부 또는 모가 세대주가 아니면 주민등록초본(주소변동사항 포함) 추가",
       "required": true,
-      "issuer_id": null
+      "issuer_id": "resident-register"
     },
     {
       "name": "통장사본(지원서에 기입한 친권자 또는 학생 본인)",
       "required": true,
-      "issuer_id": null
+      "issuer_id": "bank-account-copy"
     },
     {
       "name": "가족관계증명서(등본상 친권자와 자녀의 주소가 다른 경우, 제출일 기준 1개월 내 발급)",
       "required": false,
-      "issuer_id": null
+      "issuer_id": "family-relation-cert"
     },
     {
       "name": "재학증명서(2026학년도 기준, 제출일 기준 1개월 내 발급)",
       "required": true,
-      "issuer_id": null
+      "issuer_id": "school-cert"
     },
     {
       "name": "전년도 수상실적 증명서류(상장 등, 수상자명·순위·대회 규모 전부 기재, 제출일 기준 1개월 내 발급)",

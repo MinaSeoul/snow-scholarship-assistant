@@ -129,17 +129,17 @@
     {
       "name": "주민등록등본 1부 (동 주민센터 방문발급 또는 정부24)",
       "required": true,
-      "issuer_id": null
+      "issuer_id": "resident-register"
     },
     {
       "name": "가족관계증명서 원본 1부 (신청 학생의 가구원 수 파악을 위해 반드시 부 또는 모 기준으로 발급)",
       "required": true,
-      "issuer_id": null
+      "issuer_id": "family-relation-cert"
     },
     {
       "name": "소득조건 증빙서류 (A~C 중 택1): A 국민기초생활수급자 증명서 / B 법정차상위계층 서류 중 택1 / C 건강보험 자격확인서 또는 건강보험증 사본 1부 및 건강보험료 납부확인서 (2026년 8월·9월 납부금액 확인 가능, 부모 모두 직장 또는 자영업 소득이 있으면 부모 각각 제출)",
       "required": true,
-      "issuer_id": null
+      "issuer_id": "welfare-recipient-cert"
     },
     {
       "name": "수상내역 증빙서류 (해당자만): 상장 사본(대회명, 수상등급, 수상일자, 등급 표기), 경기실적증명서(체육)",
@@ -149,12 +149,12 @@
     {
       "name": "생활기록부 (소속학교 발급 사본, 1학년일 경우 전학년 생활기록부 제출)",
       "required": true,
-      "issuer_id": null
+      "issuer_id": "school-record-hs"
     },
     {
       "name": "건강기록부 (체육분야 신청자만 해당, 소속학교 발급 사본)",
       "required": false,
-      "issuer_id": null
+      "issuer_id": "hs-health-record"
     }
   ],
   "application": {

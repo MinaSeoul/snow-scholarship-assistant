@@ -105,12 +105,12 @@
     {
       "name": "입학/재학 증빙 서류",
       "required": true,
-      "issuer_id": null
+      "issuer_id": "school-cert"
     },
     {
       "name": "대학 및 대학원 전 학년 성적 증명서(해당자)",
       "required": false,
-      "issuer_id": null
+      "issuer_id": "school-transcript"
     },
     {
       "name": "수상 경력 증빙 서류(해당자)",

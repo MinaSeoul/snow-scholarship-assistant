@@ -102,17 +102,17 @@
     {
       "name": "재학증명서(2차, 면접 시 제출/서류전형 합격자에 한함)",
       "required": true,
-      "issuer_id": null
+      "issuer_id": "school-cert"
     },
     {
       "name": "성적증명서(2차, 면접 시 제출/서류전형 합격자에 한함)",
       "required": true,
-      "issuer_id": null
+      "issuer_id": "school-transcript"
     },
     {
       "name": "가족관계증명서(2차, 면접 시 제출/서류전형 합격자에 한함)",
       "required": true,
-      "issuer_id": null
+      "issuer_id": "family-relation-cert"
     },
     {
       "name": "영농현황 자료(본인 또는 보호자, 2차, 해당자에 한함)",

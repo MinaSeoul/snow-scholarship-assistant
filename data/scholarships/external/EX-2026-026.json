@@ -108,42 +108,42 @@
     {
       "name": "성적증명서 1부",
       "required": true,
-      "issuer_id": null
+      "issuer_id": "school-transcript"
     },
     {
       "name": "소득분위확인서 1부 (한국장학재단 소득구간 통지서 필수)",
       "required": true,
-      "issuer_id": null
+      "issuer_id": "kosaf-income-bracket"
     },
     {
       "name": "장학금수혜증명서 1부",
       "required": true,
-      "issuer_id": null
+      "issuer_id": "school-scholarship-cert"
     },
     {
       "name": "고등학교 학교생활기록부 사본 1부 (1차 온라인 심사 필수, 가이드 기준)",
       "required": true,
-      "issuer_id": null
+      "issuer_id": "school-record-hs"
     },
     {
       "name": "소속대학 1,2학년 성적증명서 원본 1부 (1차 온라인 심사 필수, 가이드 기준)",
       "required": true,
-      "issuer_id": null
+      "issuer_id": "school-transcript"
     },
     {
       "name": "소속대학 재학증명서 원본 1부 (1차 온라인 심사 필수, 가이드 기준)",
       "required": true,
-      "issuer_id": null
+      "issuer_id": "school-cert"
     },
     {
       "name": "주민등록등본 1부 (2027년도 관정 국내장학생 선발공고 이후 발급, 1차 합격 후 제출, 가이드 기준)",
       "required": false,
-      "issuer_id": null
+      "issuer_id": "resident-register"
     },
     {
       "name": "가족관계증명서 (상세/보호자 명의, 부모와 전가족 나오도록, 2027년도 관정 국내장학생 선발공고 이후 발급, 1차 합격 후 제출, 가이드 기준)",
       "required": false,
-      "issuer_id": null
+      "issuer_id": "family-relation-cert"
     },
     {
       "name": "지도교수 추천서 (1차 합격 후 제출, 부득이 시 지도교수 외 추천서 및 대체 추천 사유서 제출 가능, 가이드 기준)",
