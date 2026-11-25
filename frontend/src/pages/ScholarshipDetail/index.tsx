@@ -151,7 +151,7 @@ function DocumentRow({ item }: { item: DocumentItem }) {
           <p>
             <span className="font-semibold">{item.issuer.where} 발급</span>
             {item.issuer.how && ` · ${item.issuer.how}`}
-            {item.issuer.lead_days > 0 ? ` · 발급에 영업일 ${item.issuer.lead_days}일이 걸려요` : " · 바로 발급돼요"}
+            {item.issuer.lead_days > 0 && ` · 발급에 영업일 ${item.issuer.lead_days}일이 걸려요`}
           </p>
           {url && (
             <a
