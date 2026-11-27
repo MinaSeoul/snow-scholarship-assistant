@@ -2,7 +2,7 @@
   "id": "IN-2026-002",
   "source": "internal",
   "name": "[장학] 2027학년도 1학기 숙명여대 경상대학 장학금 신청 공고",
-  "group_id": "KYEONGSANG-SCHOLARSHIP",
+  "group_id": "KYEONGSANG-SCHOLARSHIP-BUSINESS",
   "organization": "경영학부",
   "category": "생활",
   "quota": null,
@@ -115,7 +115,7 @@
     "data/raw/originals/IN-2026-002_notice.pdf",
     "data/raw/originals/IN-2026-002_application_form.pdf"
   ],
-  "posted_at": null,
+  "posted_at": "2026-11-18",
   "collected_at": null,
   "review": {
     "status": "approved",
