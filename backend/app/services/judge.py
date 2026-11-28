@@ -209,6 +209,44 @@ def _evaluate(cond: Condition, student: Any) -> _Outcome:
     return _Outcome(result, actual=actual, hit=hit)
 
 
+def _resolve_known_exception(scholarship_id: str, index: int, student: Any, out: _Outcome) -> _Outcome:
+    if out.note != "exception":
+        return out
+
+    key = (scholarship_id, index)
+    actual = out.actual
+
+    if key == ("IN-2026-004", 2):
+        statuses = getattr(student, "special_status", None)
+        if statuses is None:
+            return out
+        return _Outcome("met" if "차상위" in statuses else "unmet", actual=actual, hit=out.hit)
+
+    if key in (("EX-2026-001", 5), ("EX-2026-009", 2), ("EX-2026-025", 4)):
+        return _Outcome("unmet", actual=actual, hit=out.hit)
+
+    if key == ("EX-2026-013", 0):
+        return out if getattr(student, "completed_semesters", None) == 4 else _Outcome(
+            "unmet", actual=actual, hit=out.hit)
+
+    if key == ("EX-2026-025", 2):
+        completed = getattr(student, "completed_semesters", None)
+        enrollment = getattr(student, "enrollment_status", None)
+        if completed is None or enrollment is None:
+            return out
+        exception_met = actual == 1 and completed >= 2 and enrollment == "휴학"
+        return _Outcome("met" if exception_met else "unmet", actual=actual, hit=out.hit)
+
+    if key == ("EX-2026-025", 3):
+        years = getattr(student, "program_length_years", None)
+        if years is None:
+            return out
+        exception_met = (years == 5 and actual <= 4) or (years == 6 and actual <= 5)
+        return _Outcome("met" if exception_met else "unmet", actual=actual, hit=out.hit)
+
+    return out
+
+
 def _is_uncertain(cond: Condition, out: _Outcome, values: list[Any]) -> bool:
     items = out.actual if isinstance(out.actual, list) else [out.actual]
     if not any(item in values for item in items):
@@ -278,6 +316,7 @@ def judge(student: Any, scholarship: Scholarship, *, student_id: str) -> JudgeRe
     outcomes: list[_Outcome] = []
     for index, cond in enumerate(conditions):
         out = _evaluate(cond, student)
+        out = _resolve_known_exception(scholarship.id, index, student, out)
         if index in uncertain and out.result in ("met", "unmet") and _is_uncertain(cond, out, uncertain[index]):
             out = _Outcome("manual", actual=out.actual, hit=out.hit, note="uncertain")
         outcomes.append(out)

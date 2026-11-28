@@ -62,7 +62,7 @@ def test_stx_targets_fourth_semester():
     graduating = profile(current_year=4, current_semester=8, completed_semesters=7, is_graduating_semester=True)
     reason = next(r for r in judge(graduating, get_scholarship("EX-2026-013"), student_id="VS-0001").reasons
                   if r.field == "current_semester")
-    assert reason.result == "manual"
+    assert reason.result == "unmet"
 
 
 def test_doosan_targets_second_semester():

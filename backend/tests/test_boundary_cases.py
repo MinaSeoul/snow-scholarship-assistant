@@ -76,6 +76,19 @@ def test_ex005_arts_path_waives_gpa_but_not_credits(monkeypatch):
     assert any("12학점" in item or "학점" in item for item in result.check_items)
 
 
+@pytest.mark.parametrize(("scholarship_id", "met_index", "waived_index"), [
+    ("EX-2026-002", 1, 0),
+    ("EX-2026-014", 1, 0),
+])
+def test_other_alternative_paths_waive_the_unselected_condition(
+    monkeypatch, scholarship_id, met_index, waived_index,
+):
+    _link_met(monkeypatch, scholarship_id, met_index)
+    result = _judge("VS-0001", scholarship_id)
+    assert _reason(result, met_index).result == "met"
+    assert _reason(result, waived_index).waived
+
+
 @pytest.mark.parametrize(("majors", "expected"), [
     (["화공생명공학부"], "met"),
     (["인공지능공학부"], "met"),
@@ -90,22 +103,35 @@ def test_ex021_only_clear_major_matches_are_met(majors, expected):
     assert _reason(result, 0).result == expected
 
 
-def test_ex025_six_year_fifth_grader_is_not_ineligible():
-    result = _judge("VS-0010", "EX-2026-025", current_year=5, current_semester=9, completed_semesters=8)
-    assert _reason(result, 3).result == "manual"
+def test_ex025_six_year_fifth_grader_meets_extended_year_exception():
+    result = _judge("VS-0010", "EX-2026-025", current_year=5, current_semester=9, completed_semesters=8,
+                    program_length_years=6)
+    assert _reason(result, 3).result == "met"
     assert result.status == "needs_check"
 
 
-def test_ex025_five_year_fourth_grader_is_not_ineligible():
+def test_ex025_five_year_fourth_grader_meets_extended_year_exception():
     result = _judge("VS-0001", "EX-2026-025", current_year=4, current_semester=7, completed_semesters=6,
                     program_length_years=5)
-    assert _reason(result, 3).result == "manual"
+    assert _reason(result, 3).result == "met"
 
 
 def test_ex025_on_leave_after_first_year_is_not_ineligible():
-    result = _judge("VS-0006", "EX-2026-025", current_year=1, current_semester=3, completed_semesters=2)
-    assert _reason(result, 2).result == "manual"
+    result = _judge("VS-0006", "EX-2026-025", current_year=1, current_semester=3, completed_semesters=2,
+                    enrollment_status="휴학")
+    assert _reason(result, 2).result == "met"
     assert _reason(result, 4).result == "met"
+
+
+def test_ex025_first_semester_and_regular_fourth_year_are_ineligible():
+    first_semester = _judge("VS-0009", "EX-2026-025")
+    assert _reason(first_semester, 2).result == "unmet"
+    assert _reason(first_semester, 4).result == "unmet"
+    assert first_semester.status == "ineligible"
+
+    fourth_year = _judge("VS-0011", "EX-2026-025")
+    assert _reason(fourth_year, 3).result == "unmet"
+    assert fourth_year.status == "ineligible"
 
 
 def test_ex025_regular_second_grader_meets_grade():
@@ -123,15 +149,35 @@ def test_ex013_returning_student_after_four_semesters_is_not_ineligible():
     assert result.status == "needs_check"
 
 
+@pytest.mark.parametrize("student_id", ["VS-0003", "VS-0009", "VS-0011"])
+def test_ex013_students_far_from_fourth_semester_are_ineligible(student_id):
+    result = _judge(student_id, "EX-2026-013")
+    assert _reason(result, 0).result == "unmet"
+    assert result.status == "ineligible"
+
+
 @pytest.mark.parametrize(("bracket", "status", "expected"), [
     (3, [], "met"),
-    (5, ["차상위"], "manual"),
-    (5, [], "manual"),
+    (5, ["차상위"], "met"),
+    (5, [], "unmet"),
 ])
 def test_in004_income_or_near_poverty(bracket, status, expected):
     result = _judge("VS-0004", "IN-2026-004", income_bracket=bracket, special_status=status)
     assert _reason(result, 2).result == expected
-    assert result.status == "needs_check"
+    assert result.status == ("ineligible" if expected == "unmet" else "needs_check")
+
+
+def test_ex009_graduate_student_is_not_covered_by_school_type_note():
+    result = _judge("VS-0003", "EX-2026-009")
+    assert _reason(result, 2).result == "unmet"
+    assert result.status == "ineligible"
+
+
+@pytest.mark.parametrize("student_id", ["VS-0003", "VS-0012"])
+def test_ex001_document_exception_does_not_allow_current_leave(student_id):
+    result = _judge(student_id, "EX-2026-001")
+    assert _reason(result, 5).result == "unmet"
+    assert result.status == "ineligible"
 
 
 def test_in004_leave_of_absence_is_excluded():

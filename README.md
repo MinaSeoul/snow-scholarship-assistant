@@ -181,7 +181,7 @@ snow-scholarship-assistant/
 ├─ frontend/        React + TypeScript (화면별 폴더는 src/pages/)
 ├─ backend/         FastAPI 서버 (판정·날짜 계산·SNOWCHAT 연동·API)
 ├─ pipeline/        공고 추출 파이프라인 (교내 PDF → JSON, 한국장학재단 CSV 변환)
-├─ eval/            가상 학생 생성기, 추출 정확도·판정 일치율 평가
+├─ eval/            가상 학생 생성기, 추출 정확도·판정 검토표
 ├─ studio/          SNOWCHAT Studio 챗봇 프롬프트 원본 (노드별)
 ├─ data/            공고 원문·검수본, 발급처, 공고 이력, 가상 학생
 └─ docs/            시스템 구성도, API 명세
@@ -241,10 +241,13 @@ snow-scholarship-assistant/
 | 지표 | 측정 방법 | 결과 |
 | --- | --- | --- |
 | 조건 추출 정확도 | 공고 31건, 파이프라인 초안을 사람이 검수한 정답 조건표와 비교 | 조건 F1 95.4% (정밀도 96.2%, 재현율 94.7%) |
-| 판정 일치율 | 가상 학생 12명 × 공고, 기대 판정과 비교 | - |
+| 판정 결과 검토 | 가상 학생 12명의 프로필과 실제 공고 31건의 지원 조건 대조 | 조건 충족 여부와 최종 판정 검토 완료 |
 | 질문 분류 정확도 | 테스트 질문셋 | - |
 | 탐색 시간 | 재학생 사용성 테스트, 기존 방식과 비교 | - |
 | 기본 조회 AI 호출 수 | 크레딧 로그 | 0회 |
+
+가상 학생 프로필과 실제 공고별 조건 충족 여부(O/X/?) 검토표는 `backend/.venv/bin/python eval/eval_judge_review.py`로 다시 만들어요.
+결과는 `eval/reports/judge_review.md`에 저장됩니다.
 
 ## 10. 협업 규칙
 

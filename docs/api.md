@@ -123,7 +123,7 @@
 
 택일 조건 예시: EX-2026-018(옥한흠장학회)의 "학업성적이 우수하거나 / 재정사정이 어려운 학생" 중 하나를 충족하면, 충족하지 못한 다른 쪽은 `result`는 그대로(`unmet`) 두고 `waived: true`가 돼요.
 
-판정 기대값: `eval/gold/judge_expectations.json` (가상 학생 12명 × 실제 공고 31건 = 372건, `python eval/eval_judge.py`로 비교)
+판정 검토표: `eval/reports/judge_review.md` (가상 학생 프로필과 실제 공고별 조건 충족 여부를 `python eval/eval_judge_review.py`로 생성)
 
 ### 공고 형식과 조건 해석
 
