@@ -195,6 +195,72 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/feedback/review": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Review
+         * @description 초안을 공고 평가 요소별로 점검한다. 고쳐 쓴 문장은 돌려주지 않는다.
+         *
+         *     v2: 막연한 문장 구체화 질문, 분량 맞추기(줄일 후보 문장·더 보여 줄 곳), 글의 구성대로 썼는지, 여러 문항 사이 중복·불일치.
+         */
+        post: operations["review_feedback_review_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/feedback/coach": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Coach
+         * @description 깔때기 질문으로 학생의 소재를 끌어내고, 끝에 학생 답을 인용한 소재 메모와 글의 구성을 제안한다.
+         *
+         *     경험 목록을 붙여 넣으면 그 안에서 문항·평가 요소에 맞는 경험을 먼저 추천한다.
+         */
+        post: operations["coach_feedback_coach_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/feedback/experiences/convert": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Convert Experiences
+         * @description 경험 목록 파일을 텍스트로 바꾼다. AI를 부르지 않고, 파일은 저장하지 않는다.
+         *
+         *     결과는 화면의 경험 목록 입력칸에 채워지고, 학생이 확인한 뒤 /feedback/coach의 experiences로 보낸다.
+         */
+        post: operations["convert_experiences_feedback_experiences_convert_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/health": {
         parameters: {
             query?: never;
@@ -238,6 +304,11 @@ export interface components {
             /** Essays */
             essays?: components["schemas"]["Essay"][];
         };
+        /** Body_convert_experiences_feedback_experiences_convert_post */
+        Body_convert_experiences_feedback_experiences_convert_post: {
+            /** File */
+            file: string;
+        };
         /** ChatTurn */
         ChatTurn: {
             /**
@@ -247,6 +318,39 @@ export interface components {
             role: "user" | "assistant";
             /** Content */
             content: string;
+        };
+        /** CoachRequest */
+        CoachRequest: {
+            /** Scholarship Id */
+            scholarship_id: string;
+            /** Essay Index */
+            essay_index?: number | null;
+            /**
+             * Message
+             * @description 학생 답 또는 문단 쓰기 단계의 문단
+             */
+            message: string;
+            /**
+             * Experiences
+             * @description 학생이 붙여 넣은 경험 목록(엑셀·시트 복사 또는 텍스트 나열). 저장하지 않음. 대화마다 같이 보냄
+             */
+            experiences?: string | null;
+            /**
+             * History
+             * @description 이전 대화 (오래된 것부터)
+             */
+            history?: components["schemas"]["ChatTurn"][];
+        };
+        /** CoachResponse */
+        CoachResponse: {
+            /** Request Id */
+            request_id: string;
+            /** Answer */
+            answer: string;
+            /** Credits */
+            credits?: number | null;
+            /** Elapsed Ms */
+            elapsed_ms: number;
         };
         /** Condition */
         Condition: {
@@ -387,6 +491,44 @@ export interface components {
             /** Elapsed Ms */
             elapsed_ms: number;
         };
+        /** CriterionFeedback */
+        CriterionFeedback: {
+            /**
+             * Criterion
+             * @description 공고 평가 요소 이름 그대로
+             */
+            criterion: string;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "충족" | "보완 필요" | "판단 어려움";
+            /**
+             * Evidence
+             * @description 초안에서 그대로 옮긴 문장. 초안에 없으면 서버가 null로 바꿈
+             */
+            evidence?: string | null;
+            /**
+             * Advice
+             * @description 보완 방향 (고쳐 쓴 문장 아님)
+             */
+            advice?: string | null;
+        };
+        /** CrossIssue */
+        CrossIssue: {
+            /**
+             * Type
+             * @enum {string}
+             */
+            type: "중복" | "불일치" | "빠짐";
+            /**
+             * Essays
+             * @description 관련 문항 번호(0부터)
+             */
+            essays: number[];
+            /** Detail */
+            detail: string;
+        };
         /** DdayInfo */
         DdayInfo: {
             /** Deadline */
@@ -510,6 +652,34 @@ export interface components {
             item: string;
             /** Weight */
             weight?: number | null;
+        };
+        /** ExpandHint */
+        ExpandHint: {
+            /**
+             * Target
+             * @description 더 보여 줄 평가 요소 이름 또는 '문항'
+             */
+            target: string;
+            /** Advice */
+            advice: string;
+        };
+        /** ExperienceFileResponse */
+        ExperienceFileResponse: {
+            /**
+             * Text
+             * @description 경험 목록 텍스트. 표는 한 행이 '칸 | 칸' 한 줄
+             */
+            text: string;
+            /**
+             * Truncated
+             * @description 4,000자를 넘어 뒤를 잘랐으면 true
+             */
+            truncated: boolean;
+            /**
+             * Kind
+             * @description 읽은 형식 (xlsx, csv, md, txt, docx, pdf 등)
+             */
+            kind: string;
         };
         /** Form */
         Form: {
@@ -659,6 +829,46 @@ export interface components {
              */
             auto_cleared: boolean;
         };
+        /** LengthFix */
+        LengthFix: {
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "over" | "under";
+            /**
+             * Current
+             * @description 지금 길이 (limit_unit 단위)
+             */
+            current: number;
+            /**
+             * Target
+             * @description 넘침이면 최대, 모자람이면 최소
+             */
+            target: number;
+            /**
+             * Unit
+             * @enum {string}
+             */
+            unit: "chars" | "bytes";
+            /**
+             * Trim
+             * @description 넘칠 때 줄일 후보 문장
+             */
+            trim?: components["schemas"]["TrimCandidate"][];
+            /**
+             * After Trim
+             * @description 후보 문장을 모두 뺐을 때 길이 (코드 계산)
+             */
+            after_trim?: number | null;
+            /** After Trim Status */
+            after_trim_status?: ("over" | "under" | "ok") | null;
+            /**
+             * Expand
+             * @description 모자랄 때 더 보여 줄 곳
+             */
+            expand?: components["schemas"]["ExpandHint"][];
+        };
         /** ListItem */
         ListItem: {
             /** Scholarship Id */
@@ -740,6 +950,38 @@ export interface components {
              */
             authenticated: boolean;
         };
+        /** OtherAnswer */
+        OtherAnswer: {
+            /** Essay Index */
+            essay_index: number;
+            /** Draft */
+            draft: string;
+        };
+        /** PlanStep */
+        PlanStep: {
+            /**
+             * Step
+             * @description 글의 구성 단계 이름
+             */
+            step: string;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "있음" | "약함" | "없음";
+            /** Advice */
+            advice?: string | null;
+        };
+        /** QuestionFit */
+        QuestionFit: {
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "충족" | "보완 필요";
+            /** Advice */
+            advice?: string | null;
+        };
         /** Recommendation */
         Recommendation: {
             /** Required */
@@ -759,6 +1001,73 @@ export interface components {
             reviewer?: string | null;
             /** Reviewed At */
             reviewed_at?: string | null;
+        };
+        /** ReviewRequest */
+        ReviewRequest: {
+            /** Scholarship Id */
+            scholarship_id: string;
+            /**
+             * Essay Index
+             * @description 공고 문항 번호(0부터). 문항이 없는 공고는 비움
+             */
+            essay_index?: number | null;
+            /**
+             * Draft
+             * @description 학생이 직접 쓴 초안. 저장하지 않음
+             */
+            draft: string;
+            /**
+             * Limit Override
+             * @description 공고 데이터에 분량이 없을 때 학생이 양식에서 보고 넣은 분량 (예: 1,000자 이내, 2000byte). 공고 분량이 있으면 무시
+             */
+            limit_override?: string | null;
+            /**
+             * Plan
+             * @description 소재 찾기에서 받은 소재 메모·글의 구성 (D)
+             */
+            plan?: string | null;
+            /**
+             * Other Answers
+             * @description 같은 공고 다른 문항의 초안 (F)
+             */
+            other_answers?: components["schemas"]["OtherAnswer"][];
+        };
+        /** ReviewResponse */
+        ReviewResponse: {
+            /** Request Id */
+            request_id: string;
+            /** Scholarship Id */
+            scholarship_id: string;
+            /** Essay Index */
+            essay_index: number | null;
+            count: components["schemas"]["TextCountInfo"];
+            /** Summary */
+            summary: string;
+            /** @description 문항이 묻는 것에 답했는지. 문항이 없으면 null */
+            question_fit?: components["schemas"]["QuestionFit"] | null;
+            /** Criteria */
+            criteria: components["schemas"]["CriterionFeedback"][];
+            /**
+             * Vague
+             * @description 막연한 문장과 구체화 질문 (B)
+             */
+            vague?: components["schemas"]["VagueSentence"][];
+            /** @description 분량이 넘치거나 모자랄 때 (C) */
+            length_fix?: components["schemas"]["LengthFix"] | null;
+            /**
+             * Plan Check
+             * @description 글의 구성 단계별로 초안에 있는지 (D, plan을 보냈을 때)
+             */
+            plan_check?: components["schemas"]["PlanStep"][];
+            /**
+             * Cross Check
+             * @description 여러 문항 사이 중복·불일치·빠짐 (F, other_answers를 보냈을 때)
+             */
+            cross_check?: components["schemas"]["CrossIssue"][];
+            /** Credits */
+            credits?: number | null;
+            /** Elapsed Ms */
+            elapsed_ms: number;
         };
         /**
          * Scholarship
@@ -884,6 +1193,59 @@ export interface components {
             enrollment_status: ("재학" | "휴학" | "수료" | "졸업") | null;
             /** Gpa Prev */
             gpa_prev: number | null;
+        };
+        /** TextCountInfo */
+        TextCountInfo: {
+            /** Chars With Spaces */
+            chars_with_spaces: number;
+            /** Chars Without Spaces */
+            chars_without_spaces: number;
+            /**
+             * Bytes Cp949
+             * @description 한글 2바이트(CP949) 기준 바이트 수
+             */
+            bytes_cp949: number;
+            /**
+             * Limit
+             * @description 분량 표현 그대로 (공고 원문 또는 학생 입력)
+             */
+            limit?: string | null;
+            /** Limit Source */
+            limit_source?: ("공고" | "직접 입력") | null;
+            /**
+             * Limit Unit
+             * @description chars: 공백 포함 글자 수 기준, bytes: CP949 바이트 기준
+             */
+            limit_unit?: ("chars" | "bytes") | null;
+            /**
+             * Limit Status
+             * @description 제한을 읽을 수 없으면 null
+             */
+            limit_status?: ("over" | "under" | "ok") | null;
+        };
+        /** TrimCandidate */
+        TrimCandidate: {
+            /** Sentence */
+            sentence: string;
+            /** Chars */
+            chars: number;
+            /** Reason */
+            reason?: string | null;
+        };
+        /** VagueSentence */
+        VagueSentence: {
+            /**
+             * Sentence
+             * @description 초안 원문 문장 (서버가 번호로 찾아 넣음)
+             */
+            sentence: string;
+            /** Chars */
+            chars: number;
+            /**
+             * Question
+             * @description 이 문장을 구체적으로 만들 질문 (고쳐 쓴 문장 아님)
+             */
+            question: string;
         };
         /** ValidationError */
         ValidationError: {
@@ -1296,6 +1658,105 @@ export interface operations {
                 };
                 content: {
                     "application/json": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    review_feedback_review_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ReviewRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReviewResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    coach_feedback_coach_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CoachRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CoachResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    convert_experiences_feedback_experiences_convert_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "multipart/form-data": components["schemas"]["Body_convert_experiences_feedback_experiences_convert_post"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ExperienceFileResponse"];
                 };
             };
             /** @description Validation Error */

@@ -16,6 +16,10 @@ services:
         sync: false
       - key: SNOWCHAT_COUNSEL_CHATBOT_ID
         sync: false
+      - key: SNOWCHAT_FEEDBACK_CHATBOT_ID
+        sync: false
+      - key: SNOWCHAT_COACH_CHATBOT_ID
+        sync: false
       # 배포한 프론트 주소 (예: https://ssa.vercel.app). 쉼표로 여러 개 가능
       - key: CORS_ORIGINS
         sync: false

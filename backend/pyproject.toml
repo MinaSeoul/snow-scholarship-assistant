@@ -16,6 +16,7 @@ dependencies = [
     "holidays",           # 영업일 역산
     "pymupdf",            # PDF 텍스트 추출
     "python-docx",        # DOCX 텍스트 추출
+    "openpyxl",           # 경험 목록 엑셀(.xlsx) → 텍스트 변환
     "pytest",
 ]
 

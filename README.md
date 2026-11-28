@@ -52,7 +52,7 @@
 | 결과 카드 | 판정 근거가 된 공고 원문 문구·쪽수, 교내·재단 D-day, 제출 서류 | 🚧 |
 | 서류 체크리스트·발급처 | 서류별 공식 발급처 링크와 발급 소요 기간, 준비 일정 역산 | 🚧 |
 | AI에게 자세히 묻기 | 선택한 공고의 조항과 판정 결과를 바탕으로 SNOWCHAT 챗봇이 설명, 빠진 정보는 되물음 | 🚧 |
-| 지원서 피드백 | 자기소개서·학업계획서를 올리면 장학 취지·평가 요소 기준으로 문항별 피드백 (대필하지 않음) | 🚧 |
+| 지원서 준비 | ① 소재 찾기 대화: 내 경험 목록(엑셀·노션·텍스트 파일 또는 붙여넣기)에서 맞는 경험을 추천하고, 문항·평가 요소에 맞춰 질문을 좁혀 가며 소재 메모와 글의 구성으로 정리 ② 초안 점검: 붙여 넣은 초안을 평가 요소별로 충족·보완 필요로 점검 (대필하지 않음) | 🚧 |
 | 예년 공고 시기 | 최근 3년 공고 이력으로 다음 모집 예상 시기 안내 | 🚧 |
 | Markdown 내보내기 | 장학금 후보와 준비 서류를 노션 등에 붙여넣기 좋은 형식으로 내보내기 | 🚧 |
 
@@ -84,9 +84,9 @@
 
 ### SNOWCHAT 활용
 
-- **Studio 챗봇 API**: 상담 챗봇(가드레일 → 질문 분류 → 에이전트), 지원서 피드백 챗봇을 Studio에서 만들고 백엔드가 API로 호출
+- **Studio 챗봇 API**: 상담 챗봇(가드레일 → 질문 분류 → 에이전트), 지원서 코치·점검 챗봇을 Studio에서 만들고 백엔드가 API로 호출
 - **API Gateway**: 공고 조건 추출 파이프라인에서 LLM 호출 (OpenAI 호환 SDK)
-- **개인정보 마스킹 API** (`/guard`): 업로드한 지원서의 이름·연락처 등을 가린 뒤 AI에 전달
+- **가드레일 노드 마스킹**: 모든 챗봇의 첫 노드에서 질문과 지원서 초안 속 연락처·주민등록번호 등을 가린 뒤 에이전트에 전달
 
 ## 4. 기술 스택
 
@@ -96,7 +96,7 @@
 | Backend | Python, FastAPI, SQLAlchemy, Alembic, Pydantic |
 | Database | PostgreSQL (로컬은 Docker Compose) |
 | AI | SNOWCHAT Studio 챗봇 API, SNOWCHAT API Gateway |
-| 문서 처리 | PyMuPDF (PDF), python-docx (DOCX) |
+| 문서 처리 | 경험 목록 파일 변환: openpyxl (XLSX), PyMuPDF (PDF), python-docx (DOCX) |
 | 테스트·협업 | pytest, GitHub Actions, OpenAPI → TypeScript 타입 자동 생성 |
 | 배포 | <!-- TODO: 호스팅 결정 후 기입 --> |
 
@@ -129,7 +129,8 @@ cp frontend/.env.example frontend/.env
 | `SNOWCHAT_API_KEY` | SNOWCHAT API 키 (개발용은 각자 키) |
 | `SNOWCHAT_BASE_URL` | SNOWCHAT API Base URL |
 | `SNOWCHAT_COUNSEL_CHATBOT_ID` | 상담 챗봇 ID (Studio 대시보드 URL에 있음) |
-| `SNOWCHAT_FEEDBACK_CHATBOT_ID` | 지원서 피드백 챗봇 ID |
+| `SNOWCHAT_FEEDBACK_CHATBOT_ID` | 지원서 초안 점검 챗봇 ID |
+| `SNOWCHAT_COACH_CHATBOT_ID` | 지원서 소재 찾기 챗봇 ID |
 | `VITE_API_BASE_URL` | (frontend/.env) 백엔드 주소, 로컬은 `http://localhost:8000` |
 
 <!-- TODO: 실제 변수 이름이 정해지면 .env.example과 맞추기 -->
@@ -229,7 +230,7 @@ snow-scholarship-assistant/
 ## 8. 개인정보·보안 원칙
 
 - 실제 학생 정보 대신 **가상 학생 데이터**로 포털 연동을 가정해 구현했어요. 실제 포털 연동은 향후 대학 검토를 거치는 제안 사항이에요.
-- 학생이 올린 지원서 파일과 추출한 텍스트는 **피드백 처리 후 바로 버리고**, DB·로그·Git 어디에도 저장하지 않아요.
+- 학생이 붙여 넣은 지원서 초안, 올린 경험 목록 파일, 소재 찾기 대화는 **화면에만 두고**, 서버는 처리 후 바로 버려요. DB·로그·Git 어디에도 저장하지 않고, 로그에는 글자 수만 남겨요.
 - AI에는 질문에 필요한 공고 조항과 판정 결과만 보내고, 학사정보 원값은 판정 코드에서만 써요.
 - API 키는 `.env`와 호스팅 환경변수에만 두고, 브라우저 코드에서 SNOWCHAT을 직접 호출하지 않아요.
 - 수집한 공고는 경진대회 개발·테스트 목적으로만 사용해요.
