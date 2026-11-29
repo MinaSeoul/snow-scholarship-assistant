@@ -109,7 +109,7 @@ function DocumentStep({ item, done, first, onToggle }: { item: DocumentItem; don
         </div>
         {item.kind === "issuer" && item.issuer && (
           <p className="text-wrap-ko text-[13px] text-ink-sub">
-            {item.issuer.how || "발급 방법은 발급처에서 확인"} · {item.issuer.lead_days > 0 ? `약 ${item.issuer.lead_days}영업일` : "즉시 발급"}
+            {item.issuer.how || "발급 방법은 발급처에서 확인"}{item.issuer.lead_days > 0 && ` · 약 ${item.issuer.lead_days}영업일`}
             {url && (
               <a href={url} target="_blank" rel="noopener noreferrer" className="ml-2 inline-flex items-center gap-0.5 font-semibold text-brand hover:underline">
                 발급처 열기 <ExternalLink className="h-3 w-3" />
