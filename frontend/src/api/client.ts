@@ -101,3 +101,32 @@ export const chatApi = {
       body: JSON.stringify(body),
     }),
 };
+
+export type ReviewRequest = components["schemas"]["ReviewRequest"];
+export type ReviewResponse = components["schemas"]["ReviewResponse"];
+export type CriterionFeedback = components["schemas"]["CriterionFeedback"];
+export type CoachRequest = components["schemas"]["CoachRequest"];
+export type CoachResponse = components["schemas"]["CoachResponse"];
+export type ExperienceFileResponse = components["schemas"]["ExperienceFileResponse"];
+
+/** 지원서 초안 점검·소재 찾기. 초안과 대화는 서버에 저장하지 않아요. */
+export const feedbackApi = {
+  review: (body: ReviewRequest) =>
+    request<ReviewResponse>("/feedback/review", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(body),
+    }),
+  coach: (body: CoachRequest) =>
+    request<CoachResponse>("/feedback/coach", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(body),
+    }),
+  /** 경험 목록 파일(.xlsx·.csv·.md·.txt·.docx·.pdf)을 텍스트로. AI 호출 없음, 파일은 저장하지 않음 */
+  convertExperiences: (file: File) => {
+    const form = new FormData();
+    form.append("file", file);
+    return request<ExperienceFileResponse>("/feedback/experiences/convert", { method: "POST", body: form });
+  },
+};

@@ -332,3 +332,80 @@ VS-0007 두 번째 질문 때 SNOWCHAT에 보내는 `messages`
 | `SNOWCHAT_COUNSEL_CHATBOT_ID` | `58345` | 비어 있으면 기본값 |
 | `SNOWCHAT_TIMEOUT_SECONDS` | `30` | |
 | `SSA_LLM_LOG_PATH` | 없음 | 지정하면 크레딧 로그를 이 파일에도 한 줄씩 남겨요 (질문·답변 본문은 남기지 않음) |
+
+## /feedback · 지원서 소재 찾기·초안 점검
+
+> 담당: ③ SNOWCHAT · 코드: `backend/app/routers/feedback.py`, `backend/app/snowchat/messages.py` (`build_application_context`) · 프롬프트: `studio/feedback/coach_agent.md`, `studio/feedback/feedback_agent.md`
+
+입력은 붙여넣기만 받아요(파일 업로드 없음). 초안과 대화는 저장하지 않고, 로그에는 글자 수만 남겨요. 마스킹은 두 챗봇의 Studio 가드레일 노드가 해요.
+
+### 맥락 블록 (두 챗봇 공통, 공고 JSON에서 만듦)
+
+```txt
+[장학금] 공고명 (ID) · 교내 마감 D-n (...) · 재단 마감 D-n (...)
+[장학 취지] purpose 또는 없음
+[평가 요소]
+1. 평가 요소 (배점 n%)
+[문항]
+- 문항 제목 | "문항 원문" | 분량 ...
+[작성 규칙] 글쓰기 관련 writing_rules만 / 로 이음, 없으면 없음
+[AI 활용 규정] ai_policy 또는 없음
+```
+
+평가 요소는 배점 있는 `application.evaluation` → `evaluation_points` → 배점 없는 `application.evaluation`(전형 단계) 순서로 골라요. 화면(`Prepare/index.tsx` `feedbackCriteria`)도 같은 규칙이에요.
+
+### POST /feedback/review (초안 점검)
+
+요청 `{scholarship_id, essay_index?, draft}`. `essay_index`를 비우면 첫 문항, 문항이 없는 공고는 문항 없이 점검해요. 초안은 30자 이상, 6,000자 이하.
+
+서버가 맥락 블록 뒤에 `[글자 수] 공백 포함 n자 · 공백 제외 n자 · 분량 ... (넘침/모자람/맞음)`과 `[초안]`을 붙여 점검 챗봇을 불러요. 챗봇은 텍스트 출력으로 JSON을 돌려줘요(Studio 스키마 필드에 object 타입이 없어서). 응답 JSON은 서버가 검증해요.
+- 공고에 없는 평가 요소는 버리고, 빠진 요소는 `판단 어려움`으로 채워요(공고 순서).
+- `판단 어려움`인 요소 중 이름에 성적·학점·소득·가계·수상·자격증·어학 등이 들어가면 `서류로 평가`, 면접·인터뷰·구술이 들어가면 `면접으로 평가`로 코드가 바꿔요(조언이 비어 있으면 기본 안내를 넣어요). 챗봇이 `충족`·`보완 필요`로 본 요소는 바꾸지 않아요.
+- `evidence`가 초안에 그대로 없으면 `null`로 바꿔요(지어낸 인용 차단).
+- JSON을 읽을 수 없으면 502.
+
+응답 `{request_id, scholarship_id, essay_index, count{chars_with_spaces, chars_without_spaces, bytes_cp949, limit, limit_source, limit_unit, limit_status}, summary, question_fit{status, advice} | null, criteria[{criterion, status(충족/보완 필요/판단 어려움/서류로 평가/면접으로 평가), evidence, advice}], vague[], length_fix | null, plan_check[], cross_check[], credits, elapsed_ms}`
+
+#### v2 (2026-11-29): 구체화 질문 · 분량 맞추기 · 구성 점검 · 여러 문항
+
+요청에 선택 필드 세 개가 늘었어요: `limit_override`(공고에 분량이 없을 때 학생이 양식에서 보고 넣은 분량, 예 `1,000자 이내`, `2000byte`), `plan`(소재 찾기에서 받은 소재 메모·글의 구성), `other_answers[{essay_index, draft}]`(같은 공고 다른 문항 초안).
+
+- **글자 수는 전부 코드가 세요** (`services/text_count.py`). 세기 전에 NFC 정규화(맥에서 복사한 분리 자모 방지), 바이트는 CP949(한글 2바이트) 기준이에요. 공고 분량이 있으면 그걸 쓰고, 없을 때만 `limit_override`를 써요.
+- 서버가 초안을 문장으로 나눠 `[문장 목록]`(번호, 글자 수)으로 보내고, 챗봇은 문장을 **번호로만** 골라요. 서버가 번호를 초안 원문 문장으로 바꿔요. 없는 번호는 버려요.
+- `vague[{sentence, chars, question}]`: 막연한 문장(최대 3개)과 구체화 질문.
+- `length_fix{status(over/under), current, target, unit, trim[{sentence, chars, reason}], after_trim, after_trim_status, expand[{target, advice}]}`: 넘치면 줄일 후보 문장과 **뺀 뒤 길이(코드 계산)**, 모자라면 더 보여 줄 평가 요소. 분량이 맞거나 없으면 `null`.
+- `plan_check[{step, status(있음/약함/없음), advice}]`: `plan`을 보냈을 때만.
+- `cross_check[{type(중복/불일치/빠짐), essays, detail}]`: `other_answers`가 있을 때만. `essays`는 지금 문항과 보낸 문항 번호만 남겨요.
+
+### POST /feedback/coach (소재 찾기 대화)
+
+요청 `{scholarship_id, scope("essay"|"all", 기본 essay), essay_index?, carry_over?, message(최대 3,000자, 문단 쓰기 단계의 문단 포함), history, experiences?}`. `/chat/counsel`처럼 첫 학생 메시지 앞에만 맥락 블록을 붙이고, 이전 대화는 최근 30개까지 보내요(질문 7개 + 정리 + 문단 쓰기 단계). 화면의 시작 버튼은 `"소재 찾기를 시작할게요."`를 보내요.
+
+`scope`가 `all`이면 지원서 전체 범위예요. 맥락 블록에 모든 문항이 `- 문항 n | 제목 | "원문"`으로 들어가고, 코치는 정리 단계에서 「소재 배분」(문항 번호별 소재, 같은 소재를 두 문항에 나누지 않음)을 만들어요. 작성 화면이 배분표를 문항별로 잘라 각 문항의 `carry_over`(최대 2,000자)로 보내면, 문항 범위 코치가 맥락 블록 끝 `[이전 정리]`로 받아 이어서 좁히기부터 시작해요. 맥락 블록에는 `[범위] 지원서 전체 (문항 n개)` 또는 `[범위] 문항 하나`가 붙어요.
+
+`experiences`는 학생이 붙여 넣은 경험 목록이에요(엑셀·시트 복사 또는 텍스트 나열, 최대 4,000자, 저장하지 않음). 서버는 대화를 저장하지 않으니 화면이 **매 요청에 같이** 보내요. 서버가 탭을 ` | `로 바꾸고 빈 줄을 지워 맥락 블록 끝에 `[경험 목록]`으로 붙여요(없으면 `[경험 목록] 없음`). 목록이 있으면 코치가 첫 답에서 목록 줄을 그대로 인용해 2~3개를 추천해요. 정리 단계에서는 소재 메모 뒤에 「글의 구성 제안」(단계 이름: 쓸 소재 → 보여 줄 것)을 붙여요.
+
+응답 `{request_id, answer, credits, elapsed_ms}`
+
+### POST /feedback/experiences/convert (경험 목록 파일 → 텍스트)
+
+`multipart/form-data`의 `file` 하나. AI를 부르지 않고, 파일은 메모리에서만 읽고 저장하지 않아요. 결과는 화면의 경험 목록 입력칸에 채워지고, 학생이 개인정보 줄을 지운 뒤 `/feedback/coach`의 `experiences`로 보내요.
+
+| 형식 | 변환 |
+| --- | --- |
+| `.xlsx` | 시트마다 한 행을 `칸 | 칸 | 칸` 한 줄로, 빈 행은 버림. 시트가 여러 개면 `[시트 이름]` 줄을 붙임 (openpyxl) |
+| `.csv`, `.tsv` | 같은 방식. UTF-8, CP949 모두 읽음 |
+| `.md`, `.txt` | 그대로 (노션 마크다운 표 포함) |
+| `.docx` | 문단 + 표 행 (python-docx) |
+| `.pdf` | 줄 단위 텍스트 (PyMuPDF). 스캔 이미지 PDF는 422 |
+
+응답 `{text, truncated, kind}`. 4,000자를 넘으면 줄 경계에서 자르고 `truncated: true`. 2MB 초과, `.xls`, 지원하지 않는 형식, 빈 파일, 열 수 없는 파일은 422(학생에게 보일 문장이 `detail`에 있어요).
+
+### 오류
+
+| 상태 | 언제 |
+| --- | --- |
+| 404 | 없는 공고 |
+| 422 | 초안 30자 미만, 없는 문항 번호 |
+| 503 | 챗봇 ID 미설정(`SNOWCHAT_FEEDBACK_CHATBOT_ID`, `SNOWCHAT_COACH_CHATBOT_ID`), 크레딧 소진, 점검 중 |
+| 400·429·502·504 | `/chat/counsel`과 같음 |

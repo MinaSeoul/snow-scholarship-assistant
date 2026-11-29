@@ -185,7 +185,28 @@
       "required": true,
       "from": "지도교수(부득이한 경우 지도교수 외 추천인 가능, 단 대체 추천 사유서 함께 제출)"
     },
-    "essays": []
+    "essays": [
+      {
+        "title": "자기소개서 1 (자기소개서 양식 2쪽)",
+        "prompt": "장학금 신청사유",
+        "limit": null
+      },
+      {
+        "title": "자기소개서 2 (자기소개서 양식 2쪽)",
+        "prompt": "경제적 사정 기술",
+        "limit": null
+      },
+      {
+        "title": "자기소개서 3 (자기소개서 양식 2쪽)",
+        "prompt": "학업계획 (재학중)",
+        "limit": null
+      },
+      {
+        "title": "자기소개서 4 (자기소개서 양식 2쪽)",
+        "prompt": "진로계획 (졸업 이후)",
+        "limit": null
+      }
+    ]
   },
   "source_url": "https://snowe.sookmyung.ac.kr/bbs5/boards/notice/1207695 | https://snowe.sookmyung.ac.kr/bbs5/boards/notice/1207695?boardKey=1&sort=sequence&order=desc&rows=20&messageCategoryKey=3&pageNumber=1&viewType=noticeGeneric&targetType=12&targetKey=1&status=&period=&startdt=&enddt=&queryField=&query=&validDateType=1&processStatusType=&boardDiv=",
   "raw_files": [

@@ -12,6 +12,7 @@
 """
 from __future__ import annotations
 
+import re
 from typing import TYPE_CHECKING, Any, Iterable, Literal, Protocol
 
 if TYPE_CHECKING:
@@ -197,3 +198,162 @@ def build_counsel_messages(
     first = messages[0]
     first["content"] = f"{context}\n\n[학생 질문] {first['content']}"
     return messages
+
+
+# ---------------------------------------------------------------------------
+# 지원서 피드백 (초안 점검·소재 찾기)
+# 맥락 블록은 공고 JSON에서 만든다. 학생 프로필은 넣지 않는다.
+# 형식은 studio/feedback/feedback_agent.md, coach_agent.md 「받는 정보」와 같아요.
+# ---------------------------------------------------------------------------
+
+# 한 번 호출에 보내는 이전 대화 수 (소재 찾기). 질문 7개 + 정리 + 문단 쓰기(구성 3~4단계)까지 담을 수 있게.
+# 맥락 블록은 남은 대화의 첫 학생 메시지에 다시 붙으므로 잘려도 공고 정보는 잃지 않는다.
+MAX_COACH_HISTORY_MESSAGES = 30
+
+
+def _weighted_evaluation(scholarship: Any) -> list[Any]:
+    """배점이 하나라도 있는 application.evaluation. 배점 없는 evaluation은 '서류 심사·면접' 같은 전형 단계인 경우가 많다."""
+    app = getattr(scholarship, "application", None)
+    items = list(getattr(app, "evaluation", None) or [])
+    return items if any(e.weight is not None for e in items) else []
+
+
+def evaluation_criteria(scholarship: Any) -> list[str]:
+    """피드백 기준이 되는 평가 요소 이름.
+
+    1. 배점이 있는 application.evaluation (예: 예술활동의 전문성 50%)
+    2. 없으면 evaluation_points (공고의 내용 기준, 예: 교회에 가치 있다고 판단되는 주제 연구)
+    3. 그것도 없으면 배점 없는 application.evaluation (전형 단계라도 없는 것보다 낫다)
+    """
+    weighted = _weighted_evaluation(scholarship)
+    if weighted:
+        return [e.item for e in weighted]
+    points = list(getattr(scholarship, "evaluation_points", None) or [])
+    if points:
+        return points
+    app = getattr(scholarship, "application", None)
+    return [e.item for e in (getattr(app, "evaluation", None) or [])]
+
+
+def _evaluation_lines(scholarship: Any) -> list[str]:
+    weighted = {e.item: e.weight for e in _weighted_evaluation(scholarship)}
+    return [
+        f"{i}. {name}" + (f" (배점 {round(weighted[name] * 100)}%)" if weighted.get(name) is not None else "")
+        for i, name in enumerate(evaluation_criteria(scholarship), 1)
+    ]
+
+
+# 작성 규칙 중 지원서 글쓰기에 관한 것만 (제출처·메일 제목 같은 접수 규칙은 뺀다)
+_WRITING_RULE = re.compile(r"자기\s?소개서|학업\s?계획서|계획서|분량|글자|\d[\d,]*\s*자|작성|서식|글꼴|pt\b")
+
+
+def _essay_line(essay: Any, number: int) -> str:
+    """'- 문항 0 | 제목 | "원문" | 분량 …'. 번호는 공고 문항 순서(0부터)로, 코치·점검이 문항을 번호로 가리킬 때 쓴다."""
+    title = f"{essay.title} | " if getattr(essay, "title", None) else ""
+    limit = f" | 분량 {essay.limit}" if getattr(essay, "limit", None) else ""
+    return f"- 문항 {number} | {title}\"{essay.prompt}\"{limit}"
+
+
+def build_application_context(
+    scholarship: Any,
+    essay_index: int | None = None,
+    school: DdayLike | None = None,
+    foundation: DdayLike | None = None,
+) -> str:
+    """공고 1건의 지원서 기준(취지·평가 요소·문항·작성 규칙·AI 규정)을 맥락 블록으로. 같은 입력이면 항상 같은 출력.
+
+    essay_index를 주면 그 문항만, 없으면 모든 문항을 넣는다.
+    """
+    app = getattr(scholarship, "application", None)
+    head = [f"{scholarship.name} ({scholarship.id})"]
+    head += [x for x in (_deadline("교내 마감", school), _deadline("재단 마감", foundation)) if x]
+    lines = ["[장학금] " + " · ".join(head)]
+    lines.append("[장학 취지] " + (scholarship.purpose or "없음"))
+
+    evaluation = _evaluation_lines(scholarship)
+    lines.append("[평가 요소]" + ("" if evaluation else " 없음"))
+    lines += evaluation
+
+    numbered = list(enumerate(getattr(app, "essays", None) or []))
+    if essay_index is not None and 0 <= essay_index < len(numbered):
+        numbered = [numbered[essay_index]]
+    lines.append("[문항]" + ("" if numbered else " 없음 (공고 본문과 첨부 양식에서 찾지 못함)"))
+    lines += [_essay_line(e, i) for i, e in numbered]
+
+    rules = [r for r in (getattr(app, "writing_rules", None) or []) if _WRITING_RULE.search(r)]
+    lines.append("[작성 규칙] " + (" / ".join(rules) if rules else "없음"))
+    lines.append("[AI 활용 규정] " + (getattr(app, "ai_policy", None) or "없음"))
+    return "\n".join(lines)
+
+
+def build_review_messages(
+    context: str,
+    draft: str,
+    count_line: str,
+    sentences: list[str] | None = None,
+    plan: str | None = None,
+    essay_index: int | None = None,
+    others: Iterable[tuple[int, Any, str]] = (),
+) -> list[dict[str, str]]:
+    """초안 점검은 한 번 호출로 끝난다. 글자 수는 서버가 센 값을 넣는다(AI가 세지 않게).
+
+    - [문장 목록]: 초안을 서버가 나눈 문장. 번호와 글자 수(코드 계산)가 붙어 있고, 챗봇은 문장을 번호로만 가리킨다.
+    - [글의 구성]: 소재 찾기에서 받은 소재 메모·글의 구성. 없으면 "없음".
+    - [다른 문항 초안]: 같은 공고 다른 문항의 초안. 문항 번호(0부터)와 제목. 없으면 "없음".
+    """
+    from app.services.text_count import count_text  # 런타임 의존을 지원서 피드백 경로에만 둔다
+
+    lines = [context, f"[글자 수] {count_line}"]
+    if essay_index is not None:
+        lines.append(f"[지금 문항 번호] {essay_index}")
+    sentence_lines = [f"{i}. ({count_text(s).chars_with_spaces}자) {s}" for i, s in enumerate(sentences or [], 1)]
+    lines.append("[문장 목록]" + ("\n" + "\n".join(sentence_lines) if sentence_lines else " 없음"))
+    lines.append("[글의 구성]" + (f"\n{plan}" if plan else " 없음"))
+    other_blocks = [f"- 문항 {i} | {getattr(e, 'title', None) or '문항'} | \"{e.prompt}\"\n{text}" for i, e, text in others]
+    lines.append("[다른 문항 초안]" + ("\n" + "\n".join(other_blocks) if other_blocks else " 없음"))
+    lines.append(f"\n[초안]\n{draft}")
+    return [{"role": "user", "content": "\n".join(lines)}]
+
+
+# 학생이 붙여 넣는 경험 목록 최대 길이 (엑셀·시트 복사, 텍스트 나열)
+MAX_EXPERIENCES_CHARS = 4000
+
+
+def format_experiences(text: str | None) -> str | None:
+    """붙여 넣은 경험 목록을 맥락 블록용으로. 엑셀·시트에서 복사한 탭 구분 표는 ' | '로 바꾸고 빈 줄은 지운다."""
+    if not text:
+        return None
+    lines = []
+    for line in text.replace("\r\n", "\n").replace("\r", "\n").split("\n"):
+        cells = [c.strip() for c in line.split("\t")]
+        row = " | ".join(c for c in cells if c) if "\t" in line else line.strip()
+        if row:
+            lines.append(row)
+    return "\n".join(lines) or None
+
+
+def build_coach_messages(
+    context: str,
+    message: str,
+    history: Iterable[Turn] = (),
+    experiences: str | None = None,
+    scope: str = "essay",
+    essay_count: int = 0,
+    carry_over: str | None = None,
+) -> list[dict[str, str]]:
+    """소재 찾기 대화. 상담과 같은 방식으로 첫 학생 메시지 앞에 맥락 블록을 붙인다.
+
+    - [범위]: 지원서 전체(문항별로 소재를 배분) 또는 문항 하나(구성·문단 쓰기).
+    - [경험 목록]: 서버가 대화를 저장하지 않으므로 화면이 매번 같이 보낸다.
+    - [이전 정리]: 「전체」 범위에서 이 문항에 배분된 소재. 문항 범위 코치가 이어받는다.
+    """
+    scope_line = f"지원서 전체 (문항 {essay_count}개)" if scope == "all" else "문항 하나"
+    formatted = format_experiences(experiences)
+    carried = (carry_over or "").strip()
+    context = (
+        context
+        + f"\n[범위] {scope_line}"
+        + "\n[경험 목록]" + (("\n" + formatted) if formatted else " 없음")
+        + "\n[이전 정리]" + (("\n" + carried) if carried else " 없음")
+    )
+    return build_counsel_messages(context, message, history, limit=MAX_COACH_HISTORY_MESSAGES)

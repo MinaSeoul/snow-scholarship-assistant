@@ -20,8 +20,20 @@ import { Button } from "@/components/ui/button";
 import { useStudent } from "@/hooks/useStudent";
 import { formatDeadline, formatMonthDay, isPlaceholderDocument, safeUrl } from "@/lib/format";
 import { cn } from "@/lib/utils";
+import {
+  EMPTY_ESSAY,
+  STATUS_DOT,
+  STATUS_LABELS,
+  countChars,
+  essayStatus,
+  findTotalLimit,
+  localWritingStorage,
+  shortEssayTitle,
+  totalLimitLabel,
+  type WritingDoc,
+} from "./writing";
 
-// 화면 구성은 Claude Design 시안(docs/design/4_prepare.html): 왼쪽 서류 체크리스트, 오른쪽 지원서 피드백
+// 화면 구성은 Claude Design 시안(docs/design/4_prepare.html): 왼쪽 서류 체크리스트, 오른쪽 지원서 요약 (작성은 /prepare/write)
 
 const METHOD_LABELS = { online: "온라인 접수", email: "이메일 접수", visit: "방문 접수", foundation_site: "재단 홈페이지 접수" } as const;
 
@@ -218,42 +230,38 @@ function ChecklistSection({ documents, failed, studentId, scholarship }: { docum
   );
 }
 
-/* ---------- 오른쪽: 지원서 피드백 ---------- */
+/* ---------- 오른쪽: 지원서 요약 (작성은 /prepare/write) ---------- */
 
-function parseLimit(limit: string | null | undefined): number | null {
-  const digits = limit?.replace(/,/g, "").match(/\d+/);
-  return digits ? Number(digits[0]) : null;
-}
-
-function FeedbackSection({ scholarship }: { scholarship: ScholarshipDetail }) {
+/** 지원서 문항·작성 현황 요약과 작성 화면 바로가기. 작성 내용은 이 브라우저에만 저장돼 있어 여기서 읽어 보여 준다. */
+function WritingSummary({ scholarship, studentId }: { scholarship: ScholarshipDetail; studentId: string }) {
+  const navigate = useNavigate();
   const app = scholarship.application;
   const essays = app?.essays ?? [];
   const writingForms = (app?.forms ?? []).filter((form) => form.feedback_upload);
-  const criteria = (app?.evaluation ?? []).length
-    ? (app?.evaluation ?? []).map((e) => ({ label: e.item, weight: e.weight != null ? `${Math.round(e.weight * 100)}%` : null }))
-    : (scholarship.evaluation_points ?? []).map((point) => ({ label: point, weight: null }));
-  const [selected, setSelected] = useState(0);
-  // 초안은 이 화면 state에만 둔다 (저장하지 않음: 개인정보 원칙)
-  const [draft, setDraft] = useState("");
-  const essay = essays[selected];
-  const limit = parseLimit(essay?.limit);
   const hasWriting = essays.length > 0 || writingForms.length > 0;
+  const totalLimit = findTotalLimit(app?.writing_rules);
+  const [doc, setDoc] = useState<WritingDoc | null>(null);
+
+  useEffect(() => {
+    void localWritingStorage.load(studentId, scholarship.id).then(setDoc);
+  }, [studentId, scholarship.id]);
+
+  const essayOf = (i: number) => doc?.essays[i] ?? EMPTY_ESSAY;
+  const limitOf = (i: number) => essays[i]?.limit ?? (essayOf(i).limitOverride.trim() || null);
+  const statuses = essays.map((_, i) => essayStatus(essayOf(i), limitOf(i)));
+  const written = statuses.filter((st) => st !== "empty").length;
+  const reviewed = statuses.filter((st) => st === "reviewed").length;
+  const open = (essay?: number) =>
+    navigate(`/prepare/write?scholarship_id=${encodeURIComponent(scholarship.id)}${essay !== undefined ? `&essay=${essay}` : ""}`);
 
   return (
-    <section aria-label="지원서 피드백" className="surface flex min-w-0 flex-col gap-4 rounded-[18px] p-6">
+    <section aria-label="지원서" className="surface flex min-w-0 flex-col gap-4 rounded-[18px] p-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <h2 className="text-lg font-bold">지원서 피드백</h2>
-        {essays.length > 1 && (
-          <select
-            value={selected}
-            onChange={(e) => setSelected(Number(e.target.value))}
-            aria-label="문항 선택"
-            className="min-h-10 rounded-[10px] border border-slate-300 bg-white px-3 text-[13px] font-medium text-ink"
-          >
-            {essays.map((e, i) => (
-              <option key={i} value={i}>문항 {i + 1}{e.title ? ` · ${e.title}` : ""}</option>
-            ))}
-          </select>
+        <h2 className="text-lg font-bold">지원서 준비</h2>
+        {essays.length > 0 && (
+          <span className="text-[13px] text-ink-sub">
+            문항 {essays.length}개 중 {written}개 작성{reviewed ? ` · ${reviewed}개 점검 완료` : ""}
+          </span>
         )}
       </div>
 
@@ -263,54 +271,48 @@ function FeedbackSection({ scholarship }: { scholarship: ScholarshipDetail }) {
         </p>
       )}
 
-      {essay ? (
-        <div className="flex flex-col gap-2">
-          <p className="text-[13px] font-bold text-ink-sub">문항{essays.length > 1 ? ` ${selected + 1}` : ""} (공고 원문)</p>
-          <p className="text-wrap-ko rounded-xl border border-line px-4 py-3 text-sm leading-6 text-ink">
-            {essay.title && <span className="mr-1 font-bold">{essay.title}</span>}{essay.prompt}
-            {essay.limit && <span className="ml-1 text-ink-muted">({essay.limit})</span>}
-          </p>
-        </div>
+      {totalLimit && (
+        <p className="text-[13px] text-ink-sub" title={`공고 원문: ${totalLimit.source}`}>
+          <span className="rounded-full bg-brand-soft px-2 py-0.5 text-xs font-bold text-brand">{totalLimitLabel(totalLimit, essays.length)}</span>
+          {essays.length > 1 && <span className="ml-1.5 text-xs text-ink-muted">문항별 분량은 정해져 있지 않아요</span>}
+        </p>
+      )}
+
+      {essays.length > 0 ? (
+        <ul className="flex flex-col gap-2">
+          {essays.map((e, i) => (
+            <li key={i}>
+              <button type="button" onClick={() => open(i)} className="flex w-full items-start gap-3 rounded-xl border border-line px-3.5 py-3 text-left hover:border-brand-line hover:bg-brand-soft/40">
+                <span className="grid h-7 w-7 shrink-0 place-items-center rounded-full border border-line font-display text-xs font-bold tabular-nums text-ink">{String(i + 1).padStart(2, "0")}</span>
+                <span className="min-w-0 flex-1">
+                  <span className="text-wrap-ko block text-sm font-bold text-ink">{shortEssayTitle(e.title, i)}</span>
+                  <span className="text-wrap-ko block text-[13px] leading-6 text-ink-sub">{e.prompt}</span>
+                </span>
+                <span className="flex shrink-0 flex-col items-end gap-1">
+                  <span className="flex items-center gap-1.5 text-xs font-semibold text-ink-sub">
+                    <span className={cn("h-2 w-2 rounded-full", STATUS_DOT[statuses[i]])} />{STATUS_LABELS[statuses[i]]}
+                  </span>
+                  <span className="text-xs tabular-nums text-ink-muted">{countChars(essayOf(i).draft).toLocaleString()}자{limitOf(i) ? ` · ${limitOf(i)}` : ""}</span>
+                </span>
+              </button>
+            </li>
+          ))}
+        </ul>
       ) : (
         <p className="flex items-start gap-2 rounded-xl bg-sunken px-4 py-3 text-[13px] leading-6 text-ink-sub">
           <Info className="mt-0.5 h-4 w-4 shrink-0" />
           {writingForms.length > 0
-            ? `공고 본문에는 문항이 없어요. 첨부 양식(${writingForms.map((f) => f.name).join(", ")})에서 문항을 확인해 주세요.`
+            ? `공고 본문에는 문항이 없어요. 첨부 양식(${writingForms.map((f) => f.name).join(", ")})의 문항을 보며 쓸 수 있어요.`
             : "이 공고에는 작성해야 하는 지원서 문항이 없어요. 서류 체크리스트만 준비하면 돼요."}
         </p>
       )}
 
       {hasWriting && (
-        <label className="flex flex-col gap-2 rounded-2xl border border-line bg-sunken px-[18px] py-4">
-          <span className="flex justify-between gap-2 text-xs text-ink-muted">
-            <span className="flex items-center gap-1"><PenLine className="h-3.5 w-3.5" />내 초안</span>
-            <span className={cn("tabular-nums", limit && draft.length > limit && "font-bold text-ineligible")}>
-              {draft.length.toLocaleString()}{limit ? ` / ${limit.toLocaleString()}자` : "자"}
-            </span>
-          </span>
-          <textarea
-            value={draft}
-            onChange={(e) => setDraft(e.target.value)}
-            rows={7}
-            placeholder="직접 쓴 초안을 붙여 넣으세요. 이 화면을 벗어나면 지워지고, 어디에도 저장하지 않아요."
-            className="text-wrap-ko w-full resize-y bg-transparent text-sm leading-7 text-ink outline-none placeholder:text-ink-muted"
-          />
-        </label>
-      )}
-
-      {criteria.length > 0 && (
-        <div className="flex flex-col gap-2">
-          <p className="text-[13px] font-bold text-ink-sub">공고에서 뽑은 평가 요소 {criteria.length}개</p>
-          <ul className="flex flex-col gap-2">
-            {criteria.map((c, i) => (
-              <li key={`${c.label}-${i}`} className="flex items-start gap-3 rounded-xl border border-line px-3.5 py-3">
-                <span className="grid h-6 w-6 shrink-0 place-items-center rounded-full bg-brand-soft font-display text-xs font-bold text-brand">{i + 1}</span>
-                <span className="text-wrap-ko min-w-0 flex-1 text-sm font-bold text-ink">{c.label}</span>
-                {c.weight && <span className="shrink-0 rounded-full bg-slate-100 px-2 py-0.5 text-xs font-bold text-ink-sub">{c.weight}</span>}
-              </li>
-            ))}
-          </ul>
-          <p className="text-xs text-ink-muted">초안을 점검하면 요소마다 충족·보완 필요를 알려 드려요.</p>
+        <div className="flex flex-col gap-1.5">
+          <Button size="lg" className="w-fit" onClick={() => open(essays.length > 1 ? undefined : 0)}>
+            <PenLine className="h-4 w-4" />{written ? "지원서 이어서 쓰기" : "지원서 작성하기"}
+          </Button>
+          <span className="text-xs text-ink-muted">소재 찾기 대화, 문항별 초안 쓰기와 점검을 한 화면에서 해요. 초안은 이 브라우저에만 저장돼요.</span>
         </div>
       )}
 
@@ -322,15 +324,8 @@ function FeedbackSection({ scholarship }: { scholarship: ScholarshipDetail }) {
 
       <p className="flex items-start gap-2 rounded-xl bg-slate-100 px-3.5 py-3 text-[13px] text-ink-sub">
         <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0" />
-        SSA는 지원서를 대신 써 드리지 않아요. 작성 방향과 평가 요소 충족 여부만 알려 드려요.
+        SSA는 지원서를 대신 써 드리지 않아요. 소재를 함께 찾고, 직접 쓴 초안이 평가 요소를 보여 주는지만 알려 드려요.
       </p>
-
-      {hasWriting && (
-        <div className="flex flex-col gap-1.5">
-          <Button size="lg" disabled className="w-fit">평가 요소 기준으로 점검받기</Button>
-          <span className="text-xs text-ink-muted">지원서 피드백 챗봇을 연결하는 중이에요. 연결되면 바로 점검할 수 있어요.</span>
-        </div>
-      )}
     </section>
   );
 }
@@ -464,7 +459,7 @@ export default function PreparePage() {
           </header>
           <div className="grid items-start gap-6 lg:grid-cols-2">
             <ChecklistSection key={`${studentId}:${scholarship.id}`} documents={documents} failed={documentsFailed} studentId={studentId} scholarship={scholarship} />
-            <FeedbackSection key={scholarship.id} scholarship={scholarship} />
+            <WritingSummary key={`${studentId}:${scholarship.id}`} scholarship={scholarship} studentId={studentId} />
           </div>
           <div className="mt-6 flex flex-wrap gap-3">
             <Button variant="outline" onClick={() => navigate(`/chat?scholarship_id=${encodeURIComponent(scholarshipId)}`)}>AI에게 자격 묻기</Button>
