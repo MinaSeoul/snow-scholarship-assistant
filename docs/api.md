@@ -179,6 +179,38 @@
 }
 ```
 
+## /history · 예년 공고 시기
+
+`GET /history?scholarship_id=EX-2026-022` → `HistoryResponse` (응답 모델은 `app/routers/history.py`, `models.py`는 그대로)
+
+공고의 `group_id`와 같은 지난 회차를 `data/history.csv`에서 찾아, 해마다 언제 공고·모집을 했는지 알려 줘요. 없는 `scholarship_id`는 404, 빠뜨리면 422예요.
+
+- `status`: `has_history`(지난 공고 있음) / `no_history`(지난 공고 없음) / `rolling`(연중 수시 모집, 시기를 계산하지 않음)
+- `message`: 화면에 그대로 쓸 수 있는 한 줄. 예) `작년 9월 20일 공고 게시`, `최근 3년 모두 9월~10월에 있었어요`, `지난 공고 없음`, `연중 수시 모집`
+- **기준 날짜**는 `recruit_start`, 없으면 `posted_at`이에요. 어느 쪽을 썼는지는 회차마다 `basis`로 알려 줘요 (`recruit_start`=모집 시작, `posted_at`=공고 게시. 교내 공고는 게시일뿐이라 모집 기간이 아니에요). 둘 다 없는 줄은 시기를 계산하지 않아요
+- **범위**는 최근 3년(`from_year`~`to_year`)이고, `reference_year`(지금 공고가 속한 해. 모집 시작 → 게시일 → 올해 순서) 이후의 줄은 빼요. 이력표에는 올해 공고도 들어 있기 때문이에요
+- `typical`은 해마다 회차가 한 번뿐이고 2년 이상 있을 때의 월 범위예요. **같은 해에 회차가 둘 이상이면 `null`**이고, 그 해는 `multi_round_years`에 들어 있어요 (3월·9월을 3~9월로 읽으면 틀리기 때문)
+- `rounds`: 지난 회차 목록(최신 순). 이름, 기준 날짜, `basis`, 게시일·모집 시작·모집 마감, 원문 링크(`source_url`)
+
+예시
+
+```json
+{
+  "scholarship_id": "EX-2026-022",
+  "group_id": "DAESAN-SCHOLARSHIP",
+  "status": "has_history",
+  "message": "최근 3년 모두 9월에 있었어요",
+  "reference_year": 2026,
+  "from_year": 2023,
+  "to_year": 2025,
+  "typical": { "month_from": 9, "month_to": 9, "years": [2023, 2024, 2025] },
+  "multi_round_years": [],
+  "rounds": [
+    { "name": "2026 대산농촌재단 장학생 선발 안내", "source": "external", "date": "2025-09-24", "basis": "posted_at", "posted_at": "2025-09-24", "recruit_start": null, "recruit_end": null, "source_url": "https://snowe.sookmyung.ac.kr/bbs5/boards/notice/1197673" }
+  ]
+}
+```
+
 ## /mock-portal
 
 TODO

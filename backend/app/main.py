@@ -10,6 +10,7 @@ from app.config import cors_origin_regex, cors_origins
 from app.routers.chat import router as chat_router
 from app.routers.documents import router as documents_router
 from app.routers.feedback import router as feedback_router
+from app.routers.history import router as history_router
 from app.routers.judge import router as judge_router
 from app.routers.mock_portal import router as mock_portal_router
 from app.routers.scholarships import router as scholarships_router
@@ -31,6 +32,7 @@ app.include_router(chat_router)
 app.include_router(documents_router)
 app.include_router(scholarships_router)
 app.include_router(feedback_router)
+app.include_router(history_router)
 
 
 @app.get("/health")

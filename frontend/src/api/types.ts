@@ -261,6 +261,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/history": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Read History */
+        get: operations["read_history_history_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/health": {
         parameters: {
             query?: never;
@@ -723,6 +740,78 @@ export interface components {
         HTTPValidationError: {
             /** Detail */
             detail?: components["schemas"]["ValidationError"][];
+        };
+        /** HistoryResponse */
+        HistoryResponse: {
+            /** Scholarship Id */
+            scholarship_id: string;
+            /** Group Id */
+            group_id: string;
+            /**
+             * Status
+             * @description has_history 지난 공고 있음 / no_history 없음 / rolling 연중 수시 모집
+             * @enum {string}
+             */
+            status: "has_history" | "no_history" | "rolling";
+            /**
+             * Message
+             * @description 화면에 그대로 쓸 수 있는 한 줄
+             */
+            message: string;
+            /**
+             * Reference Year
+             * @description 지금 공고가 속한 해. 이 해와 그 뒤의 줄은 예년에서 뺌
+             */
+            reference_year: number;
+            /**
+             * From Year
+             * @description 계산한 범위의 첫 해(최근 3년)
+             */
+            from_year?: number | null;
+            /** To Year */
+            to_year?: number | null;
+            /** @description 해마다 한 회차뿐이고 2년 이상 있을 때의 월 범위. 같은 해에 여러 번이면 null */
+            typical?: components["schemas"]["TypicalMonths"] | null;
+            /**
+             * Multi Round Years
+             * @description 같은 해에 회차가 둘 이상인 해
+             */
+            multi_round_years?: number[];
+            /**
+             * Rounds
+             * @description 지난 회차, 최신 순
+             */
+            rounds?: components["schemas"]["HistoryRound"][];
+        };
+        /** HistoryRound */
+        HistoryRound: {
+            /** Name */
+            name: string;
+            /**
+             * Source
+             * @enum {string}
+             */
+            source: "internal" | "external";
+            /**
+             * Date
+             * Format: date
+             * @description 시기 계산에 쓴 기준 날짜
+             */
+            date: string;
+            /**
+             * Basis
+             * @description 기준 날짜의 출처. recruit_start(모집 시작) 또는 posted_at(공고 게시)
+             * @enum {string}
+             */
+            basis: "recruit_start" | "posted_at";
+            /** Posted At */
+            posted_at?: string | null;
+            /** Recruit Start */
+            recruit_start?: string | null;
+            /** Recruit End */
+            recruit_end?: string | null;
+            /** Source Url */
+            source_url?: string | null;
         };
         /** Interview */
         Interview: {
@@ -1246,6 +1335,15 @@ export interface components {
             chars: number;
             /** Reason */
             reason?: string | null;
+        };
+        /** TypicalMonths */
+        TypicalMonths: {
+            /** Month From */
+            month_from: number;
+            /** Month To */
+            month_to: number;
+            /** Years */
+            years: number[];
         };
         /** VagueSentence */
         VagueSentence: {
@@ -1772,6 +1870,37 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ExperienceFileResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    read_history_history_get: {
+        parameters: {
+            query: {
+                scholarship_id: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HistoryResponse"];
                 };
             };
             /** @description Validation Error */
