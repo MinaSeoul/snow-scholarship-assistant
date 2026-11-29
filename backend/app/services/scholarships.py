@@ -52,7 +52,7 @@ def _read(path: Path, folder: str) -> tuple[Scholarship | None, str | None]:
     return scholarship, None
 
 
-def load_scholarships() -> LoadResult:
+def load_scholarships_from_files() -> LoadResult:
     result = LoadResult()
     for source in SOURCES:
         for path in sorted((SCHOLARSHIPS_DIR / source).glob("*.json")):
@@ -66,7 +66,7 @@ def load_scholarships() -> LoadResult:
     return result
 
 
-def get_scholarship(scholarship_id: str) -> Scholarship | None:
+def get_scholarship_from_files(scholarship_id: str) -> Scholarship | None:
     """없거나 읽을 수 없으면 None (읽을 수 없는 이유는 로그에 남긴다)."""
     if not _ID.match(scholarship_id):
         return None
@@ -78,3 +78,37 @@ def get_scholarship(scholarship_id: str) -> Scholarship | None:
                 log.warning("공고 건너뜀: %s", warning)
             return scholarship
     return None
+
+
+# ---------- DB가 켜져 있으면 DB, 아니면 파일 ----------
+# DATABASE_URL이 없거나 시작 때 시드가 실패했으면 db_enabled()가 False라 파일에서 읽는다.
+# DB를 읽다가 오류가 나도 서비스가 멈추지 않도록 파일로 돌아간다.
+
+
+def load_scholarships() -> LoadResult:
+    from app.db.session import db_enabled, get_engine
+
+    if db_enabled():
+        try:
+            from app.db.repository import read_scholarships
+
+            return LoadResult(items=read_scholarships(get_engine()))
+        except Exception:
+            log.exception("DB에서 공고를 읽지 못해 파일에서 읽어요")
+    return load_scholarships_from_files()
+
+
+def get_scholarship(scholarship_id: str) -> Scholarship | None:
+    """없거나 읽을 수 없으면 None."""
+    if not _ID.match(scholarship_id):
+        return None
+    from app.db.session import db_enabled, get_engine
+
+    if db_enabled():
+        try:
+            from app.db.repository import read_scholarship
+
+            return read_scholarship(get_engine(), scholarship_id)
+        except Exception:
+            log.exception("DB에서 공고를 읽지 못해 파일에서 읽어요")
+    return get_scholarship_from_files(scholarship_id)

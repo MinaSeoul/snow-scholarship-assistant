@@ -78,8 +78,22 @@ def base_of(row: HistoryRow) -> tuple[date, Basis] | None:
     return None
 
 
-@lru_cache(maxsize=1)
 def _load_rows() -> tuple[HistoryRow, ...]:
+    """DB가 켜져 있으면 DB에서, 아니면 CSV에서 (CSV는 한 번만 읽어 둠)."""
+    from app.db.session import db_enabled, get_engine
+
+    if db_enabled():
+        try:
+            from app.db.repository import read_history
+
+            return tuple(read_history(get_engine()))
+        except Exception:
+            log.exception("DB에서 이력표를 읽지 못해 파일에서 읽어요")
+    return load_history_from_csv()
+
+
+@lru_cache(maxsize=1)
+def load_history_from_csv() -> tuple[HistoryRow, ...]:
     if not HISTORY_CSV.is_file():
         log.warning("이력표 파일이 없어요: %s", HISTORY_CSV)
         return ()

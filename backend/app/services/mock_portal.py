@@ -2,6 +2,7 @@
 from pathlib import Path
 from typing import Any
 import json
+import logging
 
 from pydantic import BaseModel, ValidationError
 
@@ -37,15 +38,47 @@ def _read_student(path: Path) -> VirtualStudent:
     return student
 
 
-def list_students() -> list[VirtualStudent]:
+def list_students_from_files() -> list[VirtualStudent]:
     paths = sorted(STUDENTS_DIR.glob("VS-*.json"))
     students = [_read_student(path) for path in paths]
     return sorted(students, key=lambda student: student.display_name)
+
+
+def get_student_from_files(student_id: str) -> VirtualStudent | None:
+    prefix, separator, digits = student_id.partition("-")
+    if separator != "-" or prefix != "VS" or len(digits) != 4 or not digits.isdigit():
+        return None
+    path = STUDENTS_DIR / f"{student_id}.json"
+    return _read_student(path) if path.is_file() else None
+
+
+# ---------- DB가 켜져 있으면 DB, 아니면 파일 ----------
+
+
+def list_students() -> list[VirtualStudent]:
+    from app.db.session import db_enabled, get_engine
+
+    if db_enabled():
+        try:
+            from app.db.repository import read_students
+
+            return sorted(read_students(get_engine()), key=lambda student: student.display_name)
+        except Exception:
+            logging.getLogger("ssa.mock_portal").exception("DB에서 학생을 읽지 못해 파일에서 읽어요")
+    return list_students_from_files()
 
 
 def get_student(student_id: str) -> VirtualStudent | None:
     prefix, separator, digits = student_id.partition("-")
     if separator != "-" or prefix != "VS" or len(digits) != 4 or not digits.isdigit():
         return None
-    path = STUDENTS_DIR / f"{student_id}.json"
-    return _read_student(path) if path.is_file() else None
+    from app.db.session import db_enabled, get_engine
+
+    if db_enabled():
+        try:
+            from app.db.repository import read_student
+
+            return read_student(get_engine(), student_id)
+        except Exception:
+            logging.getLogger("ssa.mock_portal").exception("DB에서 학생을 읽지 못해 파일에서 읽어요")
+    return get_student_from_files(student_id)

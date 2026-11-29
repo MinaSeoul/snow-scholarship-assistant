@@ -1,4 +1,97 @@
-"""공고 목록을 돌려주는 함수 (DB 연결 전에는 JSON 파일을 읽음)
+"""공고·발급처·이력·가상 학생을 돌려주는 함수 (DB에서 읽기, 파일에서 DB로 넣기)
+
+서비스는 db_enabled()일 때만 여기서 읽고, 아니면 파일에서 읽는다 (각 services/*.py).
+시드는 테이블을 비우고 파일의 내용을 전부 다시 넣는다. 한 트랜잭션이라 실패하면 이전 상태가 그대로 남는다.
 
 담당: ① 백엔드·판정
 """
+from __future__ import annotations
+
+from sqlalchemy import Engine, delete, select
+from sqlalchemy.orm import Session
+
+from app.db.tables import Base, HistoryTableRow, IssuerRow, ScholarshipRow, VirtualStudentRow
+from app.models import HistoryRow, Issuer, Scholarship, VirtualStudent
+
+SOURCE_ORDER = {"internal": 0, "external": 1}
+
+
+# ---------- 읽기 ----------
+
+def read_scholarships(engine: Engine) -> list[Scholarship]:
+    with Session(engine) as db:
+        rows = db.scalars(select(ScholarshipRow)).all()
+        items = [Scholarship.model_validate(r.data) for r in rows]
+    return sorted(items, key=lambda s: (SOURCE_ORDER.get(s.source, 9), s.id))
+
+
+def read_scholarship(engine: Engine, scholarship_id: str) -> Scholarship | None:
+    with Session(engine) as db:
+        row = db.get(ScholarshipRow, scholarship_id)
+        return Scholarship.model_validate(row.data) if row else None
+
+
+def read_issuers(engine: Engine) -> dict[str, Issuer]:
+    with Session(engine) as db:
+        rows = db.scalars(select(IssuerRow).order_by(IssuerRow.id)).all()
+        return {r.id: Issuer(id=r.id, document=r.document, where=r.where, how=r.how, url=r.url, lead_days=r.lead_days) for r in rows}
+
+
+def read_history(engine: Engine) -> list[HistoryRow]:
+    with Session(engine) as db:
+        rows = db.scalars(select(HistoryTableRow).order_by(HistoryTableRow.pk)).all()
+        return [
+            HistoryRow(group_id=r.group_id, name=r.name, source=r.source, posted_at=r.posted_at,
+                       recruit_start=r.recruit_start, recruit_end=r.recruit_end, source_url=r.source_url)
+            for r in rows
+        ]
+
+
+def read_students(engine: Engine) -> list[VirtualStudent]:
+    with Session(engine) as db:
+        rows = db.scalars(select(VirtualStudentRow).order_by(VirtualStudentRow.id)).all()
+        return [VirtualStudent.model_validate(r.profile) for r in rows]
+
+
+def read_student(engine: Engine, student_id: str) -> VirtualStudent | None:
+    with Session(engine) as db:
+        row = db.get(VirtualStudentRow, student_id)
+        return VirtualStudent.model_validate(row.profile) if row else None
+
+
+# ---------- 쓰기 (시드) ----------
+
+def replace_all(
+    engine: Engine,
+    scholarships: list[Scholarship],
+    issuers: list[Issuer],
+    history: list[HistoryRow],
+    students: list[VirtualStudent],
+) -> None:
+    Base.metadata.create_all(engine)
+    with Session(engine) as db, db.begin():
+        for table in (ScholarshipRow, IssuerRow, HistoryTableRow, VirtualStudentRow):
+            db.execute(delete(table))
+        db.add_all(
+            ScholarshipRow(
+                id=s.id, source=s.source, name=s.name, group_id=s.group_id, category=s.category,
+                deadline_school=s.deadlines.school, deadline_foundation=s.deadlines.foundation,
+                review_status=s.review.status, data=s.model_dump(mode="json"),
+            )
+            for s in scholarships
+        )
+        db.add_all(
+            IssuerRow(id=i.id, document=i.document, where=i.where, how=i.how, url=i.url, lead_days=i.lead_days)
+            for i in issuers
+        )
+        db.add_all(
+            HistoryTableRow(
+                group_id=h.group_id, name=h.name, source=h.source,
+                posted_at=h.posted_at.isoformat() if h.posted_at else None,
+                recruit_start=h.recruit_start.isoformat() if h.recruit_start else None,
+                recruit_end=h.recruit_end.isoformat() if h.recruit_end else None,
+                source_url=h.source_url,
+            )
+            for h in history
+        )
+        db.add_all(VirtualStudentRow(id=s.student_id, profile=s.model_dump(mode="json")) for s in students)
