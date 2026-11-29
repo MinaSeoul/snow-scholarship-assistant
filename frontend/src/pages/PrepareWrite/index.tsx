@@ -70,13 +70,17 @@ function useWritingStore(studentId: string, scholarshipId: string, storage: Writ
     }));
   }, []);
 
+  const updateDoc = useCallback((patch: Partial<Omit<WritingDoc, "version" | "updatedAt" | "essays">>) => {
+    setDoc((d) => ({ ...d, ...patch, updatedAt: new Date().toISOString() }));
+  }, []);
+
   const clearAll = useCallback(() => {
     void storage.clear(studentId, scholarshipId);
     setDoc(emptyDoc());
     setSavedAt(null);
   }, [storage, studentId, scholarshipId]);
 
-  return { doc, loaded, saving: loaded && !!doc.updatedAt && doc.updatedAt !== savedAt, savedAt, updateEssay, clearAll };
+  return { doc, loaded, saving: loaded && !!doc.updatedAt && doc.updatedAt !== savedAt, savedAt, updateEssay, updateDoc, clearAll };
 }
 
 function savedLabel(iso: string | null): string {
@@ -121,9 +125,11 @@ export default function PrepareWritePage() {
 
   return (
     <Layout>
-      <Link to={`/prepare?scholarship_id=${encodeURIComponent(scholarshipId)}`} className="mb-5 inline-flex items-center gap-1 text-[13px] text-ink-muted hover:text-ink">
-        <ArrowLeft className="h-4 w-4" />지원 준비로
-      </Link>
+      {!scholarship && (
+        <Link to={`/prepare?scholarship_id=${encodeURIComponent(scholarshipId)}`} className="mb-5 inline-flex items-center gap-1 text-[13px] text-ink-muted hover:text-ink">
+          <ArrowLeft className="h-4 w-4" />지원 준비로
+        </Link>
+      )}
       {error ? (
         <EmptyState title="장학금 정보를 불러오지 못했어요" description={error} actionLabel="다시 불러오기" onAction={() => void load()} />
       ) : !scholarship ? (
@@ -154,7 +160,7 @@ function Writer({
   const multi = essays.length > 1;
   const criteria = useMemo(() => feedbackCriteria(scholarship), [scholarship]);
   const totalLimit = findTotalLimit(app?.writing_rules);
-  const { doc, loaded, saving, savedAt, updateEssay, clearAll } = useWritingStore(studentId, scholarship.id);
+  const { doc, loaded, saving, savedAt, updateEssay, updateDoc, clearAll } = useWritingStore(studentId, scholarship.id);
 
   // 탭: ?essay=all | 0,1,2… (문항이 1개 이하면 탭 없이 0)
   const param = searchParams.get("essay");
@@ -165,9 +171,25 @@ function Writer({
     setSearchParams(next, { replace: true });
   };
 
-  // 저장하지 않는 것: 코치 대화(문항별), 경험 목록
+  // 저장하지 않는 것: 코치 대화(문항별). 경험 목록은 doc에 같이 저장
   const [turns, setTurns] = useState<Record<string, ChatTurn[]>>({});
-  const [experiences, setExperiences] = useState("");
+  const [inserted, setInserted] = useState<Record<string, number[]>>({}); // 「초안에 넣기」 한 메시지 번호 (문항별)
+  const hasChat = Object.values(turns).some((t) => t.length > 0);
+
+  // 코치 대화는 저장하지 않으니, 대화가 있으면 새로고침·탭 닫기 전에 묻는다
+  useEffect(() => {
+    if (!hasChat) return;
+    const warn = (e: BeforeUnloadEvent) => {
+      e.preventDefault();
+      e.returnValue = "";
+    };
+    window.addEventListener("beforeunload", warn);
+    return () => window.removeEventListener("beforeunload", warn);
+  }, [hasChat]);
+  const experiences = doc.experiences ?? "";
+  const setExperiences = (value: string, file?: string | null) =>
+    updateDoc(file !== undefined ? { experiences: value, experiencesFile: file } : value.trim() ? { experiences: value } : { experiences: value, experiencesFile: null });
+  const experiencesBox = <ExperiencesBox value={experiences} fileName={doc.experiencesFile ?? null} onChange={setExperiences} />;
   const [usePlan, setUsePlan] = useState(true);
   const [reviewing, setReviewing] = useState<Record<number, boolean>>({});
   const [reviewErrors, setReviewErrors] = useState<Record<number, string | null>>({});
@@ -182,8 +204,8 @@ function Writer({
     if (key === "all") {
       const allocation = parseAllocation(answer);
       Object.entries(allocation).forEach(([i, lines]) => updateEssay(Number(i), { carryOver: lines }));
-    } else if (answer.includes("글의 구성 제안")) {
-      updateEssay(key, { plan: answer });
+    } else if (answer.includes("글의 구성 제안") || answer.includes("소재 메모")) {
+      updateEssay(key, { plan: answer }); // 편집기 위 정리 카드와 초안 점검의 구성 점검에 쓴다
     }
   };
 
@@ -249,16 +271,38 @@ function Writer({
       scope={active === "all" ? "all" : "essay"}
       essayIndex={active === "all" || !essays.length ? null : active}
       turns={turns[essayKey] ?? []}
-      onTurns={(t) => setTurns((prev) => ({ ...prev, [essayKey]: t }))}
+      onTurns={(t) => {
+        setTurns((prev) => ({ ...prev, [essayKey]: t }));
+        if (t.length === 0) setInserted((prev) => ({ ...prev, [essayKey]: [] }));
+      }}
       experiences={experiences}
       carryOver={active === "all" ? null : essayOf(active).carryOver}
       onAnswer={onAnswer(active)}
-      intro={!multi ? <ExperiencesBox value={experiences} onChange={setExperiences} /> : undefined}
+      intro={!multi ? experiencesBox : undefined}
+      onInsertDraft={
+        active === "all"
+          ? undefined
+          : (text) => {
+              const current = essayOf(active).draft.trimEnd();
+              updateEssay(active, { draft: current ? `${current}\n\n${text.trim()}` : text.trim() });
+            }
+      }
+      inserted={inserted[essayKey] ?? []}
+      onInserted={(i) => setInserted((prev) => ({ ...prev, [essayKey]: [...(prev[essayKey] ?? []), i] }))}
     />
   );
 
   return (
     <>
+      <Link
+        to={`/prepare?scholarship_id=${encodeURIComponent(scholarship.id)}`}
+        onClick={(e) => {
+          if (hasChat && !window.confirm("소재 찾기 대화는 저장되지 않아요. 지원 준비로 나갈까요? (초안은 저장돼 있어요)")) e.preventDefault();
+        }}
+        className="mb-5 inline-flex items-center gap-1 text-[13px] text-ink-muted hover:text-ink"
+      >
+        <ArrowLeft className="h-4 w-4" />지원 준비로
+      </Link>
       <header className="mb-5 flex flex-wrap items-end justify-between gap-3">
         <div className="flex min-w-0 flex-col gap-1">
           <span className="text-wrap-ko text-[13px] text-ink-muted">{scholarship.organization}</span>
@@ -297,8 +341,7 @@ function Writer({
           <OverviewTab
             rows={rows}
             onOpen={(i) => setActive(i)}
-            experiences={experiences}
-            onExperiences={setExperiences}
+            experiencesBox={experiencesBox}
             onReviewAll={() => void reviewAll()}
             reviewingAll={reviewingAll}
             onClearAll={() => {

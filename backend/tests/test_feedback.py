@@ -370,3 +370,28 @@ def test_coach_default_scope_still_first_essay(configured):
     client.post("/feedback/coach", json={"scholarship_id": SID, "message": "시작"})
     first = fake.calls[0][1][0]["content"]
     assert "- 문항 0 |" in first and "- 문항 1 |" not in first
+
+
+def test_parse_review_labels_document_and_interview_criteria():
+    criteria = ["교회에 가치 있다고 판단되는 주제 연구", "학업 성적 우수", "면접 태도", "가계 곤란 정도", "리더십"]
+    raw = review_json(criteria=[
+        {"criterion": criteria[0], "status": "충족", "evidence": None},
+        {"criterion": criteria[1], "status": "판단 어려움", "advice": "성적 증명서로 평가돼요."},
+        {"criterion": criteria[2], "status": "판단 어려움"},
+        {"criterion": criteria[3], "status": "보완 필요", "advice": "형편을 구체적으로 써 보세요."},
+        {"criterion": criteria[4], "status": "판단 어려움"},
+    ])
+    rows = {r["criterion"]: r for r in parse_review(raw, criteria, DRAFT, has_question=True)["criteria"]}
+    assert rows[criteria[1]]["status"] == "서류로 평가"
+    assert rows[criteria[1]]["advice"] == "성적 증명서로 평가돼요."  # 챗봇 조언이 있으면 그대로
+    assert rows[criteria[2]]["status"] == "면접으로 평가"
+    assert rows[criteria[2]]["advice"]  # 없으면 기본 안내
+    assert rows[criteria[3]]["status"] == "보완 필요"  # 챗봇이 글로 판단한 요소는 그대로
+    assert rows[criteria[4]]["status"] == "판단 어려움"
+
+
+def test_parse_review_fills_missing_document_criterion_as_document():
+    criteria = ["교회에 가치 있다고 판단되는 주제 연구", "학업 성적 우수"]
+    raw = review_json(criteria=[{"criterion": criteria[0], "status": "충족"}])
+    rows = {r["criterion"]: r for r in parse_review(raw, criteria, DRAFT, has_question=True)["criteria"]}
+    assert rows[criteria[1]]["status"] == "서류로 평가"

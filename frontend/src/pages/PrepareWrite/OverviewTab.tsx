@@ -2,7 +2,7 @@ import { CheckCircle2, LoaderCircle, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { REVIEW_MIN, STATUS_DOT, STATUS_LABELS, countChars, type EssayStatus } from "@/pages/Prepare/writing";
 import { cn } from "@/lib/utils";
-import { ExperiencesBox } from "./ExperiencesBox";
+import type { ReactNode } from "react";
 
 export type OverviewRow = {
   index: number;
@@ -17,15 +17,14 @@ export type OverviewRow = {
 type Props = {
   rows: OverviewRow[];
   onOpen: (index: number) => void;
-  experiences: string;
-  onExperiences: (value: string) => void;
+  experiencesBox: ReactNode;
   onReviewAll: () => void;
   reviewingAll: { done: number; total: number } | null;
   onClearAll: () => void;
 };
 
 /** 「전체」 탭 왼쪽: 문항별 요약, 경험 목록(모든 탭 공유), 모든 문항 점검, 전체 지우기 */
-export function OverviewTab({ rows, onOpen, experiences, onExperiences, onReviewAll, reviewingAll, onClearAll }: Props) {
+export function OverviewTab({ rows, onOpen, experiencesBox, onReviewAll, reviewingAll, onClearAll }: Props) {
   const ready = rows.filter((r) => countChars(r.draft) >= REVIEW_MIN);
   return (
     <div className="flex min-w-0 flex-col gap-5">
@@ -61,13 +60,13 @@ export function OverviewTab({ rows, onOpen, experiences, onExperiences, onReview
       </section>
 
       <section aria-label="경험 목록" className="rounded-2xl border border-line bg-sunken px-[18px] py-4">
-        <ExperiencesBox value={experiences} onChange={onExperiences} />
+        {experiencesBox}
       </section>
 
       <button
         type="button"
         onClick={() => {
-          if (window.confirm("이 장학금에서 쓴 초안, 구성, 나눈 소재, 점검 결과를 모두 지울까요? 이 브라우저에서만 지워져요.")) onClearAll();
+          if (window.confirm("이 장학금에서 쓴 초안, 구성, 나눈 소재, 점검 결과, 경험 목록을 모두 지울까요? 이 브라우저에서만 지워져요.")) onClearAll();
         }}
         className="flex items-center gap-1 self-start text-xs text-ink-muted hover:text-ineligible"
       >

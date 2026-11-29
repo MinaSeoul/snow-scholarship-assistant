@@ -1,4 +1,4 @@
-import { CheckCircle2, Info, LoaderCircle, PenLine, Trash2 } from "lucide-react";
+import { ArrowRightLeft, Check, CheckCircle2, ClipboardCopy, Info, LoaderCircle, NotebookPen, PenLine, Trash2 } from "lucide-react";
 import { useState } from "react";
 import type { CriterionFeedback } from "@/api/client";
 import { Button } from "@/components/ui/button";
@@ -38,6 +38,18 @@ type Props = {
 export function EssayEditor(props: Props) {
   const { essay, onChange, announcedLimit } = props;
   const [editingLimit, setEditingLimit] = useState(false);
+  const [copiedNote, setCopiedNote] = useState(false);
+  const note = essay.plan ?? essay.carryOver;
+  const copyNote = async () => {
+    if (!note) return;
+    try {
+      await navigator.clipboard.writeText(note);
+      setCopiedNote(true);
+      window.setTimeout(() => setCopiedNote(false), 2000);
+    } catch {
+      setCopiedNote(false);
+    }
+  };
   const limitText = announcedLimit ?? (essay.limitOverride.trim() || null);
   const limit = parseLimit(limitText);
   const unitWord = limit?.unit === "bytes" ? "바이트" : "자";
@@ -60,6 +72,41 @@ export function EssayEditor(props: Props) {
           </p>
         )}
       </div>
+
+      {/* 소재 찾기 정리: 코치의 소재 메모·글의 구성(없으면 전체에서 나눈 소재)을 쓰는 동안 보이게 */}
+      {note && (
+        <details className="rounded-xl border border-brand-line bg-brand-soft/40 px-3.5 py-2.5" open>
+          <summary className="flex cursor-pointer items-center justify-between gap-2 text-[13px] font-bold text-brand">
+            <span className="flex items-center gap-1.5">
+              {essay.plan ? <NotebookPen className="h-4 w-4" /> : <ArrowRightLeft className="h-4 w-4" />}
+              <span className="text-sm">{essay.plan ? "소재 찾기에서 정리한 메모·구성" : "전체에서 이 문항에 나눈 소재"}</span>
+            </span>
+            <button
+              type="button"
+              onClick={(e) => {
+                e.preventDefault();
+                void copyNote();
+              }}
+              className="inline-flex items-center gap-1 text-xs font-semibold text-brand hover:underline"
+            >
+              {copiedNote ? <Check className="h-3.5 w-3.5" /> : <ClipboardCopy className="h-3.5 w-3.5" />}
+              {copiedNote ? "복사했어요" : "복사"}
+            </button>
+          </summary>
+          {essay.plan ? (
+            <p className="text-wrap-ko mt-2 max-h-72 overflow-y-auto whitespace-pre-wrap text-[13px] leading-6 text-ink-sub">{note}</p>
+          ) : (
+            // 나눈 소재: 문항 탭 안에서는 "- 문항 0 (자기소개서 1):" 머리가 중복이라 떼고, 소재를 굵게 보여 준다
+            <ul className="mt-2 flex flex-col gap-1.5">
+              {note.split("\n").filter((l) => l.trim()).map((line, i) => (
+                <li key={i} className="text-wrap-ko text-sm font-semibold leading-6 text-ink">
+                  {line.replace(/^\s*-\s*문항\s*\d+\s*(\([^)]*\))?\s*:\s*/, "")}
+                </li>
+              ))}
+            </ul>
+          )}
+        </details>
+      )}
 
       {props.criteria.length > 0 && (
         <details className="group rounded-xl border border-line px-3.5 py-2.5" open={!!essay.review}>

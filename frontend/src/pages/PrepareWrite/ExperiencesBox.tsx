@@ -1,11 +1,17 @@
-import { ClipboardList, LoaderCircle, Upload } from "lucide-react";
+import { ClipboardList, FileText, LoaderCircle, Upload, X } from "lucide-react";
 import { useRef, useState } from "react";
 import { feedbackApi } from "@/api/client";
 import { Button } from "@/components/ui/button";
 import { EXPERIENCES_MAX, errorText, tidyExperiences } from "@/pages/Prepare/writing";
 
-/** 경험 목록 입력 (파일 불러오기·붙여넣기). 모든 문항 탭이 같이 쓰고, 저장하지 않는다(새로고침하면 사라짐). */
-export function ExperiencesBox({ value, onChange }: { value: string; onChange: (value: string) => void }) {
+type Props = {
+  value: string;
+  fileName: string | null; // 불러온 파일 이름 (저장돼서 새로고침해도 보인다)
+  onChange: (value: string, fileName?: string | null) => void;
+};
+
+/** 경험 목록 입력 (파일 불러오기·붙여넣기). 모든 문항 탭이 같이 쓰고, 변환된 글을 이 브라우저에 작성 내용과 함께 저장한다. 파일 자체는 저장하지 않는다. */
+export function ExperiencesBox({ value, fileName, onChange }: Props) {
   const [note, setNote] = useState<string | null>(null);
   const [converting, setConverting] = useState(false);
   const fileRef = useRef<HTMLInputElement>(null);
@@ -16,8 +22,8 @@ export function ExperiencesBox({ value, onChange }: { value: string; onChange: (
     setNote(null);
     try {
       const res = await feedbackApi.convertExperiences(file);
-      onChange(tidyExperiences(res.text));
-      setNote(`${file.name}에서 불러왔어요.${res.truncated ? " 4,000자를 넘어 뒷부분은 잘렸어요." : ""} 이름·학번·연락처가 있으면 지우고 시작해 주세요.`);
+      onChange(tidyExperiences(res.text), file.name);
+      setNote(`${res.truncated ? "4,000자를 넘어 뒷부분은 잘렸어요. " : ""}이름·학번·연락처가 있으면 지우고 시작해 주세요.`);
     } catch (e) {
       setNote(errorText(e, "파일을 읽지 못했어요. 표를 복사해 붙여 넣어 주세요."));
     } finally {
@@ -47,6 +53,25 @@ export function ExperiencesBox({ value, onChange }: { value: string; onChange: (
           {converting ? "불러오는 중" : "파일 불러오기"}
         </Button>
       </div>
+      {fileName && value.trim() && (
+        <span className="inline-flex max-w-full items-center gap-1.5 self-start rounded-lg border border-brand-line bg-brand-soft/50 px-2.5 py-1 text-xs font-semibold text-brand">
+          <FileText className="h-3.5 w-3.5 shrink-0" />
+          <span className="truncate">{fileName}</span>
+          <span className="shrink-0 font-normal text-ink-muted">에서 불러옴</span>
+          <button
+            type="button"
+            aria-label="불러온 경험 목록 지우기"
+            title="불러온 경험 목록 지우기"
+            onClick={() => {
+              onChange("", null);
+              setNote(null);
+            }}
+            className="ml-0.5 shrink-0 rounded text-ink-muted hover:text-ineligible"
+          >
+            <X className="h-3.5 w-3.5" />
+          </button>
+        </span>
+      )}
       <span className="text-xs text-ink-muted">엑셀(.xlsx)·CSV·노션 마크다운(.md)·텍스트·워드·PDF, 2MB까지. 불러온 내용은 아래 칸에서 고칠 수 있어요.</span>
       <textarea
         value={value}
@@ -60,7 +85,7 @@ export function ExperiencesBox({ value, onChange }: { value: string; onChange: (
         {note ? <span className="text-wrap-ko text-xs text-check">{note}</span> : <span />}
         <span className="shrink-0 text-xs tabular-nums text-ink-muted">{value.length.toLocaleString()} / {EXPERIENCES_MAX.toLocaleString()}자</span>
       </div>
-      <span className="text-xs text-ink-muted">모든 문항이 이 목록을 같이 써요. 파일과 목록은 저장하지 않아서 새로고침하면 지워져요.</span>
+      <span className="text-xs text-ink-muted">모든 문항이 이 목록을 같이 써요. 목록은 초안과 함께 이 브라우저에만 저장돼요(파일 자체는 저장하지 않아요).</span>
     </div>
   );
 }

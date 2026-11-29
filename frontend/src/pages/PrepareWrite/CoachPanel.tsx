@@ -1,8 +1,8 @@
-import { ArrowRightLeft, Check, ClipboardCopy, LoaderCircle, MessageCircleQuestion, Send } from "lucide-react";
+import { ArrowDownToLine, ArrowRightLeft, Check, ClipboardCopy, LoaderCircle, MessageCircleQuestion, Send } from "lucide-react";
 import { useEffect, useRef, useState, type FormEvent, type KeyboardEvent, type ReactNode } from "react";
 import { feedbackApi, type ChatTurn } from "@/api/client";
 import { Button } from "@/components/ui/button";
-import { COACH_MESSAGE_MAX, COACH_START, errorText } from "@/pages/Prepare/writing";
+import { COACH_MESSAGE_MAX, COACH_START, REVIEW_MIN, countChars, errorText } from "@/pages/Prepare/writing";
 
 type Props = {
   scholarshipId: string;
@@ -18,10 +18,15 @@ type Props = {
   onAnswer: (answer: string) => void;
   /** 대화 시작 전 화면에 보여 줄 것 (경험 목록 입력 등) */
   intro?: ReactNode;
+  /** 글의 구성 이후 학생이 쓴 문단을 이 문항 초안 끝에 넣는다 (문항 범위에서만) */
+  onInsertDraft?: (text: string) => void;
+  /** 이미 초안에 넣은 메시지 번호 (부모가 문항별로 보관, 탭을 오가도 유지) */
+  inserted?: number[];
+  onInserted?: (index: number) => void;
 };
 
 /** 깔때기 질문으로 학생 자신의 소재를 끌어내는 대화. scope=all이면 지원서 전체 소재를 문항별로 배분한다. */
-export function CoachPanel({ scholarshipId, scope, essayIndex, turns, onTurns, experiences, carryOver, onAnswer, intro }: Props) {
+export function CoachPanel({ scholarshipId, scope, essayIndex, turns, onTurns, experiences, carryOver, onAnswer, intro, onInsertDraft, inserted = [], onInserted }: Props) {
   const [input, setInput] = useState("");
   const [pending, setPending] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -81,6 +86,9 @@ export function CoachPanel({ scholarshipId, scope, essayIndex, turns, onTurns, e
   };
 
   const title = whole ? "지원서 전체 소재 찾기" : "이 문항 소재 찾기";
+  // 글의 구성이 나온 뒤부터는 문단 쓰기 단계: 학생 문단에 「초안에 넣기」, 입력칸을 넓게
+  const structureAt = turns.findIndex((t) => t.role === "assistant" && t.content.includes("글의 구성 제안"));
+  const writingStage = !whole && structureAt >= 0;
 
   if (turns.length === 0 && !pending) {
     return (
@@ -119,8 +127,24 @@ export function CoachPanel({ scholarshipId, scope, essayIndex, turns, onTurns, e
       <div className="flex max-h-[520px] flex-col gap-3 overflow-y-auto pr-1" aria-live="polite">
         {turns.map((turn, index) =>
           turn.role === "user" ? (
-            <div key={index} className="flex justify-end">
+            <div key={index} className="flex flex-col items-end gap-1">
               <p className="text-wrap-ko max-w-[85%] whitespace-pre-wrap rounded-[14px_4px_14px_14px] bg-blue-100 px-3.5 py-2.5 text-sm leading-6 text-ink">{turn.content}</p>
+              {writingStage && index > structureAt && onInsertDraft && countChars(turn.content) >= REVIEW_MIN && (
+                inserted.includes(index) ? (
+                  <span className="inline-flex items-center gap-1 text-xs font-semibold text-eligible"><Check className="h-3.5 w-3.5" />초안에 넣었어요</span>
+                ) : (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      onInsertDraft(turn.content);
+                      onInserted?.(index);
+                    }}
+                    className="inline-flex items-center gap-1 text-xs font-semibold text-brand hover:underline"
+                  >
+                    <ArrowDownToLine className="h-3.5 w-3.5" />초안에 넣기
+                  </button>
+                )
+              )}
             </div>
           ) : (
             <div key={index} className="flex max-w-[92%] flex-col items-start gap-1">
@@ -154,14 +178,20 @@ export function CoachPanel({ scholarshipId, scope, essayIndex, turns, onTurns, e
           value={input}
           onChange={(e) => setInput(e.target.value.slice(0, COACH_MESSAGE_MAX))}
           onKeyDown={onKeyDown}
-          rows={2}
-          placeholder={whole ? "답을 적어 주세요. (정리가 필요하면 '정리해 줘')" : "답이나 구성 단계의 문단을 적어 주세요. (정리가 필요하면 '정리해 줘')"}
-          className="text-wrap-ko min-h-[52px] flex-1 resize-none rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm leading-6 outline-none focus:border-brand"
+          rows={writingStage ? 4 : 2}
+          placeholder={
+            whole
+              ? "답을 적어 주세요. (정리가 필요하면 '정리해 줘')"
+              : writingStage
+                ? "구성 단계의 문단을 직접 써서 보내 주세요. 보낸 문단은 「초안에 넣기」로 편집기에 옮길 수 있어요."
+                : "답을 적어 주세요. (정리가 필요하면 '정리해 줘')"
+          }
+          className="text-wrap-ko min-h-[52px] flex-1 resize-y rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm leading-6 outline-none focus:border-brand"
           disabled={pending}
         />
         <Button type="submit" disabled={pending || !input.trim()} aria-label="보내기"><Send className="h-4 w-4" /></Button>
       </form>
-      <p className="text-xs text-ink-muted">대화는 저장하지 않아서 새로고침하면 지워져요. 이름·연락처·가족 정보는 쓰지 않아도 돼요.</p>
+      <p className="text-xs text-ink-muted">Enter 보내기 · Shift+Enter 줄바꿈 · 대화는 저장하지 않아서 새로고침하면 지워져요. 이름·연락처·가족 정보는 쓰지 않아도 돼요.</p>
     </div>
   );
 }

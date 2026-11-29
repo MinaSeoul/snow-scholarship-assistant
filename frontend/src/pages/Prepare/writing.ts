@@ -126,6 +126,9 @@ export const CRITERION_STYLES: Record<CriterionFeedback["status"], string> = {
   충족: "bg-eligible-soft text-eligible",
   "보완 필요": "bg-check-soft text-check",
   "판단 어려움": "bg-slate-100 text-ink-muted",
+  // 글로 판단하는 요소가 아니라 증빙 서류·면접에서 보는 요소 (서버가 요소 이름으로 붙임)
+  "서류로 평가": "border border-line bg-white text-ink-sub",
+  "면접으로 평가": "border border-line bg-white text-ink-sub",
 };
 
 /** 문항 제목에서 "(자기소개서 양식 4쪽)" 같은 출처 표기를 뗀 짧은 이름 */
@@ -163,6 +166,8 @@ export type WritingDoc = {
   version: 1;
   updatedAt: string | null;
   essays: Record<number, WritingEssay>; // 문항 번호(0부터). 문항이 없는 공고는 0 하나
+  experiences?: string; // 경험 목록 (모든 문항 탭이 같이 씀). 파일 자체는 저장하지 않고 변환된 글만
+  experiencesFile?: string | null; // 경험 목록을 불러온 파일 이름 (화면 표시용)
 };
 
 export const EMPTY_ESSAY: WritingEssay = { draft: "", limitOverride: "", plan: null, carryOver: null, review: null, reviewedDraft: null };

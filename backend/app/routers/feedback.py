@@ -49,7 +49,29 @@ from app.snowchat.messages import (
 
 router = APIRouter(prefix="/feedback", tags=["feedback"])
 
-CriterionStatus = Literal["충족", "보완 필요", "판단 어려움"]
+CriterionStatus = Literal["충족", "보완 필요", "판단 어려움", "서류로 평가", "면접으로 평가"]
+
+# 글이 아니라 증빙 서류·면접으로 평가되는 요소. 챗봇이 '판단 어려움'으로 둔 요소만 코드가 이 이름표로 바꾼다
+# (챗봇이 충족·보완 필요로 본 요소는 그대로 둔다). 이름표 판정은 코드, 프롬프트는 그대로.
+_INTERVIEW_WORDS = ("면접", "인터뷰", "구술")
+_DOCUMENT_WORDS = (
+    "성적", "학점", "평점", "gpa", "석차", "등수", "소득", "분위", "가계", "재산", "기초생활", "차상위",
+    "수상", "자격증", "자격", "어학", "토익", "toeic", "토플", "toefl", "봉사 시간", "봉사시간", "출석", "증빙", "서류", "추천서",
+)
+_PROOF_ADVICE = {
+    "서류로 평가": "지원서 글보다 제출 서류(증명서·증빙)로 평가되는 요소예요. 서류를 빠짐없이 챙겨 주세요.",
+    "면접으로 평가": "지원서 글보다 면접에서 평가되는 요소예요.",
+}
+
+
+def _proof_status(criterion: str) -> str | None:
+    """평가 요소 이름으로 '서류로 평가'·'면접으로 평가'를 정한다. 해당 없으면 None."""
+    name = criterion.lower()
+    if any(w in name for w in _INTERVIEW_WORDS):
+        return "면접으로 평가"
+    if any(w in name for w in _DOCUMENT_WORDS):
+        return "서류로 평가"
+    return None
 NOT_CONFIGURED = (503, "지원서 AI 기능이 아직 준비되지 않았어요. 평가 요소를 보며 직접 점검해 주세요.")
 
 
@@ -275,6 +297,11 @@ def _sentence_no(value, total: int) -> int | None:
     return no if 1 <= no <= total else None
 
 
+def _missing_criterion(criterion: str) -> dict:
+    proof = _proof_status(criterion)
+    return {"criterion": criterion, "status": proof or "판단 어려움", "evidence": None, "advice": _PROOF_ADVICE[proof] if proof else None}
+
+
 def parse_review(
     content: str,
     criteria: list[str],
@@ -292,6 +319,7 @@ def parse_review(
     아래 dict의 vague·trim은 문장 번호(no)로 돌려주고, 원문 문장과 길이 계산은 review()가 한다.
 
     - 평가 요소는 공고에 있는 이름만 남기고, 빠진 요소는 '판단 어려움'으로 채운다 (공고 순서대로).
+    - '판단 어려움' 중 성적·소득·수상처럼 서류로, 면접으로 평가되는 요소는 '서류로 평가'·'면접으로 평가'로 바꾼다.
     - 근거 문장이 초안에 그대로 없으면 null로 바꾼다 (지어낸 인용을 화면에 보이지 않게).
     - 텍스트 출력, JSON 출력(스키마 필드로 감싼 모양) 모두 읽는다.
     """
@@ -311,10 +339,13 @@ def parse_review(
         if not isinstance(evidence, str) or not evidence.strip() or _squash(evidence.strip('"“”')) not in draft_key:
             evidence = None
         advice = item.get("advice") if isinstance(item.get("advice"), str) and item.get("advice").strip() else None
+        proof = _proof_status(match) if status == "판단 어려움" else None
+        if proof:
+            status, advice = proof, advice or _PROOF_ADVICE[proof]
         by_name[match] = {"criterion": match, "status": status, "evidence": evidence, "advice": advice}
     # 챗봇이 평가 요소를 하나도 돌려주지 않았으면(가드레일 Fail 고정 응답 등) 채우지 않고 총평만 보여 준다
     rows = (
-        [by_name.get(c) or {"criterion": c, "status": "판단 어려움", "evidence": None, "advice": None} for c in criteria]
+        [by_name.get(c) or _missing_criterion(c) for c in criteria]
         if by_name
         else []
     )
