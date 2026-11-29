@@ -1,4 +1,4 @@
-import { Check, Copy } from "lucide-react";
+import { Check, ChevronDown, Copy } from "lucide-react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { ApiError, scholarshipApi, type ScholarshipListItem, type ScholarshipListResponse } from "@/api/client";
@@ -6,7 +6,6 @@ import { EmptyState } from "@/components/common/EmptyState";
 import { Layout } from "@/components/common/Layout";
 import { Loading } from "@/components/common/Loading";
 import { ScholarshipCard } from "@/components/common/ScholarshipCard";
-import { Button } from "@/components/ui/button";
 import { formatDeadline } from "@/lib/format";
 import { SOURCE_LABELS, STATUS_LABELS, STATUS_ORDER, type ScholarshipStatus } from "@/lib/constants";
 import { checkProgress, readChecks, type CheckProgress } from "@/lib/selfCheck";
@@ -14,6 +13,14 @@ import { cn } from "@/lib/utils";
 import { useStudent } from "@/hooks/useStudent";
 
 type ExportState = "idle" | "working" | "copied" | "downloaded" | "error";
+
+const EXPORT_LABELS: Record<ExportState, string> = {
+  idle: "Markdown으로 복사",
+  working: "만드는 중…",
+  copied: "복사했어요",
+  downloaded: ".md 파일로 저장했어요",
+  error: "다시 시도해 주세요",
+};
 
 const EXPORT_MESSAGES: Record<Exclude<ExportState, "idle" | "working">, string> = {
   copied: "복사했어요. 노션 등에 붙여 넣으세요.",
@@ -163,24 +170,9 @@ export default function ScholarshipListPage() {
 
   return (
     <Layout>
-      <header className="mb-7 flex flex-wrap items-end justify-between gap-3">
-        <div>
-          <p className="eyebrow">MY SCHOLARSHIPS</p>
-          <h1 className="mt-2 text-3xl font-extrabold tracking-tight">내 맞춤 장학 리스트</h1>
-        </div>
-        {!loading && !error && data && (
-          <div className="flex flex-col items-end gap-1">
-            <Button variant="outline" size="sm" onClick={() => void exportMarkdown()} disabled={exportState === "working"}>
-              {exportState === "copied" ? <Check className="h-4 w-4" /> : <Copy className="h-4 w-4" />}
-              {exportState === "working" ? "만드는 중…" : "Markdown으로 복사"}
-            </Button>
-            <p role="status" className="min-h-4 text-right text-xs text-slate-500">
-              {exportState === "idle" || exportState === "working"
-                ? "마감 전 후보와 준비 서류를 노션 등에 붙여 넣을 수 있어요"
-                : EXPORT_MESSAGES[exportState]}
-            </p>
-          </div>
-        )}
+      <header className="mb-7">
+        <p className="eyebrow">MY SCHOLARSHIPS</p>
+        <h1 className="mt-2 text-3xl font-extrabold tracking-tight">내 맞춤 장학 리스트</h1>
       </header>
 
       {!loading && !error && (data?.warnings ?? []).length > 0 && (
@@ -240,27 +232,33 @@ export default function ScholarshipListPage() {
                 "inline-flex cursor-pointer items-center gap-2 whitespace-nowrap rounded-full border px-3.5 py-1.5 text-sm font-bold text-soon hover:bg-soon-soft",
                 excludeClosed ? "border-soon bg-soon-soft" : "border-soon-line bg-white",
               )}>
-                <input
-                  type="checkbox"
-                  checked={excludeClosed}
-                  onChange={(event) => setExcludeClosed(event.target.checked)}
-                  className="accent-soon"
-                />
+                <span className="relative grid h-4 w-4 shrink-0 place-items-center">
+                  <input
+                    type="checkbox"
+                    checked={excludeClosed}
+                    onChange={(event) => setExcludeClosed(event.target.checked)}
+                    className="peer h-4 w-4 cursor-pointer appearance-none rounded border-[1.5px] border-soon bg-white checked:bg-soon focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-soon"
+                  />
+                  <Check aria-hidden strokeWidth={3} className="pointer-events-none absolute h-3 w-3 text-white opacity-0 peer-checked:opacity-100" />
+                </span>
                 마감 공고 제외
               </label>
-              <select
-                aria-label="장학 공고 정렬"
-                value={sortOrder}
-                onChange={(event) => setSortOrder(event.target.value === "deadline" ? "deadline" : "recommended")}
-                className={cn(
-                  FILTER_BUTTON,
-                  "cursor-pointer text-soon",
-                  sortOrder === "deadline" ? "border-soon bg-soon-soft" : "border-soon-line bg-white",
-                )}
-              >
-                <option value="recommended">추천순</option>
-                <option value="deadline">마감 임박순</option>
-              </select>
+              <div className="relative">
+                <select
+                  aria-label="장학 공고 정렬"
+                  value={sortOrder}
+                  onChange={(event) => setSortOrder(event.target.value === "deadline" ? "deadline" : "recommended")}
+                  className={cn(
+                    FILTER_BUTTON,
+                    "cursor-pointer appearance-none pr-9 text-soon",
+                    sortOrder === "deadline" ? "border-soon bg-soon-soft" : "border-soon-line bg-white",
+                  )}
+                >
+                  <option value="recommended">추천순</option>
+                  <option value="deadline">마감 임박순</option>
+                </select>
+                <ChevronDown aria-hidden className="pointer-events-none absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-soon" />
+              </div>
             </div>
           </div>
 
@@ -273,7 +271,30 @@ export default function ScholarshipListPage() {
             <span className="inline-flex items-center gap-1"><span className="h-2.5 w-2.5 rounded-full bg-rolling-solid" />상시</span>
           </p>
 
-          <p role="status" className="mb-3 text-sm font-semibold text-slate-600">장학 공고 {shown.length}건</p>
+          <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+            <p role="status" className="text-sm font-semibold text-slate-600">장학 공고 {shown.length}건</p>
+            <button
+              type="button"
+              onClick={() => void exportMarkdown()}
+              disabled={exportState === "working"}
+              title="마감 전 후보 장학금과 준비 서류를 Markdown으로 복사해요. 노션 등에 붙여 넣을 수 있어요."
+              className={cn(
+                FILTER_BUTTON,
+                "inline-flex items-center gap-1.5 disabled:cursor-wait disabled:opacity-60",
+                exportState === "error"
+                  ? "border-ineligible-line bg-white text-ineligible"
+                  : exportState === "copied" || exportState === "downloaded"
+                    ? "border-brand bg-brand-soft text-brand"
+                    : "border-brand-line bg-white text-brand hover:bg-brand-soft",
+              )}
+            >
+              {exportState === "copied" || exportState === "downloaded" ? <Check className="h-4 w-4" /> : <Copy className="h-4 w-4" />}
+              {EXPORT_LABELS[exportState]}
+            </button>
+            <span role="status" className="sr-only">
+              {exportState === "idle" || exportState === "working" ? "" : EXPORT_MESSAGES[exportState]}
+            </span>
+          </div>
           {shown.length === 0 ? (
             <EmptyState
               title="해당하는 장학금이 없어요"
