@@ -110,3 +110,15 @@ def test_read_error_after_seed_falls_back_to_files(db, monkeypatch):
 def test_startup_seeds_when_configured(db):
     with TestClient(app):  # lifespan 실행
         assert session.db_enabled()
+
+
+def test_health_data_reports_source(db):
+    client = TestClient(app)
+    assert client.get("/health/data").json() == {"data_source": "files", "database_configured": True}
+    seed_from_files()
+    assert client.get("/health/data").json() == {"data_source": "db", "database_configured": True}
+
+
+def test_health_data_without_database_url(monkeypatch):
+    monkeypatch.delenv("DATABASE_URL", raising=False)
+    assert TestClient(app).get("/health/data").json() == {"data_source": "files", "database_configured": False}

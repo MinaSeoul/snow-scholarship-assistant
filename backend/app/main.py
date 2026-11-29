@@ -10,6 +10,7 @@ from fastapi.middleware.cors import CORSMiddleware
 
 from app.config import cors_origin_regex, cors_origins
 from app.db.seed import init_db_if_configured
+from app.db.session import database_url, db_enabled
 from app.routers.chat import router as chat_router
 from app.routers.documents import router as documents_router
 from app.routers.feedback import router as feedback_router
@@ -50,3 +51,12 @@ app.include_router(history_router)
 @app.get("/health")
 def health() -> dict:
     return {"status": "ok"}
+
+
+@app.get("/health/data")
+def health_data() -> dict:
+    """데이터를 어디서 읽는지. DB 시드가 성공했는지 로그를 보지 않고도 확인할 수 있다."""
+    return {
+        "data_source": "db" if db_enabled() else "files",
+        "database_configured": database_url() is not None,
+    }

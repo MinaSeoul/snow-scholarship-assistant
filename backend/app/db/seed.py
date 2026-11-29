@@ -12,7 +12,8 @@ import logging
 from app.db.repository import replace_all
 from app.db.session import get_engine, mark_ready
 
-log = logging.getLogger("ssa.db")
+# uvicorn이 로그 출력을 설정해 두는 로거 (ssa.* 로거의 INFO는 기본 설정에서 출력되지 않음)
+log = logging.getLogger("uvicorn.error")
 
 
 def seed_from_files() -> dict[str, int]:
@@ -44,6 +45,7 @@ def init_db_if_configured() -> None:
     from app.db.session import database_url
 
     if database_url() is None:
+        log.info("DATABASE_URL이 없어서 파일에서 읽어요")
         return
     try:
         counts = seed_from_files()
