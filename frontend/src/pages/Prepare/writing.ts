@@ -1,0 +1,235 @@
+/**
+ * 지원서 작성 공용 함수와 작성 내용 저장소.
+ * 지원 준비 화면(요약 카드)과 작성 화면(/prepare/write)이 같이 쓴다.
+ *
+ * - 글자 수는 서버(backend/app/services/text_count.py)와 같은 기준으로 센다: NFC 정규화, 줄바꿈 하나, 앞뒤 공백 제거.
+ * - 작성 내용은 지금은 이 브라우저(localStorage)에만 저장한다. 서버로 보내지 않는다.
+ *   저장은 WritingStorage 어댑터 하나만 거치므로, 나중에 가상 학생별 서버 저장으로 바꿀 때 어댑터만 갈아 끼우면 된다.
+ */
+import { ApiError, type CriterionFeedback, type ReviewResponse, type ScholarshipDetail } from "@/api/client";
+
+export const REVIEW_MIN = 30; // 서버 /feedback/review 최소 글자 수
+export const DRAFT_MAX = 6000; // 서버 ReviewRequest.draft 최대 길이
+export const COACH_START = "소재 찾기를 시작할게요.";
+export const EXPERIENCES_MAX = 4000; // 서버 CoachRequest.experiences 최대 길이
+export const COACH_MESSAGE_MAX = 3000; // 서버 CoachRequest.message 최대 길이 (문단 쓰기 단계의 문단 포함)
+export const CARRY_OVER_MAX = 2000; // 서버 CoachRequest.carry_over 최대 길이
+
+/** 피드백 기준 평가 요소. 서버(backend/app/snowchat/messages.py evaluation_criteria)와 같은 규칙:
+ *  배점 있는 evaluation → evaluation_points → 배점 없는 evaluation(전형 단계) */
+export function feedbackCriteria(s: ScholarshipDetail) {
+  const evaluation = s.application?.evaluation ?? [];
+  if (evaluation.some((e) => e.weight != null)) {
+    return evaluation.map((e) => ({ label: e.item, weight: e.weight != null ? `${Math.round(e.weight * 100)}%` : null }));
+  }
+  const points = s.evaluation_points ?? [];
+  if (points.length > 0) return points.map((point) => ({ label: point, weight: null }));
+  return evaluation.map((e) => ({ label: e.item, weight: null }));
+}
+
+export type Limit = { min: number | null; max: number | null; unit: "chars" | "bytes" };
+
+/** 분량 표현을 최소·최대로. 서버 text_count.parse_limit과 같은 규칙 ("내외"는 단정하지 않음, "자기소개서"의 "자"는 단위가 아님). */
+export function parseLimit(text: string | null | undefined): Limit | null {
+  if (!text) return null;
+  const m = text.match(/(총|전체|최대|최소)?\s*(\d[\d,]*)\s*(자(?!기)|bytes?|바이트)\s*(이내|이하|이상|내외|미만|초과)?/i);
+  if (!m) return null;
+  const n = Number(m[2].replace(/,/g, ""));
+  const unit = m[3] === "자" ? "chars" : "bytes";
+  const suffix = m[4] ?? "";
+  if (suffix === "내외") return null;
+  if (m[1] === "최소" || suffix === "이상") return { min: n, max: null, unit };
+  if (suffix === "초과") return { min: n + 1, max: null, unit };
+  if (suffix === "미만") return { min: null, max: n - 1, unit };
+  return { min: null, max: n, unit };
+}
+
+export type TotalLimit = Limit & { doc: string; text: string; source: string };
+
+/** 작성 규칙에서 자기소개서·학업계획서 "전체" 분량을 찾는다 (예: "자기소개서: 총 1,500자 이상, 10pt …").
+ *  문항별 분량(essays[].limit)과 별개로, 여러 문항을 합친 길이에 대한 규칙이다. */
+export function findTotalLimit(rules: string[] | null | undefined): TotalLimit | null {
+  for (const rule of rules ?? []) {
+    const docMatch = rule.match(/자기\s?소개서|학업\s?계획서|지원서/);
+    if (!docMatch) continue;
+    const m = rule.match(/(총|전체|최대|최소)?\s*(\d[\d,]*)\s*(자(?!기)|bytes?|바이트)\s*(이내|이하|이상|내외|미만|초과)?/i);
+    if (!m) continue;
+    const limit = parseLimit(m[0]) ?? { min: null, max: null, unit: m[3] === "자" ? "chars" : "bytes" };
+    return { ...limit, doc: docMatch[0].replace(/\s/g, ""), text: m[0].trim(), source: rule };
+  }
+  return null;
+}
+
+/** 전체 분량 문구: "자기소개서 4문항 합계 최소 1,500자" / "학업계획서 합계 최대 2,000바이트". 원문 표기는 title로 따로 보여 준다. */
+export function totalLimitLabel(limit: TotalLimit, essayCount: number): string {
+  const unit = limit.unit === "bytes" ? "바이트" : "자";
+  const scope = `${limit.doc} ${essayCount > 1 ? `${essayCount}문항 ` : ""}합계`;
+  if (limit.min != null) return `${scope} 최소 ${limit.min.toLocaleString()}${unit}`;
+  if (limit.max != null) return `${scope} 최대 ${limit.max.toLocaleString()}${unit}`;
+  return `${scope} ${limit.text}`;
+}
+
+/** 전체 분량 진행 문구: "(680자 더 필요)" / "(120자 넘침)" / "(채움)" / "(맞음)" */
+export function totalProgressNote(limit: TotalLimit, now: number): { text: string; tone: "check" | "ineligible" | "eligible" } | null {
+  const unit = limit.unit === "bytes" ? "바이트" : "자";
+  if (limit.max != null && now > limit.max) return { text: `${(now - limit.max).toLocaleString()}${unit} 넘침`, tone: "ineligible" };
+  if (limit.min != null && now < limit.min) return { text: `${(limit.min - now).toLocaleString()}${unit} 더 필요`, tone: "check" };
+  if (limit.min != null) return { text: "최소 분량 채움", tone: "eligible" };
+  if (limit.max != null && now > 0) return { text: "맞음", tone: "eligible" };
+  return null;
+}
+
+function normalize(text: string): string {
+  return text.normalize("NFC").replace(/\r\n?/g, "\n").trim();
+}
+
+/** 공백 포함 글자 수 (서버 text_count.count_text와 같은 기준) */
+export function countChars(text: string): number {
+  return normalize(text).length;
+}
+
+/** 공백 제외 글자 수 */
+export function countCharsNoSpace(text: string): number {
+  return normalize(text).replace(/\s/g, "").length;
+}
+
+/** CP949 기준 바이트 수 (서버 text_count.cp949_bytes): 아스키 1바이트, 그 밖(한글 등) 2바이트 */
+export function countBytes(text: string): number {
+  let n = 0;
+  for (const ch of normalize(text)) n += ch.charCodeAt(0) < 128 ? 1 : 2;
+  return n;
+}
+
+export function measure(text: string, unit: "chars" | "bytes"): number {
+  return unit === "bytes" ? countBytes(text) : countChars(text);
+}
+
+export type LimitState = "over" | "under" | "ok" | null;
+
+export function limitState(length: number, limit: Limit | null): LimitState {
+  if (!limit || (limit.min == null && limit.max == null)) return null;
+  if (limit.max != null && length > limit.max) return "over";
+  if (limit.min != null && length < limit.min) return "under";
+  return "ok";
+}
+
+/** 엑셀·시트에서 복사한 탭 구분 표를 입력칸에서도 읽기 쉽게 ' | '로 (서버도 같은 변환을 해요) */
+export function tidyExperiences(text: string): string {
+  return text.replace(/\t/g, " | ").slice(0, EXPERIENCES_MAX);
+}
+
+export function errorText(error: unknown, fallback: string): string {
+  return error instanceof ApiError ? error.message : fallback;
+}
+
+export const CRITERION_STYLES: Record<CriterionFeedback["status"], string> = {
+  충족: "bg-eligible-soft text-eligible",
+  "보완 필요": "bg-check-soft text-check",
+  "판단 어려움": "bg-slate-100 text-ink-muted",
+};
+
+/** 문항 제목에서 "(자기소개서 양식 4쪽)" 같은 출처 표기를 뗀 짧은 이름 */
+export function shortEssayTitle(title: string | null | undefined, index: number): string {
+  return title?.replace(/\s*\(.*\)$/, "").trim() || `문항 ${index + 1}`;
+}
+
+/* ---------- 소재 배분 (지원서 전체 코치 → 문항 탭 이어받기) ---------- */
+
+/** 전체 범위 코치의 「소재 배분」 답에서 문항 번호별 줄을 모은다. "아직 소재 없음" 줄은 넘기지 않는다. */
+export function parseAllocation(answer: string): Record<number, string> {
+  if (!answer.includes("소재 배분")) return {};
+  const byEssay: Record<number, string[]> = {};
+  for (const line of answer.split("\n")) {
+    const m = line.match(/^\s*-\s*문항\s*(\d+)/);
+    if (!m || /아직 소재 없음/.test(line)) continue;
+    (byEssay[Number(m[1])] ??= []).push(line.trim());
+  }
+  return Object.fromEntries(Object.entries(byEssay).map(([k, lines]) => [Number(k), lines.join("\n").slice(0, CARRY_OVER_MAX)]));
+}
+
+/* ---------- 작성 내용 저장소 ---------- */
+
+/** 문항 하나의 작성 내용. 서버 API가 그대로 받을 수 있는 JSON 모양으로 둔다 (나중에 서버 저장으로 옮길 때 그대로 사용). */
+export type WritingEssay = {
+  draft: string;
+  limitOverride: string; // 공고 데이터에 분량이 없을 때 학생이 양식에서 보고 넣은 분량
+  plan: string | null; // 소재 찾기에서 받은 소재 메모·글의 구성 (초안 점검의 구성 점검에 사용)
+  carryOver: string | null; // 「전체」 소재 배분에서 이 문항에 나뉜 소재
+  review: ReviewResponse | null; // 마지막 점검 결과
+  reviewedDraft: string | null; // 점검한 초안 (지금 초안과 다르면 "점검 후 수정됨")
+};
+
+export type WritingDoc = {
+  version: 1;
+  updatedAt: string | null;
+  essays: Record<number, WritingEssay>; // 문항 번호(0부터). 문항이 없는 공고는 0 하나
+};
+
+export const EMPTY_ESSAY: WritingEssay = { draft: "", limitOverride: "", plan: null, carryOver: null, review: null, reviewedDraft: null };
+
+export function emptyDoc(): WritingDoc {
+  return { version: 1, updatedAt: null, essays: {} };
+}
+
+/** 저장소 어댑터. 지금은 localWritingStorage 하나. 서버 저장으로 바꿀 때 같은 모양의 API 어댑터를 추가한다. */
+export interface WritingStorage {
+  load(studentId: string, scholarshipId: string): Promise<WritingDoc | null>;
+  save(studentId: string, scholarshipId: string, doc: WritingDoc): Promise<void>;
+  clear(studentId: string, scholarshipId: string): Promise<void>;
+}
+
+const writingKey = (studentId: string, scholarshipId: string) => `ssa.write.${studentId}.${scholarshipId}`;
+
+export const localWritingStorage: WritingStorage = {
+  async load(studentId, scholarshipId) {
+    try {
+      const raw = window.localStorage.getItem(writingKey(studentId, scholarshipId));
+      if (!raw) return null;
+      const doc = JSON.parse(raw) as WritingDoc;
+      return doc && doc.version === 1 && typeof doc.essays === "object" ? doc : null;
+    } catch {
+      return null;
+    }
+  },
+  async save(studentId, scholarshipId, doc) {
+    try {
+      window.localStorage.setItem(writingKey(studentId, scholarshipId), JSON.stringify(doc));
+    } catch {
+      // 저장 공간이 꽉 찼거나 막힌 경우: 화면 작업은 계속한다
+    }
+  },
+  async clear(studentId, scholarshipId) {
+    window.localStorage.removeItem(writingKey(studentId, scholarshipId));
+  },
+};
+
+/** 탭에 보여 줄 문항 상태 */
+export type EssayStatus = "empty" | "writing" | "reviewed" | "edited" | "over" | "under";
+
+export function essayStatus(essay: WritingEssay | undefined, limitText: string | null | undefined): EssayStatus {
+  const draft = essay?.draft ?? "";
+  if (!draft.trim()) return "empty";
+  const limit = parseLimit(limitText);
+  const state = limit ? limitState(measure(draft, limit.unit), limit) : null;
+  if (state === "over") return "over";
+  if (essay?.review) return essay.reviewedDraft === draft ? (state === "under" ? "under" : "reviewed") : "edited";
+  return state === "under" ? "under" : "writing";
+}
+
+export const STATUS_LABELS: Record<EssayStatus, string> = {
+  empty: "아직 안 씀",
+  writing: "작성 중",
+  reviewed: "점검 완료",
+  edited: "점검 후 수정됨",
+  over: "분량 넘침",
+  under: "분량 모자람",
+};
+
+export const STATUS_DOT: Record<EssayStatus, string> = {
+  empty: "bg-slate-300",
+  writing: "bg-brand",
+  reviewed: "bg-eligible",
+  edited: "bg-check",
+  over: "bg-ineligible",
+  under: "bg-check",
+};

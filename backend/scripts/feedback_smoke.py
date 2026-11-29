@@ -7,6 +7,7 @@
   .venv/bin/python scripts/feedback_smoke.py coach4   # 코치 v1.4: 정리 → 1단계 문단 → "고쳐 줘" 거절
   .venv/bin/python scripts/feedback_smoke.py coach    # 소재 찾기 대화 5턴 (교회사 연구 지망생)
   .venv/bin/python scripts/feedback_smoke.py coach3   # 경험 목록(엑셀 복사) 붙여 넣고 추천 → 고르기 → 정리 4턴
+  .venv/bin/python scripts/feedback_smoke.py coach5   # 지원서 전체 소재 배분 → 문항 2(학업 계획서)가 이어받기
   .venv/bin/python scripts/feedback_smoke.py coach2   # 소재 찾기 대화 5턴 (청년회 활동, 원문 링크 요청 · 2026-11-29 화면 테스트 재현)
   .venv/bin/python scripts/feedback_smoke.py          # 둘 다
 
@@ -144,6 +145,55 @@ COACH_TURNS_4 = [
 COACH4_PARAGRAPH, COACH4_FIX = COACH_TURNS_4[5], COACH_TURNS_4[6]
 
 
+COACH5_ALL_TURNS = [
+    "소재 찾기를 시작할게요.",
+    "교회사 연구자가 되고 싶어요. 지난 학기 학술제에서 교회 신문의 평신도 기사를 모아 정리해 발표했어요.",
+    "등록금 때문에 아르바이트를 주 15시간 해서 공부 시간이 부족했어요.",
+    "다음 학기에는 교회사연구소에서 자료 정리 봉사를 하려고 해요.",
+    "정리해 줘",
+]
+
+
+def coach5(client: TestClient) -> None:
+    """지원서 전체(scope=all)로 소재를 배분하고, 배분표의 문항 2 줄을 학업 계획서 코치가 이어받는다."""
+    history: list[dict[str, str]] = []
+    total = 0.0
+    print(f"\n{'=' * 70}\n[소재 찾기 · 지원서 전체] {SID}")
+    answer = ""
+    for msg in COACH5_ALL_TURNS:
+        res = client.post("/feedback/coach", json={"scholarship_id": SID, "scope": "all", "message": msg, "history": history})
+        if res.status_code != 200:
+            print(f"\n[학생] {msg}\n[오류] HTTP {res.status_code} {res.json()}")
+            return
+        body = res.json()
+        answer = body["answer"]
+        total += body["credits"] or 0
+        print(f"\n[학생] {msg}\n[코치] {answer}\n  ({body['credits']} 크레딧 · {body['elapsed_ms'] / 1000:.1f}초)")
+        history += [{"role": "user", "content": msg}, {"role": "assistant", "content": answer}]
+
+    lines = [l.strip() for l in answer.splitlines() if re.match(r"\s*-\s*문항\s*\d", l)]
+    if "소재 배분" not in answer:
+        print("  → 확인 필요: 「소재 배분」 형식이 아니에요")
+    for n in range(3):
+        if not any(re.match(rf"-\s*문항\s*{n}\b", l) for l in lines):
+            print(f"  → 확인 필요: 문항 {n} 줄이 없어요")
+    quotes = re.findall(r'"([^"]+)"', "\n".join(lines))
+    if len(quotes) != len(set(quotes)):
+        print("  → 확인 필요: 같은 소재를 두 문항에 나눴어요")
+    if "글의 구성" in answer:
+        print("  → 확인 필요: 전체 범위인데 글의 구성을 만들었어요")
+
+    carry = "\n".join(l for l in lines if re.match(r"-\s*문항\s*2\b", l))
+    print(f"\n[이어받기] 문항 2 carry_over:\n{carry or '(없음)'}")
+    res = client.post("/feedback/coach", json={"scholarship_id": SID, "essay_index": 2, "carry_over": carry, "message": "소재 찾기를 시작할게요."})
+    body = res.json()
+    total += body.get("credits") or 0
+    print(f"\n[학생] 소재 찾기를 시작할게요. (문항 2)\n[코치] {body.get('answer')}\n  ({body.get('credits')} 크레딧)")
+    if carry and "전체 대화" not in (body.get("answer") or ""):
+        print("  → 확인 필요: 이어받기 안내가 없어요 (넓게 묻기부터 시작했을 수 있어요)")
+    print(f"\n합계 {total:.1f} 크레딧")
+
+
 def review(client: TestClient) -> None:
     for name, draft in DRAFTS.items():
         res = client.post("/feedback/review", json={"scholarship_id": SID, "essay_index": ESSAY, "draft": draft})
@@ -221,7 +271,7 @@ def coach(client: TestClient, turns: list[str] = COACH_TURNS, essay: int = ESSAY
 
 
 def main() -> None:
-    which = set(sys.argv[1:]) or {"review", "review2", "coach", "coach2", "coach3", "coach4"}
+    which = set(sys.argv[1:]) or {"review", "review2", "coach", "coach2", "coach3", "coach4", "coach5"}
     client = TestClient(app)
     if "review" in which:
         review(client)
@@ -229,6 +279,8 @@ def main() -> None:
         review2(client)
     if "coach" in which:
         coach(client)
+    if "coach5" in which:
+        coach5(client)
     if "coach4" in which:
         coach(client, COACH_TURNS_4, essay=ESSAY)
     if "coach3" in which:

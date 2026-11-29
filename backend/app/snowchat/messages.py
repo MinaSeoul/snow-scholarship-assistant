@@ -247,10 +247,11 @@ def _evaluation_lines(scholarship: Any) -> list[str]:
 _WRITING_RULE = re.compile(r"자기\s?소개서|학업\s?계획서|계획서|분량|글자|\d[\d,]*\s*자|작성|서식|글꼴|pt\b")
 
 
-def _essay_line(essay: Any) -> str:
+def _essay_line(essay: Any, number: int) -> str:
+    """'- 문항 0 | 제목 | "원문" | 분량 …'. 번호는 공고 문항 순서(0부터)로, 코치·점검이 문항을 번호로 가리킬 때 쓴다."""
     title = f"{essay.title} | " if getattr(essay, "title", None) else ""
     limit = f" | 분량 {essay.limit}" if getattr(essay, "limit", None) else ""
-    return f"- {title}\"{essay.prompt}\"{limit}"
+    return f"- 문항 {number} | {title}\"{essay.prompt}\"{limit}"
 
 
 def build_application_context(
@@ -273,11 +274,11 @@ def build_application_context(
     lines.append("[평가 요소]" + ("" if evaluation else " 없음"))
     lines += evaluation
 
-    essays = list(getattr(app, "essays", None) or [])
-    if essay_index is not None and 0 <= essay_index < len(essays):
-        essays = [essays[essay_index]]
-    lines.append("[문항]" + ("" if essays else " 없음 (공고 본문과 첨부 양식에서 찾지 못함)"))
-    lines += [_essay_line(e) for e in essays]
+    numbered = list(enumerate(getattr(app, "essays", None) or []))
+    if essay_index is not None and 0 <= essay_index < len(numbered):
+        numbered = [numbered[essay_index]]
+    lines.append("[문항]" + ("" if numbered else " 없음 (공고 본문과 첨부 양식에서 찾지 못함)"))
+    lines += [_essay_line(e, i) for i, e in numbered]
 
     rules = [r for r in (getattr(app, "writing_rules", None) or []) if _WRITING_RULE.search(r)]
     lines.append("[작성 규칙] " + (" / ".join(rules) if rules else "없음"))
@@ -332,12 +333,27 @@ def format_experiences(text: str | None) -> str | None:
 
 
 def build_coach_messages(
-    context: str, message: str, history: Iterable[Turn] = (), experiences: str | None = None
+    context: str,
+    message: str,
+    history: Iterable[Turn] = (),
+    experiences: str | None = None,
+    scope: str = "essay",
+    essay_count: int = 0,
+    carry_over: str | None = None,
 ) -> list[dict[str, str]]:
     """소재 찾기 대화. 상담과 같은 방식으로 첫 학생 메시지 앞에 맥락 블록을 붙인다.
 
-    경험 목록은 맥락 블록 끝에 [경험 목록]으로 붙인다. 서버가 대화를 저장하지 않으므로 화면이 매번 같이 보낸다.
+    - [범위]: 지원서 전체(문항별로 소재를 배분) 또는 문항 하나(구성·문단 쓰기).
+    - [경험 목록]: 서버가 대화를 저장하지 않으므로 화면이 매번 같이 보낸다.
+    - [이전 정리]: 「전체」 범위에서 이 문항에 배분된 소재. 문항 범위 코치가 이어받는다.
     """
+    scope_line = f"지원서 전체 (문항 {essay_count}개)" if scope == "all" else "문항 하나"
     formatted = format_experiences(experiences)
-    context = context + "\n[경험 목록]" + (("\n" + formatted) if formatted else " 없음")
+    carried = (carry_over or "").strip()
+    context = (
+        context
+        + f"\n[범위] {scope_line}"
+        + "\n[경험 목록]" + (("\n" + formatted) if formatted else " 없음")
+        + "\n[이전 정리]" + (("\n" + carried) if carried else " 없음")
+    )
     return build_counsel_messages(context, message, history, limit=MAX_COACH_HISTORY_MESSAGES)

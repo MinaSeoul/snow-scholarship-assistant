@@ -331,3 +331,42 @@ def test_review_announced_limit_wins_over_override(configured, monkeypatch):
     res = client.post("/feedback/review", json={"scholarship_id": SID, "essay_index": 2, "draft": LONG, "limit_override": "10자 이내"})
     c = res.json()["count"]
     assert c["limit"] == "1,000자 이내" and c["limit_source"] == "공고" and c["limit_status"] == "ok"
+
+
+# ---------- 지원서 전체 범위 · 이전 정리 (작성 화면) ----------
+
+def test_context_numbers_essays_by_original_index():
+    s = get_scholarship(SID)
+    one = build_application_context(s, essay_index=2)
+    assert '- 문항 2 | 학업 계획서' in one and "문항 0" not in one
+    all_ = build_application_context(s, essay_index=None)
+    assert all(f"- 문항 {i} |" in all_ for i in range(3))
+
+
+def test_coach_scope_all_sends_every_essay(configured):
+    fake = FakeClient("어떤 경험부터 이야기할까요?")
+    use(fake)
+    res = client.post("/feedback/coach", json={"scholarship_id": SID, "scope": "all", "essay_index": 1, "carry_over": "무시돼야 함", "message": "소재 찾기를 시작할게요."})
+    assert res.status_code == 200, res.text
+    first = fake.calls[0][1][0]["content"]
+    assert all(f"- 문항 {i} |" in first for i in range(3))
+    assert "[범위] 지원서 전체 (문항 3개)" in first
+    assert "[이전 정리] 없음" in first and "무시돼야 함" not in first
+
+
+def test_coach_essay_scope_carries_over(configured):
+    fake = FakeClient("그 경험에서 맡은 역할은 무엇이었나요?")
+    use(fake)
+    carry = '- 문항 2 (학업 계획서): "학술제에서 교회 신문 기사를 정리했어요" → 지금까지의 준비'
+    client.post("/feedback/coach", json={"scholarship_id": SID, "essay_index": 2, "carry_over": carry, "message": "소재 찾기를 시작할게요."})
+    first = fake.calls[0][1][0]["content"]
+    assert "[범위] 문항 하나" in first and "- 문항 2 | 학업 계획서" in first and "- 문항 0 |" not in first
+    assert "[이전 정리]\n" + carry in first
+
+
+def test_coach_default_scope_still_first_essay(configured):
+    fake = FakeClient("x")
+    use(fake)
+    client.post("/feedback/coach", json={"scholarship_id": SID, "message": "시작"})
+    first = fake.calls[0][1][0]["content"]
+    assert "- 문항 0 |" in first and "- 문항 1 |" not in first

@@ -152,7 +152,9 @@ class ReviewResponse(BaseModel):
 
 class CoachRequest(BaseModel):
     scholarship_id: str
-    essay_index: int | None = Field(default=None, ge=0)
+    essay_index: int | None = Field(default=None, ge=0, description="scope가 essay일 때 문항 번호(0부터). 비우면 첫 문항")
+    scope: Literal["essay", "all"] = Field(default="essay", description="essay: 문항 하나 깊이 파기, all: 지원서 전체 소재 배분")
+    carry_over: str | None = Field(default=None, max_length=2000, description="「전체」에서 이 문항에 배분된 소재 (scope가 essay일 때)")
     message: str = Field(min_length=1, max_length=3000, description="학생 답 또는 문단 쓰기 단계의 문단")
     experiences: str | None = Field(
         default=None, max_length=MAX_EXPERIENCES_CHARS,
@@ -176,14 +178,15 @@ class CoachResponse(BaseModel):
 
 # ---------- 공통 ----------
 
-def _load(scholarship_id: str, essay_index: int | None):
+def _load(scholarship_id: str, essay_index: int | None, default_first: bool = True):
+    """공고와 문항을 읽는다. default_first면 문항 번호가 없을 때 첫 문항으로 (지원서 전체 범위는 False)."""
     scholarship = get_scholarship(scholarship_id)
     if scholarship is None:
         raise HTTPException(status_code=404, detail="장학금을 찾을 수 없습니다.")
     essays = scholarship.application.essays if scholarship.application else []
     if essay_index is not None and essay_index >= len(essays):
         raise HTTPException(status_code=422, detail="이 공고에 없는 문항이에요.")
-    if essay_index is None and essays:
+    if essay_index is None and essays and default_first:
         essay_index = 0
     return scholarship, essays, essay_index
 
@@ -498,10 +501,15 @@ def coach(body: CoachRequest, client: SnowchatClient = Depends(get_snowchat_clie
     message = body.message.strip()
     if not message:
         raise HTTPException(status_code=422, detail="메시지를 입력해 주세요.")
-    scholarship, _, essay_index = _load(body.scholarship_id, body.essay_index)
+    whole = body.scope == "all"
+    scholarship, essays, essay_index = _load(body.scholarship_id, None if whole else body.essay_index, default_first=not whole)
     dday = read_dday(scholarship.id)
     context = build_application_context(scholarship, essay_index, dday.school, dday.foundation)
-    messages = build_coach_messages(context, message, body.history, body.experiences)
+    messages = build_coach_messages(
+        context, message, body.history, body.experiences,
+        scope=body.scope, essay_count=len(essays),
+        carry_over=None if whole else body.carry_over,
+    )
     request_id, result = _call(client, get_settings().snowchat_coach_chatbot_id, "feedback_coach", scholarship.id, messages)
     return CoachResponse(request_id=request_id, answer=result.content, credits=result.credits, elapsed_ms=result.elapsed_ms)
 

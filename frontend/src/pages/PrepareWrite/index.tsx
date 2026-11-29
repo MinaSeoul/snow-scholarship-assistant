@@ -1,0 +1,337 @@
+import { ArrowLeft, Cloud, CloudOff } from "lucide-react";
+import { useCallback, useEffect, useMemo, useState } from "react";
+import { Link, useSearchParams } from "react-router-dom";
+import { ApiError, feedbackApi, scholarshipApi, type ChatTurn, type DdayResult, type ScholarshipDetail } from "@/api/client";
+import { EmptyState } from "@/components/common/EmptyState";
+import { Layout } from "@/components/common/Layout";
+import { Loading } from "@/components/common/Loading";
+import { useStudent } from "@/hooks/useStudent";
+import { formatDeadline } from "@/lib/format";
+import { cn } from "@/lib/utils";
+import {
+  EMPTY_ESSAY,
+  REVIEW_MIN,
+  countChars,
+  emptyDoc,
+  errorText,
+  essayStatus,
+  feedbackCriteria,
+  findTotalLimit,
+  localWritingStorage,
+  measure,
+  parseAllocation,
+  shortEssayTitle,
+  totalLimitLabel,
+  totalProgressNote,
+  type WritingDoc,
+  type WritingEssay,
+  type WritingStorage,
+} from "@/pages/Prepare/writing";
+import { CoachPanel } from "./CoachPanel";
+import { EssayEditor } from "./EssayEditor";
+import { EssayTabs, type TabKey } from "./EssayTabs";
+import { ExperiencesBox } from "./ExperiencesBox";
+import { OverviewTab } from "./OverviewTab";
+
+/** 작성 내용 자동저장. 저장소 어댑터만 바꾸면 서버 저장으로 옮길 수 있다 (지금은 이 브라우저의 localStorage). */
+function useWritingStore(studentId: string, scholarshipId: string, storage: WritingStorage = localWritingStorage) {
+  const [doc, setDoc] = useState<WritingDoc>(emptyDoc);
+  const [loaded, setLoaded] = useState(false);
+  const [savedAt, setSavedAt] = useState<string | null>(null);
+
+  useEffect(() => {
+    let alive = true;
+    setLoaded(false);
+    void storage.load(studentId, scholarshipId).then((saved) => {
+      if (!alive) return;
+      setDoc(saved ?? emptyDoc());
+      setSavedAt(saved?.updatedAt ?? null);
+      setLoaded(true);
+    });
+    return () => {
+      alive = false;
+    };
+  }, [studentId, scholarshipId, storage]);
+
+  // 입력이 멈추고 1초 뒤 저장
+  useEffect(() => {
+    if (!loaded || !doc.updatedAt || doc.updatedAt === savedAt) return;
+    const timer = window.setTimeout(() => {
+      void storage.save(studentId, scholarshipId, doc).then(() => setSavedAt(doc.updatedAt));
+    }, 1000);
+    return () => window.clearTimeout(timer);
+  }, [doc, loaded, savedAt, storage, studentId, scholarshipId]);
+
+  const updateEssay = useCallback((index: number, patch: Partial<WritingEssay>) => {
+    setDoc((d) => ({
+      ...d,
+      updatedAt: new Date().toISOString(),
+      essays: { ...d.essays, [index]: { ...EMPTY_ESSAY, ...d.essays[index], ...patch } },
+    }));
+  }, []);
+
+  const clearAll = useCallback(() => {
+    void storage.clear(studentId, scholarshipId);
+    setDoc(emptyDoc());
+    setSavedAt(null);
+  }, [storage, studentId, scholarshipId]);
+
+  return { doc, loaded, saving: loaded && !!doc.updatedAt && doc.updatedAt !== savedAt, savedAt, updateEssay, clearAll };
+}
+
+function savedLabel(iso: string | null): string {
+  if (!iso) return "아직 저장한 내용이 없어요";
+  const d = new Date(iso);
+  return `이 브라우저에 자동저장됨 · ${d.getHours()}:${String(d.getMinutes()).padStart(2, "0")}`;
+}
+
+export default function PrepareWritePage() {
+  const [searchParams, setSearchParams] = useSearchParams();
+  const { studentId } = useStudent();
+  const scholarshipId = searchParams.get("scholarship_id");
+  const [scholarship, setScholarship] = useState<ScholarshipDetail | null>(null);
+  const [dday, setDday] = useState<DdayResult | null>(null);
+  const [error, setError] = useState<string | null>(null);
+
+  const load = useCallback(async () => {
+    if (!scholarshipId) return;
+    setError(null);
+    setScholarship(null);
+    try {
+      const [s, d] = await Promise.all([scholarshipApi.get(scholarshipId), scholarshipApi.dday(scholarshipId)]);
+      setScholarship(s);
+      setDday(d);
+    } catch (e) {
+      setError(e instanceof ApiError ? e.message : "장학금 정보를 불러오지 못했어요.");
+    }
+  }, [scholarshipId]);
+
+  useEffect(() => {
+    void load();
+  }, [load]);
+
+  if (!studentId) return null;
+  if (!scholarshipId) {
+    return (
+      <Layout>
+        <EmptyState title="장학금을 먼저 골라 주세요" description="지원 준비 화면에서 장학금을 고른 뒤 「지원서 작성하기」를 눌러 주세요." />
+      </Layout>
+    );
+  }
+
+  return (
+    <Layout>
+      <Link to={`/prepare?scholarship_id=${encodeURIComponent(scholarshipId)}`} className="mb-5 inline-flex items-center gap-1 text-[13px] text-ink-muted hover:text-ink">
+        <ArrowLeft className="h-4 w-4" />지원 준비로
+      </Link>
+      {error ? (
+        <EmptyState title="장학금 정보를 불러오지 못했어요" description={error} actionLabel="다시 불러오기" onAction={() => void load()} />
+      ) : !scholarship ? (
+        <Loading label="지원서 작성 화면을 준비하고 있어요." />
+      ) : (
+        <Writer key={`${studentId}:${scholarship.id}`} studentId={studentId} scholarship={scholarship} dday={dday} searchParams={searchParams} setSearchParams={setSearchParams} />
+      )}
+    </Layout>
+  );
+}
+
+function Writer({
+  studentId,
+  scholarship,
+  dday,
+  searchParams,
+  setSearchParams,
+}: {
+  studentId: string;
+  scholarship: ScholarshipDetail;
+  dday: DdayResult | null;
+  searchParams: URLSearchParams;
+  setSearchParams: ReturnType<typeof useSearchParams>[1];
+}) {
+  const app = scholarship.application;
+  const essays = app?.essays ?? [];
+  const writingForms = (app?.forms ?? []).filter((f) => f.feedback_upload);
+  const multi = essays.length > 1;
+  const criteria = useMemo(() => feedbackCriteria(scholarship), [scholarship]);
+  const totalLimit = findTotalLimit(app?.writing_rules);
+  const { doc, loaded, saving, savedAt, updateEssay, clearAll } = useWritingStore(studentId, scholarship.id);
+
+  // 탭: ?essay=all | 0,1,2… (문항이 1개 이하면 탭 없이 0)
+  const param = searchParams.get("essay");
+  const active: TabKey = !multi ? 0 : param === null || param === "all" ? "all" : Math.min(Math.max(Number(param) || 0, 0), essays.length - 1);
+  const setActive = (key: TabKey) => {
+    const next = new URLSearchParams(searchParams);
+    next.set("essay", String(key));
+    setSearchParams(next, { replace: true });
+  };
+
+  // 저장하지 않는 것: 코치 대화(문항별), 경험 목록
+  const [turns, setTurns] = useState<Record<string, ChatTurn[]>>({});
+  const [experiences, setExperiences] = useState("");
+  const [usePlan, setUsePlan] = useState(true);
+  const [reviewing, setReviewing] = useState<Record<number, boolean>>({});
+  const [reviewErrors, setReviewErrors] = useState<Record<number, string | null>>({});
+  const [reviewingAll, setReviewingAll] = useState<{ done: number; total: number } | null>(null);
+
+  const essayCount = Math.max(essays.length, 1); // 문항이 없는 공고도 초안 하나는 쓸 수 있다
+  const essayOf = (i: number) => doc.essays[i] ?? EMPTY_ESSAY;
+  const limitTextOf = (i: number) => essays[i]?.limit ?? (essayOf(i).limitOverride.trim() || null);
+  const titleOf = (i: number) => (essays[i] ? shortEssayTitle(essays[i].title, i) : "지원서");
+
+  const onAnswer = (key: TabKey) => (answer: string) => {
+    if (key === "all") {
+      const allocation = parseAllocation(answer);
+      Object.entries(allocation).forEach(([i, lines]) => updateEssay(Number(i), { carryOver: lines }));
+    } else if (answer.includes("글의 구성 제안")) {
+      updateEssay(key, { plan: answer });
+    }
+  };
+
+  const runReview = async (index: number) => {
+    const essay = essayOf(index);
+    setReviewing((r) => ({ ...r, [index]: true }));
+    setReviewErrors((r) => ({ ...r, [index]: null }));
+    try {
+      const others = Array.from({ length: essays.length }, (_, i) => i)
+        .filter((i) => i !== index && essayOf(i).draft.trim())
+        .map((i) => ({ essay_index: i, draft: essayOf(i).draft }));
+      const res = await feedbackApi.review({
+        scholarship_id: scholarship.id,
+        essay_index: essays.length ? index : null,
+        draft: essay.draft,
+        limit_override: !essays[index]?.limit && essay.limitOverride.trim() ? essay.limitOverride.trim() : null,
+        plan: usePlan && essay.plan ? essay.plan : null,
+        other_answers: others,
+      });
+      updateEssay(index, { review: res, reviewedDraft: essay.draft });
+    } catch (e) {
+      setReviewErrors((r) => ({ ...r, [index]: errorText(e, "점검 결과를 받지 못했어요. 잠시 후 다시 시도해 주세요.") }));
+    } finally {
+      setReviewing((r) => ({ ...r, [index]: false }));
+    }
+  };
+
+  const reviewAll = async () => {
+    const targets = Array.from({ length: essayCount }, (_, i) => i).filter((i) => countChars(essayOf(i).draft) >= REVIEW_MIN);
+    setReviewingAll({ done: 0, total: targets.length });
+    for (const [n, i] of targets.entries()) {
+      await runReview(i);
+      setReviewingAll({ done: n + 1, total: targets.length });
+    }
+    setReviewingAll(null);
+  };
+
+  const rows = essays.map((e, i) => ({
+    index: i,
+    title: titleOf(i),
+    prompt: e.prompt,
+    limitText: limitTextOf(i),
+    draft: essayOf(i).draft,
+    status: essayStatus(essayOf(i), limitTextOf(i)),
+    hasCarryOver: !!essayOf(i).carryOver,
+  }));
+
+  // 자기소개서 전체 분량: 모든 문항 초안 합계
+  const totalNow = totalLimit ? Array.from({ length: essayCount }, (_, i) => measure(essayOf(i).draft, totalLimit.unit)).reduce((a, b) => a + b, 0) : 0;
+  const totalNote = totalLimit ? totalProgressNote(totalLimit, totalNow) : null;
+  const totalUnit = totalLimit?.unit === "bytes" ? "바이트" : "자";
+
+  const deadline = dday?.school ?? dday?.foundation ?? null;
+  const formsNote = writingForms.length ? `공고 본문에는 문항이 없어요. 첨부 양식(${writingForms.map((f) => f.name).join(", ")})의 문항을 보며 써 주세요.` : null;
+
+  if (!loaded) return <Loading label="저장해 둔 초안을 불러오고 있어요." />;
+
+  const essayKey = active === "all" ? "all" : String(active);
+  const coach = (
+    <CoachPanel
+      key={essayKey}
+      scholarshipId={scholarship.id}
+      scope={active === "all" ? "all" : "essay"}
+      essayIndex={active === "all" || !essays.length ? null : active}
+      turns={turns[essayKey] ?? []}
+      onTurns={(t) => setTurns((prev) => ({ ...prev, [essayKey]: t }))}
+      experiences={experiences}
+      carryOver={active === "all" ? null : essayOf(active).carryOver}
+      onAnswer={onAnswer(active)}
+      intro={!multi ? <ExperiencesBox value={experiences} onChange={setExperiences} /> : undefined}
+    />
+  );
+
+  return (
+    <>
+      <header className="mb-5 flex flex-wrap items-end justify-between gap-3">
+        <div className="flex min-w-0 flex-col gap-1">
+          <span className="text-wrap-ko text-[13px] text-ink-muted">{scholarship.organization}</span>
+          <h1 className="text-wrap-ko text-[24px] font-bold text-ink">
+            {scholarship.name}
+            {scholarship.rolling ? (
+              <span className="ml-2 align-middle text-sm font-semibold text-ink-sub">상시 모집</span>
+            ) : deadline ? (
+              <span className="ml-2 align-middle text-sm font-semibold text-ink-sub">{deadline.closed ? "마감" : deadline.label} · {dday?.school ? "교내 마감" : "재단 마감"} {formatDeadline(deadline.deadline)}</span>
+            ) : null}
+          </h1>
+        </div>
+        <span className="flex items-center gap-1.5 text-xs text-ink-muted" aria-live="polite">
+          {saving ? <CloudOff className="h-3.5 w-3.5" /> : <Cloud className="h-3.5 w-3.5" />}
+          {saving ? "저장 중…" : savedLabel(savedAt)}
+        </span>
+      </header>
+
+      {multi && <div className="mb-4"><EssayTabs items={rows.map(({ index, title, status, draft }) => ({ index, title, status, length: countChars(draft) }))} active={active} onChange={setActive} /></div>}
+
+      {totalLimit && (
+        <div className="text-wrap-ko mb-4 flex flex-wrap items-center gap-x-2 gap-y-1 rounded-xl bg-sunken px-4 py-2.5" title={`공고 원문: ${totalLimit.source}`}>
+          <span className="whitespace-nowrap rounded-full bg-brand-soft px-2.5 py-0.5 text-[13px] font-bold text-brand">{totalLimitLabel(totalLimit, essays.length)}</span>
+          <span className="text-[13px] tabular-nums text-ink-sub">
+            지금 합계 {totalNow.toLocaleString()}{totalUnit}
+            {totalNote && (
+              <span className={cn("ml-1 font-bold", totalNote.tone === "ineligible" ? "text-ineligible" : totalNote.tone === "check" ? "text-check" : "text-eligible")}>({totalNote.text})</span>
+            )}
+          </span>
+          {essays.length > 1 && <span className="text-xs text-ink-muted">문항별 분량은 정해져 있지 않아요. 나누는 건 직접 정하면 돼요.</span>}
+        </div>
+      )}
+
+      <div className={cn("grid items-start gap-6", "lg:grid-cols-[minmax(0,1fr)_420px]")}>
+        {active === "all" ? (
+          <OverviewTab
+            rows={rows}
+            onOpen={(i) => setActive(i)}
+            experiences={experiences}
+            onExperiences={setExperiences}
+            onReviewAll={() => void reviewAll()}
+            reviewingAll={reviewingAll}
+            onClearAll={() => {
+              clearAll();
+              setTurns({});
+            }}
+          />
+        ) : (
+          <EssayEditor
+            key={active}
+            title={essays[active] ? essays[active].title ?? `문항 ${active + 1}` : "지원서"}
+            prompt={essays[active]?.prompt ?? null}
+            formsNote={formsNote}
+            announcedLimit={essays[active]?.limit ?? null}
+            criteria={criteria}
+            essay={essayOf(active)}
+            onChange={(patch) => updateEssay(active, patch)}
+            onReview={() => void runReview(active)}
+            reviewing={!!reviewing[active]}
+            reviewError={reviewErrors[active] ?? null}
+            usePlan={usePlan}
+            onUsePlan={setUsePlan}
+            otherTitles={rows.filter((r) => r.index !== active && r.draft.trim()).map((r) => r.title)}
+            essayTitle={titleOf}
+          />
+        )}
+        <aside className="lg:sticky lg:top-4">{coach}</aside>
+      </div>
+
+      <p className="mt-6 text-xs text-ink-muted">
+        SSA는 지원서를 대신 써 드리지 않아요. 소재를 함께 찾고, 직접 쓴 초안이 평가 요소를 보여 주는지만 알려 드려요. 초안은 서버에 저장하지 않고 이 브라우저에만 남아요.
+        {app?.ai_policy && <span className="mt-1 block font-semibold text-check">AI 활용 규정(공고 원문): {app.ai_policy}</span>}
+      </p>
+    </>
+  );
+}

@@ -323,8 +323,23 @@ export interface components {
         CoachRequest: {
             /** Scholarship Id */
             scholarship_id: string;
-            /** Essay Index */
+            /**
+             * Essay Index
+             * @description scope가 essay일 때 문항 번호(0부터). 비우면 첫 문항
+             */
             essay_index?: number | null;
+            /**
+             * Scope
+             * @description essay: 문항 하나 깊이 파기, all: 지원서 전체 소재 배분
+             * @default essay
+             * @enum {string}
+             */
+            scope: "essay" | "all";
+            /**
+             * Carry Over
+             * @description 「전체」에서 이 문항에 배분된 소재 (scope가 essay일 때)
+             */
+            carry_over?: string | null;
             /**
              * Message
              * @description 학생 답 또는 문단 쓰기 단계의 문단
