@@ -278,6 +278,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/export": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Read Export
+         * @description 학생 맞춤 장학금 후보와 준비 서류를 Markdown으로 (저장된 데이터와 코드 판정, AI 호출 없음).
+         */
+        get: operations["read_export_export_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/health": {
         parameters: {
             query?: never;
@@ -287,6 +307,26 @@ export interface paths {
         };
         /** Health */
         get: operations["health_health_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/health/data": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Health Data
+         * @description 데이터를 어디서 읽는지. DB 시드가 성공했는지 로그를 보지 않고도 확인할 수 있다.
+         */
+        get: operations["health_data_health_data_get"];
         put?: never;
         post?: never;
         delete?: never;
@@ -712,6 +752,26 @@ export interface components {
              * @description 읽은 형식 (xlsx, csv, md, txt, docx, pdf 등)
              */
             kind: string;
+        };
+        /** ExportResponse */
+        ExportResponse: {
+            /** Student Id */
+            student_id: string;
+            /**
+             * Count
+             * @description 표에 들어간 장학금 수
+             */
+            count: number;
+            /**
+             * Scholarship Ids
+             * @description 표에 들어간 공고 id (표와 같은 순서)
+             */
+            scholarship_ids: string[];
+            /**
+             * Markdown
+             * @description 노션 등에 붙여넣을 Markdown. 후보 표와 공고별 준비 서류 체크리스트
+             */
+            markdown: string;
         };
         /** Form */
         Form: {
@@ -1914,7 +1974,64 @@ export interface operations {
             };
         };
     };
+    read_export_export_get: {
+        parameters: {
+            query: {
+                student_id: string;
+                /** @description 쉼표로 구분한 공고 id. 비우면 후보 전체 */
+                scholarship_ids?: string | null;
+                include_closed?: boolean;
+                include_ineligible?: boolean;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ExportResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     health_health_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+        };
+    };
+    health_data_health_data_get: {
         parameters: {
             query?: never;
             header?: never;

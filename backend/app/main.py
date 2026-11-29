@@ -13,6 +13,7 @@ from app.db.seed import init_db_if_configured
 from app.db.session import database_url, db_enabled
 from app.routers.chat import router as chat_router
 from app.routers.documents import router as documents_router
+from app.routers.export import router as export_router
 from app.routers.feedback import router as feedback_router
 from app.routers.history import router as history_router
 from app.routers.judge import router as judge_router
@@ -46,6 +47,7 @@ app.include_router(documents_router)
 app.include_router(scholarships_router)
 app.include_router(feedback_router)
 app.include_router(history_router)
+app.include_router(export_router)
 
 
 @app.get("/health")
