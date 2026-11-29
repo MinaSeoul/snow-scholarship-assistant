@@ -31,6 +31,21 @@ class IssuerLoad:
 
 
 def load_issuers(path: Path | None = None) -> IssuerLoad:
+    """발급처를 읽는다. 경로를 주지 않고 DB가 켜져 있으면 DB에서, 아니면 파일에서 읽는다."""
+    if path is None:
+        from app.db.session import db_enabled, get_engine
+
+        if db_enabled():
+            try:
+                from app.db.repository import read_issuers
+
+                return IssuerLoad(items=read_issuers(get_engine()))
+            except Exception:
+                log.exception("DB에서 발급처를 읽지 못해 파일에서 읽어요")
+    return load_issuers_from_files(path)
+
+
+def load_issuers_from_files(path: Path | None = None) -> IssuerLoad:
     """발급처 DB를 읽는다. 파일이 없거나 비어 있으면 빈 결과, 항목이 틀리면 그 항목만 건너뛰고 경고."""
     path = path or ISSUERS_PATH
     result = IssuerLoad()

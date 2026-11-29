@@ -3,10 +3,13 @@
 담당: ① 백엔드·판정
 라우터를 추가할 때는 이 파일에서 한 줄씩만 고쳐요.
 """
+from contextlib import asynccontextmanager
+
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
 from app.config import cors_origin_regex, cors_origins
+from app.db.seed import init_db_if_configured
 from app.routers.chat import router as chat_router
 from app.routers.documents import router as documents_router
 from app.routers.feedback import router as feedback_router
@@ -15,7 +18,16 @@ from app.routers.judge import router as judge_router
 from app.routers.mock_portal import router as mock_portal_router
 from app.routers.scholarships import router as scholarships_router
 
-app = FastAPI(title="SSA API")
+
+
+@asynccontextmanager
+async def lifespan(_: FastAPI):
+    # DATABASE_URL이 있으면 파일 데이터를 DB에 넣고 DB에서 읽는다. 없거나 실패하면 파일로 동작한다.
+    init_db_if_configured()
+    yield
+
+
+app = FastAPI(title="SSA API", lifespan=lifespan)
 
 app.add_middleware(
     CORSMiddleware,

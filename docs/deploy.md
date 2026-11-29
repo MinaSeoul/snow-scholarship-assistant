@@ -19,6 +19,7 @@
 ```
 
 - 지금 API(`/judge`, `/list`, `/dday`, `/mock-portal`, `/chat/counsel`)는 DB를 쓰지 않아서 **DB 없이 배포**해요. DB가 필요해지면 그때 추가해요.
+- **(선택) PostgreSQL**: Render 환경변수에 `DATABASE_URL`을 넣으면 서버가 시작할 때 `data/`의 공고·발급처·이력·가상 학생을 DB에 다시 넣고(`app/db/seed.py`) 그 뒤로는 DB에서 읽어요. `DATABASE_URL`이 없거나 시드가 실패하면 지금처럼 파일에서 읽어요(서버는 멈추지 않아요). 로컬에서 시드만 돌리려면 `backend`에서 `python scripts/seed.py`예요. Alembic 마이그레이션은 아직 없고 테이블은 시작할 때 만들어요.
 - 공고·가상 학생 데이터는 `data/` 폴더의 JSON이에요. `main`에 반영하면 Render가 자동으로 다시 배포해요.
 
 ## 준비된 파일
