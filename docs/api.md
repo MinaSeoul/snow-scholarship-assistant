@@ -243,7 +243,82 @@
 
 ## /mock-portal
 
-TODO
+> 코드: `backend/app/routers/mock_portal.py`, `backend/app/services/mock_portal.py` · 데이터: `data/students/VS-0001~0012.json`
+
+학교 포털 연동을 가정한 **시연용 가상 포털**이에요. 실제 포털이나 실제 학생 정보는 쓰지 않고, 저장소의 가상 학생 12명만 돌려줘요. 모든 학생 프로필에 `demo_only: true`가 들어 있어요.
+
+| API | 하는 일 | 화면 |
+| --- | --- | --- |
+| `GET /mock-portal/students` | 가상 학생 12명 요약 목록 | 지금 화면에서는 쓰지 않아요 (학생 목록 확인용) |
+| `POST /mock-portal/login` | 학생 아이디·비밀번호 확인 | 로그인 화면 |
+| `GET /mock-portal/students/{student_id}` | 학생 1명의 전체 프로필 | 로그인 뒤 `StudentProvider`가 불러와 모든 화면이 함께 써요 (프로필 화면, 상단 학생 표시 등) |
+
+- 비밀번호는 12명 모두 같은 시연용 값이에요 (`mock_portal.py`의 `DEMO_PASSWORD`). 실제 인증이 아니라 시연 흐름을 보여 주기 위한 확인이에요.
+- 로그인한 학생 아이디는 프론트가 브라우저 `localStorage`에 저장해요. 서버는 세션이나 토큰을 만들지 않고, 이후 `/list`, `/judge` 등에 `student_id`를 그대로 넘겨요.
+- 판정은 프로필 원값으로 서버에서만 해요. 챗봇에는 판정에 쓴 값(`reasons[].actual`)만 넘어가요 (아래 「챗봇 입력 형식」).
+
+### GET /mock-portal/students
+
+`StudentSummary` 목록. 학생을 고를 때 필요한 요약 값만 담아요.
+
+```json
+[
+  {
+    "student_id": "VS-0001", "display_name": "가상 학생 01",
+    "scenario_description": "자동 판정 조건을 가장 많이 충족하는 경제학부 2학년 학생 (지원 가능 대표)",
+    "current_semester": 4, "completed_semesters": 3, "enrollment_status": "재학", "gpa_prev": 3.8
+  },
+  {
+    "student_id": "VS-0002", "display_name": "가상 학생 02",
+    "scenario_description": "학적·이수 학점·특수 자격 정보가 넘어오지 않은 화공생명공학부 학생 (확인 필요 대표)",
+    "current_semester": null, "completed_semesters": null, "enrollment_status": null, "gpa_prev": 3.8
+  }
+]
+```
+
+포털에서 넘어오지 않은 값은 `null`이에요. 판정에서는 `null`이 "정보 없음"이라 해당 조건이 `missing`이 돼요.
+
+### POST /mock-portal/login
+
+요청 `MockPortalLoginRequest` → 응답 `MockPortalLoginResponse`
+
+```json
+{ "student_id": "VS-0001", "password": "<시연용 비밀번호>" }
+```
+
+```json
+{ "student_id": "VS-0001", "authenticated": true }
+```
+
+### GET /mock-portal/students/{student_id}
+
+`VirtualStudent` (`backend/app/models.py`). 판정에 쓰는 전체 프로필이에요.
+
+```json
+{
+  "student_id": "VS-0001", "display_name": "가상 학생 01",
+  "scenario_description": "자동 판정 조건을 가장 많이 충족하는 경제학부 2학년 학생 (지원 가능 대표)",
+  "demo_only": true,
+  "degree": "학부", "enrollment_status": "재학", "current_year": 2, "current_semester": 4, "completed_semesters": 3,
+  "college": "경상대학", "department": "경제학부", "majors": ["경제학부"], "academic_fields": ["인문"],
+  "gpa_prev": 3.8, "gpa_total": 3.7, "prev_semester_credits": 15.0, "is_graduating_semester": false,
+  "admission_type": "신입", "program_length_years": 4, "income_bracket": 3, "scholarship_history": [],
+  "nationality": "대한민국", "hometown_region": "서울특별시", "residence_region": "서울특별시", "housing_type": "자취",
+  "special_status": ["기초생활수급", "다자녀"], "employed": false, "volunteer_hours": 20.0, "activities": ["교내 멘토링"]
+}
+```
+
+- `special_status`, `activities` 같은 목록 값은 `[]`이면 "확인된 해당 없음", `null`이면 "정보 없음"이에요.
+- 학생 12명의 시나리오와 판정 결과는 `eval/reports/judge_review.md`에 있어요.
+
+### 오류
+
+| HTTP | 언제 | `detail` |
+| --- | --- | --- |
+| 401 | 로그인: 없는 학생이거나 비밀번호가 틀림 | 가상 학생 아이디 또는 비밀번호가 올바르지 않습니다. |
+| 404 | 프로필: 없는 학생 | 가상 학생을 찾을 수 없습니다. |
+| 422 | 로그인: 아이디 형식이 틀리거나 비밀번호가 비어 있음 | (FastAPI 검증 오류) |
+| 500 | `data/students`의 JSON이 모델과 맞지 않음 | 가상 학생 데이터가 올바르지 않습니다. |
 
 ## /chat/counsel · 챗봇 입력 형식
 
