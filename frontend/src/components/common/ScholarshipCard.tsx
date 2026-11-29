@@ -1,8 +1,8 @@
+import { BadgeCheck } from "lucide-react";
 import { Link } from "react-router-dom";
 import { DdayBadge } from "./DdayBadge";
 import { StatusBadge } from "./StatusBadge";
-import { CheckItemsBadge } from "./CheckItemsBadge";
-import { AutoClearedBadge } from "./AutoClearedBadge";
+import { SelfConfirmedBadge } from "./SelfConfirmedBadge";
 import { Button } from "@/components/ui/button";
 import type { ScholarshipStatus } from "@/lib/constants";
 
@@ -21,20 +21,20 @@ interface ScholarshipCardProps {
   conditions: string[];
   checkCount?: number | null;
   autoCleared?: boolean;
+  /** 확인할 정보를 학생이 모두 체크함 (판정 상태는 그대로) */
+  selfConfirmed?: boolean;
 }
 
-export function ScholarshipCard({ id, name, sourceLabel, category, amount, quota, rolling, status, dday, deadline, isClosed, conditions, checkCount, autoCleared }: ScholarshipCardProps) {
+export function ScholarshipCard({ id, name, sourceLabel, category, amount, quota, rolling, status, dday, deadline, isClosed, conditions, checkCount, autoCleared, selfConfirmed }: ScholarshipCardProps) {
   return (
     <article className="surface flex h-full flex-col gap-3 p-4 sm:p-5">
       <div className="flex items-start gap-3.5">
         <DdayBadge label={dday} deadline={deadline} isClosed={isClosed} rolling={rolling} className="h-12 min-w-[4.25rem] shrink-0 text-base" />
         <div className="min-w-0 flex-1">
-          <div className="mb-1.5 flex flex-wrap items-center gap-1.5">
+          <div className="mb-1.5 flex flex-wrap items-center gap-x-2 gap-y-1.5">
             <StatusBadge status={status} />
-            {autoCleared && <AutoClearedBadge />}
-            {checkCount != null && <CheckItemsBadge count={checkCount} />}
-            <span className="text-xs font-semibold text-slate-500">{sourceLabel}</span>
-            <span className="rounded-full bg-slate-100 px-2 py-0.5 text-xs font-semibold text-slate-600">{category}</span>
+            {selfConfirmed && <SelfConfirmedBadge />}
+            <span className="text-xs font-semibold text-slate-500">{sourceLabel} · {category}</span>
           </div>
           <h3 className="text-wrap-ko font-bold leading-6 text-slate-900">{name}</h3>
         </div>
@@ -46,7 +46,27 @@ export function ScholarshipCard({ id, name, sourceLabel, category, amount, quota
         </dl>
       )}
       <div className="mt-auto flex items-center justify-between gap-3 border-t border-slate-100 pt-3">
-        <ul className="text-wrap-ko flex flex-wrap gap-x-4 gap-y-1 text-xs text-slate-500">{conditions.map((condition) => <li key={condition}>• {condition}</li>)}</ul>
+        {selfConfirmed ? (
+          <p className="text-wrap-ko inline-flex items-center gap-1 text-xs font-semibold text-eligible">
+            <BadgeCheck className="h-3.5 w-3.5 shrink-0" />
+            확인할 정보를 모두 본인이 확인했어요
+          </p>
+        ) : checkCount != null ? (
+          <p className="text-wrap-ko flex flex-wrap items-center gap-x-1.5 gap-y-1 text-xs font-semibold">
+            {autoCleared && (
+              <>
+                <span className="inline-flex items-center gap-1 text-eligible">
+                  <BadgeCheck className="h-3.5 w-3.5 shrink-0" />
+                  자동 판정 조건 모두 충족
+                </span>
+                <span className="text-slate-300">·</span>
+              </>
+            )}
+            <span className="text-check">확인할 정보 {checkCount}개</span>
+          </p>
+        ) : (
+          <ul className="text-wrap-ko flex flex-wrap gap-x-4 gap-y-1 text-xs text-slate-500">{conditions.map((condition) => <li key={condition}>• {condition}</li>)}</ul>
+        )}
         <Button asChild size="sm" className="shrink-0"><Link to={`/scholarships/${id}`}>상세 보기</Link></Button>
       </div>
     </article>

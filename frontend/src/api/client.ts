@@ -87,7 +87,12 @@ export const scholarshipApi = {
     request<ScholarshipListResponse>(`/list?student_id=${encodeURIComponent(studentId)}`),
   get: (scholarshipId: string) =>
     request<ScholarshipDetail>(`/scholarships/${encodeURIComponent(scholarshipId)}`),
+  /** 후보 장학금과 준비 서류 Markdown (기본: 미충족·마감 제외, AI 호출 없음) */
+  exportMarkdown: (studentId: string) =>
+    request<ExportResponse>(`/export?student_id=${encodeURIComponent(studentId)}`),
 };
+
+export type ExportResponse = components["schemas"]["ExportResponse"];
 
 export type ChatTurn = components["schemas"]["ChatTurn"];
 export type CounselRequest = components["schemas"]["CounselRequest"];

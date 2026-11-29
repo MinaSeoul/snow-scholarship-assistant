@@ -1,5 +1,5 @@
 import { ArrowLeft, CheckCircle2, ClipboardList, CircleAlert, CircleMinus, CircleX, Clock, Download, ExternalLink, FileText, MessageCircle } from "lucide-react";
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import {
   ApiError,
@@ -16,6 +16,7 @@ import { DdayBadge } from "@/components/common/DdayBadge";
 import { EmptyState } from "@/components/common/EmptyState";
 import { CheckItemsBadge } from "@/components/common/CheckItemsBadge";
 import { AutoClearedBadge } from "@/components/common/AutoClearedBadge";
+import { SelfConfirmedBadge } from "@/components/common/SelfConfirmedBadge";
 import { EvidenceQuote } from "@/components/common/EvidenceQuote";
 import { Layout } from "@/components/common/Layout";
 import { Loading } from "@/components/common/Loading";
@@ -23,6 +24,7 @@ import { StatusBadge } from "@/components/common/StatusBadge";
 import { Button } from "@/components/ui/button";
 import { FIELD_LABELS, type ScholarshipStatus } from "@/lib/constants";
 import { formatDeadline, formatMonthDay, isPlaceholderDocument, safeUrl } from "@/lib/format";
+import { checkProgress, readChecks, writeChecks } from "@/lib/selfCheck";
 import { cn } from "@/lib/utils";
 import { useStudent } from "@/hooks/useStudent";
 
@@ -50,6 +52,11 @@ const WAIVED_STYLE = {
   hint: null,
 } as const;
 
+/** 정보 부족·직접 확인 조건을 학생이 체크했을 때 (충족 칸과 같은 색, 판정 결과는 그대로) */
+const SELF_CHECKED_STYLE = {
+  label: "본인 확인", icon: CheckCircle2, box: RESULT_STYLES.met.box, text: RESULT_STYLES.met.text, hint: null,
+} as const;
+
 const REASON_ORDER: Record<ConditionReason["result"], number> = { unmet: 0, missing: 1, manual: 2, met: 3 };
 
 function sortReasons(reasons: ConditionReason[]): ConditionReason[] {
@@ -64,8 +71,13 @@ function formatValue(value: unknown): string {
   return String(value);
 }
 
-function ConditionRow({ condition, scholarshipId }: { condition: ConditionReason; scholarshipId: string }) {
-  const style = condition.waived ? WAIVED_STYLE : RESULT_STYLES[condition.result];
+interface SelfCheck {
+  checked: boolean;
+  onToggle: (checked: boolean) => void;
+}
+
+function ConditionRow({ condition, scholarshipId, selfCheck }: { condition: ConditionReason; scholarshipId: string; selfCheck?: SelfCheck }) {
+  const style = condition.waived ? WAIVED_STYLE : selfCheck?.checked ? SELF_CHECKED_STYLE : RESULT_STYLES[condition.result];
   const Icon = style.icon;
   return (
     <li className={cn("rounded-xl border p-4", style.box)}>
@@ -103,6 +115,22 @@ function ConditionRow({ condition, scholarshipId }: { condition: ConditionReason
         <div className="mt-3">
           <EvidenceQuote quote={condition.evidence.quote} source={condition.evidence.source_id} file={condition.evidence.file} page={condition.evidence.page} href={condition.evidence.file ? scholarshipFileUrl(scholarshipId, condition.evidence.file, condition.evidence.page) : null} />
         </div>
+      )}
+      {selfCheck && (
+        <label
+          className={cn(
+            "mt-3 flex w-fit cursor-pointer items-center gap-2 rounded-lg border px-3 py-2 text-sm font-bold transition-colors",
+            selfCheck.checked ? "border-eligible-line bg-white text-eligible" :"border-check-line bg-white text-slate-700 hover:bg-check-soft",
+          )}
+        >
+          <input
+            type="checkbox"
+            checked={selfCheck.checked}
+            onChange={(event) => selfCheck.onToggle(event.target.checked)}
+            className="h-4 w-4 accent-eligible"
+          />
+          {condition.type === "exclude" ? "확인했어요: 이 조건에 해당하지 않아요" : "확인했어요: 이 조건을 충족해요"}
+        </label>
       )}
     </li>
   );
@@ -265,6 +293,37 @@ export default function ScholarshipDetailPage() {
     void load();
   }, [load]);
 
+  // 본인 확인 체크 (이 브라우저에 학생·공고별로 저장, 판정 상태는 그대로)
+  const [checked, setChecked] = useState<Set<string>>(() => new Set());
+  useEffect(() => {
+    if (studentId && id) setChecked(readChecks(studentId, id));
+  }, [studentId, id]);
+
+  const selfCheck = useMemo(() => {
+    if (!judge || judge.status !== "needs_check") return null;
+    const progress = checkProgress(judge.check_items ?? [], checked);
+    // reasons와 check_items는 같은 순서로 대응한다 (판정 제외·우대 빼고 정보 부족·직접 확인만)
+    const targets = (judge.reasons ?? []).filter(
+      (r) => !r.waived && r.type !== "preferred" && (r.result === "missing" || r.result === "manual"),
+    );
+    if (targets.length !== progress.keys.length) return null;
+    const keyOf = new Map(targets.map((reason, index) => [reason, progress.keys[index]]));
+    return { progress, keyOf };
+  }, [judge, checked]);
+
+  const toggleCheck = useCallback(
+    (key: string, value: boolean) => {
+      if (!studentId || !id || !selfCheck) return;
+      const current = new Set(selfCheck.progress.keys);
+      const next = new Set([...checked].filter((k) => current.has(k)));
+      if (value) next.add(key);
+      else next.delete(key);
+      setChecked(next);
+      writeChecks(studentId, id, next);
+    },
+    [studentId, id, selfCheck, checked],
+  );
+
   const back = (
     <Link to="/scholarships" className="mb-5 inline-flex items-center gap-1 text-sm font-semibold text-slate-500 hover:text-slate-900">
       <ArrowLeft className="h-4 w-4" />
@@ -288,6 +347,8 @@ export default function ScholarshipDetailPage() {
   }
 
   const status = judge.status as ScholarshipStatus;
+  const selfConfirmed = selfCheck?.progress.complete ?? false;
+  const remaining = selfCheck ? selfCheck.progress.total - selfCheck.progress.done : judge.summary.to_check;
   return (
     <Layout width="narrow">
       {back}
@@ -297,8 +358,12 @@ export default function ScholarshipDetailPage() {
         <div className="mt-4 flex flex-wrap items-center gap-3">
           <StatusBadge status={status} className="text-sm" />
           {status === "needs_check" && judge.summary.auto_cleared && <AutoClearedBadge />}
-          {status === "needs_check" && <CheckItemsBadge count={judge.summary.to_check} />}
-          <span className="text-sm text-slate-600">{STATUS_MESSAGES[status]}</span>
+          {selfConfirmed ? <SelfConfirmedBadge /> : status === "needs_check" && <CheckItemsBadge count={remaining} />}
+          <span className="text-sm text-slate-600">
+            {selfConfirmed
+              ? "확인할 정보를 모두 본인이 확인했어요. 지원 전에 공고 원문으로 한 번 더 확인해 주세요."
+              : STATUS_MESSAGES[status]}
+          </span>
         </div>
         <dl className="text-wrap-ko mt-4 grid gap-2 rounded-xl border bg-white p-4 text-sm sm:grid-cols-2">
           <div><dt className="text-xs font-bold text-slate-500">기관 · 유형</dt><dd className="mt-1 font-semibold">{scholarship.organization} · {scholarship.category}</dd></div>
@@ -339,10 +404,24 @@ export default function ScholarshipDetailPage() {
             {judge.summary.waived > 0 && ` · ${judge.summary.waived}개 판정 제외(택일)`}
           </span>
         </div>
+        {selfCheck && (
+          <p className="mb-3 rounded-lg bg-check-soft px-3 py-2 text-xs text-check">
+            확인할 정보 {selfCheck.progress.total}개 중 {selfCheck.progress.done}개를 본인이 확인했어요. 공고 원문을 보고 해당하는 항목을 체크해 주세요.
+            모두 체크하면 "본인 확인 기준 지원 가능"으로 표시돼요. 체크는 이 브라우저에 저장되고, 다시 눌러 풀 수 있어요.
+          </p>
+        )}
         <ul className="grid gap-3">
-          {sortReasons(judge.reasons ?? []).map((condition, index) => (
-            <ConditionRow key={`${condition.field}-${condition.label}-${index}`} condition={condition} scholarshipId={scholarship.id} />
-          ))}
+          {sortReasons(judge.reasons ?? []).map((condition, index) => {
+            const key = selfCheck?.keyOf.get(condition);
+            return (
+              <ConditionRow
+                key={`${condition.field}-${condition.label}-${index}`}
+                condition={condition}
+                scholarshipId={scholarship.id}
+                selfCheck={key ? { checked: checked.has(key), onToggle: (value) => toggleCheck(key, value) } : undefined}
+              />
+            );
+          })}
         </ul>
         {(judge.missing_fields ?? []).length > 0 && (
           <p className="mt-3 text-xs text-slate-500">

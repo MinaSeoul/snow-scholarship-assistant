@@ -1,14 +1,34 @@
-import { useCallback, useEffect, useState } from "react";
+import { Check, Copy } from "lucide-react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { ApiError, scholarshipApi, type ScholarshipListItem, type ScholarshipListResponse } from "@/api/client";
 import { EmptyState } from "@/components/common/EmptyState";
 import { Layout } from "@/components/common/Layout";
 import { Loading } from "@/components/common/Loading";
 import { ScholarshipCard } from "@/components/common/ScholarshipCard";
+import { Button } from "@/components/ui/button";
 import { formatDeadline } from "@/lib/format";
 import { SOURCE_LABELS, STATUS_LABELS, STATUS_ORDER, type ScholarshipStatus } from "@/lib/constants";
+import { checkProgress, readChecks, type CheckProgress } from "@/lib/selfCheck";
 import { cn } from "@/lib/utils";
 import { useStudent } from "@/hooks/useStudent";
+
+type ExportState = "idle" | "working" | "copied" | "downloaded" | "error";
+
+const EXPORT_MESSAGES: Record<Exclude<ExportState, "idle" | "working">, string> = {
+  copied: "복사했어요. 노션 등에 붙여 넣으세요.",
+  downloaded: "클립보드 복사가 막혀 있어 .md 파일로 내려받았어요.",
+  error: "내보내지 못했어요. 잠시 후 다시 시도해 주세요.",
+};
+
+function downloadMarkdown(markdown: string, filename: string) {
+  const url = URL.createObjectURL(new Blob([markdown], { type: "text/markdown;charset=utf-8" }));
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = filename;
+  link.click();
+  URL.revokeObjectURL(url);
+}
 
 type Filter = "all" | ScholarshipStatus;
 type SortOrder = "recommended" | "deadline";
@@ -34,6 +54,10 @@ function deadlineRank(item: ScholarshipListItem, deadline: ReturnType<typeof nex
   if (item.closed) return Number.MAX_VALUE;
   if (item.rolling || !deadline) return Number.MAX_SAFE_INTEGER;
   return deadlineTime(deadline.deadline);
+}
+
+function remainingChecks(item: ScholarshipListItem, progress?: CheckProgress): number {
+  return progress ? progress.total - progress.done : item.summary.to_check;
 }
 
 function conditionNotes(item: ScholarshipListItem): string[] {
@@ -77,6 +101,42 @@ export default function ScholarshipListPage() {
     void load();
   }, [load]);
 
+  // 상세 화면에서 체크한 본인 확인 (이 브라우저에 저장된 값)
+  const selfChecks = useMemo(() => {
+    const result = new Map<string, CheckProgress>();
+    if (!studentId || !data) return result;
+    for (const item of data.items) {
+      if (item.status !== "needs_check") continue;
+      result.set(item.scholarship_id, checkProgress(item.check_items ?? [], readChecks(studentId, item.scholarship_id)));
+    }
+    return result;
+  }, [data, studentId]);
+  const isSelfConfirmed = (item: ScholarshipListItem) => selfChecks.get(item.scholarship_id)?.complete ?? false;
+
+  const [exportState, setExportState] = useState<ExportState>("idle");
+  const exportTimer = useRef<number>();
+  useEffect(() => () => window.clearTimeout(exportTimer.current), []);
+  async function exportMarkdown() {
+    if (!studentId) return;
+    window.clearTimeout(exportTimer.current);
+    setExportState("working");
+    let next: ExportState;
+    try {
+      const { markdown } = await scholarshipApi.exportMarkdown(studentId);
+      try {
+        await navigator.clipboard.writeText(markdown);
+        next = "copied";
+      } catch {
+        downloadMarkdown(markdown, `ssa-scholarships-${studentId}.md`);
+        next = "downloaded";
+      }
+    } catch {
+      next = "error";
+    }
+    setExportState(next);
+    exportTimer.current = window.setTimeout(() => setExportState("idle"), 5000);
+  }
+
   const items = data?.items ?? [];
   const categories = CATEGORIES.filter((option) => items.some((item) => item.category === option));
   const matching = items.filter((item) =>
@@ -87,6 +147,14 @@ export default function ScholarshipListPage() {
     .map((item) => ({ item, deadline: nextDeadline(item) }));
   if (sortOrder === "deadline") {
     shown.sort((a, b) => deadlineRank(a.item, a.deadline) - deadlineRank(b.item, b.deadline));
+  } else {
+    // 서버 순서(상태 → 마감 여부 → …)는 그대로 두고, 같은 칸 안에서 본인 확인을 마친 공고만 위로 올린다
+    const rank = (item: ScholarshipListItem) => STATUS_ORDER.indexOf(item.status as ScholarshipStatus);
+    shown.sort((a, b) =>
+      rank(a.item) - rank(b.item)
+      || Number(a.item.closed) - Number(b.item.closed)
+      || Number(isSelfConfirmed(b.item)) - Number(isSelfConfirmed(a.item)),
+    );
   }
   const tabs: { key: Filter; label: string; n: number }[] = [
     { key: "all", label: "전체", n: matching.length },
@@ -95,9 +163,24 @@ export default function ScholarshipListPage() {
 
   return (
     <Layout>
-      <header className="mb-7">
-        <p className="eyebrow">MY SCHOLARSHIPS</p>
-        <h1 className="mt-2 text-3xl font-extrabold tracking-tight">내 맞춤 장학 리스트</h1>
+      <header className="mb-7 flex flex-wrap items-end justify-between gap-3">
+        <div>
+          <p className="eyebrow">MY SCHOLARSHIPS</p>
+          <h1 className="mt-2 text-3xl font-extrabold tracking-tight">내 맞춤 장학 리스트</h1>
+        </div>
+        {!loading && !error && data && (
+          <div className="flex flex-col items-end gap-1">
+            <Button variant="outline" size="sm" onClick={() => void exportMarkdown()} disabled={exportState === "working"}>
+              {exportState === "copied" ? <Check className="h-4 w-4" /> : <Copy className="h-4 w-4" />}
+              {exportState === "working" ? "만드는 중…" : "Markdown으로 복사"}
+            </Button>
+            <p role="status" className="min-h-4 text-right text-xs text-slate-500">
+              {exportState === "idle" || exportState === "working"
+                ? "마감 전 후보와 준비 서류를 노션 등에 붙여 넣을 수 있어요"
+                : EXPORT_MESSAGES[exportState]}
+            </p>
+          </div>
+        )}
       </header>
 
       {!loading && !error && (data?.warnings ?? []).length > 0 && (
@@ -215,8 +298,9 @@ export default function ScholarshipListPage() {
                   deadline={formatDeadline(deadline?.deadline ?? item.deadline_school ?? item.deadline_foundation)}
                   isClosed={item.closed}
                   conditions={conditionNotes(item)}
-                  checkCount={item.status === "needs_check" ? item.summary.to_check : null}
+                  checkCount={item.status === "needs_check" ? remainingChecks(item, selfChecks.get(item.scholarship_id)) : null}
                   autoCleared={item.status === "needs_check" && item.summary.auto_cleared}
+                  selfConfirmed={isSelfConfirmed(item)}
                 />
               ))}
             </div>
