@@ -2,6 +2,9 @@
 
 담당: ① 백엔드·판정
 """
+from pathlib import Path
+
+import pytest
 from fastapi.testclient import TestClient
 
 from app.main import app
@@ -67,6 +70,18 @@ def test_scholarship_detail() -> None:
     assert "application" in scholarship
 
 
+# 원문 PDF는 배포 서버에 없다 (교내 공고는 로그인해야 보이는 학내 게시물이라 저장소에 두지 않음).
+# 파일이 있는 환경(로컬)에서만 내려받기를 확인하고, 없는 환경에서는 건너뛴다. 없을 때의 동작은 아래 리다이렉트 테스트가 확인한다.
+ORIGINALS_DIR = Path(__file__).resolve().parents[2] / "data" / "raw" / "originals"
+needs_pdf = pytest.mark.skipif(
+    not (ORIGINALS_DIR / "EX-2026-017_notice.pdf").is_file(), reason="원문 PDF가 없는 환경 (배포 서버 등)"
+)
+needs_form = pytest.mark.skipif(
+    not (ORIGINALS_DIR / "IN-2026-004_application_form.pdf").is_file(), reason="신청 양식 PDF가 없는 환경 (배포 서버 등)"
+)
+
+
+@needs_pdf
 def test_scholarship_original_pdf() -> None:
     response = client.get("/scholarships/EX-2026-017/files/EX-2026-017_notice.pdf")
     assert response.status_code == 200
@@ -74,11 +89,20 @@ def test_scholarship_original_pdf() -> None:
     assert response.content.startswith(b"%PDF")
 
 
+@needs_form
 def test_scholarship_application_form_download() -> None:
     response = client.get("/scholarships/IN-2026-004/files/IN-2026-004_application_form.pdf?download=true")
     assert response.status_code == 200
     assert response.headers["content-type"] == "application/pdf"
     assert "attachment" in response.headers["content-disposition"]
+
+
+def test_missing_original_pdf_redirects_to_source_page(tmp_path, monkeypatch) -> None:
+    """서버에 PDF가 없으면 원문 공지 페이지로 보낸다 (배포 서버의 동작)."""
+    monkeypatch.setattr("app.routers.scholarships.ORIGINALS_DIR", tmp_path)
+    response = client.get("/scholarships/EX-2026-017/files/EX-2026-017_notice.pdf", follow_redirects=False)
+    assert response.status_code in (302, 307)
+    assert response.headers["location"].startswith("http")
 
 
 def test_unregistered_scholarship_file_is_404() -> None:
