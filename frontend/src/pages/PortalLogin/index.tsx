@@ -29,7 +29,7 @@ export default function PortalLoginPage() {
 
   return (
     <main className="min-h-screen bg-[var(--sm-page-gray)] p-4 sm:p-8 lg:p-12">
-      <div className="mx-auto grid min-h-[calc(100vh-2rem)] max-w-6xl overflow-hidden rounded-[2rem] bg-white shadow-[0_24px_80px_rgba(15,40,80,0.15)] sm:min-h-[calc(100vh-4rem)] lg:grid-cols-[1.05fr_0.95fr]">
+      <div className="mx-auto grid min-h-[calc(100vh-2rem)] max-w-6xl overflow-hidden rounded-[2rem] bg-white shadow-[0_24px_80px_rgba(56,0,75,0.15)] sm:min-h-[calc(100vh-4rem)] lg:grid-cols-[1.05fr_0.95fr]">
         <section className="relative flex flex-col bg-[image:var(--sm-login-gradient)] p-8 text-white sm:p-12 lg:p-16">
           <div className="flex items-center gap-3">
             <img src="/brand/snow-icon.svg" alt="SSA" className="h-14 w-14 rounded-2xl object-contain" />

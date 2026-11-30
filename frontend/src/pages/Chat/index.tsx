@@ -14,7 +14,7 @@ import { useStudent } from "@/hooks/useStudent";
 import type { ScholarshipStatus } from "@/lib/constants";
 import { cn } from "@/lib/utils";
 
-// 레이아웃·간격은 Claude Design 시안(2_자격진단.html), 색은 숙명 공식 팔레트(src/lib/palette.ts)
+// 레이아웃·간격은 Claude Design 시안(2_자격진단.html), 색은 DESIGN.md 보라 팔레트(src/lib/palette.ts)
 
 const SUGGESTED_QUESTIONS = ["저 지원할 수 있어요?", "왜 이렇게 나와요?", "마감이 언제예요?"];
 const QUESTION_MAX = 1000; // 서버 CounselRequest.question 최대 길이

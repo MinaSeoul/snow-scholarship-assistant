@@ -1,94 +1,96 @@
 /**
- * SSA 색 팔레트 (숙명여대 공식 색상 기준) — 색은 이 파일에서만 정한다.
+ * SSA 웹 색 팔레트 (보라 팔레트) — 색은 이 파일에서만 정한다.
  *
+ * - 기준 문서: 저장소 루트 DESIGN.md (표·대비값·쓰는 곳)
  * - tailwind.config.ts가 이 파일을 읽어 Tailwind 색 이름(bg-brand, text-eligible 등)과
  *   CSS 변수(--sm-royal-blue 등)를 만든다. 화면 코드에 #hex를 직접 쓰지 말고 아래 이름을 쓴다.
- * - PPT·Canva·그래프도 같은 값을 쓴다. 표로 보려면 docs/design/palette.md
- * - 공식 색상 출처: 숙명여자대학교 UI 가이드 (PANTONE 번호는 인쇄용, 화면은 HEX)
+ * - 웹 전용. PPT·Canva는 숙명여대 공식 색(docs/design/palette.md)을 그대로 쓴다.
  */
 
-/** 숙명여대 공식 색상 (UI 가이드 원본 값, 바꾸지 않음) */
-export const sookmyung = {
-  royalBlue: "#003DA5", // 메인 · PANTONE 287C
-  royalBlueDeep: "#003B7F", // 메인 진한 톤 (로그인 배경 그라데이션 시작)
-  royalLightBlue: "#0072CE", // 보조 · PANTONE 285C
-  royalYellow: "#FFB81C", // 포인트 · PANTONE 7549C
-  royalOrange: "#E57200", // 포인트 · PANTONE 152C
-  darkGray: "#63666A", // Cool Gray 10C
-  gray: "#97999B", // Cool Gray 7C
-  lightGray: "#D9D9D6", // Cool Gray 1C
-  gold: "#85754E", // PANTONE 871C (금색 대용)
-  silver: "#8A8D8F", // PANTONE 877C (은색 대용)
+/** 브랜드 팔레트 6색 (원본 값, 바꾸지 않음) */
+export const palette = {
+  purple: "#5F0080", // 메인: 버튼, 링크, 선택된 메뉴
+  purpleMid: "#7E5593", // 보조: 아이콘, 보조 링크 (흰 바탕 5.8:1)
+  lavender: "#9775AA", // 그래프·장식 전용 (글씨 금지)
+  lilac: "#B499C1", // 그래프, 포커스 링 (글씨 금지)
+  lilacLight: "#D2BFDD", // 선택된 칩 테두리, 진한 보라 위 강조 글씨
+  ivory: "#ECE8E2", // 원본 아이보리 (로고 등). 페이지 배경은 아래 pageBg (연한 회색)
+} as const;
+
+/** 페이지 배경: 연한 회색에 연보라 기운을 아주 살짝 넣은 값 (흐린 글씨 5.1:1) */
+export const pageBg = "#F2F1F4";
+
+/** 보라 단계. 200~700 중 5칸이 팔레트 원본 값 */
+export const purple = {
+  50: "#F7F3F9",
+  100: "#EDE5F2",
+  200: palette.lilacLight,
+  300: palette.lilac,
+  400: palette.lavender,
+  500: palette.purpleMid,
+  600: "#6E2D8A",
+  700: palette.purple,
+  800: "#4C0066",
+  900: "#38004B",
+  950: "#240030",
 } as const;
 
 /**
- * Tailwind 기본 blue·slate를 숙명 색으로 바꾼 단계별 색.
- * 기존 코드의 bg-blue-50, text-slate-500 같은 클래스가 자동으로 숙명 색이 된다.
- * 700 = Royal Blue, 500 = Royal Light Blue / slate는 Cool Gray 계열
+ * Tailwind 기본 blue 자리에도 보라 단계를 넣는다.
+ * 기존 코드의 bg-blue-50, text-blue-700 같은 클래스가 자동으로 보라가 된다. 새 코드는 purple-* 또는 brand를 쓴다.
  */
-export const blue = {
-  50: "#EEF4FB",
-  100: "#DCE8F7",
-  200: "#B6D0EE",
-  300: "#86B2E2",
-  400: "#4A8FD6",
-  500: sookmyung.royalLightBlue,
-  600: "#0056B8",
-  700: sookmyung.royalBlue,
-  800: sookmyung.royalBlueDeep,
-  900: "#002A5C",
-  950: "#001A3D",
-} as const;
+export const blue = purple;
 
+/** 따뜻한 회색 (Tailwind slate 자리). 글씨·테두리용, 노란 기운을 살짝 넣음 */
 export const slate = {
-  50: "#F6F7F7",
-  100: "#EDEEEE",
-  200: sookmyung.lightGray,
-  300: "#C4C6C5",
-  400: sookmyung.gray,
-  500: "#75787B", // 흰 바탕 본문 보조 글씨 최소값 (명도 대비 4.5:1)
-  600: sookmyung.darkGray,
-  700: "#53565A",
-  800: "#3B3E42",
-  900: "#24272B",
-  950: "#16181B",
+  50: "#F7F5F2",
+  100: pageBg,
+  200: "#DDD8D0",
+  300: "#C7C1B8",
+  400: "#A29C93",
+  500: "#6B665F", // 흐린 글씨 최소값 (페이지 배경 위 5.1:1, 흰 바탕 5.7:1)
+  600: "#5D5852",
+  700: "#4F4A45",
+  800: "#3A3632",
+  900: "#26231F",
+  950: "#171513",
 } as const;
 
-/** 판정 3상태 색. PPT와 같음: 지원 가능 = Light Blue, 확인 필요 = Yellow, 미충족 = Orange */
+/** 판정 3상태: 지원 가능 = 초록, 확인 필요 = 호박색, 미충족 = 적갈색. 배지에는 아이콘을 함께 쓴다 */
 export const status = {
-  eligible: { DEFAULT: "#0059A8", solid: sookmyung.royalLightBlue, soft: "#E9F2FB", line: "#B3D3F0" },
-  check: { DEFAULT: "#7A5200", solid: sookmyung.royalYellow, soft: "#FFF5DB", line: "#FFD98A" },
-  ineligible: { DEFAULT: "#A34E00", solid: sookmyung.royalOrange, soft: "#FDEEDF", line: "#F5C293" },
+  eligible: { DEFAULT: "#1E6B4F", solid: "#3A8F6E", soft: "#E6F2EC", line: "#B5D9C7" },
+  check: { DEFAULT: "#7A5600", solid: "#E0A82E", soft: "#FBF1D9", line: "#EDD08A" },
+  ineligible: { DEFAULT: "#A3372B", solid: "#B23A2D", soft: "#FBE9E5", line: "#EDB8AE" },
 } as const;
 
 /**
- * 마감 임박도 색 (D-day 배지). 숙명 팔레트와 어울리게 채도를 맞춘 값
- * - urgent: D-DAY ~ D-3, Royal Orange를 빨간 쪽으로 옮긴 색 (진하게 채움)
- * - soon: D-4 ~ D-7, Royal Orange 계열
- * - rolling: 상시 모집, Royal Light Blue와 명도를 맞춘 청록빛 초록
- * D-8 이후는 brand(Royal Blue), 마감은 slate(Cool Gray)
+ * 마감 임박도 색 (D-day 배지). 판정 3색을 다시 쓴다.
+ * - urgent: D-DAY ~ D-3, 미충족 진한 색 채움 + 흰 글씨
+ * - soon: D-4 ~ D-7, 확인 필요
+ * - rolling: 상시 모집, 지원 가능
+ * D-8 이후는 brand, 마감은 slate
  */
 export const deadline = {
-  urgent: { DEFAULT: "#B42A1E", solid: "#E0685A", soft: "#FCEBE8", line: "#F1B9B0" },
-  soon: { DEFAULT: status.ineligible.DEFAULT, solid: sookmyung.royalOrange, soft: status.ineligible.soft, line: status.ineligible.line },
-  rolling: { DEFAULT: "#1D6B57", solid: "#2E8A70", soft: "#E5F3EE", line: "#A8D5C6" },
+  urgent: status.ineligible,
+  soon: status.check,
+  rolling: status.eligible,
 } as const;
 
 /** 화면에서 쓰는 역할별 색 */
 export const brand = {
-  DEFAULT: sookmyung.royalBlue, // 버튼, 링크, 선택된 메뉴
-  deep: sookmyung.royalBlueDeep, // 버튼 마우스 올렸을 때, 진한 배너
-  light: sookmyung.royalLightBlue,
-  soft: blue[50], // 선택된 칩·메뉴 배경
-  line: blue[200], // 선택된 칩 테두리
-  ink: blue[100], // 진한 배경 위 강조 글씨
+  DEFAULT: purple[700], // 버튼, 링크, 선택된 메뉴
+  deep: purple[800], // 버튼 마우스 올렸을 때, 진한 배너
+  light: purple[500], // 보조 링크, 눈썹 글씨
+  soft: purple[50], // 선택된 칩·메뉴 배경
+  line: purple[200], // 선택된 칩 테두리
+  ink: purple[200], // 진한 보라 배경 위 강조 글씨
 } as const;
 
 export const surface = {
-  page: "#F3F4F5", // 페이지 배경
+  page: pageBg, // 페이지 배경
   card: "#FFFFFF",
   sunken: slate[50], // 대화 영역처럼 한 단계 들어간 곳
-  line: "#E1E2E0", // 카드 테두리
+  line: slate[200], // 카드 테두리
 } as const;
 
 export const text = {
@@ -97,20 +99,24 @@ export const text = {
   muted: slate[500], // 흐린 글씨 (캡션)
 } as const;
 
-/** CSS 변수: 로그인 화면처럼 Tailwind 밖에서 var(--sm-...)로 쓰는 값 */
+/** 카드 그림자 바탕색 (purple-900) */
+export const shadowCard = "0 1px 3px rgba(56, 0, 75, 0.06), 0 8px 24px rgba(56, 0, 75, 0.04)";
+
+/**
+ * CSS 변수: 로그인 화면처럼 Tailwind 밖에서 var(--sm-...)로 쓰는 값.
+ * 이름은 기존 코드와 맞추려고 그대로 두고 값만 보라 팔레트로 바꿨다.
+ */
 export const cssVariables: Record<string, string> = {
-  "--sm-royal-blue": sookmyung.royalBlue,
-  "--sm-royal-blue-deep": sookmyung.royalBlueDeep,
-  "--sm-royal-light-blue": sookmyung.royalLightBlue,
-  "--sm-royal-yellow": sookmyung.royalYellow,
-  "--sm-royal-orange": sookmyung.royalOrange,
-  "--sm-dark-gray": sookmyung.darkGray,
-  "--sm-gray": sookmyung.gray,
-  "--sm-light-gray": sookmyung.lightGray,
-  "--sm-gold": sookmyung.gold,
-  "--sm-silver": sookmyung.silver,
-  "--sm-blue-soft": blue[50],
-  "--sm-blue-ring": blue[100],
+  "--sm-royal-blue": brand.DEFAULT,
+  "--sm-royal-blue-deep": brand.deep,
+  "--sm-royal-light-blue": brand.light,
+  "--sm-royal-yellow": status.check.solid,
+  "--sm-royal-orange": status.ineligible.solid,
+  "--sm-dark-gray": slate[600],
+  "--sm-gray": slate[400],
+  "--sm-light-gray": slate[200],
+  "--sm-blue-soft": purple[50],
+  "--sm-blue-ring": purple[100],
   "--sm-page-gray": surface.page,
-  "--sm-login-gradient": `linear-gradient(135deg, ${sookmyung.royalBlueDeep} 0%, ${sookmyung.royalBlue} 48%, ${sookmyung.royalLightBlue} 100%)`,
+  "--sm-login-gradient": `linear-gradient(135deg, ${purple[800]} 0%, ${purple[700]} 48%, ${purple[500]} 100%)`,
 };

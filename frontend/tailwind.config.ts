@@ -1,16 +1,17 @@
 import type { Config } from "tailwindcss";
 import plugin from "tailwindcss/plugin";
-import { blue, brand, cssVariables, deadline, slate, status, surface, text } from "./src/lib/palette";
+import { blue, brand, cssVariables, deadline, purple, shadowCard, slate, status, surface, text } from "./src/lib/palette";
 
-// 색 값은 src/lib/palette.ts 한 곳에서만 고친다.
+// 색 값은 src/lib/palette.ts 한 곳에서만 고친다. 기준 문서: DESIGN.md
 export default {
   darkMode: ["class"],
   content: ["./index.html", "./src/**/*.{ts,tsx}"],
   theme: {
     extend: {
       colors: {
-        // Tailwind 기본 blue·slate를 숙명 Royal Blue·Cool Gray 단계로 바꿈
+        // Tailwind 기본 blue·slate를 보라·따뜻한 회색 단계로 바꿈 (기존 blue-* 클래스도 보라가 됨)
         blue,
+        purple,
         slate,
         brand,
         eligible: status.eligible,
@@ -37,7 +38,7 @@ export default {
         display: ['"SMU Snowflake"', '"Pretendard Variable"', "Pretendard", "sans-serif"],
       },
       borderRadius: { xl: "0.8rem" },
-      boxShadow: { card: "0 1px 3px rgba(0, 43, 92, 0.06), 0 8px 24px rgba(0, 43, 92, 0.04)" },
+      boxShadow: { card: shadowCard },
     },
   },
   plugins: [plugin(({ addBase }) => addBase({ ":root": cssVariables }))],
