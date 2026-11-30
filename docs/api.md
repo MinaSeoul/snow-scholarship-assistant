@@ -241,6 +241,39 @@
 }
 ```
 
+## /scraps · 관심 공고
+
+학생이 공고를 관심 공고로 저장·조회·삭제해요 (응답 모델은 `app/routers/scraps.py`, `models.py`는 그대로). 학생은 다른 API처럼 `student_id` 쿼리로 구분해요 (가상 포털에는 토큰이 없어요).
+
+| 메서드·경로 | 설명 | 응답 |
+| --- | --- | --- |
+| `GET /scraps?student_id=VS-0001` | 내 관심 공고, **최근 저장순** | `ScrapListResponse` |
+| `PUT /scraps/{scholarship_id}?student_id=...` | 저장 | `ScrapState` (`scraped: true`) |
+| `DELETE /scraps/{scholarship_id}?student_id=...` | 삭제 | `ScrapState` (`scraped: false`) |
+
+- **DB가 필요해요.** `DATABASE_URL`이 없거나 시드가 실패해 파일로 동작하는 환경에서는 세 경로 모두 **503** `스크랩은 DB가 필요해요`를 돌려줘요. 스크랩 테이블은 서버를 다시 시작할 때의 시드가 지우지 않아서 저장한 내용이 남아요
+- `GET` 응답 `items[]`: `scholarship_id`, `scraped_at`(저장 시각, `+09:00`), `item`. **`item`은 `/list`의 한 줄(`ListItem`: 판정·D-day·확인 항목)과 같은 모양**이라 "내 관심 공고" 화면을 한 번 호출로 그릴 수 있어요. 공고를 더 볼 수 없으면(승인 취소·삭제) `item`은 `null`이니 "더 이상 볼 수 없는 공고"로 표시하고 삭제할 수 있게 해 주세요. 같은 시각에 저장한 항목은 공고 id 순이에요
+- **멱등**: 이미 저장한 공고에 `PUT`을 또 보내도 200이고 `scraped_at`은 처음 저장한 시각이에요. 저장하지 않은 공고에 `DELETE`를 보내도 200이에요. 공고가 사라진 뒤에도 `DELETE`로 뺄 수 있어요(`DELETE`는 공고 존재를 확인하지 않아요)
+- 오류: 없는 학생 404(세 경로 모두), `PUT`에서 없는 공고 404, 공고 id 형식 오류(영문·숫자·`-`·`_`, 64자 이하) 422, `student_id`가 없으면 422
+- 브라우저에서 부르려면 CORS가 `PUT`·`DELETE`를 허용해야 해서 `main.py`의 허용 메서드에 추가했어요
+
+예시
+
+```json
+// GET /scraps?student_id=VS-0001
+{
+  "student_id": "VS-0001",
+  "count": 2,
+  "items": [
+    { "scholarship_id": "EX-2026-012", "scraped_at": "2026-11-30T12:05:00+09:00", "item": { "scholarship_id": "EX-2026-012", "name": "...", "status": "needs_check", "dday": "D-12", "...": "..." } },
+    { "scholarship_id": "IN-2026-004", "scraped_at": "2026-11-30T12:00:00+09:00", "item": null }
+  ]
+}
+
+// PUT /scraps/EX-2026-012?student_id=VS-0001
+{ "scholarship_id": "EX-2026-012", "scraped": true, "scraped_at": "2026-11-30T12:05:00+09:00" }
+```
+
 ## /mock-portal
 
 > 코드: `backend/app/routers/mock_portal.py`, `backend/app/services/mock_portal.py` · 데이터: `data/students/VS-0001~0012.json`

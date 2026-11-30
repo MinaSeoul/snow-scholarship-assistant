@@ -298,6 +298,50 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/scraps": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Read Scraps
+         * @description 내 관심 공고 (최근 저장순). 판정과 D-day가 함께 와서 한 번 호출로 화면을 그릴 수 있다.
+         */
+        get: operations["read_scraps_scraps_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/scraps/{scholarship_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Put Scrap
+         * @description 관심 공고로 저장. 이미 저장돼 있어도 같은 결과다.
+         */
+        put: operations["put_scrap_scraps__scholarship_id__put"];
+        post?: never;
+        /**
+         * Delete Scrap
+         * @description 관심 공고에서 뺀다. 저장돼 있지 않아도 같은 결과다 (공고가 사라진 뒤에도 뺄 수 있다).
+         */
+        delete: operations["delete_scrap_scraps__scholarship_id__delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/health": {
         parameters: {
             query?: never;
@@ -1341,6 +1385,42 @@ export interface components {
              */
             currently_receiving: boolean;
         };
+        /** ScrapEntry */
+        ScrapEntry: {
+            /** Scholarship Id */
+            scholarship_id: string;
+            /**
+             * Scraped At
+             * @description 저장한 시각 (ISO, +09:00)
+             */
+            scraped_at: string;
+            /** @description /list의 한 줄과 같은 모양(판정·D-day 포함). 공고를 더 볼 수 없으면 null */
+            item: components["schemas"]["ListItem"] | null;
+        };
+        /** ScrapListResponse */
+        ScrapListResponse: {
+            /** Student Id */
+            student_id: string;
+            /** Count */
+            count: number;
+            /**
+             * Items
+             * @description 최근 저장한 순서
+             */
+            items: components["schemas"]["ScrapEntry"][];
+        };
+        /** ScrapState */
+        ScrapState: {
+            /** Scholarship Id */
+            scholarship_id: string;
+            /** Scraped */
+            scraped: boolean;
+            /**
+             * Scraped At
+             * @description 저장했을 때만. 이미 저장돼 있었다면 처음 저장한 시각
+             */
+            scraped_at?: string | null;
+        };
         /** StudentSummary */
         StudentSummary: {
             /** Student Id */
@@ -1996,6 +2076,105 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ExportResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    read_scraps_scraps_get: {
+        parameters: {
+            query: {
+                student_id: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ScrapListResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    put_scrap_scraps__scholarship_id__put: {
+        parameters: {
+            query: {
+                student_id: string;
+            };
+            header?: never;
+            path: {
+                /** @description 공고 id */
+                scholarship_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ScrapState"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    delete_scrap_scraps__scholarship_id__delete: {
+        parameters: {
+            query: {
+                student_id: string;
+            };
+            header?: never;
+            path: {
+                /** @description 공고 id */
+                scholarship_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ScrapState"];
                 };
             };
             /** @description Validation Error */

@@ -65,3 +65,13 @@ class VirtualStudentRow(Base):
 
     id: Mapped[str] = mapped_column(String, primary_key=True)
     profile: Mapped[dict] = mapped_column(Json)
+
+
+class ScrapRow(Base):
+    """학생의 관심 공고. 학생·공고 테이블과 외래키를 걸지 않는다 (시드가 두 테이블을 지우고 다시 넣기 때문)."""
+
+    __tablename__ = "scraps"
+
+    student_id: Mapped[str] = mapped_column(String, primary_key=True)
+    scholarship_id: Mapped[str] = mapped_column(String, primary_key=True)
+    created_at: Mapped[str] = mapped_column(String)  # ISO 시각 문자열(+09:00)
