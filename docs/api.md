@@ -321,6 +321,15 @@
 - 알림은 승인과 **같은 트랜잭션에 "알림 작업"을 저장**한 뒤 만들어요. 알림 만들기가 실패해도 **승인은 그대로**이고, 작업이 남아 서버가 시작할 때·학생이 알림함을 열 때·관리자가 목록을 볼 때 다시 시도해요. 5번 실패하면 `failed`가 돼요
 - `GET /admin/scholarships` 응답의 `notification_jobs`: `pending`(다시 시도 중)·`failed`(5번 실패). `failed`가 있으면 `POST /admin/notifications/retry`로 다시 시도해요 → `{ reset, done, failed, notifications, notification_jobs }`
 
+### 마감 알림 관리 (메일 상태·테스트 발송)
+| 메서드·경로 | 설명 |
+| --- | --- |
+| `GET /admin/alerts` | 메일 설정 여부(`provider`·`configured`·`api_key_set`·`from_set`, **키 값은 보여 주지 않아요**), 메일 상태별 개수(`pending`·`sent`·`failed`·`skipped`), 최근 20건 |
+| `POST /admin/alerts/test-send` | **시연용 테스트 발송**. 본문 `{ "to": "team@example.com", "scholarship_id": "...", "stage": "d7"\|"d1", "student_name": "..." }`. 공고의 실제 마감으로 마감 알림 메일을 만들어 한 통 보내요(발송 기록은 남기지 않아요). 메일 설정이 없으면 보내지 않고 `status: "not_configured"`와 **문구 미리보기**(`subject`, `preview`)만 돌려줘요 |
+| `POST /admin/alerts/run` | 하루 1회 작업을 지금 실행해요(시연용). `/internal/deadline-alerts/run`과 같아요 |
+
+- `test-send` 응답: `{ status: "sent"\|"failed"\|"not_configured", provider, message_id, error, subject, preview }`. 메일 서비스가 거절하면 `failed`와 이유(`HTTP 403: …`, 받는 주소는 `<email>`로 지워요)를 돌려줘요
+
 ### EditableFields (수정 본문, 화면의 값과 같은 모양)
 ```json
 {
@@ -344,7 +353,7 @@
 
 ## /notifications · 학생 알림함
 
-관리자가 공고를 고쳐 승인하면 **그 공고를 스크랩한 학생**의 알림함에 변경 알림이 생겨요 (응답 모델은 `app/routers/notifications.py`, `models.py`는 그대로). 학생은 다른 API처럼 `student_id` 쿼리로 구분해요. **DB가 필요해요**(없으면 503). 마감 알림(D-7·D-1)은 아직 서버에 없고 화면이 계산해요.
+관리자가 공고를 고쳐 승인하면 **그 공고를 스크랩한 학생**의 알림함에 변경 알림이 생겨요 (응답 모델은 `app/routers/notifications.py`, `models.py`는 그대로). 학생은 다른 API처럼 `student_id` 쿼리로 구분해요. **DB가 필요해요**(없으면 503). **마감 알림(D-7·D-1)도 이 알림함에 생겨요** (아래 "마감 알림"). 화면이 따로 계산하던 마감 알림은 서버 알림으로 대체해 주세요(둘 다 보이면 중복이에요).
 
 | 메서드·경로 | 설명 |
 | --- | --- |
@@ -352,7 +361,7 @@
 | `POST /notifications/read` | 읽음 표시. 본문 `{ "student_id": "VS-0001", "ids": [3, 5] }` 또는 `{ "student_id": "VS-0001", "all": true }` → `{ "unread_count": 2 }` |
 
 - `GET` 응답: `{ student_id, unread_count, items:[{ id, kind, scholarship_id, title, body, created_at, read_at, data }] }`. `title`·`body`는 **서버가 만든 문구 그대로** 보여 주면 돼요(`body`에는 줄바꿈이 있어요)
-- `kind`: 한 승인에 여러 변경이 섞이면 우선순위로 하나를 골라요
+- `kind`: **변경 알림**은 아래 4종, **마감 알림**은 `deadline_d7`(마감 7일 이내)·`deadline_d1`(마감 1일 이내, 당일 포함)이에요. 변경 알림은 한 승인에 여러 변경이 섞이면 우선순위로 하나를 골라요
   - `deadline_shortened` 마감이 앞당겨짐 (가장 먼저) → `condition_changed` 지원 조건 변경 → `deadline_extended` 마감 연장(없던 마감이 생긴 경우 포함) → `info_changed` 그 밖(금액·선발 규모·발표일·제출처 등, 마감이 없어진 경우 포함)
 - `data`: `kinds`(섞인 종류 전부), `changes`(최대 5개: `key`·`label`·`before`·`after`, 조건은 "현재 학년"처럼 조건 이름), `status_before`·`status_after`(판정 상태), `label_before`·`label_after`(판정 라벨), `status_changed`, `change_id`
   - **판정이 바뀐 학생**의 `body`에는 "내 판정: 확인 필요 → 미충족"과 "판정은 바뀐 공고 내용을 기준으로 다시 계산했어요. 공고 원문을 확인해 주세요."가 들어가요. "지원 가능"을 단정하는 문구는 쓰지 않아요
@@ -379,6 +388,26 @@
   }]
 }
 ```
+
+### 마감 알림 (D-7 · D-1)
+
+스크랩마다 **마감 알림 켜기(`alert_enabled`, 기본 꺼짐)**를 켠 공고의 마감이 다가오면 알림함에 알림이 생기고, 학생 이메일이 있으면 메일도 가요.
+
+- **대상**: 알림을 켠 관심 공고. 연중 수시 공고와 이미 마감한 공고는 제외해요. 마감은 **아직 지나지 않은 마감(교내·재단) 중 가장 빠른 것**이에요
+- **단계**: 마감까지 **2~7일이면 `deadline_d7`**, **1일 이내(당일 포함)면 `deadline_d1`**. 같은 (학생, 공고, 마감일, 단계)에는 **한 번만** 알려요. 알림을 늦게 켜거나 호출이 며칠 빠져도 그 시점의 단계 알림이 한 번 가요. **관리자가 마감일을 고치면 새 마감이라 알림이 새로 가요**
+- **알림함 알림**은 학생이 알림함(`GET /notifications`)을 열 때 만들어요(외부 서비스·호출 주기와 상관없어요). 제목 예: `D-7 마감이 다가와요 · 장학금 이름`, `내일 마감 · …`, `오늘 마감 · …`. `data`: `stage`, `deadline`, `deadline_kind`(`school`/`foundation`), `days_left`
+- **메일**은 하루 1회 보호된 호출(`POST /internal/deadline-alerts/run`)로 보내요. 이메일이 없는 학생, 마감이 지난 알림, 메일 설정이 없는 환경에서는 보내지 않고, 실패하면 3번까지 다시 시도해요. 메일 문구에는 공고 원문 링크, 서비스에서 보기, "AI에게 물어보기"(`/chat`), **공고 원문 확인 안내**가 들어가고 지원 가능 여부를 단정하지 않아요 (문구는 `backend/app/services/mail_templates.py`, 🐰가 다듬을 수 있어요)
+- 변경 알림은 `alert_enabled`와 상관없이 가고, **마감 알림만** 이 설정을 따라요
+
+## /internal · 외부 스케줄러용 작업
+
+| 메서드·경로 | 설명 |
+| --- | --- |
+| `POST /internal/deadline-alerts/run` | 알림을 켠 모든 관심 공고의 마감 알림을 만들고 대기 중인 메일을 보내요. 헤더 `X-Cron-Token`에 환경변수 `CRON_TOKEN` 값이 필요해요 |
+
+- 응답: `{ "alerts_created": 2, "mail": { "sent": 1, "failed": 0, "skipped": 0, "not_configured": 0 }, "mail_configured": true }`. `mail.skipped`는 이번 발송 단계에서 건너뛴 것(마감이 지났거나 이메일을 잃은 경우)이고, 이메일이 없어 알림을 만들 때 이미 건너뛴 것은 세지 않아요. `not_configured`는 메일 설정이 없어 보내지 못하고 **대기 중인 수**예요
+- 토큰이 없으면 401, `CRON_TOKEN` 환경변수가 없으면 503, DB가 없으면 503이에요
+- **몇 번을 불러도 안전해요**: 같은 알림은 한 번만 만들고, 이미 보낸 메일은 다시 보내지 않아요. 하루 1회(예: 아침 9시) 외부 무료 서비스(cron-job.org 등)가 부르게 해요 (설정 방법은 `docs/deploy.md`)
 
 ## /profile/import · 포털 학생 정보 가져오기
 

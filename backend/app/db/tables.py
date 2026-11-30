@@ -149,3 +149,29 @@ class NotificationJobRow(Base):
     last_error: Mapped[str | None] = mapped_column(String, nullable=True)
     created_at: Mapped[str] = mapped_column(String)
     done_at: Mapped[str | None] = mapped_column(String, nullable=True)
+
+
+class DeadlineAlertRow(Base):
+    """마감 알림 발송 기록. 같은 (학생, 공고, 마감, 단계)에는 한 번만 만든다 (시드가 지우지 않음, 외래키 없음).
+
+    stage: d7(마감 7일 이내) / d1(마감 1일 이내, 당일 포함)
+    mail_status: pending(보낼 차례) / sent(보냄) / failed(실패, 다시 시도) / skipped(보내지 않음: 이메일 없음, 마감 지남 등)
+    마감일이 바뀌면 deadline이 달라져서 새 알림이 생긴다.
+    """
+
+    __tablename__ = "deadline_alerts"
+    __table_args__ = (
+        UniqueConstraint("student_id", "scholarship_id", "deadline", "stage", name="uq_deadline_alert"),
+    )
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
+    student_id: Mapped[str] = mapped_column(String, index=True)
+    scholarship_id: Mapped[str] = mapped_column(String)
+    deadline: Mapped[str] = mapped_column(String)  # 마감 원본 표기
+    deadline_kind: Mapped[str] = mapped_column(String)  # school / foundation
+    stage: Mapped[str] = mapped_column(String)
+    created_at: Mapped[str] = mapped_column(String)
+    mail_status: Mapped[str] = mapped_column(String, index=True)
+    mail_attempts: Mapped[int] = mapped_column(Integer, default=0)
+    mail_error: Mapped[str | None] = mapped_column(String, nullable=True)
+    mail_sent_at: Mapped[str | None] = mapped_column(String, nullable=True)

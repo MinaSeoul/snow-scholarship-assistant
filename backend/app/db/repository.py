@@ -13,8 +13,8 @@ from sqlalchemy.orm import Session
 
 from app.db.migrate import ensure_columns
 from app.db.tables import (
-    Base, HistoryTableRow, IssuerRow, NotificationJobRow, NotificationRow, ScholarshipChangeRow, ScholarshipEditRow,
-    ScholarshipRow, ScrapRow, VirtualStudentRow,
+    Base, DeadlineAlertRow, HistoryTableRow, IssuerRow, NotificationJobRow, NotificationRow, ScholarshipChangeRow,
+    ScholarshipEditRow, ScholarshipRow, ScrapRow, VirtualStudentRow,
 )
 from app.models import HistoryRow, Issuer, Scholarship, VirtualStudent
 
@@ -324,3 +324,81 @@ def mark_notifications_read(engine: Engine, student_id: str, ids: list[int] | No
         if ids is not None:
             query = query.where(NotificationRow.id.in_(ids))
         db.execute(query.values(read_at=now))
+
+
+# ---------- 마감 알림 (스크랩 중 알림을 켠 것) ----------
+
+def read_alert_scraps(engine: Engine, student_id: str | None = None) -> list[tuple[str, str]]:
+    """알림을 켠 스크랩의 (학생 id, 공고 id). student_id를 주면 그 학생 것만."""
+    with Session(engine) as db:
+        query = select(ScrapRow.student_id, ScrapRow.scholarship_id).where(ScrapRow.alert_enabled.is_(True))
+        if student_id is not None:
+            query = query.where(ScrapRow.student_id == student_id)
+        return sorted((s, c) for s, c in db.execute(query).all())
+
+
+def create_deadline_alert(engine: Engine, alert: dict, notification: dict) -> int | None:
+    """마감 알림 기록과 알림함 알림을 한 트랜잭션에 만든다. 이미 있으면 아무것도 만들지 않고 None.
+
+    알림함 알림의 change_id는 -(알림 기록 id)로 둔다 (변경 알림의 change_id와 겹치지 않고, (학생, change_id) 유일 키를 지킨다).
+    """
+    with Session(engine) as db:
+        try:
+            row = DeadlineAlertRow(**alert)
+            db.add(row)
+            db.flush()
+            db.add(NotificationRow(**{**notification, "change_id": -row.id}))
+            db.commit()
+            return row.id
+        except IntegrityError:
+            db.rollback()
+            return None
+
+
+def _alert_dict(r: DeadlineAlertRow) -> dict:
+    return {
+        "id": r.id, "student_id": r.student_id, "scholarship_id": r.scholarship_id, "deadline": r.deadline,
+        "deadline_kind": r.deadline_kind, "stage": r.stage, "created_at": r.created_at, "mail_status": r.mail_status,
+        "mail_attempts": r.mail_attempts, "mail_error": r.mail_error, "mail_sent_at": r.mail_sent_at,
+    }
+
+
+def read_mail_queue(engine: Engine, max_attempts: int, limit: int) -> list[dict]:
+    """보낼 차례(pending)이거나 실패했지만 시도 횟수가 남은(failed) 메일. 오래된 것부터."""
+    with Session(engine) as db:
+        rows = db.scalars(
+            select(DeadlineAlertRow)
+            .where(DeadlineAlertRow.mail_status.in_(("pending", "failed")), DeadlineAlertRow.mail_attempts < max_attempts)
+            .order_by(DeadlineAlertRow.id).limit(limit)
+        ).all()
+        return [_alert_dict(r) for r in rows]
+
+
+def update_alert_mail(
+    engine: Engine, alert_id: int, status: str, error: str | None = None, sent_at: str | None = None, attempt: bool = False
+) -> None:
+    with Session(engine) as db, db.begin():
+        row = db.get(DeadlineAlertRow, alert_id)
+        if row is None:
+            return
+        row.mail_status = status
+        row.mail_error = error[:300] if error else None
+        if sent_at:
+            row.mail_sent_at = sent_at
+        if attempt:
+            row.mail_attempts = (row.mail_attempts or 0) + 1
+
+
+def count_alerts(engine: Engine) -> dict[str, int]:
+    """메일 상태별 마감 알림 수."""
+    with Session(engine) as db:
+        counts = dict(db.execute(select(DeadlineAlertRow.mail_status, func.count()).group_by(DeadlineAlertRow.mail_status)).all())
+    return {status: counts.get(status, 0) for status in ("pending", "sent", "failed", "skipped")}
+
+
+def read_alerts(engine: Engine, student_id: str | None = None, limit: int = 200) -> list[dict]:
+    with Session(engine) as db:
+        query = select(DeadlineAlertRow)
+        if student_id is not None:
+            query = query.where(DeadlineAlertRow.student_id == student_id)
+        return [_alert_dict(r) for r in db.scalars(query.order_by(DeadlineAlertRow.id.desc()).limit(limit)).all()]
