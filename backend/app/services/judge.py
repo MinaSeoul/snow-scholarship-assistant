@@ -30,6 +30,7 @@ from app.models import (
     Scholarship,
 )
 from app.services.condition_links import alternative_groups, effective_conditions, uncertain_values
+from app.services.prerequisites import check_prerequisites
 
 # 😎(공고 추출)에게 확인받아야 하는 해석. 다르면 이 파일의 해당 부분만 고치면 된다.
 ASSUMPTIONS = (
@@ -328,9 +329,14 @@ def judge(student: Any, scholarship: Scholarship, *, student_id: str) -> JudgeRe
                     if outcomes[i].note == "exception":
                         outcomes[i].result, outcomes[i].note = "unmet", ""
 
-    reasons: list[ConditionReason] = []
-    counted: list[ConditionReason] = []
+    # 대전제(정규학기 재학 등)를 먼저 검사한다. 지키지 않았거나 확인할 수 없을 때만 이유가 더해진다.
+    prerequisites = check_prerequisites(student, scholarship)
+    reasons: list[ConditionReason] = list(prerequisites)
+    counted: list[ConditionReason] = list(prerequisites)
     missing: list[str] = []
+    for reason in prerequisites:
+        if reason.result == "missing" and reason.field not in missing:
+            missing.append(reason.field)
     for cond, out in zip(conditions, outcomes):
         label = _label(cond)
         if out.result == "missing" and cond.field not in missing and not out.waived:
@@ -377,7 +383,7 @@ def judge(student: Any, scholarship: Scholarship, *, student_id: str) -> JudgeRe
         ),
         reasons=reasons,
         missing_fields=missing,
-        check_items=[
+        check_items=[f"{FIELD_LABELS.get(r.field, r.field)} 정보 없음" for r in prerequisites if r.result == "missing"] + [
             _check_item(cond, out) for cond, out in zip(conditions, outcomes)
             if not out.waived and cond.type != "preferred" and out.result in ("manual", "missing")
         ],

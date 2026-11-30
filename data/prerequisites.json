@@ -1,0 +1,21 @@
+{
+  "version": 1,
+  "description": "교내장학 공통 조건(대전제). 공고마다 적혀 있지 않지만 모든 교내장학에 적용되는 조건이에요. 판정 앞단에서 먼저 검사해요 (backend/app/services/prerequisites.py).",
+  "rules": [
+    {
+      "id": "regular-semesters",
+      "title": "정규학기 재학",
+      "applies_to": { "source": "internal", "degree": "학부" },
+      "default_max_semesters": 8,
+      "semesters_per_program_year": 2,
+      "message": "교내장학은 정규학기({max}학기 이내) 재학생만 받을 수 있어요. 지금 {current}학기라 지원할 수 없어요.",
+      "evidence": {
+        "quote": "교내장학의 대전제는 정규학기 재학이에요 (일반 1~8학기, 약학부 1~12학기).",
+        "source": "장학팀 인터뷰(2026-11-30)",
+        "clause": null
+      },
+      "confirmed": false,
+      "todo": "내규 조항 번호와 원문 문구는 😎의 내규 규칙표가 나오면 채워요. 학제별 예외(대학원, ROTC 등)는 확인 전에는 규칙으로 정하지 않아요."
+    }
+  ]
+}

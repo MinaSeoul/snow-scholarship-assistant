@@ -150,6 +150,20 @@
 > 10. 택일 묶음(`condition_links.json`의 `groups`) 중 하나라도 `met`이면 나머지는 `waived: true`로 표시하고 `status`에 반영하지 않아요.
 > 11. 연결표 항목의 `uncertain_values`에 학생 값이 있으면 `met`/`unmet` 대신 `manual`로 내요. 예: 이공계 해당 여부가 갈리는 의류학과·식품영양학과·약학부(IN-2026-001), 공고 학과명과 이름이 다른 기계시스템학부·신소재물리전공(EX-2026-021), 기준 시점에 따라 '9학기 진학자' 해당 여부가 갈리는 현재 8학기·10학기 이상(EX-2026-024). 복수전공처럼 값이 여러 개일 때 확실히 해당하는 값이 하나라도 있으면 그대로 `met`이에요.
 
+### 대전제 (교내장학 공통 조건)
+
+공고마다 적혀 있지 않지만 모든 교내장학에 적용되는 조건을 **공고 조건보다 먼저** 검사해요 (`backend/app/services/prerequisites.py`, 규칙 데이터는 `data/prerequisites.json`). 지금은 **정규학기 재학** 하나예요.
+
+- **규칙**: 일반 학부 **1~8학기**, 6년제 약학부 **1~12학기** (상한은 `program_length_years × 2`, 수업 연한을 모르면 8). 지금 학기(`current_semester`)가 상한을 넘으면 **미충족**이에요. `current_semester`가 없으면 `completed_semesters + 1`로 계산하고, 둘 다 없으면 **정보 부족**(확인 필요)이에요
+- **적용 대상**: 교내 공고(`source: internal`)와 **학부생**만이에요. 외부 공고와 대학원생은 검사하지 않아요 (내규를 확인하기 전에는 규칙으로 정하지 않아요). 학제를 모르는 학생도 검사하지 않아요
+- **응답 모양**: 공고 조건과 같은 `reasons` 한 줄(`ConditionReason`)로 **맨 앞에** 와요 (모델 변경 없음). 학생이 규칙을 지키면 **아무것도 더하지 않아서** 공고의 조건 수·판정 요약이 바뀌지 않아요. 지키지 않았을 때만 `summary.unmet`·`summary.total`이 1씩 늘어요
+  - 화면에서 구분하려면 `reasons[].evidence.source_id`가 **`prerequisite:`로 시작하는** 줄을 "공통 조건(대전제)" 박스로 보여 주면 돼요 (`prerequisite:regular-semesters`). `label`은 "정규학기 재학 (대전제)", `field`는 `current_semester`예요
+  - 미충족 예: `{ "result": "unmet", "required": 8, "actual": 9, "message": "교내장학은 정규학기(8학기 이내) 재학생만 받을 수 있어요. 지금 9학기라 지원할 수 없어요.", "evidence": { "quote": "교내장학의 대전제는 정규학기 재학이에요 (일반 1~8학기, 약학부 1~12학기).", "source_id": "prerequisite:regular-semesters" } }`
+  - 정보 부족이면 `check_items`에 "현재 학기 정보 없음"이 들어가고 `missing_fields`에 `current_semester`가 들어가요
+- `/list`, `/export`, 챗봇 상담 맥락, 알림의 판정이 모두 같은 `judge()` 결과를 쓰니 따로 바꿀 것이 없어요
+- **근거 표시의 한계**: 지금 `evidence`의 출처는 장학팀 인터뷰(11/30)이고 **내규 조항 번호는 비어 있어요**(`clause: null`). 😎의 내규 규칙표가 나오면 `data/prerequisites.json`의 `evidence`를 채워요. 대학원·ROTC 등 예외는 확인 전에는 규칙에 넣지 않아요
+- 가상 학생 12명은 모두 8학기 이하라 **현재 판정 결과는 달라지지 않아요**. 시연에서 보여 주려면 **9학기 이상 학생이 필요해요** (학생 데이터는 💗 담당)
+
 ### 판정에 덧씌우는 데이터 (공고 파일은 그대로)
 
 승인된 공고 조건표(`data/scholarships`)는 원문 기준이라 고치지 않아요. 판정할 때만 아래 파일을 덧씌워요. 모든 항목은 `evidence`(원문 문구)가 공고 조건과 정확히 같을 때만 적용되고, 다르면 건너뛰고 경고를 남겨요.
