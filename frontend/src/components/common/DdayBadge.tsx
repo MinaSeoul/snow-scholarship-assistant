@@ -16,7 +16,7 @@ export function deadlineTone(label?: string | null, isClosed = false, rolling = 
 }
 
 const TONE_STYLES: Record<DeadlineTone, string> = {
-  urgent: "border-urgent-solid bg-urgent-solid text-white shadow-[0_2px_6px_rgba(224,104,90,0.2)]",
+  urgent: "border-urgent-solid bg-urgent-solid text-white shadow-[0_2px_6px_rgba(178,58,45,0.2)]",
   soon: "border-soon-line bg-soon-soft text-soon",
   normal: "border-blue-200 bg-blue-50 text-blue-700",
   later: "border-slate-200 bg-white text-blue-600",
