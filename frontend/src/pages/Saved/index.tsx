@@ -1,0 +1,132 @@
+import { useCallback, useEffect, useMemo, useState } from "react";
+import { useNavigate } from "react-router-dom";
+import { ApiError, scholarshipApi, type ScholarshipListResponse } from "@/api/client";
+import { EmptyState } from "@/components/common/EmptyState";
+import { Layout } from "@/components/common/Layout";
+import { PageTitle } from "@/components/common/PageTitle";
+import { ListItemCard } from "@/components/common/ListItemCard";
+import { AlertToggle } from "@/components/common/AlertToggle";
+import { ViewToggle } from "@/components/common/ViewToggle";
+import { LastYearSection } from "@/components/common/LastYearSection";
+import { Loading } from "@/components/common/Loading";
+import { deadlineRank, nextDeadline } from "@/lib/deadline";
+import { useScraps } from "@/lib/scraps";
+import { checkProgress, readChecks } from "@/lib/selfCheck";
+import { useStudent } from "@/hooks/useStudent";
+import { isVisibleToStudents, recordFor, useAdminRecords } from "@/lib/admin/store";
+
+export default function SavedPage() {
+  const navigate = useNavigate();
+  const { studentId } = useStudent();
+  const { scraps } = useScraps(studentId);
+  const adminRecords = useAdminRecords();
+  const [data, setData] = useState<ScholarshipListResponse | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const [loading, setLoading] = useState(true);
+
+  const load = useCallback(async () => {
+    if (!studentId) return;
+    setLoading(true);
+    setError(null);
+    try {
+      setData(await scholarshipApi.list(studentId));
+    } catch (e) {
+      setData(null);
+      setError(e instanceof ApiError ? e.message : "관심 공고를 불러오지 못했습니다.");
+    } finally {
+      setLoading(false);
+    }
+  }, [studentId]);
+
+  useEffect(() => {
+    void load();
+  }, [load]);
+
+  const { open, closed, missing, visible } = useMemo(() => {
+    const visible = (data?.items ?? []).filter((item) => isVisibleToStudents(recordFor(adminRecords, item.scholarship_id)));
+    const byId = new Map(visible.map((item) => [item.scholarship_id, item]));
+    const saved = scraps.flatMap((scrap) => {
+      const item = byId.get(scrap.scholarship_id);
+      return item ? [{ item, deadline: nextDeadline(item) }] : [];
+    });
+    saved.sort((a, b) => deadlineRank(a.item, a.deadline) - deadlineRank(b.item, b.deadline));
+    return {
+      open: saved.filter(({ item }) => !item.closed),
+      closed: saved.filter(({ item }) => item.closed),
+      // 저장했지만 지금 리스트에 없는 공고 (내려갔거나 검수 중)
+      missing: data ? scraps.length - saved.length : 0,
+      visible,
+    };
+  }, [data, scraps, adminRecords]);
+
+  const progressOf = (id: string, checkItems: readonly string[] | null | undefined, status: string) =>
+    studentId && status === "needs_check" ? checkProgress(checkItems ?? [], readChecks(studentId, id)) : undefined;
+
+  const renderGrid = (rows: typeof open) => (
+    <div className="grid gap-3 lg:grid-cols-2 lg:gap-4">
+      {rows.map(({ item, deadline }) => (
+        <ListItemCard
+          key={item.scholarship_id}
+          item={item}
+          deadline={deadline}
+          progress={progressOf(item.scholarship_id, item.check_items, item.status)}
+          footer={
+            !item.closed && !item.rolling && (
+              <div className="-mx-4 -mb-4 flex flex-wrap items-center justify-between gap-2 rounded-b-xl border-t border-slate-100 bg-slate-50/70 px-4 py-2.5 sm:-mx-5 sm:-mb-5 sm:px-5">
+                <span className="text-xs text-slate-500">마감 7일 전 · 1일 전에 알려 드려요</span>
+                <AlertToggle scholarshipId={item.scholarship_id} />
+              </div>
+            )
+          }
+        />
+      ))}
+    </div>
+  );
+
+  return (
+    <Layout>
+      <PageTitle
+        eyebrow="SAVED SCHOLARSHIPS"
+        title="내 관심 공고"
+        description="저장한 공고를 마감이 가까운 순서로 모아 보여 드려요. 마감 알림은 기본으로 꺼져 있어요. 필요한 공고만 켜 주세요."
+        action={<ViewToggle current="list" listHref="/saved" calendarHref="/calendar?scope=saved" />}
+      />
+
+      {loading && <Loading label="관심 공고를 불러오고 있어요." />}
+
+      {!loading && error && (
+        <EmptyState title="관심 공고를 불러오지 못했어요" description={error} actionLabel="다시 불러오기" onAction={() => void load()} />
+      )}
+
+      {!loading && !error && data && (
+        open.length + closed.length === 0 ? (
+          <EmptyState
+            title="아직 저장한 공고가 없어요"
+            description="리스트나 상세 화면에서 책갈피 버튼을 누르면 여기에 모여요."
+            actionLabel="맞춤 리스트 보기"
+            onAction={() => navigate("/scholarships")}
+          />
+        ) : (
+          <div className="space-y-8">
+            <section aria-labelledby="saved-open">
+              <h2 id="saved-open" className="mb-3 text-sm font-bold text-slate-600">마감 전 {open.length}건</h2>
+              {open.length > 0 ? renderGrid(open) : <p className="text-sm text-slate-500">마감 전인 관심 공고가 없어요.</p>}
+            </section>
+            {closed.length > 0 && (
+              <section aria-labelledby="saved-closed">
+                <h2 id="saved-closed" className="mb-3 text-sm font-bold text-slate-600">마감된 공고 {closed.length}건</h2>
+                {renderGrid(closed)}
+              </section>
+            )}
+          </div>
+        )
+      )}
+
+      {!loading && !error && missing > 0 && (
+        <p className="mt-6 text-xs text-slate-500">저장한 공고 중 {missing}건은 장학팀이 확인 중이거나 내려간 공고라 보여 드리지 못했어요.</p>
+      )}
+
+      {!loading && !error && data && <LastYearSection items={visible} />}
+    </Layout>
+  );
+}

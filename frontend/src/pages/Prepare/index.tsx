@@ -11,11 +11,12 @@ import {
   type ScholarshipDetail,
   type ScholarshipListItem,
 } from "@/api/client";
-import { DdayBadge } from "@/components/common/DdayBadge";
+import { ListItemCard } from "@/components/common/ListItemCard";
+import { nextDeadline } from "@/lib/deadline";
 import { EmptyState } from "@/components/common/EmptyState";
 import { Layout } from "@/components/common/Layout";
+import { PageTitle } from "@/components/common/PageTitle";
 import { Loading } from "@/components/common/Loading";
-import { StatusBadge } from "@/components/common/StatusBadge";
 import { Button } from "@/components/ui/button";
 import { useStudent } from "@/hooks/useStudent";
 import { formatDeadline, formatMonthDay, isPlaceholderDocument, safeUrl } from "@/lib/format";
@@ -346,18 +347,18 @@ function ScholarshipPicker({ studentId }: { studentId: string }) {
   if (!items) return <Loading label="준비할 장학금을 불러오고 있어요." />;
   if (items.length === 0) return <EmptyState title="준비할 장학금이 없어요" description="마감 전인 공고가 없어요." />;
   return (
-    <div className="grid gap-3">
-      <p className="text-sm text-ink-sub">준비할 장학금을 골라 주세요. 미충족 공고는 뒤쪽에 있어요.</p>
-      {[...items].sort((a, b) => Number(a.status === "ineligible") - Number(b.status === "ineligible")).map((item) => (
-        <Link key={item.scholarship_id} to={`/prepare?scholarship_id=${encodeURIComponent(item.scholarship_id)}`} className="surface flex items-center gap-4 p-4 transition-colors hover:border-brand-line hover:bg-brand-soft/40">
-          <DdayBadge label={item.dday} isClosed={item.closed} rolling={item.rolling} className="h-11 min-w-16" />
-          <div className="min-w-0 flex-1">
-            <StatusBadge status={item.status} />
-            <p className="text-wrap-ko mt-1.5 font-bold text-ink">{item.name}</p>
-          </div>
-          <span className="shrink-0 text-sm font-semibold text-brand">준비하기</span>
-        </Link>
-      ))}
+    <div>
+      <div className="grid gap-3 lg:grid-cols-2 lg:gap-4">
+        {[...items].sort((a, b) => Number(a.status === "ineligible") - Number(b.status === "ineligible")).map((item) => (
+          <ListItemCard
+            key={item.scholarship_id}
+            item={item}
+            deadline={nextDeadline(item)}
+            detailHref={`/prepare?scholarship_id=${encodeURIComponent(item.scholarship_id)}`}
+            actionLabel="준비하기"
+          />
+        ))}
+      </div>
     </div>
   );
 }
@@ -417,7 +418,7 @@ export default function PreparePage() {
   if (!scholarshipId) {
     return (
       <Layout>
-        <header className="mb-6"><p className="eyebrow">APPLICATION PREP</p><h1 className="mt-2 text-[28px] font-bold text-ink">지원 준비</h1></header>
+        <PageTitle eyebrow="APPLICATION PREP" title="지원 준비" description="지원해 볼 만한 공고부터 모았어요. 준비할 장학금을 골라 주세요." />
         <ScholarshipPicker studentId={studentId} />
       </Layout>
     );
@@ -428,35 +429,37 @@ export default function PreparePage() {
 
   return (
     <Layout>
-      <Link to={`/scholarships/${encodeURIComponent(scholarshipId)}`} className="mb-5 inline-flex items-center gap-1 text-[13px] text-ink-muted hover:text-ink">
-        <ArrowLeft className="h-4 w-4" />결과 상세로
-      </Link>
+      {(error || !scholarship) && (
+        <Link to={`/scholarships/${encodeURIComponent(scholarshipId)}`} className="mb-5 inline-flex items-center gap-1 text-sm font-semibold text-slate-500 hover:text-slate-900">
+          <ArrowLeft className="h-4 w-4" />결과 상세로
+        </Link>
+      )}
       {error ? (
         <EmptyState title="장학금 정보를 불러오지 못했어요" description={error} actionLabel="다시 불러오기" onAction={() => void load()} />
       ) : !scholarship ? (
         <Loading label="지원 준비 정보를 불러오고 있어요." />
       ) : (
         <>
-          <header className="mb-[22px] flex flex-wrap items-center justify-between gap-4">
-            <div className="flex min-w-0 flex-col gap-1.5">
-              <span className="text-wrap-ko text-[13px] text-ink-muted">{scholarship.name}</span>
-              <h1 className="text-[28px] font-bold text-ink">지원 준비</h1>
-            </div>
-            <div className="flex flex-wrap items-center gap-2.5">
+          <PageTitle
+            eyebrow="APPLICATION PREP"
+            title="지원 준비"
+            description={scholarship.name}
+            back={{ to: `/scholarships/${encodeURIComponent(scholarshipId)}`, label: "결과 상세로" }}
+            action={<>
               {scholarship.rolling ? (
                 <span className="rounded-xl bg-brand-deep px-4 py-2.5 text-sm font-bold text-white">상시 모집</span>
               ) : deadline ? (
                 <span className="inline-flex items-baseline gap-2 rounded-xl bg-brand-deep px-4 py-2.5 text-white">
                   <span className="font-display text-xl font-bold tabular-nums text-brand-ink">{deadline.closed ? "마감" : deadline.label}</span>
-                  <span className="text-[13px] text-blue-100">{deadlineTitle} {formatDeadline(deadline.deadline)}</span>
+                  <span className="text-[13px] text-purple-100">{deadlineTitle} {formatDeadline(deadline.deadline)}</span>
                 </span>
               ) : null}
               <Button variant="outline" className="min-h-11" onClick={() => void copyChecklist()} disabled={!documents?.documents.some((d) => !isPlaceholderDocument(d.name))}>
                 {copied ? <Check className="h-4 w-4" /> : <ClipboardCopy className="h-4 w-4" />}
                 {copied ? "복사했어요" : "체크리스트 복사"}
               </Button>
-            </div>
-          </header>
+            </>}
+          />
           <div className="grid items-start gap-6 lg:grid-cols-2">
             <ChecklistSection key={`${studentId}:${scholarship.id}`} documents={documents} failed={documentsFailed} studentId={studentId} scholarship={scholarship} />
             <WritingSummary key={`${studentId}:${scholarship.id}`} scholarship={scholarship} studentId={studentId} />

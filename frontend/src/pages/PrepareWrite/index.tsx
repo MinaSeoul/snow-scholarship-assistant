@@ -4,6 +4,7 @@ import { Link, useSearchParams } from "react-router-dom";
 import { ApiError, feedbackApi, scholarshipApi, type ChatTurn, type DdayResult, type ScholarshipDetail } from "@/api/client";
 import { EmptyState } from "@/components/common/EmptyState";
 import { Layout } from "@/components/common/Layout";
+import { PageTitle } from "@/components/common/PageTitle";
 import { Loading } from "@/components/common/Loading";
 import { useStudent } from "@/hooks/useStudent";
 import { formatDeadline } from "@/lib/format";
@@ -126,7 +127,7 @@ export default function PrepareWritePage() {
   return (
     <Layout>
       {!scholarship && (
-        <Link to={`/prepare?scholarship_id=${encodeURIComponent(scholarshipId)}`} className="mb-5 inline-flex items-center gap-1 text-[13px] text-ink-muted hover:text-ink">
+        <Link to={`/prepare?scholarship_id=${encodeURIComponent(scholarshipId)}`} className="mb-5 inline-flex items-center gap-1 text-sm font-semibold text-slate-500 hover:text-slate-900">
           <ArrowLeft className="h-4 w-4" />지원 준비로
         </Link>
       )}
@@ -294,32 +295,29 @@ function Writer({
 
   return (
     <>
-      <Link
-        to={`/prepare?scholarship_id=${encodeURIComponent(scholarship.id)}`}
-        onClick={(e) => {
-          if (hasChat && !window.confirm("소재 찾기 대화는 저장되지 않아요. 지원 준비로 나갈까요? (초안은 저장돼 있어요)")) e.preventDefault();
+      <PageTitle
+        eyebrow="APPLICATION WRITING"
+        title="지원서 작성"
+        description={
+          <>
+            {scholarship.organization} · {scholarship.name}
+            {scholarship.rolling ? " · 상시 모집" : deadline ? ` · ${deadline.closed ? "마감" : deadline.label} (${dday?.school ? "교내 마감" : "재단 마감"} ${formatDeadline(deadline.deadline)})` : ""}
+          </>
+        }
+        back={{
+          to: `/prepare?scholarship_id=${encodeURIComponent(scholarship.id)}`,
+          label: "지원 준비로",
+          onClick: (e) => {
+            if (hasChat && !window.confirm("소재 찾기 대화는 저장되지 않아요. 지원 준비로 나갈까요? (초안은 저장돼 있어요)")) e.preventDefault();
+          },
         }}
-        className="mb-5 inline-flex items-center gap-1 text-[13px] text-ink-muted hover:text-ink"
-      >
-        <ArrowLeft className="h-4 w-4" />지원 준비로
-      </Link>
-      <header className="mb-5 flex flex-wrap items-end justify-between gap-3">
-        <div className="flex min-w-0 flex-col gap-1">
-          <span className="text-wrap-ko text-[13px] text-ink-muted">{scholarship.organization}</span>
-          <h1 className="text-wrap-ko text-[24px] font-bold text-ink">
-            {scholarship.name}
-            {scholarship.rolling ? (
-              <span className="ml-2 align-middle text-sm font-semibold text-ink-sub">상시 모집</span>
-            ) : deadline ? (
-              <span className="ml-2 align-middle text-sm font-semibold text-ink-sub">{deadline.closed ? "마감" : deadline.label} · {dday?.school ? "교내 마감" : "재단 마감"} {formatDeadline(deadline.deadline)}</span>
-            ) : null}
-          </h1>
-        </div>
-        <span className="flex items-center gap-1.5 text-xs text-ink-muted" aria-live="polite">
-          {saving ? <CloudOff className="h-3.5 w-3.5" /> : <Cloud className="h-3.5 w-3.5" />}
-          {saving ? "저장 중…" : savedLabel(savedAt)}
-        </span>
-      </header>
+        action={
+          <span className="flex items-center gap-1.5 text-xs text-ink-muted" aria-live="polite">
+            {saving ? <CloudOff className="h-3.5 w-3.5" /> : <Cloud className="h-3.5 w-3.5" />}
+            {saving ? "저장 중…" : savedLabel(savedAt)}
+          </span>
+        }
+      />
 
       {multi && <div className="mb-4"><EssayTabs items={rows.map(({ index, title, status, draft }) => ({ index, title, status, length: countChars(draft) }))} active={active} onChange={setActive} /></div>}
 

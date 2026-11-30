@@ -19,8 +19,14 @@ import { AutoClearedBadge } from "@/components/common/AutoClearedBadge";
 import { SelfConfirmedBadge } from "@/components/common/SelfConfirmedBadge";
 import { EvidenceQuote } from "@/components/common/EvidenceQuote";
 import { Layout } from "@/components/common/Layout";
+import { PageTitle } from "@/components/common/PageTitle";
 import { Loading } from "@/components/common/Loading";
 import { StatusBadge } from "@/components/common/StatusBadge";
+import { ScrapButton } from "@/components/common/ScrapButton";
+import { PostAwardSection } from "@/components/common/PostAwardSection";
+import { AlertToggle } from "@/components/common/AlertToggle";
+import { ChangedBadge, LastVerifiedNote } from "@/components/common/ReviewFreshness";
+import { isVisibleToStudents, recordFor, useAdminRecords } from "@/lib/admin/store";
 import { Button } from "@/components/ui/button";
 import { FIELD_LABELS, type ScholarshipStatus } from "@/lib/constants";
 import { formatDeadline, formatMonthDay, isPlaceholderDocument, safeUrl } from "@/lib/format";
@@ -324,6 +330,8 @@ export default function ScholarshipDetailPage() {
     [studentId, id, selfCheck, checked],
   );
 
+  const adminRecords = useAdminRecords();
+
   const back = (
     <Link to="/scholarships" className="mb-5 inline-flex items-center gap-1 text-sm font-semibold text-slate-500 hover:text-slate-900">
       <ArrowLeft className="h-4 w-4" />
@@ -346,19 +354,40 @@ export default function ScholarshipDetailPage() {
     );
   }
 
+  if (!isVisibleToStudents(recordFor(adminRecords, scholarship.id, scholarship.review))) {
+    return (
+      <Layout>
+        {back}
+        <EmptyState
+          title="장학팀이 이 공고를 다시 확인하고 있어요"
+          description="공고 내용을 검수하는 중이라 잠시 보여 드리지 않아요. 확인이 끝나면 다시 나타나요."
+        />
+      </Layout>
+    );
+  }
+
   const status = judge.status as ScholarshipStatus;
   const selfConfirmed = selfCheck?.progress.complete ?? false;
   const remaining = selfCheck ? selfCheck.progress.total - selfCheck.progress.done : judge.summary.to_check;
   return (
-    <Layout width="narrow">
+    <Layout>
       {back}
-      <header className="mb-6">
-        <p className="eyebrow">SCHOLARSHIP DETAIL</p>
-        <h1 className="text-wrap-ko mt-2 text-3xl font-extrabold tracking-tight">{judge.scholarship_name ?? judge.scholarship_id}</h1>
-        <div className="mt-4 flex flex-wrap items-center gap-3">
+      <PageTitle
+        eyebrow="SCHOLARSHIP DETAIL"
+        title={judge.scholarship_name ?? judge.scholarship_id}
+        action={
+          <>
+            <AlertToggle scholarshipId={judge.scholarship_id} />
+            <ScrapButton scholarshipId={judge.scholarship_id} variant="label" />
+          </>
+        }
+      />
+      <section aria-label="판정 요약" className="mb-6">
+        <div className="flex flex-wrap items-center gap-3">
           <StatusBadge status={status} className="text-sm" />
           {status === "needs_check" && judge.summary.auto_cleared && <AutoClearedBadge />}
           {selfConfirmed ? <SelfConfirmedBadge /> : status === "needs_check" && <CheckItemsBadge count={remaining} />}
+          <ChangedBadge scholarshipId={scholarship.id} />
           <span className="text-sm text-slate-600">
             {selfConfirmed
               ? "확인할 정보를 모두 본인이 확인했어요. 지원 전에 공고 원문으로 한 번 더 확인해 주세요."
@@ -379,9 +408,9 @@ export default function ScholarshipDetailPage() {
           ) : (
             <span className="rounded-full bg-slate-100 px-3 py-1 text-xs font-bold text-slate-600">원문 없음, CSV 기준</span>
           )}
-          {scholarship.duplicate_policy?.note && <span className="text-wrap-ko min-w-0 text-xs text-slate-500">메모: {scholarship.duplicate_policy.note}</span>}
         </div>
-      </header>
+        <div className="mt-2"><LastVerifiedNote scholarship={scholarship} /></div>
+      </section>
 
       {(dday.school || dday.foundation) && (
         <section className="mb-8">
@@ -429,6 +458,8 @@ export default function ScholarshipDetailPage() {
           </p>
         )}
       </section>
+
+      <PostAwardSection scholarship={scholarship} className="mb-8" />
 
       <section className="mb-8">
         <h2 className="mb-3 text-lg font-extrabold">제출 서류</h2>

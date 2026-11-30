@@ -4,13 +4,16 @@ import { useNavigate } from "react-router-dom";
 import { ApiError, scholarshipApi, type ScholarshipListItem, type ScholarshipListResponse } from "@/api/client";
 import { EmptyState } from "@/components/common/EmptyState";
 import { Layout } from "@/components/common/Layout";
+import { PageTitle } from "@/components/common/PageTitle";
 import { Loading } from "@/components/common/Loading";
-import { ScholarshipCard } from "@/components/common/ScholarshipCard";
-import { formatDeadline } from "@/lib/format";
-import { SOURCE_LABELS, STATUS_LABELS, STATUS_ORDER, type ScholarshipStatus } from "@/lib/constants";
+import { ListItemCard } from "@/components/common/ListItemCard";
+import { ViewToggle } from "@/components/common/ViewToggle";
+import { deadlineRank, nextDeadline } from "@/lib/deadline";
+import { STATUS_LABELS, STATUS_ORDER, type ScholarshipStatus } from "@/lib/constants";
 import { checkProgress, readChecks, type CheckProgress } from "@/lib/selfCheck";
 import { cn } from "@/lib/utils";
 import { useStudent } from "@/hooks/useStudent";
+import { isVisibleToStudents, recordFor, useAdminRecords } from "@/lib/admin/store";
 
 type ExportState = "idle" | "working" | "copied" | "downloaded" | "error";
 
@@ -41,36 +44,33 @@ type Filter = "all" | ScholarshipStatus;
 type SortOrder = "recommended" | "deadline";
 
 const CATEGORIES = ["성적", "생활", "유학", "근로", "활동", "기타"] as const;
-const FILTER_BUTTON = "whitespace-nowrap rounded-full border px-3.5 py-1.5 text-sm font-bold transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2";
+const FILTER_BUTTON = "whitespace-nowrap rounded-full border px-3.5 py-1.5 text-sm font-bold transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-purple-300";
 
-function deadlineTime(deadline: string): number {
-  if (deadline.length === 10) return Date.parse(`${deadline}T23:59:59.999+09:00`);
-  return Date.parse(/(?:Z|[+-]\d{2}:\d{2})$/i.test(deadline) ? deadline : `${deadline}+09:00`);
-}
-
-function nextDeadline(item: ScholarshipListItem) {
-  const school = item.dday_school;
-  const foundation = item.dday_foundation;
-  const openSchool = school && !school.closed ? school : null;
-  const openFoundation = foundation && !foundation.closed ? foundation : null;
-  if (!openSchool || !openFoundation) return openSchool ?? openFoundation;
-  return deadlineTime(openSchool.deadline) <= deadlineTime(openFoundation.deadline) ? openSchool : openFoundation;
-}
-
-function deadlineRank(item: ScholarshipListItem, deadline: ReturnType<typeof nextDeadline>): number {
-  if (item.closed) return Number.MAX_VALUE;
-  if (item.rolling || !deadline) return Number.MAX_SAFE_INTEGER;
-  return deadlineTime(deadline.deadline);
-}
-
-function remainingChecks(item: ScholarshipListItem, progress?: CheckProgress): number {
-  return progress ? progress.total - progress.done : item.summary.to_check;
-}
-
-function conditionNotes(item: ScholarshipListItem): string[] {
-  const { met, total, waived } = item.summary;
-  return [`조건 ${met}/${total - waived} 충족`];
-}
+/**
+ * 상단 버튼은 역할별로 색을 나눈다.
+ * - 판정 필터: 판정 3색 (전체만 브랜드 보라)
+ * - 유형 필터: 라일락(연보라 단계)
+ * - 마감 제외·정렬·내보내기: 따뜻한 회색(중립)
+ */
+const STATUS_TAB: Record<Filter, { on: string; dot?: string }> = {
+  all: { on: "border-primary bg-primary text-white" },
+  eligible: { on: "border-eligible-solid bg-eligible-soft text-eligible", dot: "bg-eligible-solid" },
+  needs_check: { on: "border-check-solid bg-check-soft text-check", dot: "bg-check-solid" },
+  ineligible: { on: "border-ineligible-solid bg-ineligible-soft text-ineligible", dot: "bg-ineligible-solid" },
+};
+const DEADLINE_LEGEND = [
+  { label: "3일 이내", swatch: "border-urgent-line bg-urgent-soft" },
+  { label: "7일 이내", swatch: "border-soon-line bg-soon-soft" },
+  { label: "30일 이내", swatch: "border-purple-100 bg-purple-100" },
+  { label: "한 달 이상", swatch: "border-purple-100 bg-purple-50" },
+  { label: "상시", swatch: "border-rolling-line bg-rolling-soft" },
+  { label: "마감", swatch: "border-slate-200 bg-slate-100" },
+];
+const TAB_OFF = "border-slate-200 bg-white text-ink-sub hover:bg-slate-50";
+const CATEGORY_ON = "border-purple-400 bg-purple-100 text-purple-700";
+const CATEGORY_OFF = "border-purple-200 bg-white text-purple-500 hover:bg-purple-50";
+const NEUTRAL_ON = "border-slate-500 bg-slate-100 text-ink";
+const NEUTRAL_OFF = "border-slate-300 bg-white text-ink-sub hover:bg-slate-50";
 
 export default function ScholarshipListPage() {
   const navigate = useNavigate();
@@ -82,6 +82,7 @@ export default function ScholarshipListPage() {
   const [category, setCategory] = useState<(typeof CATEGORIES)[number] | null>(null);
   const [excludeClosed, setExcludeClosed] = useState(false);
   const [sortOrder, setSortOrder] = useState<SortOrder>("recommended");
+  const adminRecords = useAdminRecords();
 
   function resetFilters() {
     setFilter("all");
@@ -144,7 +145,8 @@ export default function ScholarshipListPage() {
     exportTimer.current = window.setTimeout(() => setExportState("idle"), 5000);
   }
 
-  const items = data?.items ?? [];
+  // 장학팀이 승인한 공고만 (관리자 API가 생기면 서버가 걸러서 보낸다)
+  const items = (data?.items ?? []).filter((item) => isVisibleToStudents(recordFor(adminRecords, item.scholarship_id)));
   const categories = CATEGORIES.filter((option) => items.some((item) => item.category === option));
   const matching = items.filter((item) =>
     (category === null || item.category === category) && (!excludeClosed || !item.closed),
@@ -170,10 +172,12 @@ export default function ScholarshipListPage() {
 
   return (
     <Layout>
-      <header className="mb-7">
-        <p className="eyebrow">MY SCHOLARSHIPS</p>
-        <h1 className="mt-2 text-3xl font-extrabold tracking-tight">내 맞춤 장학 리스트</h1>
-      </header>
+      <PageTitle
+        eyebrow="MY SCHOLARSHIPS"
+        title="내 맞춤 장학 리스트"
+        description="내 학적·성적·소득 정보로 판정한 장학 공고예요."
+        action={<ViewToggle current="list" listHref="/scholarships" calendarHref="/calendar" />}
+      />
 
       {!loading && !error && (data?.warnings ?? []).length > 0 && (
         <details className="mb-5 rounded-xl border border-check-line bg-check-soft p-4 text-sm text-check">
@@ -204,10 +208,12 @@ export default function ScholarshipListPage() {
                   onClick={() => setFilter(tab.key)}
                   className={cn(
                     FILTER_BUTTON,
-                    filter === tab.key ? "border-primary bg-primary text-white" : "bg-white text-slate-600 hover:bg-slate-50",
+                    "inline-flex items-center gap-1.5",
+                    filter === tab.key ? STATUS_TAB[tab.key].on : TAB_OFF,
                   )}
                 >
-                  {tab.label} <span className="ml-1 opacity-80">{tab.n}</span>
+                  {STATUS_TAB[tab.key].dot && <span aria-hidden className={cn("h-2 w-2 rounded-full", STATUS_TAB[tab.key].dot)} />}
+                  {tab.label} <span className="opacity-80">{tab.n}</span>
                 </button>
               ))}
             </div>
@@ -220,7 +226,7 @@ export default function ScholarshipListPage() {
                   onClick={() => setCategory(option)}
                   className={cn(
                     FILTER_BUTTON,
-                    category === option ? "border-brand bg-brand-soft text-brand" : "border-brand-line bg-white text-brand hover:bg-brand-soft",
+                    category === option ? CATEGORY_ON : CATEGORY_OFF,
                   )}
                 >
                   {option ?? "전체 유형"}
@@ -229,15 +235,15 @@ export default function ScholarshipListPage() {
             </div>
             <div className="flex flex-wrap items-center gap-2" role="group" aria-label="마감 필터 및 정렬">
               <label className={cn(
-                "inline-flex cursor-pointer items-center gap-2 whitespace-nowrap rounded-full border px-3.5 py-1.5 text-sm font-bold text-soon hover:bg-soon-soft",
-                excludeClosed ? "border-soon bg-soon-soft" : "border-soon-line bg-white",
+                "inline-flex cursor-pointer items-center gap-2 whitespace-nowrap rounded-full border px-3.5 py-1.5 text-sm font-bold transition-colors",
+                excludeClosed ? NEUTRAL_ON : NEUTRAL_OFF,
               )}>
                 <span className="relative grid h-4 w-4 shrink-0 place-items-center">
                   <input
                     type="checkbox"
                     checked={excludeClosed}
                     onChange={(event) => setExcludeClosed(event.target.checked)}
-                    className="peer h-4 w-4 cursor-pointer appearance-none rounded border-[1.5px] border-soon bg-white checked:bg-soon focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-soon"
+                    className="peer h-4 w-4 cursor-pointer appearance-none rounded border-[1.5px] border-slate-500 bg-white checked:border-slate-700 checked:bg-slate-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-purple-300"
                   />
                   <Check aria-hidden strokeWidth={3} className="pointer-events-none absolute h-3 w-3 text-white opacity-0 peer-checked:opacity-100" />
                 </span>
@@ -250,25 +256,26 @@ export default function ScholarshipListPage() {
                   onChange={(event) => setSortOrder(event.target.value === "deadline" ? "deadline" : "recommended")}
                   className={cn(
                     FILTER_BUTTON,
-                    "cursor-pointer appearance-none pr-9 text-soon",
-                    sortOrder === "deadline" ? "border-soon bg-soon-soft" : "border-soon-line bg-white",
+                    "cursor-pointer appearance-none pr-9",
+                    sortOrder === "deadline" ? NEUTRAL_ON : NEUTRAL_OFF,
                   )}
                 >
                   <option value="recommended">추천순</option>
                   <option value="deadline">마감 임박순</option>
                 </select>
-                <ChevronDown aria-hidden className="pointer-events-none absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-soon" />
+                <ChevronDown aria-hidden className="pointer-events-none absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-500" />
               </div>
             </div>
           </div>
 
           <p className="mb-4 flex flex-wrap items-center gap-x-3 gap-y-1.5 text-xs text-slate-500" aria-label="마감 색 안내">
             <span className="font-semibold text-slate-600">마감</span>
-            <span className="inline-flex items-center gap-1"><span className="h-2.5 w-2.5 rounded-full bg-urgent-solid" />3일 이내</span>
-            <span className="inline-flex items-center gap-1"><span className="h-2.5 w-2.5 rounded-full bg-soon-solid" />7일 이내</span>
-            <span className="inline-flex items-center gap-1"><span className="h-2.5 w-2.5 rounded-full bg-blue-700" />30일 이내</span>
-            <span className="inline-flex items-center gap-1"><span className="h-2.5 w-2.5 rounded-full border border-blue-300 bg-white" />그 이후</span>
-            <span className="inline-flex items-center gap-1"><span className="h-2.5 w-2.5 rounded-full bg-rolling-solid" />상시</span>
+            {DEADLINE_LEGEND.map((item) => (
+              <span key={item.label} className="inline-flex items-center gap-1.5">
+                <span aria-hidden className={cn("h-3 w-4 rounded-[4px] border", item.swatch)} />
+                {item.label}
+              </span>
+            ))}
           </p>
 
           <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
@@ -284,8 +291,8 @@ export default function ScholarshipListPage() {
                 exportState === "error"
                   ? "border-ineligible-line bg-white text-ineligible"
                   : exportState === "copied" || exportState === "downloaded"
-                    ? "border-brand bg-brand-soft text-brand"
-                    : "border-brand-line bg-white text-brand hover:bg-brand-soft",
+                    ? "border-eligible-line bg-eligible-soft text-eligible"
+                    : NEUTRAL_OFF,
               )}
             >
               {exportState === "copied" || exportState === "downloaded" ? <Check className="h-4 w-4" /> : <Copy className="h-4 w-4" />}
@@ -305,24 +312,7 @@ export default function ScholarshipListPage() {
           ) : (
             <div className="grid gap-3 lg:grid-cols-2 lg:gap-4">
               {shown.map(({ item, deadline }) => (
-                <ScholarshipCard
-                  key={item.scholarship_id}
-                  id={item.scholarship_id}
-                  name={item.name}
-                  sourceLabel={SOURCE_LABELS[item.source]}
-                  category={item.category}
-                  amount={item.amount}
-                  quota={item.quota}
-                  rolling={item.rolling && !item.closed}
-                  status={item.status}
-                  dday={deadline?.label ?? item.dday}
-                  deadline={formatDeadline(deadline?.deadline ?? item.deadline_school ?? item.deadline_foundation)}
-                  isClosed={item.closed}
-                  conditions={conditionNotes(item)}
-                  checkCount={item.status === "needs_check" ? remainingChecks(item, selfChecks.get(item.scholarship_id)) : null}
-                  autoCleared={item.status === "needs_check" && item.summary.auto_cleared}
-                  selfConfirmed={isSelfConfirmed(item)}
-                />
+                <ListItemCard key={item.scholarship_id} item={item} deadline={deadline} progress={selfChecks.get(item.scholarship_id)} />
               ))}
             </div>
           )}

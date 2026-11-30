@@ -1,9 +1,10 @@
-import { ArrowLeft, ArrowRight, CheckCircle2, CircleAlert, CircleMinus, CircleX, Compass, LoaderCircle, RotateCcw, ShieldCheck, TriangleAlert } from "lucide-react";
+import { ArrowRight, CheckCircle2, CircleAlert, CircleMinus, CircleX, Compass, LoaderCircle, RotateCcw, ShieldCheck, TriangleAlert } from "lucide-react";
 import { useCallback, useEffect, useRef, useState, type FormEvent, type KeyboardEvent, type ReactNode } from "react";
-import { Link, useNavigate, useSearchParams } from "react-router-dom";
+import { useNavigate, useSearchParams } from "react-router-dom";
 import { ApiError, chatApi, scholarshipApi, type ChatTurn, type ConditionReason, type JudgeResult } from "@/api/client";
 import { EmptyState } from "@/components/common/EmptyState";
 import { Layout } from "@/components/common/Layout";
+import { PageTitle } from "@/components/common/PageTitle";
 import { Loading } from "@/components/common/Loading";
 import { StatusBadge } from "@/components/common/StatusBadge";
 import { ProfileSections } from "@/components/common/profile/ProfileSections";
@@ -39,7 +40,7 @@ function BotAvatar({ size = "sm" }: { size?: "sm" | "md" }) {
   return (
     <span
       className={cn(
-        "grid shrink-0 place-items-center bg-brand-deep text-blue-200",
+        "grid shrink-0 place-items-center bg-brand-deep text-purple-200",
         size === "md" ? "h-[34px] w-[34px] rounded-[10px]" : "h-[30px] w-[30px] rounded-full",
       )}
     >
@@ -62,7 +63,7 @@ function BotBubble({ children, className, wide }: { children: ReactNode; classNa
 function UserBubble({ children }: { children: ReactNode }) {
   return (
     <div className="flex justify-end">
-      <div className="text-wrap-ko max-w-[80%] whitespace-pre-wrap rounded-[16px_4px_16px_16px] bg-blue-100 px-4 py-3 text-sm leading-6 text-ink">{children}</div>
+      <div className="text-wrap-ko max-w-[80%] whitespace-pre-wrap rounded-[16px_4px_16px_16px] bg-purple-100 px-4 py-3 text-sm leading-6 text-ink">{children}</div>
     </div>
   );
 }
@@ -302,7 +303,7 @@ function ChatRoom({ studentId, scholarshipId }: { studentId: string; scholarship
                   key={q}
                   type="button"
                   onClick={() => void send(q)}
-                  className="rounded-full bg-slate-100 px-3 py-[7px] text-[13px] text-ink-sub transition-colors hover:bg-blue-100"
+                  className="rounded-full bg-slate-100 px-3 py-[7px] text-[13px] text-ink-sub transition-colors hover:bg-purple-100"
                 >
                   {q}
                 </button>
@@ -373,19 +374,12 @@ export default function ChatPage() {
 
   return (
     <Layout>
-      {scholarshipId && (
-        <Link
-          to={`/scholarships/${encodeURIComponent(scholarshipId)}`}
-          className="mb-5 inline-flex items-center gap-1 text-[13px] text-ink-muted hover:text-ink"
-        >
-          <ArrowLeft className="h-4 w-4" />
-          결과 상세로
-        </Link>
-      )}
-      <header className="mb-[22px] flex flex-col gap-1.5">
-        <h1 className="text-[28px] font-bold text-ink">AI 자격 진단</h1>
-        <p className="text-[15px] text-ink-sub">판정 결과가 왜 이렇게 나왔는지 물어보세요. 자격 판정은 AI가 아닌 고정된 판정 코드가 해요.</p>
-      </header>
+      <PageTitle
+        eyebrow="AI CHECK"
+        title="AI 자격 진단"
+        description="판정 결과가 왜 이렇게 나왔는지 물어보세요. 자격 판정은 AI가 아닌 고정된 판정 코드가 해요."
+        back={scholarshipId ? { to: `/scholarships/${encodeURIComponent(scholarshipId)}`, label: "결과 상세로" } : undefined}
+      />
       {!scholarshipId || !studentId ? (
         <EmptyState
           title="상담할 장학금을 먼저 골라 주세요"
