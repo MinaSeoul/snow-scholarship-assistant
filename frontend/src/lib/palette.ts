@@ -56,24 +56,29 @@ export const slate = {
   950: "#171513",
 } as const;
 
-/** 판정 3상태: 지원 가능 = 초록, 확인 필요 = 호박색, 미충족 = 적갈색. 배지에는 아이콘을 함께 쓴다 */
+/**
+ * 판정 3상태: 지원 가능 = 초록, 확인 필요 = 노랑(호박), 미충족 = 빨강.
+ * 회색기 없이 맑은 색으로 두고, 글씨색은 연한 배경 위 6:1 이상으로 맞췄다. 배지에는 아이콘을 함께 쓴다. 대비값은 DESIGN.md
+ */
 export const status = {
-  eligible: { DEFAULT: "#1E6B4F", solid: "#3A8F6E", soft: "#E6F2EC", line: "#B5D9C7" },
-  check: { DEFAULT: "#7A5600", solid: "#E0A82E", soft: "#FBF1D9", line: "#EDD08A" },
-  ineligible: { DEFAULT: "#A3372B", solid: "#B23A2D", soft: "#FBE9E5", line: "#EDB8AE" },
+  eligible: { DEFAULT: "#166940", solid: "#2FA269", soft: "#EAF8F1", line: "#B7E1CC" },
+  check: { DEFAULT: "#7A5803", solid: "#D89E0B", soft: "#FEF7E4", line: "#F5DEA3" },
+  ineligible: { DEFAULT: "#A52B1D", solid: "#CE3C2C", soft: "#FCE8E6", line: "#EDB1AB" },
 } as const;
 
 /**
- * 마감 임박도 색 (D-day 배지). 판정 3색을 다시 쓴다.
- * - urgent: D-DAY ~ D-3, 미충족 진한 색 채움 + 흰 글씨
- * - soon: D-4 ~ D-7, 확인 필요
- * - rolling: 상시 모집, 지원 가능
- * D-8 이후는 brand, 마감은 slate
+ * 마감 임박도 색 (D-day 배지). 판정 3색(초록·노랑·빨강)과 겹치지 않게 보라 진하기로만 나타낸다.
+ * 박스를 보라로 채우고, 마감이 가까울수록 진하다. 글씨는 모두 보라 (soft = 채움색, DEFAULT = 글씨색)
+ * - urgent: 3일 이내, 보라 300 채움 + 400 테두리 + 900 글씨 (6.5:1)
+ * - soon: 7일 이내, 보라 200 채움 + 800 글씨 (8.2:1)
+ * - 30일 이내: 보라 100 채움 + 700 글씨, 한 달 이상: 보라 50 채움 + 600 글씨 (DdayBadge에서 purple 단계로 직접 씀)
+ * - rolling: 상시, 채우지 않고 흰 바탕 + 보라 200 테두리 + 600 글씨 (마감 단계가 아니라서)
+ * 마감은 slate
  */
 export const deadline = {
-  urgent: status.ineligible,
-  soon: status.check,
-  rolling: status.eligible,
+  urgent: { DEFAULT: purple[900], solid: purple[400], soft: purple[300], line: purple[400] },
+  soon: { DEFAULT: purple[800], solid: purple[300], soft: purple[200], line: purple[200] },
+  rolling: { DEFAULT: purple[600], solid: purple[200], soft: "#FFFFFF", line: purple[200] },
 } as const;
 
 /** 화면에서 쓰는 역할별 색 */

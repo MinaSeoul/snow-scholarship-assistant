@@ -1,14 +1,18 @@
 import { cn } from "@/lib/utils";
 
-export type DeadlineTone = "closed" | "rolling" | "urgent" | "soon" | "normal" | "later";
+export type DeadlineTone = "closed" | "rolling" | "urgent" | "soon" | "normal" | "later" | "unknown";
 
-/** 남은 날에 따라 색을 고른다. 기준은 src/lib/palette.ts의 deadline 설명과 같음 */
+/**
+ * 남은 날에 따라 색을 고른다. 박스를 보라로 채우고, 마감이 가까울수록 진하다.
+ * urgent 3일 이내 > soon 7일 이내 > normal 30일 이내 > later 한 달 이상. 상시는 테두리만, 마감은 회색. 글씨는 모두 보라.
+ * 기준은 src/lib/palette.ts의 deadline 설명, DESIGN.md "마감 임박도"와 같음
+ */
 export function deadlineTone(label?: string | null, isClosed = false, rolling = false): DeadlineTone {
   if (rolling) return "rolling";
   if (isClosed || label === "마감") return "closed";
   if (label === "D-DAY") return "urgent";
   const days = Number(label?.match(/^D-(\d+)$/)?.[1]);
-  if (Number.isNaN(days) || !label) return "normal";
+  if (Number.isNaN(days) || !label) return "unknown";
   if (days <= 3) return "urgent";
   if (days <= 7) return "soon";
   if (days <= 30) return "normal";
@@ -16,11 +20,12 @@ export function deadlineTone(label?: string | null, isClosed = false, rolling = 
 }
 
 const TONE_STYLES: Record<DeadlineTone, string> = {
-  urgent: "border-urgent-solid bg-urgent-solid text-white shadow-[0_2px_6px_rgba(178,58,45,0.2)]",
+  urgent: "border-urgent-line bg-urgent-soft text-urgent",
   soon: "border-soon-line bg-soon-soft text-soon",
-  normal: "border-blue-200 bg-blue-50 text-blue-700",
-  later: "border-slate-200 bg-white text-blue-600",
+  normal: "border-purple-100 bg-purple-100 text-purple-700",
+  later: "border-purple-100 bg-purple-50 text-purple-600",
   rolling: "border-rolling-line bg-rolling-soft text-rolling",
+  unknown: "border-slate-300 bg-white text-ink-sub",
   closed: "border-slate-200 bg-slate-100 text-slate-500",
 };
 

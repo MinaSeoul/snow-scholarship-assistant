@@ -78,32 +78,38 @@ Tailwind 기본 `slate-*` 자리를 이 단계로 바꿔요. 글씨·테두리 �
 
 - 세 색은 색상 각도가 서로 크게 떨어져 있고(초록 ↔ 노랑 ↔ 빨강), 밝기도 달라서 한눈에 구분돼요.
 - 셋 다 보라와 겹치지 않아요. 그래서 버튼·선택 메뉴(보라)와 판정 배지가 헷갈리지 않아요.
-- 채도는 팔레트에 맞춰 살짝 낮췄어요. 페이지 배경 위에서 튀지 않아요.
+- 회색기를 빼고 맑게 뒀어요. 연한 배경도 회색 없이 맑은 색이라 보라 화면 위에서 탁해 보이지 않아요.
 - **색만으로 구분하지 않아요.** 배지에는 항상 아이콘(✓ / ? / ✕)과 글자를 함께 써요. 색약인 사람도 구분할 수 있어요.
 
 | 상태 | 글씨 | 배경 | 테두리 | 진한 색 | Tailwind |
 | --- | --- | --- | --- | --- | --- |
-| 지원 가능 · 충족 | `#1E6B4F` | `#E6F2EC` | `#B5D9C7` | `#3A8F6E` | `text-eligible bg-eligible-soft border-eligible-line` |
-| 확인 필요 · 정보 필요 · 직접 확인 | `#7A5600` | `#FBF1D9` | `#EDD08A` | `#E0A82E` | `text-check bg-check-soft border-check-line` |
-| 미충족 | `#A3372B` | `#FBE9E5` | `#EDB8AE` | `#B23A2D` | `text-ineligible bg-ineligible-soft border-ineligible-line` |
+| 지원 가능 · 충족 | `#166940` | `#EAF8F1` | `#B7E1CC` | `#2FA269` | `text-eligible bg-eligible-soft border-eligible-line` |
+| 확인 필요 · 정보 필요 · 직접 확인 | `#7A5803` | `#FEF7E4` | `#F5DEA3` | `#D89E0B` | `text-check bg-check-soft border-check-line` |
+| 미충족 | `#A52B1D` | `#FCE8E6` | `#EDB1AB` | `#CE3C2C` | `text-ineligible bg-ineligible-soft border-ineligible-line` |
 
-- 글씨 ↔ 배경 대비는 셋 다 5.5:1 이상이에요 (5.6 / 5.9 / 5.7).
+- 글씨 ↔ 배경 대비는 셋 다 5.5:1 이상이에요 (6.1 / 6.1 / 6.0).
 - **진한 색(`-solid`)은 아이콘, 진행 막대, 그래프에 써요.** 진한 색을 배지 배경으로 채울 때는 이렇게 해요.
-  - 미충족 `#B23A2D`: 흰 글씨 (5.9:1)
-  - 확인 필요 `#E0A82E`: 본문색 `#26231F` 글씨 (7.3:1). 흰 글씨는 안 돼요.
-  - 지원 가능 `#3A8F6E`: 흰 글씨가 3.9:1이라 채운 배지에는 쓰지 않아요. 연한 배지(`soft` 배경 + 글씨색)를 써요.
+  - 미충족 `#CE3C2C`: 흰 글씨 (4.9:1)
+  - 확인 필요 `#D89E0B`: 본문색 `#26231F` 글씨 (6.6:1). 흰 글씨는 안 돼요.
+  - 지원 가능 `#2FA269`: 흰 글씨가 3.2:1이라 채운 배지에는 쓰지 않아요. 연한 배지(`soft` 배경 + 글씨색)를 써요.
 
 ## 마감 임박도 (D-day 배지)
 
-색 가짓수를 줄이려고 판정 3색을 다시 써요.
+**판정 3색(초록·노랑·빨강)은 판정 전용이에요.** 마감은 보라 한 가지 색의 진하기로만 나타내요. 마감이 가까울수록 진해요. 그래서 카드 한 장에서 "무슨 색이냐"는 자격, "얼마나 진하냐"는 마감으로 읽혀요.
 
-| 구간 | 색 | 모양 |
-| --- | --- | --- |
-| D-DAY ~ D-3 (`urgent`) | 미충족 진한 색 `#B23A2D` | 채움 + 흰 글씨 |
-| D-4 ~ D-7 (`soon`) | 확인 필요 | 연한 배지 (`#FBF1D9` 배경, `#7A5600` 글씨) |
-| D-8 이후 | 브랜드 | 연한 배지 (`#F7F3F9` 배경, `#5F0080` 글씨) |
-| 상시 모집 (`rolling`) | 지원 가능 | 연한 배지 (`#E6F2EC` 배경, `#1E6B4F` 글씨) |
-| 마감 | 회색 | `#F2F1F4` 배경, `#6B665F` 글씨 |
+박스를 보라로 **채우고**, 마감이 가까울수록 진한 보라를 써요. 글씨는 모두 보라예요. 화면 범례에도 아래 구간 이름을 그대로 적어요.
+
+| 구간 (범례 이름) | 채움 | 글씨 | Tailwind |
+| --- | --- | --- | --- |
+| 3일 이내 (`urgent`) | 보라 300 `#B499C1` + 테두리 400 | 보라 900 `#38004B` (6.5:1) | `bg-urgent-soft border-urgent-line text-urgent` |
+| 7일 이내 (`soon`) | 보라 200 `#D2BFDD` | 보라 800 `#4C0066` (8.2:1) | `bg-soon-soft text-soon` |
+| 30일 이내 | 보라 100 `#EDE5F2` | 보라 700 `#5F0080` (9.5:1) | `bg-purple-100 text-purple-700` |
+| 한 달 이상 | 보라 50 `#F7F3F9` + 테두리 100 | 보라 600 `#6E2D8A` (8.0:1) | `bg-purple-50 text-purple-600` |
+| 상시 (`rolling`) | 채우지 않음: 흰 바탕 + 테두리 `#D2BFDD` (마감 단계가 아니라서) | 보라 600 (8.7:1) | `bg-rolling-soft border-rolling-line text-rolling` |
+| 마감 | 회색 `#F2F1F4` | `#6B665F` | `bg-slate-100 text-slate-500` |
+
+- 알림함의 "오늘·내일 마감" 아이콘도 `urgent`를 써요. 읽지 않은 알림 개수와 점은 `brand`예요.
+- 마감과 상관없는 빨강(불이익 경고, 캘린더 일요일)은 판정 `ineligible` 색을 써요. `urgent`는 보라라서 빨강 대신 쓰면 안 돼요.
 
 ## CSS 변수
 
@@ -114,8 +120,8 @@ Tailwind 기본 `slate-*` 자리를 이 단계로 바꿔요. 글씨·테두리 �
 | `--sm-royal-blue` | `#003DA5` | `#5F0080` |
 | `--sm-royal-blue-deep` | `#003B7F` | `#4C0066` |
 | `--sm-royal-light-blue` | `#0072CE` | `#7E5593` |
-| `--sm-royal-yellow` | `#FFB81C` | `#E0A82E` |
-| `--sm-royal-orange` | `#E57200` | `#B23A2D` |
+| `--sm-royal-yellow` | `#FFB81C` | `#D89E0B` |
+| `--sm-royal-orange` | `#E57200` | `#CE3C2C` |
 | `--sm-dark-gray` / `--sm-gray` / `--sm-light-gray` | Cool Gray | `#5D5852` / `#A29C93` / `#DDD8D0` |
 | `--sm-blue-soft` / `--sm-blue-ring` | `#EEF4FB` / `#DCE8F7` | `#F7F3F9` / `#EDE5F2` |
 | `--sm-page-gray` | `#F3F4F5` | `#F2F1F4` |

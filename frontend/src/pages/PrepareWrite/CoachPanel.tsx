@@ -128,7 +128,7 @@ export function CoachPanel({ scholarshipId, scope, essayIndex, turns, onTurns, e
         {turns.map((turn, index) =>
           turn.role === "user" ? (
             <div key={index} className="flex flex-col items-end gap-1">
-              <p className="text-wrap-ko max-w-[85%] whitespace-pre-wrap rounded-[14px_4px_14px_14px] bg-blue-100 px-3.5 py-2.5 text-sm leading-6 text-ink">{turn.content}</p>
+              <p className="text-wrap-ko max-w-[85%] whitespace-pre-wrap rounded-[14px_4px_14px_14px] bg-purple-100 px-3.5 py-2.5 text-sm leading-6 text-ink">{turn.content}</p>
               {writingStage && index > structureAt && onInsertDraft && countChars(turn.content) >= REVIEW_MIN && (
                 inserted.includes(index) ? (
                   <span className="inline-flex items-center gap-1 text-xs font-semibold text-eligible"><Check className="h-3.5 w-3.5" />초안에 넣었어요</span>
