@@ -274,6 +274,52 @@
 { "scholarship_id": "EX-2026-012", "scraped": true, "scraped_at": "2026-11-30T12:05:00+09:00" }
 ```
 
+## /admin · 관리자 검수·수정
+
+장학팀이 공고를 원문과 대조해 고치고 **승인한 것만 학생에게 보이게** 하는 API예요 (응답 모델은 `app/routers/admin.py`, `models.py`는 그대로). 승인하면 학생 목록(`/list`)·상세(`/scholarships`)·`/judge`·`/dday`·`/export`·챗봇 상담 맥락에 **같은 값으로 바로** 반영돼요 (모두 같은 공고 저장소를 읽어요).
+
+### 로그인과 보호
+- `POST /admin/login` `{ "admin_id": "AD-0001", "password": "..." }` → `{ token, admin_id, name, expires_at }`. 이후 모든 `/admin/*` 요청에 `Authorization: Bearer <token>`을 보내요. 토큰은 12시간 뒤 만료돼요
+- 서버 환경변수 `ADMIN_PASSWORD`가 있어야 켜져요 (없으면 로그인·관리자 API가 **503**). `ADMIN_ID`(기본 `AD-0001`), `ADMIN_SECRET`(토큰 서명 키, 없으면 `ADMIN_PASSWORD`)는 선택이에요. 아이디는 대소문자·앞뒤 공백을 무시해요
+- 토큰이 없거나 틀리거나 만료되면 **401**. DB가 없는 환경은 **503** `관리자 기능은 DB가 필요해요`
+
+### 경로
+| 메서드·경로 | 설명 |
+| --- | --- |
+| `GET /admin/scholarships` | 검수 대기열: 모든 공고와 상태(`pending`·`approved`·`changed`·`needs_check`), 상태별 개수, 학생에게 보이는지(`visible_to_students`), 수정 중인 초안 여부 |
+| `GET /admin/scholarships/{id}` | `{ scholarship, record }`. `scholarship`은 **기본 공고**(수정 전 값), `record`는 검수 상태·승인본·수정본·작업 이력 |
+| `PUT /admin/scholarships/{id}/draft` | 수정본 저장 (본문은 아래 `EditableFields`). 승인 전에는 학생에게 보이지 않아요. 바뀐 게 없으면 `changed: false` |
+| `POST /admin/scholarships/{id}/approve` | `{ "note": "..." }`(선택). 수정본(없으면 지금의 승인본)을 승인해요 |
+| `POST /admin/scholarships/{id}/flag` | `{ "note": "이유" }`(필수). 확인 필요로 표시: **학생 화면·판정·챗봇에서 숨겨요** |
+| `POST /admin/scholarships/{id}/discard` | 수정본을 버려요. 변경됨이면 이전 승인본으로 돌아가요 |
+
+### 상태
+- `pending` 미검수·`needs_check` 확인 필요 → **학생에게 숨김**. `approved` 승인·`changed` 승인 후 수정 중 → 학생에게 **승인본**이 보여요 (승인본이 없으면 기본 공고)
+- 기록이 없는 공고는 기본 공고의 `review.status`로 정해요 (`approved` → 승인). 지금 31건은 모두 승인이에요
+- 수정(`edit`) 후: 미검수면 `pending`, 그 밖에는 `changed`. 승인하면 `approved`. 수정 취소는 `changed` → `approved`. `record.history`는 최근 것이 먼저이고 항목마다 `action`(`edit`·`approve`·`flag`·`discard`), `at`, `by`, `note`, `changes`(`key`·`label`·`before`·`after`)가 있어요
+- 승인할 때 내용이 실제로 바뀌면 `changed_at`이 갱신돼요 (학생 화면 "변경됨" 배지용). `last_verified_at`은 승인 시각이에요
+
+### EditableFields (수정 본문, 화면의 값과 같은 모양)
+```json
+{
+  "name": "공고명", "organization": "기관", "amount": "", "quota": "",
+  "recruit_start": "2026-11-20T09:00", "deadline_school": "", "deadline_foundation": "2026-12-11T23:59",
+  "announce_at": "2026-12-18", "submit_url": "https://...",
+  "contact_email": "", "contact_phone": "",
+  "conditions": ["학부", "2", "3", "2", "3.5"]
+}
+```
+- 날짜·시간은 한국 시간 `YYYY-MM-DDTHH:mm`, 발표일은 `YYYY-MM-DD`, 비우면 값 없음
+- `conditions`는 **조건 순서대로 기준값 글자**예요. 서버가 원래 값의 모양(숫자·예/아니요·목록·글자)에 맞춰 바꿔요: 숫자 조건에 "높음"을 적으면 422. 글자가 원래와 같으면 원래 값을 그대로 둬요. **조건을 더하거나 빼는 것과 원문 근거(`evidence`)·조건 종류의 수정은 지원하지 않아요** (조건 수가 다르면 422)
+- `contact_email`·`contact_phone`은 공고 모델에 필드가 없어서 **저장만 하고 학생 화면에는 적용하지 않아요** (모델에 필드가 생기면 적용)
+- 값이 올바르지 않으면 **422**와 관리자에게 보여 줄 이유(`detail`)를 돌려주고 아무것도 저장하지 않아요. 제출처 링크는 `http(s)://`로 시작해야 해요
+
+### 알아 둘 것
+- **수정본은 서버 시작 때의 시드가 지우지 않아요.** 관리자가 고친 공고는 `data/`의 JSON을 고쳐도 바뀌지 않고 **승인본이 우선**해요. 수정하지 않은 공고는 지금처럼 JSON을 고쳐 main에 올리면 돼요
+- 학생 쪽 읽기에서 DB 오류가 나면 서비스가 멈추지 않도록 기본 공고(파일)로 돌아가요. 이때는 관리자 승인 상태가 반영되지 않아요
+- 기본 공고의 조건 수가 바뀌어 저장된 승인본을 적용할 수 없으면 그 공고는 기본 공고를 쓰고 로그를 남겨요
+- 아직 없는 것: 검수 전(`draft` 파일) 공고의 목록 포함, 기간 연장·재공고 연결, 내부/외부 분류 필드 (모델 변경 필요)
+
 ## /mock-portal
 
 > 코드: `backend/app/routers/mock_portal.py`, `backend/app/services/mock_portal.py` · 데이터: `data/students/VS-0001~0012.json`

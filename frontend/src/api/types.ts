@@ -342,6 +342,140 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/admin/login": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Login */
+        post: operations["login_admin_login_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/scholarships": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Scholarships
+         * @description 검수 대기열: 모든 공고와 검수 상태.
+         */
+        get: operations["list_scholarships_admin_scholarships_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/scholarships/{scholarship_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Read Scholarship */
+        get: operations["read_scholarship_admin_scholarships__scholarship_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/scholarships/{scholarship_id}/draft": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Put Draft
+         * @description 수정본 저장. 승인하기 전까지 학생 화면에는 반영되지 않는다.
+         */
+        put: operations["put_draft_admin_scholarships__scholarship_id__draft_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/scholarships/{scholarship_id}/approve": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Post Approve
+         * @description 수정본(없으면 지금의 승인본)을 승인한다. 승인하면 학생 화면·판정·챗봇에 바로 반영된다.
+         */
+        post: operations["post_approve_admin_scholarships__scholarship_id__approve_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/scholarships/{scholarship_id}/flag": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Post Flag
+         * @description 확인 필요로 표시한다. 학생 화면·판정·챗봇에서 숨겨진다. 이유(note)가 필요하다.
+         */
+        post: operations["post_flag_admin_scholarships__scholarship_id__flag_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/scholarships/{scholarship_id}/discard": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Post Discard
+         * @description 수정본을 버린다. 변경됨이면 이전 승인본으로 돌아간다.
+         */
+        post: operations["post_discard_admin_scholarships__scholarship_id__discard_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/health": {
         parameters: {
             query?: never;
@@ -383,6 +517,71 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        /** AdminDetail */
+        AdminDetail: {
+            /** @description 기본 공고 (관리자 수정 전 값). 승인본은 record.approved */
+            scholarship: components["schemas"]["Scholarship"];
+            record: components["schemas"]["AdminRecord"];
+        };
+        /** AdminListItem */
+        AdminListItem: {
+            /** Scholarship Id */
+            scholarship_id: string;
+            /** Name */
+            name: string;
+            /** Source */
+            source: string;
+            /** State */
+            state: string;
+            /**
+             * Visible To Students
+             * @description 학생 화면·판정·챗봇에 보이는가 (승인·변경됨이면 true)
+             */
+            visible_to_students: boolean;
+            /** Has Draft */
+            has_draft: boolean;
+            /** Last Verified At */
+            last_verified_at: string | null;
+            /** Changed At */
+            changed_at: string | null;
+            /** Deadline School */
+            deadline_school: string | null;
+            /** Deadline Foundation */
+            deadline_foundation: string | null;
+        };
+        /** AdminListResponse */
+        AdminListResponse: {
+            /** Count */
+            count: number;
+            /**
+             * Counts
+             * @description 상태별 개수 (pending·approved·changed·needs_check)
+             */
+            counts: {
+                [key: string]: number;
+            };
+            /** Items */
+            items: components["schemas"]["AdminListItem"][];
+        };
+        /** AdminRecord */
+        AdminRecord: {
+            /**
+             * State
+             * @enum {string}
+             */
+            state: "pending" | "approved" | "changed" | "needs_check";
+            approved?: components["schemas"]["EditableFields"] | null;
+            draft?: components["schemas"]["EditableFields"] | null;
+            /** Last Verified At */
+            last_verified_at?: string | null;
+            /** Changed At */
+            changed_at?: string | null;
+            /**
+             * History
+             * @default []
+             */
+            history: components["schemas"]["HistoryEntry"][];
+        };
         /** Application */
         Application: {
             /** Method */
@@ -409,6 +608,17 @@ export interface components {
         Body_convert_experiences_feedback_experiences_convert_post: {
             /** File */
             file: string;
+        };
+        /** ChangeItem */
+        ChangeItem: {
+            /** Key */
+            key: string;
+            /** Label */
+            label: string;
+            /** Before */
+            before: string;
+            /** After */
+            after: string;
         };
         /** ChatTurn */
         ChatTurn: {
@@ -731,6 +941,17 @@ export interface components {
              */
             warnings: string[];
         };
+        /** DraftResponse */
+        DraftResponse: {
+            /** @description 기본 공고 (관리자 수정 전 값). 승인본은 record.approved */
+            scholarship: components["schemas"]["Scholarship"];
+            record: components["schemas"]["AdminRecord"];
+            /**
+             * Changed
+             * @description 바뀐 내용이 있어 저장했으면 true, 같은 내용이면 false
+             */
+            changed: boolean;
+        };
         /** DuplicatePolicy */
         DuplicatePolicy: {
             /** Allowed */
@@ -743,6 +964,68 @@ export interface components {
             page?: number | null;
             /** File */
             file?: string | null;
+        };
+        /**
+         * EditableFields
+         * @description 관리자가 고칠 수 있는 값. 날짜는 한국 시간 "YYYY-MM-DDTHH:mm", 발표일은 "YYYY-MM-DD".
+         */
+        EditableFields: {
+            /** Name */
+            name: string;
+            /** Organization */
+            organization: string;
+            /**
+             * Amount
+             * @default
+             */
+            amount: string;
+            /**
+             * Quota
+             * @default
+             */
+            quota: string;
+            /**
+             * Recruit Start
+             * @default
+             */
+            recruit_start: string;
+            /**
+             * Deadline School
+             * @default
+             */
+            deadline_school: string;
+            /**
+             * Deadline Foundation
+             * @default
+             */
+            deadline_foundation: string;
+            /**
+             * Announce At
+             * @default
+             */
+            announce_at: string;
+            /**
+             * Submit Url
+             * @default
+             */
+            submit_url: string;
+            /**
+             * Contact Email
+             * @description 공고 모델에 필드가 없어 저장만 한다
+             * @default
+             */
+            contact_email: string;
+            /**
+             * Contact Phone
+             * @description 공고 모델에 필드가 없어 저장만 한다
+             * @default
+             */
+            contact_phone: string;
+            /**
+             * Conditions
+             * @description 조건 순서대로 기준값 (목록은 ', '로 이어 씀)
+             */
+            conditions?: string[];
         };
         /**
          * Essay
@@ -844,6 +1127,24 @@ export interface components {
         HTTPValidationError: {
             /** Detail */
             detail?: components["schemas"]["ValidationError"][];
+        };
+        /** HistoryEntry */
+        HistoryEntry: {
+            /** Id */
+            id?: number | null;
+            /** At */
+            at: string;
+            /** By */
+            by: string;
+            /**
+             * Action
+             * @enum {string}
+             */
+            action: "edit" | "approve" | "flag" | "discard";
+            /** Note */
+            note?: string | null;
+            /** Changes */
+            changes: components["schemas"]["ChangeItem"][];
         };
         /** HistoryResponse */
         HistoryResponse: {
@@ -1141,6 +1442,30 @@ export interface components {
              */
             warnings: string[];
         };
+        /** LoginRequest */
+        LoginRequest: {
+            /** Admin Id */
+            admin_id: string;
+            /** Password */
+            password: string;
+        };
+        /** LoginResponse */
+        LoginResponse: {
+            /**
+             * Token
+             * @description 이후 요청의 Authorization: Bearer 값
+             */
+            token: string;
+            /** Admin Id */
+            admin_id: string;
+            /** Name */
+            name: string;
+            /**
+             * Expires At
+             * @description 만료 시각 (epoch 초)
+             */
+            expires_at: number;
+        };
         /** MockPortalLoginRequest */
         MockPortalLoginRequest: {
             /** Student Id */
@@ -1157,6 +1482,14 @@ export interface components {
              * @default true
              */
             authenticated: boolean;
+        };
+        /** NoteRequest */
+        NoteRequest: {
+            /**
+             * Note
+             * @default
+             */
+            note: string;
         };
         /** OtherAnswer */
         OtherAnswer: {
@@ -2175,6 +2508,252 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ScrapState"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    login_admin_login_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["LoginRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LoginResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_scholarships_admin_scholarships_get: {
+        parameters: {
+            query?: never;
+            header?: {
+                authorization?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminListResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    read_scholarship_admin_scholarships__scholarship_id__get: {
+        parameters: {
+            query?: never;
+            header?: {
+                authorization?: string | null;
+            };
+            path: {
+                /** @description 공고 id */
+                scholarship_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminDetail"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    put_draft_admin_scholarships__scholarship_id__draft_put: {
+        parameters: {
+            query?: never;
+            header?: {
+                authorization?: string | null;
+            };
+            path: {
+                /** @description 공고 id */
+                scholarship_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["EditableFields"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DraftResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    post_approve_admin_scholarships__scholarship_id__approve_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                authorization?: string | null;
+            };
+            path: {
+                /** @description 공고 id */
+                scholarship_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["NoteRequest"] | null;
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminDetail"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    post_flag_admin_scholarships__scholarship_id__flag_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                authorization?: string | null;
+            };
+            path: {
+                /** @description 공고 id */
+                scholarship_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["NoteRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminDetail"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    post_discard_admin_scholarships__scholarship_id__discard_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                authorization?: string | null;
+            };
+            path: {
+                /** @description 공고 id */
+                scholarship_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminDetail"];
                 };
             };
             /** @description Validation Error */

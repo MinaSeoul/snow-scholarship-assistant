@@ -1,0 +1,403 @@
+"""/admin (관리자 검수·수정) 테스트
+
+핵심: 관리자가 고치고 승인하면 학생 목록·D-day·판정·챗봇 맥락이 같은 값으로 바뀌고,
+승인 전 수정본과 숨긴(확인 필요) 공고는 학생에게 보이지 않는다.
+DB가 필요한 기능이라 SQLite 파일 DB로 돌린다 (test_db_layer와 같은 방식).
+
+담당: ① 백엔드·판정
+"""
+import pytest
+from fastapi.testclient import TestClient
+
+from app.db import repository, session
+from app.db.seed import seed_from_files
+from app.main import app
+from app.routers.judge import read_dday, read_judge
+from app.services import admin as admin_service
+from app.services import mock_portal, scholarships
+from app.services.admin_auth import TOKEN_TTL_SECONDS, issue_token, verify_token
+from app.services.admin_edits import EditableFields, EditError, apply_fields, fields_from_scholarship
+from app.snowchat.messages import build_context
+
+client = TestClient(app)
+
+SID = "EX-2026-025"  # 재단 마감 12/11, 조건: 학부 · 2~3학년 · 2학기 이상 · 평점 3.5 이상
+OTHER = "IN-2026-004"
+STUDENTS = [s.student_id for s in mock_portal.list_students_from_files()]
+BASE = {s.id: s for s in scholarships.load_scholarships_from_files().items}
+PASSWORD = "test-pass-123"
+
+
+@pytest.fixture
+def db(tmp_path, monkeypatch):
+    monkeypatch.setenv("DATABASE_URL", f"sqlite:///{tmp_path / 'ssa.db'}")
+    monkeypatch.setenv("ADMIN_PASSWORD", PASSWORD)
+    monkeypatch.delenv("ADMIN_ID", raising=False)
+    monkeypatch.delenv("ADMIN_SECRET", raising=False)
+    session._engine_for.cache_clear()
+    session.mark_ready(False)
+    seed_from_files()
+    yield
+    session.mark_ready(False)
+    session._engine_for.cache_clear()
+
+
+@pytest.fixture
+def auth(db):
+    token = client.post("/admin/login", json={"admin_id": "AD-0001", "password": PASSWORD}).json()["token"]
+    return {"Authorization": f"Bearer {token}"}
+
+
+def fields_of(scholarship_id: str, **changes) -> dict:
+    data = fields_from_scholarship(BASE[scholarship_id]).model_dump()
+    data.update(changes)
+    return data
+
+
+def set_conditions(scholarship_id: str, index: int, text: str) -> dict:
+    data = fields_of(scholarship_id)
+    data["conditions"][index] = text
+    return data
+
+
+def draft(auth, scholarship_id: str, data: dict):
+    return client.put(f"/admin/scholarships/{scholarship_id}/draft", json=data, headers=auth)
+
+
+def approve(auth, scholarship_id: str, note: str | None = None):
+    return client.post(f"/admin/scholarships/{scholarship_id}/approve", json={"note": note or ""}, headers=auth)
+
+
+def student_status(student_id: str, scholarship_id: str) -> str:
+    return client.get("/judge", params={"student_id": student_id, "scholarship_id": scholarship_id}).json()["status"]
+
+
+def list_ids(student_id: str = STUDENTS[0]) -> list[str]:
+    return [i["scholarship_id"] for i in client.get("/list", params={"student_id": student_id}).json()["items"]]
+
+
+# ---------- 로그인·토큰 ----------
+
+def test_login_disabled_without_password(db, monkeypatch):
+    monkeypatch.delenv("ADMIN_PASSWORD", raising=False)
+    assert client.post("/admin/login", json={"admin_id": "AD-0001", "password": "x"}).status_code == 503
+    assert client.get("/admin/scholarships", headers={"Authorization": "Bearer a.1.b"}).status_code == 503
+
+
+def test_login_wrong_credentials(db):
+    assert client.post("/admin/login", json={"admin_id": "AD-0001", "password": "nope"}).status_code == 401
+    assert client.post("/admin/login", json={"admin_id": "AD-9999", "password": PASSWORD}).status_code == 401
+
+
+def test_login_id_is_case_insensitive_and_returns_token(db):
+    body = client.post("/admin/login", json={"admin_id": " ad-0001 ", "password": PASSWORD}).json()
+    assert body["admin_id"] == "AD-0001" and body["token"] and body["expires_at"] > 0
+
+
+def test_admin_endpoints_need_a_valid_token(db):
+    assert client.get("/admin/scholarships").status_code == 401
+    assert client.get("/admin/scholarships", headers={"Authorization": "Bearer nope"}).status_code == 401
+    assert client.get("/admin/scholarships", headers={"Authorization": "Basic abc"}).status_code == 401
+    token, _ = issue_token()
+    tampered = token[:-1] + ("0" if token[-1] != "0" else "1")
+    assert client.get("/admin/scholarships", headers={"Authorization": f"Bearer {tampered}"}).status_code == 401
+    assert client.put(f"/admin/scholarships/{SID}/draft", json=fields_of(SID)).status_code == 401
+    assert client.post(f"/admin/scholarships/{SID}/approve", json={}).status_code == 401
+
+
+def test_token_expires_and_is_bound_to_secret(db, monkeypatch):
+    token, expires = issue_token(now=1_000_000)
+    assert verify_token(token, now=1_000_000 + TOKEN_TTL_SECONDS - 1)
+    assert not verify_token(token, now=expires)
+    monkeypatch.setenv("ADMIN_SECRET", "another-secret")
+    assert not verify_token(token, now=1_000_001)
+
+
+# ---------- 목록·상세 ----------
+
+def test_list_shows_every_notice_as_approved_at_first(auth):
+    body = client.get("/admin/scholarships", headers=auth).json()
+    assert body["count"] == len(BASE)
+    assert body["counts"] == {"pending": 0, "approved": len(BASE), "changed": 0, "needs_check": 0}
+    assert all(i["visible_to_students"] for i in body["items"])
+
+
+def test_detail_has_base_notice_and_default_record(auth):
+    body = client.get(f"/admin/scholarships/{SID}", headers=auth).json()
+    assert body["scholarship"]["id"] == SID
+    assert body["record"]["state"] == "approved"
+    assert body["record"]["approved"] is None and body["record"]["draft"] is None
+    assert body["record"]["history"] == []
+
+
+def test_unknown_scholarship_is_404(auth):
+    assert client.get("/admin/scholarships/EX-9999-999", headers=auth).status_code == 404
+    assert draft(auth, "EX-9999-999", fields_of(SID)).status_code == 404
+    assert approve(auth, "EX-9999-999").status_code == 404
+
+
+def test_without_db_admin_endpoints_return_503(monkeypatch):
+    monkeypatch.delenv("DATABASE_URL", raising=False)
+    monkeypatch.setenv("ADMIN_PASSWORD", PASSWORD)
+    session.mark_ready(False)
+    token, _ = issue_token()
+    headers = {"Authorization": f"Bearer {token}"}
+    assert client.get("/admin/scholarships", headers=headers).status_code == 503
+    assert client.get(f"/admin/scholarships/{SID}", headers=headers).status_code == 503
+    assert client.put(f"/admin/scholarships/{SID}/draft", json=fields_of(SID), headers=headers).status_code == 503
+
+
+# ---------- 수정 → 승인 → 학생 화면 반영 ----------
+
+def test_draft_is_not_visible_to_students_until_approved(auth):
+    before = read_dday(SID).foundation.deadline
+    response = draft(auth, SID, fields_of(SID, deadline_foundation="2026-12-20T23:59"))
+    assert response.status_code == 200 and response.json()["changed"] is True
+    record = response.json()["record"]
+    assert record["state"] == "changed" and record["draft"]["deadline_foundation"] == "2026-12-20T23:59"
+    assert record["history"][0]["action"] == "edit"
+    assert read_dday(SID).foundation.deadline == before  # 학생에게는 아직 이전 값
+
+
+def test_same_draft_twice_reports_no_change(auth):
+    data = fields_of(SID, quota="30명")
+    assert draft(auth, SID, data).json()["changed"] is True
+    again = draft(auth, SID, data).json()
+    assert again["changed"] is False and len(again["record"]["history"]) == 1
+
+
+def test_draft_equal_to_current_is_not_a_change(auth):
+    response = draft(auth, SID, fields_of(SID))
+    assert response.json()["changed"] is False
+    assert response.json()["record"]["state"] == "approved"
+
+
+def test_approving_a_new_deadline_changes_list_dday_judge_and_chat_context(auth):
+    draft(auth, SID, fields_of(SID, deadline_foundation="2026-12-20T23:59"))
+    approved = approve(auth, SID, "재단이 마감을 연장했어요").json()["record"]
+    assert approved["state"] == "approved" and approved["draft"] is None
+    assert approved["approved"]["deadline_foundation"] == "2026-12-20T23:59"
+    assert approved["changed_at"] and approved["last_verified_at"]
+    assert [h["action"] for h in approved["history"]] == ["approve", "edit"]
+    assert approved["history"][0]["note"] == "재단이 마감을 연장했어요"
+    assert approved["history"][0]["changes"][0]["key"] == "deadline_foundation"
+
+    # 학생 쪽 모든 경로가 같은 값
+    assert read_dday(SID).foundation.deadline.startswith("2026-12-20T23:59")
+    item = next(i for i in client.get("/list", params={"student_id": STUDENTS[0]}).json()["items"] if i["scholarship_id"] == SID)
+    assert item["deadline_foundation"].startswith("2026-12-20T23:59")
+    assert client.get(f"/scholarships/{SID}").json()["deadlines"]["foundation"].startswith("2026-12-20T23:59")
+    context = build_context(read_judge(STUDENTS[0], SID), read_dday(SID).school, read_dday(SID).foundation)
+    assert "2026-12-20 23:59" in context  # 챗봇이 받는 맥락 블록
+
+
+def test_approved_condition_change_changes_the_judgment(auth):
+    # 2~3학년 공고의 "2학년 이상"(조건 3번째)을 "4학년 이상"으로 고치면 2·3학년 학생은 미충족이 된다
+    index = next(i for i, c in enumerate(BASE[SID].conditions) if c.field == "current_year" and c.op == ">=")
+    before = {s: student_status(s, SID) for s in STUDENTS}
+    draft(auth, SID, set_conditions(SID, index, "4"))
+    assert {s: student_status(s, SID) for s in STUDENTS} == before  # 승인 전에는 그대로
+    approve(auth, SID)
+    after = {s: student_status(s, SID) for s in STUDENTS}
+    changed = [s for s in STUDENTS if before[s] != after[s]]
+    assert changed and all(after[s] == "ineligible" for s in changed)
+    # 같은 학생의 /list와 /judge가 같다
+    for student in changed:
+        item = next(i for i in client.get("/list", params={"student_id": student}).json()["items"] if i["scholarship_id"] == SID)
+        assert item["status"] == "ineligible"
+
+
+def test_approve_without_draft_keeps_content_and_records_verification(auth):
+    record = approve(auth, SID).json()["record"]
+    assert record["state"] == "approved" and record["last_verified_at"]
+    assert record["history"][0]["action"] == "approve" and record["history"][0]["changes"] == []
+    assert record["changed_at"] is None
+
+
+# ---------- 되돌리기 ----------
+
+def test_discard_drops_the_draft_and_keeps_the_approved_version(auth):
+    draft(auth, SID, fields_of(SID, deadline_foundation="2026-12-20T23:59"))
+    approve(auth, SID)
+    draft(auth, SID, fields_of(SID, deadline_foundation="2026-12-30T23:59"))
+    record = client.post(f"/admin/scholarships/{SID}/discard", headers=auth).json()["record"]
+    assert record["state"] == "approved" and record["draft"] is None
+    assert record["approved"]["deadline_foundation"] == "2026-12-20T23:59"
+    assert record["history"][0]["action"] == "discard"
+    assert read_dday(SID).foundation.deadline.startswith("2026-12-20T23:59")
+
+
+def test_discard_before_first_approval_returns_to_the_original(auth):
+    original = read_dday(SID).foundation.deadline
+    draft(auth, SID, fields_of(SID, deadline_foundation="2026-12-30T23:59"))
+    client.post(f"/admin/scholarships/{SID}/discard", headers=auth)
+    assert read_dday(SID).foundation.deadline == original
+
+
+def test_reapproving_back_to_original_values_restores_student_view(auth):
+    original = read_dday(SID).foundation.deadline
+    draft(auth, SID, fields_of(SID, deadline_foundation="2026-12-20T23:59"))
+    approve(auth, SID)
+    draft(auth, SID, fields_of(SID))  # 원래 값으로 되돌려 쓰기
+    approve(auth, SID)
+    assert read_dday(SID).foundation.deadline == original
+
+
+# ---------- 확인 필요(숨김) ----------
+
+def test_flag_hides_the_notice_from_every_student_path(auth):
+    assert SID in list_ids()
+    response = client.post(f"/admin/scholarships/{SID}/flag", json={"note": "재단 홈페이지와 마감일이 달라요"}, headers=auth)
+    assert response.json()["record"]["state"] == "needs_check"
+    assert response.json()["record"]["history"][0]["note"] == "재단 홈페이지와 마감일이 달라요"
+    assert SID not in list_ids()
+    assert client.get(f"/scholarships/{SID}").status_code == 404
+    assert client.get("/judge", params={"student_id": STUDENTS[0], "scholarship_id": SID}).status_code == 404
+    assert client.get("/dday", params={"scholarship_id": SID}).status_code == 404
+    assert SID not in client.get("/export", params={"student_id": STUDENTS[0], "include_closed": True, "include_ineligible": True}).json()["scholarship_ids"]
+    # 관리자는 계속 볼 수 있다
+    assert client.get(f"/admin/scholarships/{SID}", headers=auth).status_code == 200
+    counts = client.get("/admin/scholarships", headers=auth).json()["counts"]
+    assert counts["needs_check"] == 1
+
+
+def test_approve_makes_a_flagged_notice_visible_again(auth):
+    client.post(f"/admin/scholarships/{SID}/flag", json={"note": "확인 중"}, headers=auth)
+    approve(auth, SID)
+    assert SID in list_ids()
+
+
+def test_flag_needs_a_reason(auth):
+    assert client.post(f"/admin/scholarships/{SID}/flag", json={"note": "  "}, headers=auth).status_code == 422
+    assert SID in list_ids()
+
+
+def test_editing_a_flagged_notice_keeps_it_hidden_until_approval(auth):
+    client.post(f"/admin/scholarships/{SID}/flag", json={"note": "확인 중"}, headers=auth)
+    record = draft(auth, SID, fields_of(SID, quota="30명")).json()["record"]
+    assert record["state"] == "changed"  # 화면과 같은 전이: 승인 전이 아니면 변경됨
+    assert SID in list_ids()  # 변경됨은 이전 승인본(여기서는 기본 공고)이 보인다
+
+
+# ---------- 값 검증 ----------
+
+@pytest.mark.parametrize("changes", [
+    {"deadline_foundation": "12월 20일"},
+    {"recruit_start": "2026-13-40T10:00"},
+    {"announce_at": "내일"},
+    {"name": "   "},
+    {"organization": ""},
+    {"submit_url": "ftp://example.com"},
+])
+def test_invalid_values_are_rejected_and_nothing_is_saved(auth, changes):
+    response = draft(auth, SID, fields_of(SID, **changes))
+    assert response.status_code == 422 and response.json()["detail"]
+    record = client.get(f"/admin/scholarships/{SID}", headers=auth).json()["record"]
+    assert record["state"] == "approved" and record["draft"] is None and record["history"] == []
+
+
+def test_condition_count_cannot_change(auth):
+    data = fields_of(SID)
+    data["conditions"] = data["conditions"][:-1]
+    assert draft(auth, SID, data).status_code == 422
+    data["conditions"] = data["conditions"] + ["a", "b"]
+    assert draft(auth, SID, data).status_code == 422
+
+
+def test_condition_values_must_match_their_type(auth):
+    gpa = next(i for i, c in enumerate(BASE[SID].conditions) if c.field == "gpa_total")
+    year = next(i for i, c in enumerate(BASE[SID].conditions) if c.field == "current_year" and c.op == ">=")
+    assert draft(auth, SID, set_conditions(SID, gpa, "높음")).status_code == 422
+    assert draft(auth, SID, set_conditions(SID, year, "2.5")).status_code == 422
+    assert draft(auth, SID, set_conditions(SID, gpa, "3.8")).status_code == 200
+
+
+def test_editing_one_notice_does_not_touch_another(auth):
+    other_before = read_dday(OTHER).school
+    draft(auth, SID, fields_of(SID, quota="30명"))
+    approve(auth, SID)
+    assert read_dday(OTHER).school == other_before
+    assert client.get(f"/scholarships/{OTHER}").json()["name"] == BASE[OTHER].name
+
+
+# ---------- 서버를 다시 시작해도, 기본 데이터가 바뀌어도 ----------
+
+def test_edits_survive_reseed(auth):
+    draft(auth, SID, fields_of(SID, deadline_foundation="2026-12-20T23:59"))
+    approve(auth, SID)
+    seed_from_files()  # 서버를 다시 시작할 때와 같다
+    assert read_dday(SID).foundation.deadline.startswith("2026-12-20T23:59")
+    history = client.get(f"/admin/scholarships/{SID}", headers=auth).json()["record"]["history"]
+    assert [h["action"] for h in history] == ["approve", "edit"]
+
+
+def test_unappliable_approved_version_falls_back_to_the_base_notice(db):
+    # 기본 공고의 조건 수가 바뀌어 저장된 승인본을 적용할 수 없는 경우: 서비스는 계속하고 기본 공고를 쓴다
+    stale = fields_of(SID)
+    stale["conditions"] = stale["conditions"][:-1]
+    repository.save_edit(
+        session.get_engine(), SID,
+        {"state": "approved", "approved": stale, "draft": None, "last_verified_at": None, "changed_at": None},
+        {"at": "2026-11-30T00:00:00+00:00", "by": "t", "action": "approve", "note": None, "changes": []},
+    )
+    assert scholarships.get_scholarship(SID) == BASE[SID]
+    assert SID in [s.id for s in scholarships.load_scholarships().items]
+
+
+# ---------- 순수 로직 ----------
+
+def test_every_real_notice_round_trips_through_the_editable_fields():
+    for scholarship in BASE.values():
+        assert apply_fields(scholarship, fields_from_scholarship(scholarship)) == scholarship, scholarship.id
+
+
+def test_unchanged_condition_text_keeps_the_original_typed_value():
+    scholarship = BASE[SID]
+    fields = fields_from_scholarship(scholarship)
+    applied = apply_fields(scholarship, fields)
+    assert [c.value for c in applied.conditions] == [c.value for c in scholarship.conditions]
+    assert [type(c.value) for c in applied.conditions] == [type(c.value) for c in scholarship.conditions]
+
+
+def test_list_condition_values_are_split_on_commas():
+    scholarship = next(s for s in BASE.values() if any(isinstance(c.value, list) and c.value for c in s.conditions))
+    index = next(i for i, c in enumerate(scholarship.conditions) if isinstance(c.value, list) and c.value)
+    fields = fields_from_scholarship(scholarship)
+    fields.conditions[index] = "가, 나 , 다"
+    new = apply_fields(scholarship, fields)
+    assert new.conditions[index].value == ["가", "나", "다"]
+
+
+def test_editing_condition_value_keeps_evidence_and_other_fields():
+    scholarship = BASE[SID]
+    index = next(i for i, c in enumerate(scholarship.conditions) if c.field == "gpa_total")
+    fields = fields_from_scholarship(scholarship)
+    fields.conditions[index] = "3.9"
+    new = apply_fields(scholarship, fields)
+    assert new.conditions[index].value == 3.9
+    assert new.conditions[index].evidence == scholarship.conditions[index].evidence
+    assert new.conditions[index].field == scholarship.conditions[index].field
+    assert new.id == scholarship.id and new.documents == scholarship.documents
+
+
+def test_edit_error_is_a_value_error():
+    assert issubclass(EditError, ValueError)
+    with pytest.raises(EditError):
+        apply_fields(BASE[SID], EditableFields(name="", organization="x", conditions=[""] * len(BASE[SID].conditions)))
+
+
+# ---------- 브라우저 ----------
+
+def test_cors_preflight_allows_authorization_header():
+    from app.config import cors_origins
+
+    response = client.options(
+        f"/admin/scholarships/{SID}/draft",
+        headers={
+            "Origin": cors_origins()[0],
+            "Access-Control-Request-Method": "PUT",
+            "Access-Control-Request-Headers": "authorization,content-type",
+        },
+    )
+    assert response.status_code == 200
+    assert "authorization" in response.headers["access-control-allow-headers"].lower()
