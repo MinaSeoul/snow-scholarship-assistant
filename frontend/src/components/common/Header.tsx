@@ -17,7 +17,7 @@ export function Header() {
     <header className="sticky top-0 z-30 border-b bg-white/95 backdrop-blur">
       <div className="mx-auto flex h-16 max-w-[1180px] items-center gap-5 px-4 sm:px-6">
         <NavLink to={studentId ? "/scholarships" : "/login"} className="flex shrink-0 items-center">
-          <img src="/brand/ssa-logo-web.png" alt="SSA SNOW Scholarship Assistant" className="h-11 w-auto object-contain" />
+          <img src="/brand/snow-logo-horizontal.svg" alt="SSA SNOW Scholarship Assistant" className="h-11 w-auto object-contain" />
         </NavLink>
         <nav className="hidden h-full items-center gap-1 md:flex">
           {navigation.map((item) => (
