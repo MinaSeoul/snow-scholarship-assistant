@@ -40,7 +40,8 @@ def _require_tz(v: Optional[datetime]) -> Optional[datetime]:
 Degree = Literal["학부", "대학원"]
 EnrollmentStatus = Literal["재학", "휴학", "수료", "졸업"]
 SpecialStatus = Literal["다자녀", "국가보훈", "장애", "다문화", "한부모가족", "기초생활수급", "차상위"]
-StudentId = Annotated[str, Field(pattern=r"^(VS|RS)-\d{4}$")]
+# 가상 학생(VS-0001), 예약된 실제 학생 표기(RS-0001), 실제 학번(숫자 6~10자리). 실제 학번은 포털 연동이 허용된 뒤에 쓴다.
+StudentId = Annotated[str, Field(pattern=r"^((VS|RS)-\d{4}|\d{6,10})$")]
 College = Literal[
     "문과대학", "이과대학", "공과대학", "생활과학대학", "사회과학대학", "법과대학", "경상대학",
     "음악대학", "약학대학", "미술대학", "글로벌서비스학부", "영어영문학부", "미디어학부", "순헌칼리지",
@@ -50,7 +51,7 @@ AcademicField = Literal["인문", "자연", "예체능"]
 ConditionField = Literal[
     # 1. 학적·성적
     "degree", "enrollment_status", "current_year", "current_semester", "completed_semesters", "college", "department", "majors", "academic_fields",
-    "gpa_prev", "gpa_total", "prev_semester_credits",
+    "gpa_prev", "gpa_total", "prev_semester_credits", "current_semester_credits",
     "is_graduating_semester", "admission_type", "program_length_years",
     # 2. 경제 상황·기존 지원
     "income_bracket",
@@ -88,6 +89,10 @@ class VirtualStudent(_Base):
     display_name: str
     scenario_description: Optional[str] = None
     demo_only: bool = True
+    email: Optional[str] = Field(
+        default=None, pattern=r"^[^@\s]+@[^@\s]+\.[^@\s]+$",
+        description="마감 알림 메일을 받는 주소 (포털에서 가져온 학생 이메일). 비어 있으면 메일을 보내지 않는다",
+    )
 
     # 1. 학적·성적
     degree: Optional[Degree] = None
@@ -102,6 +107,9 @@ class VirtualStudent(_Base):
     gpa_prev: Optional[float] = Field(default=None, ge=0, le=4.5, description="직전 학기 평점, 4.5 만점")
     gpa_total: Optional[float] = Field(default=None, ge=0, le=4.5, description="전체 평점, 4.5 만점")
     prev_semester_credits: Optional[float] = Field(default=None, ge=0)
+    current_semester_credits: Optional[float] = Field(
+        default=None, ge=0, le=40, description="이번 학기 수강 중인 학점 (포털의 현재 수강 강의 학점 합)"
+    )
     is_graduating_semester: Optional[bool] = None
     admission_type: Optional[str] = Field(default=None, examples=["신입", "편입"])
     program_length_years: Optional[int] = Field(default=None, ge=1, le=6)

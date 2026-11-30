@@ -20,6 +20,7 @@ from app.routers.history import router as history_router
 from app.routers.judge import router as judge_router
 from app.routers.mock_portal import router as mock_portal_router
 from app.routers.notifications import router as notifications_router
+from app.routers.profile import router as profile_router
 from app.routers.scholarships import router as scholarships_router
 from app.routers.scraps import router as scraps_router
 
@@ -54,6 +55,7 @@ app.include_router(export_router)
 app.include_router(scraps_router)
 app.include_router(admin_router)
 app.include_router(notifications_router)
+app.include_router(profile_router)
 
 
 @app.get("/health")
