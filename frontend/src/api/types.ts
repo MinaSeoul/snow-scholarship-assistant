@@ -328,7 +328,7 @@ export interface paths {
         get?: never;
         /**
          * Put Scrap
-         * @description 관심 공고로 저장. 이미 저장돼 있어도 같은 결과다.
+         * @description 관심 공고로 저장. 이미 저장돼 있어도 같은 결과다. 본문 `{"alert_enabled": true}`로 마감 알림을 켠다.
          */
         put: operations["put_scrap_scraps__scholarship_id__put"];
         post?: never;
@@ -476,6 +476,66 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/admin/notifications/retry": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Retry Notifications
+         * @description 실패한(5번 시도한) 알림 작업을 다시 대기로 돌리고 지금 처리한다.
+         */
+        post: operations["retry_notifications_admin_notifications_retry_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/notifications": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Read Notifications
+         * @description 내 알림함 (최근 것이 먼저). 지난번에 만들지 못한 알림이 있으면 이때 다시 시도한다.
+         */
+        get: operations["read_notifications_notifications_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/notifications/read": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Mark Read
+         * @description 읽음 표시. 이미 읽은 알림이나 다른 학생의 알림 id는 무시한다 (여러 번 보내도 같은 결과).
+         */
+        post: operations["mark_read_notifications_read_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/health": {
         parameters: {
             query?: never;
@@ -558,6 +618,13 @@ export interface components {
              * @description 상태별 개수 (pending·approved·changed·needs_check)
              */
             counts: {
+                [key: string]: number;
+            };
+            /**
+             * Notification Jobs
+             * @description 알림 작업 현황: pending(대기, 다시 시도 중), failed(5번 실패, 다시 시도 필요)
+             */
+            notification_jobs: {
                 [key: string]: number;
             };
             /** Items */
@@ -1491,6 +1558,51 @@ export interface components {
              */
             note: string;
         };
+        /** NotificationListResponse */
+        NotificationListResponse: {
+            /** Student Id */
+            student_id: string;
+            /** Unread Count */
+            unread_count: number;
+            /**
+             * Items
+             * @description 최근 것이 먼저, 학생당 최근 100건까지만 보관
+             */
+            items: components["schemas"]["NotificationOut"][];
+        };
+        /** NotificationOut */
+        NotificationOut: {
+            /** Id */
+            id: number;
+            /**
+             * Kind
+             * @description deadline_shortened / condition_changed / deadline_extended / info_changed
+             */
+            kind: string;
+            /** Scholarship Id */
+            scholarship_id: string;
+            /** Title */
+            title: string;
+            /**
+             * Body
+             * @description 화면에 그대로 보여 줄 문구 (줄바꿈 포함)
+             */
+            body: string;
+            /**
+             * Created At
+             * @description ISO, +09:00
+             */
+            created_at: string;
+            /** Read At */
+            read_at: string | null;
+            /**
+             * Data
+             * @description kinds, changes(항목·이전·이후), status_before/after, label_before/after, status_changed
+             */
+            data: {
+                [key: string]: unknown;
+            };
+        };
         /** OtherAnswer */
         OtherAnswer: {
             /** Essay Index */
@@ -1523,12 +1635,60 @@ export interface components {
             /** Advice */
             advice?: string | null;
         };
+        /** ReadRequest */
+        ReadRequest: {
+            /** Student Id */
+            student_id: string;
+            /**
+             * Ids
+             * @description 읽음으로 표시할 알림 id
+             */
+            ids?: number[];
+            /**
+             * All
+             * @description true면 그 학생의 안 읽은 알림 전부
+             * @default false
+             */
+            all: boolean;
+        };
+        /** ReadResponse */
+        ReadResponse: {
+            /** Unread Count */
+            unread_count: number;
+        };
         /** Recommendation */
         Recommendation: {
             /** Required */
             required?: boolean | null;
             /** From */
             from?: string | null;
+        };
+        /** RetryResponse */
+        RetryResponse: {
+            /**
+             * Reset
+             * @description 다시 대기로 돌린 실패 작업 수
+             */
+            reset: number;
+            /**
+             * Done
+             * @description 이번에 끝낸 작업 수
+             */
+            done: number;
+            /**
+             * Failed
+             * @description 이번에도 실패한 작업 수
+             */
+            failed: number;
+            /**
+             * Notifications
+             * @description 새로 만든 알림 수
+             */
+            notifications: number;
+            /** Notification Jobs */
+            notification_jobs: {
+                [key: string]: number;
+            };
         };
         /** Review */
         Review: {
@@ -1718,6 +1878,14 @@ export interface components {
              */
             currently_receiving: boolean;
         };
+        /** ScrapBody */
+        ScrapBody: {
+            /**
+             * Alert Enabled
+             * @description 마감 알림(D-7·D-1) 켜기. 비우면 새로 저장할 때는 꺼짐, 이미 저장돼 있으면 기존 값 유지
+             */
+            alert_enabled?: boolean | null;
+        };
         /** ScrapEntry */
         ScrapEntry: {
             /** Scholarship Id */
@@ -1727,6 +1895,11 @@ export interface components {
              * @description 저장한 시각 (ISO, +09:00)
              */
             scraped_at: string;
+            /**
+             * Alert Enabled
+             * @description 마감 알림 켜짐 (기본 꺼짐)
+             */
+            alert_enabled: boolean;
             /** @description /list의 한 줄과 같은 모양(판정·D-day 포함). 공고를 더 볼 수 없으면 null */
             item: components["schemas"]["ListItem"] | null;
         };
@@ -1753,6 +1926,11 @@ export interface components {
              * @description 저장했을 때만. 이미 저장돼 있었다면 처음 저장한 시각
              */
             scraped_at?: string | null;
+            /**
+             * Alert Enabled
+             * @description 저장했을 때만. 마감 알림 켜짐
+             */
+            alert_enabled?: boolean | null;
         };
         /** StudentSummary */
         StudentSummary: {
@@ -2465,7 +2643,11 @@ export interface operations {
             };
             cookie?: never;
         };
-        requestBody?: never;
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["ScrapBody"] | null;
+            };
+        };
         responses: {
             /** @description Successful Response */
             200: {
@@ -2754,6 +2936,103 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["AdminDetail"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    retry_notifications_admin_notifications_retry_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                authorization?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RetryResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    read_notifications_notifications_get: {
+        parameters: {
+            query: {
+                student_id: string;
+                unread_only?: boolean;
+                limit?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["NotificationListResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    mark_read_notifications_read_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ReadRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReadResponse"];
                 };
             };
             /** @description Validation Error */

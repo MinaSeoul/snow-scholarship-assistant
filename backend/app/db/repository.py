@@ -7,13 +7,14 @@
 """
 from __future__ import annotations
 
-from sqlalchemy import Engine, delete, select
+from sqlalchemy import Engine, delete, func, select, update
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
+from app.db.migrate import ensure_columns
 from app.db.tables import (
-    Base, HistoryTableRow, IssuerRow, ScholarshipChangeRow, ScholarshipEditRow, ScholarshipRow, ScrapRow,
-    VirtualStudentRow,
+    Base, HistoryTableRow, IssuerRow, NotificationJobRow, NotificationRow, ScholarshipChangeRow, ScholarshipEditRow,
+    ScholarshipRow, ScrapRow, VirtualStudentRow,
 )
 from app.models import HistoryRow, Issuer, Scholarship, VirtualStudent
 
@@ -73,6 +74,7 @@ def replace_all(
     students: list[VirtualStudent],
 ) -> None:
     Base.metadata.create_all(engine)
+    ensure_columns(engine)
     with Session(engine) as db, db.begin():
         for table in (ScholarshipRow, IssuerRow, HistoryTableRow, VirtualStudentRow):
             db.execute(delete(table))
@@ -103,30 +105,46 @@ def replace_all(
 
 # ---------- 스크랩 (시드가 건드리지 않는 테이블) ----------
 
-def read_scraps(engine: Engine, student_id: str) -> list[tuple[str, str]]:
-    """(공고 id, 저장 시각) 최근 저장순. 시각이 같으면 공고 id 순."""
+def read_scraps(engine: Engine, student_id: str) -> list[tuple[str, str, bool]]:
+    """(공고 id, 저장 시각, 마감 알림 켜짐) 최근 저장순. 시각이 같으면 공고 id 순."""
     with Session(engine) as db:
         rows = db.scalars(select(ScrapRow).where(ScrapRow.student_id == student_id)).all()
-        pairs = [(r.scholarship_id, r.created_at) for r in rows]
-    pairs.sort(key=lambda p: p[0])
-    pairs.sort(key=lambda p: p[1], reverse=True)  # 안정 정렬이라 같은 시각은 공고 id 순이 유지된다
-    return pairs
+        triples = [(r.scholarship_id, r.created_at, bool(r.alert_enabled)) for r in rows]
+    triples.sort(key=lambda p: p[0])
+    triples.sort(key=lambda p: p[1], reverse=True)  # 안정 정렬이라 같은 시각은 공고 id 순이 유지된다
+    return triples
 
 
-def add_scrap(engine: Engine, student_id: str, scholarship_id: str, created_at: str) -> str:
-    """저장하고 저장 시각을 돌려준다. 이미 있으면 처음 저장한 시각을 그대로 돌려준다."""
+def read_scrapers(engine: Engine, scholarship_id: str) -> list[str]:
+    """그 공고를 스크랩한 학생 id."""
+    with Session(engine) as db:
+        return sorted(db.scalars(select(ScrapRow.student_id).where(ScrapRow.scholarship_id == scholarship_id)).all())
+
+
+def add_scrap(
+    engine: Engine, student_id: str, scholarship_id: str, created_at: str, alert_enabled: bool | None = None
+) -> tuple[str, bool]:
+    """저장하고 (저장 시각, 마감 알림 켜짐)을 돌려준다.
+
+    이미 있으면 처음 저장한 시각을 그대로 두고, alert_enabled를 주었을 때만 알림 설정을 바꾼다 (None이면 유지).
+    새로 저장할 때 alert_enabled를 주지 않으면 꺼짐이다.
+    """
     with Session(engine) as db:
         existing = db.get(ScrapRow, (student_id, scholarship_id))
         if existing:
-            return existing.created_at
+            if alert_enabled is not None and bool(existing.alert_enabled) != alert_enabled:
+                existing.alert_enabled = alert_enabled
+                db.commit()
+            return existing.created_at, bool(existing.alert_enabled)
         try:
-            db.add(ScrapRow(student_id=student_id, scholarship_id=scholarship_id, created_at=created_at))
+            db.add(ScrapRow(student_id=student_id, scholarship_id=scholarship_id, created_at=created_at,
+                            alert_enabled=bool(alert_enabled)))
             db.commit()
-            return created_at
+            return created_at, bool(alert_enabled)
         except IntegrityError:  # 동시에 같은 요청이 들어온 경우
             db.rollback()
             existing = db.get(ScrapRow, (student_id, scholarship_id))
-            return existing.created_at if existing else created_at
+            return (existing.created_at, bool(existing.alert_enabled)) if existing else (created_at, bool(alert_enabled))
 
 
 def remove_scrap(engine: Engine, student_id: str, scholarship_id: str) -> None:
@@ -171,8 +189,12 @@ def read_changes(engine: Engine, scholarship_id: str, limit: int = 200) -> list[
         ]
 
 
-def save_edit(engine: Engine, scholarship_id: str, record: dict, change: dict) -> None:
-    """검수 상태를 저장하고 이력 한 줄을 남긴다 (한 트랜잭션)."""
+def save_edit(engine: Engine, scholarship_id: str, record: dict, change: dict, job: dict | None = None) -> int:
+    """검수 상태를 저장하고 이력 한 줄을 남긴다 (한 트랜잭션). 이력 id를 돌려준다.
+
+    job이 있으면 알림 작업(notification_jobs)을 **같은 트랜잭션**에 저장한다: 승인이 저장됐으면 알림 작업도 있고,
+    작업 저장이 실패하면 승인도 되돌아간다.
+    """
     with Session(engine) as db, db.begin():
         row = db.get(ScholarshipEditRow, scholarship_id)
         if row is None:
@@ -183,7 +205,122 @@ def save_edit(engine: Engine, scholarship_id: str, record: dict, change: dict) -
         row.draft = record["draft"]
         row.last_verified_at = record["last_verified_at"]
         row.changed_at = record["changed_at"]
-        db.add(ScholarshipChangeRow(
+        entry = ScholarshipChangeRow(
             scholarship_id=scholarship_id, at=change["at"], by=change["by"], action=change["action"],
             note=change.get("note"), changes=change["changes"],
-        ))
+        )
+        db.add(entry)
+        db.flush()  # 이력 id가 필요하다
+        if job is not None:
+            db.add(NotificationJobRow(
+                change_id=entry.id, scholarship_id=scholarship_id, payload=job, status="pending",
+                attempts=0, created_at=change["at"],
+            ))
+        return entry.id
+
+
+# ---------- 알림 작업 (승인과 같은 트랜잭션에서 저장, 실패하면 남겨 두었다가 다시 시도) ----------
+
+def read_pending_jobs(engine: Engine, limit: int = 20) -> list[dict]:
+    with Session(engine) as db:
+        rows = db.scalars(
+            select(NotificationJobRow).where(NotificationJobRow.status == "pending")
+            .order_by(NotificationJobRow.change_id).limit(limit)
+        ).all()
+        return [
+            {"change_id": r.change_id, "scholarship_id": r.scholarship_id, "payload": r.payload, "attempts": r.attempts}
+            for r in rows
+        ]
+
+
+def count_jobs(engine: Engine) -> dict[str, int]:
+    with Session(engine) as db:
+        counts = dict(db.execute(select(NotificationJobRow.status, func.count()).group_by(NotificationJobRow.status)).all())
+    return {"pending": counts.get("pending", 0), "failed": counts.get("failed", 0)}
+
+
+def mark_job_done(engine: Engine, change_id: int, now: str) -> None:
+    with Session(engine) as db, db.begin():
+        db.execute(update(NotificationJobRow).where(NotificationJobRow.change_id == change_id)
+                   .values(status="done", done_at=now, last_error=None))
+
+
+def mark_job_error(engine: Engine, change_id: int, error: str, max_attempts: int) -> None:
+    """실패를 기록한다. 시도 횟수가 max_attempts에 닿으면 failed로 바꾼다."""
+    with Session(engine) as db, db.begin():
+        row = db.get(NotificationJobRow, change_id)
+        if row is None:
+            return
+        row.attempts = (row.attempts or 0) + 1
+        row.last_error = error[:300]
+        if row.attempts >= max_attempts:
+            row.status = "failed"
+
+
+def reset_failed_jobs(engine: Engine) -> int:
+    """failed 작업을 다시 pending으로 (관리자가 다시 시도). 바꾼 개수."""
+    with Session(engine) as db, db.begin():
+        result = db.execute(update(NotificationJobRow).where(NotificationJobRow.status == "failed")
+                            .values(status="pending", attempts=0))
+        return result.rowcount or 0
+
+
+# ---------- 알림함 ----------
+
+def insert_notification(engine: Engine, row: dict) -> bool:
+    """알림 한 건을 저장한다. 같은 (학생, 변경)의 알림이 이미 있으면 저장하지 않고 False."""
+    with Session(engine) as db:
+        try:
+            db.add(NotificationRow(**row))
+            db.commit()
+            return True
+        except IntegrityError:
+            db.rollback()
+            return False
+
+
+def trim_notifications(engine: Engine, student_id: str, keep: int) -> None:
+    """학생당 최근 keep건만 남기고 오래된 알림을 지운다."""
+    with Session(engine) as db, db.begin():
+        ids = db.scalars(
+            select(NotificationRow.id).where(NotificationRow.student_id == student_id)
+            .order_by(NotificationRow.id.desc()).offset(keep)
+        ).all()
+        if ids:
+            db.execute(delete(NotificationRow).where(NotificationRow.id.in_(ids)))
+
+
+def _notification_dict(r: NotificationRow) -> dict:
+    return {
+        "id": r.id, "kind": r.kind, "scholarship_id": r.scholarship_id, "title": r.title, "body": r.body,
+        "created_at": r.created_at, "read_at": r.read_at, "data": r.data,
+    }
+
+
+def read_notifications(engine: Engine, student_id: str, unread_only: bool, limit: int) -> list[dict]:
+    """최근 것이 먼저."""
+    with Session(engine) as db:
+        query = select(NotificationRow).where(NotificationRow.student_id == student_id)
+        if unread_only:
+            query = query.where(NotificationRow.read_at.is_(None))
+        rows = db.scalars(query.order_by(NotificationRow.id.desc()).limit(limit)).all()
+        return [_notification_dict(r) for r in rows]
+
+
+def count_unread(engine: Engine, student_id: str) -> int:
+    with Session(engine) as db:
+        return db.scalar(
+            select(func.count()).select_from(NotificationRow)
+            .where(NotificationRow.student_id == student_id, NotificationRow.read_at.is_(None))
+        ) or 0
+
+
+def mark_notifications_read(engine: Engine, student_id: str, ids: list[int] | None, now: str) -> None:
+    """ids가 None이면 그 학생의 안 읽은 알림 전부. 다른 학생의 알림 id는 무시한다. 이미 읽은 것은 시각을 유지한다."""
+    with Session(engine) as db, db.begin():
+        query = update(NotificationRow).where(
+            NotificationRow.student_id == student_id, NotificationRow.read_at.is_(None)
+        )
+        if ids is not None:
+            query = query.where(NotificationRow.id.in_(ids))
+        db.execute(query.values(read_at=now))
