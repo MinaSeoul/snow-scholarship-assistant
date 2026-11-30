@@ -14,6 +14,7 @@ from app.services import admin as admin_service
 from app.services.admin import ADMIN_NAME, AdminRecord, AdminUnavailable
 from app.services.admin_auth import AdminAuthDisabled, admin_id, check_login, issue_token, verify_token
 from app.services.admin_edits import EditableFields, EditError
+from app.services.notifications import process_pending
 from app.services.scholarships import get_base_scholarship, load_base_scholarships
 
 router = APIRouter(prefix="/admin", tags=["admin"])
@@ -49,7 +50,16 @@ class AdminListItem(BaseModel):
 class AdminListResponse(BaseModel):
     count: int
     counts: dict[str, int] = Field(description="상태별 개수 (pending·approved·changed·needs_check)")
+    notification_jobs: dict[str, int] = Field(description="알림 작업 현황: pending(대기, 다시 시도 중), failed(5번 실패, 다시 시도 필요)")
     items: list[AdminListItem]
+
+
+class RetryResponse(BaseModel):
+    reset: int = Field(description="다시 대기로 돌린 실패 작업 수")
+    done: int = Field(description="이번에 끝낸 작업 수")
+    failed: int = Field(description="이번에도 실패한 작업 수")
+    notifications: int = Field(description="새로 만든 알림 수")
+    notification_jobs: dict[str, int]
 
 
 class AdminDetail(BaseModel):
@@ -113,6 +123,7 @@ def list_scholarships() -> AdminListResponse:
 
         if not db_enabled():
             raise AdminUnavailable("관리자 기능은 DB가 필요해요")
+        process_pending()  # 지난번에 만들지 못한 알림이 있으면 이때 다시 시도한다
         edits = repository.read_edits(get_engine())
         items: list[AdminListItem] = []
         counts = {"pending": 0, "approved": 0, "changed": 0, "needs_check": 0}
@@ -129,7 +140,9 @@ def list_scholarships() -> AdminListResponse:
                 deadline_school=base.deadlines.school.isoformat() if base.deadlines.school else None,
                 deadline_foundation=base.deadlines.foundation.isoformat() if base.deadlines.foundation else None,
             ))
-        return AdminListResponse(count=len(items), counts=counts, items=items)
+        return AdminListResponse(
+            count=len(items), counts=counts, notification_jobs=repository.count_jobs(get_engine()), items=items
+        )
 
     return _guard(build)
 
@@ -168,3 +181,21 @@ def post_discard(scholarship_id: str = _ID) -> AdminDetail:
     """수정본을 버린다. 변경됨이면 이전 승인본으로 돌아간다."""
     base = _base(scholarship_id)
     return AdminDetail(scholarship=base, record=_guard(lambda: admin_service.discard(base)))
+
+
+@router.post("/notifications/retry", response_model=RetryResponse, dependencies=[Depends(require_admin)])
+def retry_notifications() -> RetryResponse:
+    """실패한(5번 시도한) 알림 작업을 다시 대기로 돌리고 지금 처리한다."""
+
+    def run() -> RetryResponse:
+        from app.db import repository
+        from app.db.session import db_enabled, get_engine
+
+        if not db_enabled():
+            raise AdminUnavailable("관리자 기능은 DB가 필요해요")
+        engine = get_engine()
+        reset = repository.reset_failed_jobs(engine)
+        result = process_pending(limit=100)
+        return RetryResponse(reset=reset, notification_jobs=repository.count_jobs(engine), **result)
+
+    return _guard(run)

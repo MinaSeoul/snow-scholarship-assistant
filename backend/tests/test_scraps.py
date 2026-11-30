@@ -80,17 +80,20 @@ def test_empty_list(db):
 def test_put_then_get_then_delete(db, clock):
     saved = put(S1, A)
     assert saved.status_code == 200
-    assert saved.json() == {"scholarship_id": A, "scraped": True, "scraped_at": "2026-11-30T12:00:00+09:00"}
+    assert saved.json() == {
+        "scholarship_id": A, "scraped": True, "scraped_at": "2026-11-30T12:00:00+09:00", "alert_enabled": False,
+    }
 
     body = get(S1).json()
     assert body["count"] == 1
     entry = body["items"][0]
     assert entry["scholarship_id"] == A and entry["scraped_at"] == "2026-11-30T12:00:00+09:00"
+    assert entry["alert_enabled"] is False
     assert entry["item"]["scholarship_id"] == A
 
     removed = client.delete(f"/scraps/{A}", params={"student_id": S1})
     assert removed.status_code == 200
-    assert removed.json() == {"scholarship_id": A, "scraped": False, "scraped_at": None}
+    assert removed.json() == {"scholarship_id": A, "scraped": False, "scraped_at": None, "alert_enabled": None}
     assert get(S1).json()["count"] == 0
 
 
@@ -185,3 +188,120 @@ def test_cors_preflight_allows_put_and_delete(method):
     )
     assert response.status_code == 200
     assert method in response.headers["access-control-allow-methods"]
+
+
+# ---------- 마감 알림 켜기 (alert_enabled) ----------
+
+def put_alert(student, sid, value):
+    return client.put(f"/scraps/{sid}", params={"student_id": student}, json={"alert_enabled": value})
+
+
+def alert_of(student, sid):
+    return next(e["alert_enabled"] for e in get(student).json()["items"] if e["scholarship_id"] == sid)
+
+
+def test_alert_is_off_by_default(db):
+    assert put(S1, A).json()["alert_enabled"] is False
+    assert alert_of(S1, A) is False
+
+
+def test_alert_can_be_turned_on_when_saving(db):
+    response = put_alert(S1, A, True)
+    assert response.status_code == 200 and response.json()["alert_enabled"] is True
+    assert alert_of(S1, A) is True
+
+
+def test_alert_can_be_toggled_on_an_existing_scrap_without_changing_its_time(db, clock):
+    clock.set(0)
+    first = put(S1, A).json()["scraped_at"]
+    clock.set(30)
+    on = put_alert(S1, A, True).json()
+    assert on["alert_enabled"] is True and on["scraped_at"] == first
+    assert put_alert(S1, A, False).json()["alert_enabled"] is False
+    assert alert_of(S1, A) is False
+
+
+def test_put_without_body_keeps_the_existing_alert_setting(db):
+    put_alert(S1, A, True)
+    again = put(S1, A)  # 본문이 없는 저장은 알림 설정을 건드리지 않는다
+    assert again.json()["alert_enabled"] is True
+    assert alert_of(S1, A) is True
+
+
+def test_empty_body_object_keeps_the_existing_alert_setting(db):
+    put_alert(S1, A, True)
+    assert client.put(f"/scraps/{A}", params={"student_id": S1}, json={}).json()["alert_enabled"] is True
+
+
+def test_alert_setting_is_per_scrap_and_per_student(db):
+    put_alert(S1, A, True)
+    put(S1, B)
+    put(S2, A)
+    assert alert_of(S1, A) is True and alert_of(S1, B) is False and alert_of(S2, A) is False
+
+
+def test_resaving_after_delete_resets_the_alert(db):
+    put_alert(S1, A, True)
+    client.delete(f"/scraps/{A}", params={"student_id": S1})
+    assert put(S1, A).json()["alert_enabled"] is False
+
+
+def test_invalid_alert_value_is_422(db):
+    assert client.put(f"/scraps/{A}", params={"student_id": S1}, json={"alert_enabled": "maybe"}).status_code == 422
+
+
+def test_scrapers_of_a_notice(db):
+    put(S1, A)
+    put(S2, A)
+    put(S1, B)
+    assert repository.read_scrapers(session.get_engine(), A) == sorted([S1, S2])
+    assert repository.read_scrapers(session.get_engine(), B) == [S1]
+    assert repository.read_scrapers(session.get_engine(), C) == []
+
+
+# ---------- 기존 테이블에 열 추가 (Alembic 없이) ----------
+
+def test_ensure_columns_adds_alert_enabled_to_an_old_scraps_table(tmp_path):
+    from sqlalchemy import create_engine, inspect, text
+
+    from app.db.migrate import ensure_columns
+
+    engine = create_engine(f"sqlite:///{tmp_path / 'old.db'}")
+    with engine.begin() as conn:  # alert_enabled가 없던 예전 모양
+        conn.execute(text("CREATE TABLE scraps (student_id VARCHAR NOT NULL, scholarship_id VARCHAR NOT NULL, created_at VARCHAR NOT NULL, PRIMARY KEY (student_id, scholarship_id))"))
+        conn.execute(text("INSERT INTO scraps VALUES ('VS-0001', 'EX-2026-025', '2026-11-30T12:00:00+09:00')"))
+    assert ensure_columns(engine) == ["scraps.alert_enabled"]
+    assert "alert_enabled" in {c["name"] for c in inspect(engine).get_columns("scraps")}
+    with engine.connect() as conn:
+        assert conn.execute(text("SELECT alert_enabled FROM scraps")).scalar() in (0, False)  # 기존 줄은 꺼짐
+    assert ensure_columns(engine) == []  # 두 번째는 아무것도 하지 않는다
+
+
+def test_ensure_columns_skips_missing_tables(tmp_path):
+    from sqlalchemy import create_engine
+
+    from app.db.migrate import ensure_columns
+
+    assert ensure_columns(create_engine(f"sqlite:///{tmp_path / 'empty.db'}")) == []
+
+
+def test_seed_adds_the_column_to_an_existing_old_table(tmp_path, monkeypatch):
+    from sqlalchemy import create_engine, text
+
+    path = tmp_path / "ssa.db"
+    engine = create_engine(f"sqlite:///{path}")
+    with engine.begin() as conn:
+        conn.execute(text("CREATE TABLE scraps (student_id VARCHAR NOT NULL, scholarship_id VARCHAR NOT NULL, created_at VARCHAR NOT NULL, PRIMARY KEY (student_id, scholarship_id))"))
+        conn.execute(text("INSERT INTO scraps VALUES ('VS-0001', 'EX-2026-025', '2026-11-30T12:00:00+09:00')"))
+    engine.dispose()
+    monkeypatch.setenv("DATABASE_URL", f"sqlite:///{path}")
+    session._engine_for.cache_clear()
+    session.mark_ready(False)
+    try:
+        seed_from_files()  # 서버를 시작할 때와 같다
+        items = get(S1).json()["items"]
+        assert [(e["scholarship_id"], e["alert_enabled"]) for e in items] == [("EX-2026-025", False)]
+        assert put_alert(S1, "EX-2026-025", True).json()["alert_enabled"] is True
+    finally:
+        session.mark_ready(False)
+        session._engine_for.cache_clear()

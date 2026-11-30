@@ -275,8 +275,22 @@ def test_flag_needs_a_reason(auth):
 def test_editing_a_flagged_notice_keeps_it_hidden_until_approval(auth):
     client.post(f"/admin/scholarships/{SID}/flag", json={"note": "확인 중"}, headers=auth)
     record = draft(auth, SID, fields_of(SID, quota="30명")).json()["record"]
-    assert record["state"] == "changed"  # 화면과 같은 전이: 승인 전이 아니면 변경됨
-    assert SID in list_ids()  # 변경됨은 이전 승인본(여기서는 기본 공고)이 보인다
+    assert record["state"] == "needs_check" and record["draft"]["quota"] == "30명"  # 수정만으로는 다시 보이지 않는다
+    assert SID not in list_ids()
+    approve(auth, SID)  # 승인해야 다시 보인다
+    assert SID in list_ids()
+
+
+def test_editing_a_pending_notice_stays_pending(db):
+    repository.save_edit(
+        session.get_engine(), SID,
+        {"state": "pending", "approved": None, "draft": None, "last_verified_at": None, "changed_at": None},
+        {"at": "2026-11-30T00:00:00+00:00", "by": "t", "action": "flag", "note": "x", "changes": []},
+    )
+    token = client.post("/admin/login", json={"admin_id": "AD-0001", "password": PASSWORD}).json()["token"]
+    record = draft({"Authorization": f"Bearer {token}"}, SID, fields_of(SID, quota="30명")).json()["record"]
+    assert record["state"] == "pending"
+    assert SID not in list_ids()
 
 
 # ---------- 값 검증 ----------

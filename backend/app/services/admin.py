@@ -89,7 +89,10 @@ def get_record(base: Scholarship, *, with_history: bool = True) -> AdminRecord:
     return record
 
 
-def _save(base: Scholarship, record: AdminRecord, action: HistoryAction, changes: list[ChangeItem], note: str | None) -> AdminRecord:
+def _save(
+    base: Scholarship, record: AdminRecord, action: HistoryAction, changes: list[ChangeItem], note: str | None,
+    job: dict | None = None,
+) -> AdminRecord:
     engine = _engine()
     entry = {"at": _now(), "by": ADMIN_NAME, "action": action, "note": note, "changes": [c.model_dump() for c in changes]}
     repository.save_edit(
@@ -102,6 +105,7 @@ def _save(base: Scholarship, record: AdminRecord, action: HistoryAction, changes
             "changed_at": record.changed_at,
         },
         entry,
+        job,
     )
     return get_record(base)
 
@@ -115,7 +119,9 @@ def save_draft(base: Scholarship, fields: EditableFields) -> tuple[AdminRecord, 
     if not changes:
         return get_record(base), False
     record.draft = fields
-    record.state = "changed" if record.state != "pending" else "pending"
+    # 승인된 공고는 변경됨으로. 미검수·확인 필요는 그대로 둔다: 숨긴 공고는 승인하기 전에는 계속 숨겨야 한다.
+    if record.state in VISIBLE_STATES:
+        record.state = "changed"
     return _save(base, record, "edit", changes, None), True
 
 
@@ -126,6 +132,14 @@ def approve(base: Scholarship, note: str | None = None) -> AdminRecord:
     target = record.draft or previous
     apply_fields(base, target)
     changes = [] if record.state == "pending" else diff_fields(previous, target, base)
+    # 학생에게 이미 보이던 공고(승인·변경됨)가 바뀐 경우에만 알린다. 숨겨졌다가 다시 보이게 되는 것은 알리지 않는다.
+    job = None
+    if changes and record.state in VISIBLE_STATES:
+        job = {
+            "before": previous.model_dump(),
+            "after": target.model_dump(),
+            "changes": [c.model_dump() for c in changes],
+        }
     now = _now()
     record.state = "approved"
     record.approved = target
@@ -133,7 +147,13 @@ def approve(base: Scholarship, note: str | None = None) -> AdminRecord:
     record.last_verified_at = now
     if changes:
         record.changed_at = now
-    return _save(base, record, "approve", changes, note)
+    saved = _save(base, record, "approve", changes, note, job)
+    if job is not None:
+        # 승인은 이미 저장됐다. 알림 만들기가 실패해도 승인은 그대로이고, 작업이 남아 나중에 다시 시도한다.
+        from app.services.notifications import process_pending
+
+        process_pending()
+    return saved
 
 
 def flag(base: Scholarship, note: str) -> AdminRecord:

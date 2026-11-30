@@ -11,7 +11,7 @@ from __future__ import annotations
 
 from datetime import datetime
 
-from sqlalchemy import JSON, DateTime, Integer, String
+from sqlalchemy import JSON, Boolean, DateTime, Integer, String, UniqueConstraint
 from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column
 
@@ -75,6 +75,8 @@ class ScrapRow(Base):
     student_id: Mapped[str] = mapped_column(String, primary_key=True)
     scholarship_id: Mapped[str] = mapped_column(String, primary_key=True)
     created_at: Mapped[str] = mapped_column(String)  # ISO 시각 문자열(+09:00)
+    # 마감 알림(D-7·D-1) 켜기. 기본 꺼짐. 기존 테이블에는 db/migrate.py가 열을 추가한다.
+    alert_enabled: Mapped[bool] = mapped_column(Boolean, default=False, server_default="0")
 
 
 class ScholarshipEditRow(Base):
@@ -107,3 +109,43 @@ class ScholarshipChangeRow(Base):
     action: Mapped[str] = mapped_column(String)
     note: Mapped[str | None] = mapped_column(String, nullable=True)
     changes: Mapped[list] = mapped_column(Json)
+
+
+class NotificationRow(Base):
+    """학생 알림함. 시드가 지우지 않는다 (학생·공고 테이블과 외래키 없음).
+
+    같은 변경(change_id)에서 같은 학생에게는 한 번만 만든다 (재시도해도 중복이 생기지 않음).
+    """
+
+    __tablename__ = "notifications"
+    __table_args__ = (UniqueConstraint("student_id", "change_id", name="uq_notification_student_change"),)
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
+    student_id: Mapped[str] = mapped_column(String, index=True)
+    scholarship_id: Mapped[str] = mapped_column(String)
+    change_id: Mapped[int] = mapped_column(Integer)  # scholarship_changes.id (승인 이력)
+    kind: Mapped[str] = mapped_column(String)
+    title: Mapped[str] = mapped_column(String)
+    body: Mapped[str] = mapped_column(String)
+    data: Mapped[dict] = mapped_column(Json)
+    created_at: Mapped[str] = mapped_column(String)
+    read_at: Mapped[str | None] = mapped_column(String, nullable=True)
+
+
+class NotificationJobRow(Base):
+    """알림을 만들 일. 승인과 같은 트랜잭션에서 저장하고, 처리에 실패하면 남겨 두었다가 다시 시도한다.
+
+    status: pending(대기) / done(완료) / failed(5번 실패, 관리자가 다시 시도)
+    payload: 승인 전·후 값(EditableFields)과 바뀐 항목
+    """
+
+    __tablename__ = "notification_jobs"
+
+    change_id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    scholarship_id: Mapped[str] = mapped_column(String)
+    payload: Mapped[dict] = mapped_column(Json)
+    status: Mapped[str] = mapped_column(String, index=True)
+    attempts: Mapped[int] = mapped_column(Integer, default=0)
+    last_error: Mapped[str | None] = mapped_column(String, nullable=True)
+    created_at: Mapped[str] = mapped_column(String)
+    done_at: Mapped[str | None] = mapped_column(String, nullable=True)

@@ -23,14 +23,17 @@ def _engine():
     return engine
 
 
-def list_scraps(student_id: str) -> list[tuple[str, str]]:
-    """(공고 id, 저장 시각) 최근 저장순."""
+def list_scraps(student_id: str) -> list[tuple[str, str, bool]]:
+    """(공고 id, 저장 시각, 마감 알림 켜짐) 최근 저장순."""
     return repository.read_scraps(_engine(), student_id)
 
 
-def add_scrap(student_id: str, scholarship_id: str) -> str:
-    """저장 시각(처음 저장한 시각)을 돌려준다. 이미 저장돼 있어도 오류가 아니다."""
-    return repository.add_scrap(_engine(), student_id, scholarship_id, now_kst().isoformat(timespec="seconds"))
+def add_scrap(student_id: str, scholarship_id: str, alert_enabled: bool | None = None) -> tuple[str, bool]:
+    """(저장 시각(처음 저장한 시각), 마감 알림 켜짐). 이미 저장돼 있어도 오류가 아니다.
+    alert_enabled를 주지 않으면 새로 저장할 때는 꺼짐, 이미 저장돼 있으면 기존 값을 유지한다."""
+    return repository.add_scrap(
+        _engine(), student_id, scholarship_id, now_kst().isoformat(timespec="seconds"), alert_enabled
+    )
 
 
 def remove_scrap(student_id: str, scholarship_id: str) -> None:

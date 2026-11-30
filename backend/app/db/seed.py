@@ -50,6 +50,9 @@ def init_db_if_configured() -> None:
     try:
         counts = seed_from_files()
         log.info("DB 시드 완료: %s", counts)
+        from app.services.notifications import process_pending
+
+        process_pending()  # 지난번에 처리하지 못한 알림 작업을 다시 시도 (실패해도 서버는 계속한다)
     except Exception:
         mark_ready(False)
         log.exception("DB 시드에 실패해서 파일에서 읽어요")

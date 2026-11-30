@@ -248,11 +248,12 @@
 | 메서드·경로 | 설명 | 응답 |
 | --- | --- | --- |
 | `GET /scraps?student_id=VS-0001` | 내 관심 공고, **최근 저장순** | `ScrapListResponse` |
-| `PUT /scraps/{scholarship_id}?student_id=...` | 저장 | `ScrapState` (`scraped: true`) |
+| `PUT /scraps/{scholarship_id}?student_id=...` | 저장. 선택 본문 `{ "alert_enabled": true }`로 **마감 알림(D-7·D-1) 켜기** | `ScrapState` (`scraped: true`, `alert_enabled`) |
 | `DELETE /scraps/{scholarship_id}?student_id=...` | 삭제 | `ScrapState` (`scraped: false`) |
 
 - **DB가 필요해요.** `DATABASE_URL`이 없거나 시드가 실패해 파일로 동작하는 환경에서는 세 경로 모두 **503** `스크랩은 DB가 필요해요`를 돌려줘요. 스크랩 테이블은 서버를 다시 시작할 때의 시드가 지우지 않아서 저장한 내용이 남아요
 - `GET` 응답 `items[]`: `scholarship_id`, `scraped_at`(저장 시각, `+09:00`), `item`. **`item`은 `/list`의 한 줄(`ListItem`: 판정·D-day·확인 항목)과 같은 모양**이라 "내 관심 공고" 화면을 한 번 호출로 그릴 수 있어요. 공고를 더 볼 수 없으면(승인 취소·삭제) `item`은 `null`이니 "더 이상 볼 수 없는 공고"로 표시하고 삭제할 수 있게 해 주세요. 같은 시각에 저장한 항목은 공고 id 순이에요
+- **마감 알림 켜기(`alert_enabled`)**: 스크랩마다 있고 **기본은 꺼짐**이에요. `PUT`에 `{ "alert_enabled": true }`를 보내면 저장과 동시에 켜고, 이미 저장한 공고에 보내면 알림 설정만 바꿔요(저장 시각은 그대로). **본문이 없거나 `{}`이면 기존 값을 유지해요**(새로 저장하면 꺼짐). 삭제했다가 다시 저장하면 꺼짐으로 돌아가요. `GET`의 각 줄에도 `alert_enabled`가 있어요. 이 값은 **마감 알림에만** 쓰이고, 공고가 바뀌었다는 변경 알림(`/notifications`)은 이 설정과 상관없이 스크랩한 학생에게 가요
 - **멱등**: 이미 저장한 공고에 `PUT`을 또 보내도 200이고 `scraped_at`은 처음 저장한 시각이에요. 저장하지 않은 공고에 `DELETE`를 보내도 200이에요. 공고가 사라진 뒤에도 `DELETE`로 뺄 수 있어요(`DELETE`는 공고 존재를 확인하지 않아요)
 - 오류: 없는 학생 404(세 경로 모두), `PUT`에서 없는 공고 404, 공고 id 형식 오류(영문·숫자·`-`·`_`, 64자 이하) 422, `student_id`가 없으면 422
 - 브라우저에서 부르려면 CORS가 `PUT`·`DELETE`를 허용해야 해서 `main.py`의 허용 메서드에 추가했어요
@@ -296,8 +297,13 @@
 ### 상태
 - `pending` 미검수·`needs_check` 확인 필요 → **학생에게 숨김**. `approved` 승인·`changed` 승인 후 수정 중 → 학생에게 **승인본**이 보여요 (승인본이 없으면 기본 공고)
 - 기록이 없는 공고는 기본 공고의 `review.status`로 정해요 (`approved` → 승인). 지금 31건은 모두 승인이에요
-- 수정(`edit`) 후: 미검수면 `pending`, 그 밖에는 `changed`. 승인하면 `approved`. 수정 취소는 `changed` → `approved`. `record.history`는 최근 것이 먼저이고 항목마다 `action`(`edit`·`approve`·`flag`·`discard`), `at`, `by`, `note`, `changes`(`key`·`label`·`before`·`after`)가 있어요
+- 수정(`edit`) 후: 승인·변경됨이면 `changed`, **미검수(`pending`)와 확인 필요(`needs_check`)는 그대로**예요(숨긴 공고는 승인하기 전에는 수정만으로 다시 보이지 않아요). 승인하면 `approved`. 수정 취소는 `changed` → `approved`. `record.history`는 최근 것이 먼저이고 항목마다 `action`(`edit`·`approve`·`flag`·`discard`), `at`, `by`, `note`, `changes`(`key`·`label`·`before`·`after`)가 있어요
 - 승인할 때 내용이 실제로 바뀌면 `changed_at`이 갱신돼요 (학생 화면 "변경됨" 배지용). `last_verified_at`은 승인 시각이에요
+
+### 승인과 알림
+- **승인할 때 학생에게 이미 보이던 공고(승인·변경됨)의 내용이 바뀌었으면**, 그 공고를 **스크랩한 학생**에게 알림이 만들어져요(`/notifications`). 바뀐 항목이 없는 승인, 확인 필요로 숨기는 것, 숨겨졌다가 다시 보이게 되는 승인에는 알림이 없어요
+- 알림은 승인과 **같은 트랜잭션에 "알림 작업"을 저장**한 뒤 만들어요. 알림 만들기가 실패해도 **승인은 그대로**이고, 작업이 남아 서버가 시작할 때·학생이 알림함을 열 때·관리자가 목록을 볼 때 다시 시도해요. 5번 실패하면 `failed`가 돼요
+- `GET /admin/scholarships` 응답의 `notification_jobs`: `pending`(다시 시도 중)·`failed`(5번 실패). `failed`가 있으면 `POST /admin/notifications/retry`로 다시 시도해요 → `{ reset, done, failed, notifications, notification_jobs }`
 
 ### EditableFields (수정 본문, 화면의 값과 같은 모양)
 ```json
@@ -319,6 +325,44 @@
 - 학생 쪽 읽기에서 DB 오류가 나면 서비스가 멈추지 않도록 기본 공고(파일)로 돌아가요. 이때는 관리자 승인 상태가 반영되지 않아요
 - 기본 공고의 조건 수가 바뀌어 저장된 승인본을 적용할 수 없으면 그 공고는 기본 공고를 쓰고 로그를 남겨요
 - 아직 없는 것: 검수 전(`draft` 파일) 공고의 목록 포함, 기간 연장·재공고 연결, 내부/외부 분류 필드 (모델 변경 필요)
+
+## /notifications · 학생 알림함
+
+관리자가 공고를 고쳐 승인하면 **그 공고를 스크랩한 학생**의 알림함에 변경 알림이 생겨요 (응답 모델은 `app/routers/notifications.py`, `models.py`는 그대로). 학생은 다른 API처럼 `student_id` 쿼리로 구분해요. **DB가 필요해요**(없으면 503). 마감 알림(D-7·D-1)은 아직 서버에 없고 화면이 계산해요.
+
+| 메서드·경로 | 설명 |
+| --- | --- |
+| `GET /notifications?student_id=&unread_only=false&limit=50` | 내 알림함, **최근 것이 먼저**. `limit`은 1~100 (밖이면 422). 이때 지난번에 만들지 못한 알림이 있으면 다시 시도해요 |
+| `POST /notifications/read` | 읽음 표시. 본문 `{ "student_id": "VS-0001", "ids": [3, 5] }` 또는 `{ "student_id": "VS-0001", "all": true }` → `{ "unread_count": 2 }` |
+
+- `GET` 응답: `{ student_id, unread_count, items:[{ id, kind, scholarship_id, title, body, created_at, read_at, data }] }`. `title`·`body`는 **서버가 만든 문구 그대로** 보여 주면 돼요(`body`에는 줄바꿈이 있어요)
+- `kind`: 한 승인에 여러 변경이 섞이면 우선순위로 하나를 골라요
+  - `deadline_shortened` 마감이 앞당겨짐 (가장 먼저) → `condition_changed` 지원 조건 변경 → `deadline_extended` 마감 연장(없던 마감이 생긴 경우 포함) → `info_changed` 그 밖(금액·선발 규모·발표일·제출처 등, 마감이 없어진 경우 포함)
+- `data`: `kinds`(섞인 종류 전부), `changes`(최대 5개: `key`·`label`·`before`·`after`, 조건은 "현재 학년"처럼 조건 이름), `status_before`·`status_after`(판정 상태), `label_before`·`label_after`(판정 라벨), `status_changed`, `change_id`
+  - **판정이 바뀐 학생**의 `body`에는 "내 판정: 확인 필요 → 미충족"과 "판정은 바뀐 공고 내용을 기준으로 다시 계산했어요. 공고 원문을 확인해 주세요."가 들어가요. "지원 가능"을 단정하는 문구는 쓰지 않아요
+- **같은 변경의 알림은 학생에게 한 번만** 가요(서버가 다시 시도해도 중복이 생기지 않아요). 알림은 **학생당 최근 100건**까지만 보관해요
+- `POST /notifications/read`: `ids`와 `all`이 둘 다 비어 있으면 422. 이미 읽은 알림은 읽은 시각을 유지하고, **다른 학생의 알림 id는 무시해요**(여러 번 보내도 같은 결과)
+- 없는 학생 404, `student_id`가 없으면 422
+
+예시
+
+```json
+// GET /notifications?student_id=VS-0001
+{
+  "student_id": "VS-0001",
+  "unread_count": 1,
+  "items": [{
+    "id": 7,
+    "kind": "condition_changed",
+    "scholarship_id": "EX-2026-025",
+    "title": "지원 조건이 바뀌었어요 · 문우림 제6기 장학생 선발",
+    "body": "현재 학년: 2 → 4\n내 판정: 확인 필요 → 미충족\n판정은 바뀐 공고 내용을 기준으로 다시 계산했어요. 공고 원문을 확인해 주세요.",
+    "created_at": "2026-12-01T10:20:00+09:00",
+    "read_at": null,
+    "data": { "kinds": ["condition_changed"], "status_changed": true, "status_before": "needs_check", "status_after": "ineligible", "...": "..." }
+  }]
+}
+```
 
 ## /mock-portal
 
