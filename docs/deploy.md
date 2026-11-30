@@ -44,12 +44,42 @@
 | `CORS_ORIGINS` | ✔ | 배포한 프론트 주소. 예: `https://ssa.vercel.app` (끝에 `/` 없이, 여러 개는 쉼표로) |
 | `CORS_ORIGIN_REGEX` | | Vercel 미리보기 주소까지 허용하고 싶을 때. 예: `https://ssa-.*\.vercel\.app` |
 | `PORT` | | Render가 자동으로 넣어요 |
+| `ADMIN_PASSWORD` | | 관리자 로그인 비밀번호 (없으면 관리자 API가 503). 선택: `ADMIN_ID`(기본 `AD-0001`), `ADMIN_SECRET` |
+| `MAIL_PROVIDER` | | 마감 알림 메일 서비스: `resend` 또는 `brevo`. 비우면 메일을 보내지 않아요(알림함 알림은 그대로) |
+| `MAIL_API_KEY` | | 메일 서비스의 API 키 (코드·문서에 적지 않아요) |
+| `MAIL_FROM` | | 보내는 주소. **메일 서비스에서 인증한 주소**여야 해요 |
+| `MAIL_FROM_NAME` | | 보내는 사람 이름 (기본 `SSA 장학 알림`) |
+| `PUBLIC_APP_URL` | | 메일 속 링크의 프론트 주소 (기본 `https://snow-scholarship-assistant.vercel.app`) |
+| `CRON_TOKEN` | | 하루 1회 작업(`POST /internal/deadline-alerts/run`)을 보호하는 값. 없으면 그 호출이 503이에요 |
 
 **Vercel (프론트)**
 
 | 이름 | 필수 | 설명 |
 | --- | --- | --- |
 | `VITE_API_BASE_URL` | ✔ | 백엔드 주소. 예: `https://ssa-api.onrender.com` (끝에 `/` 없이). **빌드할 때 들어가므로 바꾸면 다시 배포해야 해요** |
+
+## 마감 알림 메일 설정
+
+마감 알림은 **알림함 알림**(항상 동작)과 **메일**(설정해야 동작)로 나뉘어요. 메일을 쓰려면 아래를 해요.
+
+**1. 메일 서비스는 HTTPS API 방식이어야 해요.** Render 무료 플랜은 **SMTP 포트(25·465·587)로 나가는 연결을 막아요**(2025년 9월부터, [Render 공지](https://render.com/changelog/free-web-services-will-no-longer-allow-outbound-traffic-to-smtp-ports)). 그래서 Gmail 같은 SMTP는 배포 서버에서 쓸 수 없고, Resend나 Brevo처럼 HTTPS로 호출하는 API를 써요.
+
+| 서비스 | 무료 한도(확인한 정보) | 주의 |
+| --- | --- | --- |
+| Resend (`MAIL_PROVIDER=resend`) | 하루 100통, 월 3,000통 | **도메인을 인증하기 전에는 자기 계정 주소로만 보낼 수 있어요** (`onboarding@resend.dev`). 시연에서 팀원 한 명에게 테스트 발송을 보여 주는 정도에 맞아요 |
+| Brevo (`MAIL_PROVIDER=brevo`) | 하루 300통 | 보내는 주소 인증이 필요해요. 임의의 받는 주소로 보낼 수 있는지와 Gmail 주소를 보내는 주소로 쓸 수 있는지는 **확인하지 못했어요**(서비스 설정에서 확인) |
+
+- 두 서비스의 요청 형식은 공식 문서 기준으로 만들었고 **실제 키로 보내 본 적은 없어요.** 키를 넣은 뒤 관리자 `POST /admin/alerts/test-send`로 한 통을 보내 확인해요
+
+**2. Render 환경변수**: `MAIL_PROVIDER`, `MAIL_API_KEY`, `MAIL_FROM`을 넣어요(`MAIL_FROM_NAME`, `PUBLIC_APP_URL`은 선택). 넣고 저장하면 Render가 다시 배포해요.
+
+**3. 하루 1회 호출**: 무료 플랜에는 믿을 만한 예약 작업이 없어서(GitHub Actions 예약은 실행되지 않았어요) 외부 무료 서비스가 부르게 해요.
+- [cron-job.org](https://cron-job.org) 같은 서비스에서 새 작업을 만들어요: 주소 `https://snow-scholarship-assistant.onrender.com/internal/deadline-alerts/run`, **방식 POST**, 헤더 `X-Cron-Token: <CRON_TOKEN 값>`, 매일 오전 9시(한국 시간)
+- Render 환경변수 `CRON_TOKEN`에는 임의의 긴 문자열을 넣고 같은 값을 위 헤더에 넣어요
+- 서버가 잠들어 있어도 이 호출이 깨워요(첫 응답이 느릴 수 있으니 제한 시간을 60초 이상으로)
+- 확인: 응답의 `mail_configured`와 `mail.sent`, 관리자 `GET /admin/alerts`
+
+**메일이 없어도 알림함 알림은 동작해요.** 알림함 알림은 학생이 알림함을 열 때 만들어서 위 설정과 상관없어요.
 
 ## 순서
 

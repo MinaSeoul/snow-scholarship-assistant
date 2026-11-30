@@ -13,6 +13,7 @@ from pydantic import BaseModel, Field
 from app.db import repository
 from app.db.session import db_enabled, get_engine
 from app.services.dates import now_kst
+from app.services.deadline_alerts import generate_for_student
 from app.services.mock_portal import StudentDataError, get_student
 from app.services.notifications import process_pending
 
@@ -21,7 +22,7 @@ router = APIRouter(prefix="/notifications", tags=["notifications"])
 
 class NotificationOut(BaseModel):
     id: int
-    kind: str = Field(description="deadline_shortened / condition_changed / deadline_extended / info_changed")
+    kind: str = Field(description="변경 알림: deadline_shortened / condition_changed / deadline_extended / info_changed. 마감 알림: deadline_d7 / deadline_d1")
     scholarship_id: str
     title: str
     body: str = Field(description="화면에 그대로 보여 줄 문구 (줄바꿈 포함)")
@@ -70,6 +71,7 @@ def read_notifications(
     _require_student(student_id)
     engine = _engine()
     process_pending()
+    generate_for_student(student_id)  # 알림을 켠 관심 공고 중 지금 알릴 마감 알림을 만든다 (실패해도 조회는 계속)
     items = repository.read_notifications(engine, student_id, unread_only, limit)
     return NotificationListResponse(
         student_id=student_id,

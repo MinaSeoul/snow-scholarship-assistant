@@ -6,6 +6,8 @@ DB가 없는 환경에서는 503.
 
 담당: ① 백엔드·판정
 """
+from typing import Literal
+
 from fastapi import APIRouter, Depends, Header, HTTPException, Path
 from pydantic import BaseModel, Field
 
@@ -15,6 +17,8 @@ from app.services.admin import ADMIN_NAME, AdminRecord, AdminUnavailable
 from app.services.admin_auth import AdminAuthDisabled, admin_id, check_login, issue_token, verify_token
 from app.services.admin_edits import EditableFields, EditError
 from app.services.notifications import process_pending
+from app.services import deadline_alerts, mail, mail_templates
+from app.services.dates import dday_pair, now_kst
 from app.services.scholarships import get_base_scholarship, load_base_scholarships
 
 router = APIRouter(prefix="/admin", tags=["admin"])
@@ -197,5 +201,113 @@ def retry_notifications() -> RetryResponse:
         reset = repository.reset_failed_jobs(engine)
         result = process_pending(limit=100)
         return RetryResponse(reset=reset, notification_jobs=repository.count_jobs(engine), **result)
+
+    return _guard(run)
+
+
+# ---------- 마감 알림: 상태, 테스트 발송, 지금 실행 ----------
+
+class MailStatus(BaseModel):
+    provider: str = Field(description="resend / brevo / 비어 있으면 설정 없음")
+    configured: bool
+    api_key_set: bool
+    from_set: bool
+
+
+class AlertRow(BaseModel):
+    student_id: str
+    scholarship_id: str
+    stage: str
+    deadline: str
+    mail_status: str
+    mail_error: str | None
+    created_at: str
+
+
+class AlertsResponse(BaseModel):
+    mail: MailStatus
+    counts: dict[str, int] = Field(description="메일 상태별 마감 알림 수 (pending·sent·failed·skipped)")
+    recent: list[AlertRow]
+
+
+class TestSendRequest(BaseModel):
+    to: str = Field(pattern=r"^[^@\s]+@[^@\s]+\.[^@\s]+$", description="받을 주소 (시연용으로 팀원 주소)")
+    scholarship_id: str
+    stage: Literal["d7", "d1"] = "d7"
+    student_name: str = "테스트 학생"
+
+
+class TestSendResponse(BaseModel):
+    status: Literal["sent", "failed", "not_configured"]
+    provider: str
+    message_id: str | None = None
+    error: str | None = None
+    subject: str
+    preview: str = Field(description="보냈거나 보낼 메일 본문 (설정이 없어도 문구를 확인할 수 있어요)")
+
+
+class RunNowResponse(BaseModel):
+    alerts_created: int
+    mail: dict[str, int]
+    mail_configured: bool
+
+
+@router.get("/alerts", response_model=AlertsResponse, dependencies=[Depends(require_admin)])
+def read_alerts() -> AlertsResponse:
+    """마감 알림 현황: 메일 설정 여부(키는 보여 주지 않아요), 상태별 개수, 최근 20건."""
+
+    def build() -> AlertsResponse:
+        from app.db import repository
+        from app.db.session import db_enabled, get_engine
+
+        if not db_enabled():
+            raise AdminUnavailable("관리자 기능은 DB가 필요해요")
+        engine = get_engine()
+        settings = mail.mail_settings()
+        return AlertsResponse(
+            mail=MailStatus(provider=settings.provider, configured=settings.configured,
+                            api_key_set=bool(settings.api_key), from_set=bool(settings.from_email)),
+            counts=repository.count_alerts(engine),
+            recent=[AlertRow(**{k: row[k] for k in AlertRow.model_fields}) for row in repository.read_alerts(engine, limit=20)],
+        )
+
+    return _guard(build)
+
+
+@router.post("/alerts/test-send", response_model=TestSendResponse, dependencies=[Depends(require_admin)])
+def test_send(body: TestSendRequest) -> TestSendResponse:
+    """시연용 테스트 발송. 공고의 실제 마감으로 마감 알림 메일을 만들어 한 통 보내요 (기록하지 않아요).
+    메일 설정이 없으면 보내지 않고 `status: not_configured`와 문구 미리보기만 돌려줘요."""
+    scholarship = _base(body.scholarship_id)
+    pair = dday_pair(
+        scholarship.deadlines.school.isoformat() if scholarship.deadlines.school else None,
+        scholarship.deadlines.foundation.isoformat() if scholarship.deadlines.foundation else None,
+        now_kst(),
+    )
+    given = [(kind, d) for kind, d in (("school", pair.school), ("foundation", pair.foundation)) if d]
+    kind, deadline = (given[0][0], given[0][1].deadline) if given else ("school", "2026-12-31T23:59")
+    days_left = 1 if body.stage == "d1" else 7
+    subject, text, html = mail_templates.render_deadline_mail(
+        student_name=body.student_name, scholarship_id=scholarship.id, name=scholarship.name, stage=body.stage,
+        kind=kind, deadline=deadline, days_left=days_left, source_url=deadline_alerts._first_url(scholarship.source_url),
+    )
+    result = mail.send_mail(body.to, subject, text, html)
+    return TestSendResponse(
+        status=result.status, provider=result.provider, message_id=result.message_id, error=result.error,
+        subject=subject, preview=text,
+    )
+
+
+@router.post("/alerts/run", response_model=RunNowResponse, dependencies=[Depends(require_admin)])
+def run_now() -> RunNowResponse:
+    """하루 1회 작업을 지금 실행해요 (시연용). 같은 알림은 한 번만 만들고 이미 보낸 메일은 다시 보내지 않아요."""
+
+    def run() -> RunNowResponse:
+        from app.db.session import db_enabled
+
+        if not db_enabled():
+            raise AdminUnavailable("관리자 기능은 DB가 필요해요")
+        result = deadline_alerts.run_daily()
+        return RunNowResponse(alerts_created=result["alerts_created"], mail=result["mail"], mail_configured=mail.mail_settings().configured)
 
     return _guard(run)

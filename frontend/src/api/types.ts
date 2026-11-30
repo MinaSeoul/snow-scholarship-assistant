@@ -516,6 +516,67 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/admin/alerts": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Read Alerts
+         * @description 마감 알림 현황: 메일 설정 여부(키는 보여 주지 않아요), 상태별 개수, 최근 20건.
+         */
+        get: operations["read_alerts_admin_alerts_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/alerts/test-send": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Test Send
+         * @description 시연용 테스트 발송. 공고의 실제 마감으로 마감 알림 메일을 만들어 한 통 보내요 (기록하지 않아요).
+         *     메일 설정이 없으면 보내지 않고 `status: not_configured`와 문구 미리보기만 돌려줘요.
+         */
+        post: operations["test_send_admin_alerts_test_send_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/alerts/run": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Run Now
+         * @description 하루 1회 작업을 지금 실행해요 (시연용). 같은 알림은 한 번만 만들고 이미 보낸 메일은 다시 보내지 않아요.
+         */
+        post: operations["run_now_admin_alerts_run_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/notifications": {
         parameters: {
             query?: never;
@@ -570,6 +631,26 @@ export interface paths {
          * @description 포털 항목을 SSA 학생 프로필로 바꿔요. 저장하지 않고 결과만 돌려줘요.
          */
         post: operations["import_profile_profile_import_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/internal/deadline-alerts/run": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Run Deadline Alerts
+         * @description 알림을 켠 모든 관심 공고의 마감 알림을 만들고 대기 중인 메일을 보낸다.
+         */
+        post: operations["run_deadline_alerts_internal_deadline_alerts_run_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -688,6 +769,36 @@ export interface components {
              * @default []
              */
             history: components["schemas"]["HistoryEntry"][];
+        };
+        /** AlertRow */
+        AlertRow: {
+            /** Student Id */
+            student_id: string;
+            /** Scholarship Id */
+            scholarship_id: string;
+            /** Stage */
+            stage: string;
+            /** Deadline */
+            deadline: string;
+            /** Mail Status */
+            mail_status: string;
+            /** Mail Error */
+            mail_error: string | null;
+            /** Created At */
+            created_at: string;
+        };
+        /** AlertsResponse */
+        AlertsResponse: {
+            mail: components["schemas"]["MailStatus"];
+            /**
+             * Counts
+             * @description 메일 상태별 마감 알림 수 (pending·sent·failed·skipped)
+             */
+            counts: {
+                [key: string]: number;
+            };
+            /** Recent */
+            recent: components["schemas"]["AlertRow"][];
         };
         /** Application */
         Application: {
@@ -1603,6 +1714,34 @@ export interface components {
              */
             expires_at: number;
         };
+        /** MailCounts */
+        MailCounts: {
+            /** Sent */
+            sent: number;
+            /** Failed */
+            failed: number;
+            /** Skipped */
+            skipped: number;
+            /**
+             * Not Configured
+             * @description 메일 설정이 없어서 보내지 못하고 대기 중인 수
+             */
+            not_configured: number;
+        };
+        /** MailStatus */
+        MailStatus: {
+            /**
+             * Provider
+             * @description resend / brevo / 비어 있으면 설정 없음
+             */
+            provider: string;
+            /** Configured */
+            configured: boolean;
+            /** Api Key Set */
+            api_key_set: boolean;
+            /** From Set */
+            from_set: boolean;
+        };
         /** MockPortalLoginRequest */
         MockPortalLoginRequest: {
             /** Student Id */
@@ -1646,7 +1785,7 @@ export interface components {
             id: number;
             /**
              * Kind
-             * @description deadline_shortened / condition_changed / deadline_extended / info_changed
+             * @description 변경 알림: deadline_shortened / condition_changed / deadline_extended / info_changed. 마감 알림: deadline_d7 / deadline_d1
              */
             kind: string;
             /** Scholarship Id */
@@ -1941,6 +2080,28 @@ export interface components {
             /** Elapsed Ms */
             elapsed_ms: number;
         };
+        /** RunNowResponse */
+        RunNowResponse: {
+            /** Alerts Created */
+            alerts_created: number;
+            /** Mail */
+            mail: {
+                [key: string]: number;
+            };
+            /** Mail Configured */
+            mail_configured: boolean;
+        };
+        /** RunResponse */
+        RunResponse: {
+            /**
+             * Alerts Created
+             * @description 이번에 새로 만든 알림함 알림 수
+             */
+            alerts_created: number;
+            mail: components["schemas"]["MailCounts"];
+            /** Mail Configured */
+            mail_configured: boolean;
+        };
         /**
          * Scholarship
          * @description 공고 1건 = JSON 1개. review.status == 'approved' 인 것만 DB에 시드.
@@ -2119,6 +2280,48 @@ export interface components {
             enrollment_status: ("재학" | "휴학" | "수료" | "졸업") | null;
             /** Gpa Prev */
             gpa_prev: number | null;
+        };
+        /** TestSendRequest */
+        TestSendRequest: {
+            /**
+             * To
+             * @description 받을 주소 (시연용으로 팀원 주소)
+             */
+            to: string;
+            /** Scholarship Id */
+            scholarship_id: string;
+            /**
+             * Stage
+             * @default d7
+             * @enum {string}
+             */
+            stage: "d7" | "d1";
+            /**
+             * Student Name
+             * @default 테스트 학생
+             */
+            student_name: string;
+        };
+        /** TestSendResponse */
+        TestSendResponse: {
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "sent" | "failed" | "not_configured";
+            /** Provider */
+            provider: string;
+            /** Message Id */
+            message_id?: string | null;
+            /** Error */
+            error?: string | null;
+            /** Subject */
+            subject: string;
+            /**
+             * Preview
+             * @description 보냈거나 보낼 메일 본문 (설정이 없어도 문구를 확인할 수 있어요)
+             */
+            preview: string;
         };
         /** TextCountInfo */
         TextCountInfo: {
@@ -3192,6 +3395,103 @@ export interface operations {
             };
         };
     };
+    read_alerts_admin_alerts_get: {
+        parameters: {
+            query?: never;
+            header?: {
+                authorization?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AlertsResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    test_send_admin_alerts_test_send_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                authorization?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TestSendRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TestSendResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    run_now_admin_alerts_run_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                authorization?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RunNowResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     read_notifications_notifications_get: {
         parameters: {
             query: {
@@ -3278,6 +3578,37 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ImportResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    run_deadline_alerts_internal_deadline_alerts_run_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                "x-cron-token"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RunResponse"];
                 };
             };
             /** @description Validation Error */
