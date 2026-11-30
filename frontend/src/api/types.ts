@@ -61,6 +61,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/mock-portal/students/{student_id}/record": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Read Portal Record
+         * @description 가상 포털이 이 학생에 대해 주는 항목 (실제 포털이 주는 항목과 같은 모양). /profile/import에 그대로 넣을 수 있어요.
+         */
+        get: operations["read_portal_record_mock_portal_students__student_id__record_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/judge": {
         parameters: {
             query?: never;
@@ -536,6 +556,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/profile/import": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Import Profile
+         * @description 포털 항목을 SSA 학생 프로필로 바꿔요. 저장하지 않고 결과만 돌려줘요.
+         */
+        post: operations["import_profile_profile_import_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/health": {
         parameters: {
             query?: never;
@@ -756,7 +796,7 @@ export interface components {
              * Field
              * @enum {string}
              */
-            field: "degree" | "enrollment_status" | "current_year" | "current_semester" | "completed_semesters" | "college" | "department" | "majors" | "academic_fields" | "gpa_prev" | "gpa_total" | "prev_semester_credits" | "is_graduating_semester" | "admission_type" | "program_length_years" | "income_bracket" | "nationality" | "hometown_region" | "residence_region" | "housing_type" | "special_status" | "employed" | "volunteer_hours" | "activities" | "other";
+            field: "degree" | "enrollment_status" | "current_year" | "current_semester" | "completed_semesters" | "college" | "department" | "majors" | "academic_fields" | "gpa_prev" | "gpa_total" | "prev_semester_credits" | "current_semester_credits" | "is_graduating_semester" | "admission_type" | "program_length_years" | "income_bracket" | "nationality" | "hometown_region" | "residence_region" | "housing_type" | "special_status" | "employed" | "volunteer_hours" | "activities" | "other";
             /**
              * Op
              * @enum {string}
@@ -1285,6 +1325,36 @@ export interface components {
             /** Source Url */
             source_url?: string | null;
         };
+        /** ImportRequest */
+        ImportRequest: {
+            /**
+             * Consent
+             * @description 학생이 학교 포털 정보를 서비스에 제공하는 데 동의했는가
+             */
+            consent: boolean;
+            /** @description 포털 항목. 동의했을 때만 필요해요 */
+            record?: components["schemas"]["PortalRecord"] | null;
+        };
+        /** ImportResponse */
+        ImportResponse: {
+            /**
+             * Mode
+             * @description personalized: 프로필을 만들었어요 / general: 동의하지 않아서 일반 검색만 써요
+             * @enum {string}
+             */
+            mode: "personalized" | "general";
+            /** Consented */
+            consented: boolean;
+            /** @description 동의하지 않으면 null */
+            profile?: components["schemas"]["VirtualStudent"] | null;
+            /**
+             * Not Provided
+             * @description 포털이 주지 않아 비워 둔 항목 (판정에서 정보 부족이 돼요)
+             */
+            not_provided?: string[];
+            /** Warnings */
+            warnings?: string[];
+        };
         /** Interview */
         Interview: {
             /** Required */
@@ -1624,6 +1694,107 @@ export interface components {
             status: "있음" | "약함" | "없음";
             /** Advice */
             advice?: string | null;
+        };
+        /**
+         * PortalRecord
+         * @description 포털이 주는 학생 한 명의 항목 (계획서 C의 포털 항목표).
+         */
+        PortalRecord: {
+            /**
+             * Student Number
+             * @description 학번. 가상 포털은 VS-0001 형식
+             */
+            student_number: string;
+            /**
+             * Name
+             * @description 성명
+             */
+            name: string;
+            /**
+             * Program
+             * @description 과정. 비우면 학제를 모르는 것으로 봐요
+             */
+            program?: ("학사" | "석사" | "박사" | "석박사통합") | null;
+            /**
+             * College
+             * @description 소속 단과대
+             */
+            college?: string | null;
+            /**
+             * Department
+             * @description 학과(부)
+             */
+            department?: string | null;
+            /**
+             * Grade
+             * @description 학년
+             */
+            grade?: number | null;
+            /**
+             * Current Semester
+             * @description 현재 학기
+             */
+            current_semester?: number | null;
+            /**
+             * Completed Semesters
+             * @description 이수 학기
+             */
+            completed_semesters?: number | null;
+            /**
+             * Enrollment Status
+             * @description 학적 상태
+             */
+            enrollment_status?: ("재학" | "휴학" | "수료" | "졸업") | null;
+            /**
+             * Majors
+             * @description 전공 선택 (복수전공 포함)
+             */
+            majors?: string[] | null;
+            /**
+             * Email
+             * @description 이메일 주소
+             */
+            email?: string | null;
+            /**
+             * Residence Address
+             * @description 현재 거주지 주소. 시·도와 시·군·구까지만 남기고 나머지는 버려요
+             */
+            residence_address?: string | null;
+            /**
+             * Gpa Prev
+             * @description 직전 학기 평점 (4.5 만점)
+             */
+            gpa_prev?: number | null;
+            /**
+             * Gpa Total
+             * @description 전체 평점 (4.5 만점)
+             */
+            gpa_total?: number | null;
+            /**
+             * Prev Semester Credits
+             * @description 직전 학기 이수 학점
+             */
+            prev_semester_credits?: number | null;
+            /**
+             * Current Semester Credits
+             * @description 현재 수강 중인 강의의 학점 합
+             */
+            current_semester_credits?: number | null;
+            /**
+             * Volunteer Hours
+             * @description 사회봉사 이력 시간 합
+             */
+            volunteer_hours?: number | null;
+            /**
+             * Scholarship History
+             * @description 장학금 수혜 이력
+             */
+            scholarship_history?: components["schemas"]["ScholarshipHistoryItem"][] | null;
+            /**
+             * Expected Graduation
+             * @description 졸업 예정 시기 (YYYY-MM)
+             */
+            expected_graduation?: string | null;
         };
         /** QuestionFit */
         QuestionFit: {
@@ -2048,6 +2219,11 @@ export interface components {
              * @default true
              */
             demo_only: boolean;
+            /**
+             * Email
+             * @description 마감 알림 메일을 받는 주소 (포털에서 가져온 학생 이메일). 비어 있으면 메일을 보내지 않는다
+             */
+            email?: string | null;
             /** Degree */
             degree?: ("학부" | "대학원") | null;
             /**
@@ -2084,6 +2260,11 @@ export interface components {
             gpa_total?: number | null;
             /** Prev Semester Credits */
             prev_semester_credits?: number | null;
+            /**
+             * Current Semester Credits
+             * @description 이번 학기 수강 중인 학점 (포털의 현재 수강 강의 학점 합)
+             */
+            current_semester_credits?: number | null;
             /** Is Graduating Semester */
             is_graduating_semester?: boolean | null;
             /**
@@ -2198,6 +2379,37 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["VirtualStudent"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    read_portal_record_mock_portal_students__student_id__record_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                student_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PortalRecord"];
                 };
             };
             /** @description Validation Error */
@@ -3033,6 +3245,39 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ReadResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    import_profile_profile_import_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ImportRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ImportResponse"];
                 };
             };
             /** @description Validation Error */

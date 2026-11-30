@@ -380,6 +380,58 @@
 }
 ```
 
+## /profile/import · 포털 학생 정보 가져오기
+
+포털이 주는 항목을 **SSA 학생 프로필로 바꿔 줘요** (계획서 C). 실제 학교 포털과는 연결할 수 없어서, 지금은 가상 포털이 같은 모양의 항목(`GET /mock-portal/students/{id}/record`)을 주고 실제 연동이 허용되면 같은 모양으로 들어온 값을 같은 함수가 바꿔요 (`backend/app/services/portal_import.py`, 모델은 `PortalRecord`).
+
+`POST /profile/import`
+
+```json
+// 요청: 동의했을 때
+{ "consent": true,
+  "record": { "student_number": "VS-0001", "name": "가상 학생 01", "program": "학사",
+              "college": "경상대학", "department": "경제학부", "grade": 2,
+              "current_semester": 4, "completed_semesters": 3, "enrollment_status": "재학",
+              "majors": ["경제학부"], "email": "s@sookmyung.ac.kr",
+              "residence_address": "서울특별시 용산구 청파로47길 100",
+              "gpa_prev": 3.8, "gpa_total": 3.7, "prev_semester_credits": 15, "current_semester_credits": 18,
+              "volunteer_hours": 20, "scholarship_history": [], "expected_graduation": "2028-02" } }
+
+// 응답
+{ "mode": "personalized", "consented": true, "profile": { "...VirtualStudent..." },
+  "not_provided": ["income_bracket", "nationality", "..."], "warnings": [] }
+
+// 요청: 동의하지 않았을 때 (record가 없어도 돼요)
+{ "consent": false }
+// 응답: 아무것도 처리하지 않아요
+{ "mode": "general", "consented": false, "profile": null, "not_provided": [], "warnings": [] }
+```
+
+**동의와 개인정보 원칙**
+- **동의하지 않으면 기록을 처리하지 않아요.** `consent: false`면 `mode: "general"`(일반 검색만)과 `profile: null`로 답해요. 동의하지 않은 학생에게는 학생 맞춤 API(`/list`·`/judge` 등)를 쓰지 않는 것은 화면 흐름이에요
+- **받지 않는 것**: 주민등록번호와 상세 주소는 요청에 들어 있으면 **422로 거절**해요(동의 여부와 상관없이). 정해진 항목 밖의 키도 거절해요
+- **주소는 시·도와 시·군·구까지만 남겨요.** `서울특별시 성북구 삼선교로16길 20, 101동`은 `서울특별시 성북구`가 돼요(기존 가상 학생의 `residence_region` 관례). 시·도까지만 남길지는 팀 결정이에요(`REGION_PARTS` 상수 하나로 바꿔요)
+- **이 API는 아무것도 저장하거나 기록(log)하지 않아요.** 변환한 결과만 돌려줘요. 그래서 가져온 프로필로 `/list`·`/judge`를 부르려면 별도 저장이 필요한데, 개인정보 정책이 정해지기 전이라 만들지 않았어요 (지금 시연은 서버에 있는 가상 학생을 `student_id`로 불러요)
+
+**변환 규칙**
+| 포털 항목 | 프로필 필드 | 비고 |
+| --- | --- | --- |
+| `student_number` | `student_id` | `VS-` 로 시작하면 `demo_only: true` |
+| `name` | `display_name` | |
+| `program` 학사/석사/박사/석박사통합 | `degree` 학부/대학원 | 비우면 학제를 모르는 것(`null`) |
+| `grade` | `current_year` | |
+| `college`, `department`, `current_semester`, `completed_semesters`, `enrollment_status`, `majors` | 같은 이름 | 프로필 규칙(단과대 목록, 학기 범위, 학적 값)에 안 맞으면 422와 이유 |
+| `majors` | `academic_fields` | 학과 사전(`data/sookmyung_academics.json`)으로 계산. 사전에 없는 전공이 있으면 비우고 `warnings`에 알려요 |
+| `department` | `program_length_years` | 약학부 6, 그 밖은 4 (기존 가상 학생 데이터와 같은 규칙) |
+| `expected_graduation` (YYYY-MM) | `is_graduating_semester` | 이번 학기(1학기 3~8월, 2학기 9월~다음 해 2월) 안이면 `true`. 이미 지난 시기면 정하지 않고 `warnings` |
+| `residence_address` | `residence_region` | 위 주소 원칙 |
+| `email`, `gpa_prev`, `gpa_total`, `prev_semester_credits`, `current_semester_credits`, `volunteer_hours`, `scholarship_history` | 같은 이름 | |
+| (포털이 주지 않음) | `income_bracket`, `nationality`, `hometown_region`, `housing_type`, `special_status`, `employed`, `activities`, `admission_type` | **비워 두고 `not_provided`로 알려요** → 판정에서 "정보 부족"이 돼요 |
+
+- 값이 프로필 규칙에 맞지 않으면 **422** `{ "detail": { "message": "...", "issues": [{ "field": "gpa_prev", "message": "..." }] } }`
+- 동의했는데 `record`가 없으면 422
+- **검증**: 가상 학생 12명 모두 "프로필 → 포털 항목 → 가져오기"를 거쳐 포털 항목에 해당하는 필드가 원래와 같아요 (학기 경계 4개 날짜에서 확인)
+
 ## /mock-portal
 
 > 코드: `backend/app/routers/mock_portal.py`, `backend/app/services/mock_portal.py` · 데이터: `data/students/VS-0001~0012.json`
@@ -391,6 +443,7 @@
 | `GET /mock-portal/students` | 가상 학생 12명 요약 목록 | 지금 화면에서는 쓰지 않아요 (학생 목록 확인용) |
 | `POST /mock-portal/login` | 학생 아이디·비밀번호 확인 | 로그인 화면 |
 | `GET /mock-portal/students/{student_id}` | 학생 1명의 전체 프로필 | 로그인 뒤 `StudentProvider`가 불러와 모든 화면이 함께 써요 (프로필 화면, 상단 학생 표시 등) |
+| `GET /mock-portal/students/{student_id}/record` | 가상 포털이 주는 **포털 항목** (실제 포털과 같은 모양) | `/profile/import`에 그대로 넣을 수 있어요 (아래 "/profile/import") |
 
 - 비밀번호는 12명 모두 같은 시연용 값이에요 (`mock_portal.py`의 `DEMO_PASSWORD`). 실제 인증이 아니라 시연 흐름을 보여 주기 위한 확인이에요.
 - 로그인한 학생 아이디는 프론트가 브라우저 `localStorage`에 저장해요. 서버는 세션이나 토큰을 만들지 않고, 이후 `/list`, `/judge` 등에 `student_id`를 그대로 넘겨요.
@@ -437,10 +490,10 @@
 {
   "student_id": "VS-0001", "display_name": "가상 학생 01",
   "scenario_description": "자동 판정 조건을 가장 많이 충족하는 경제학부 2학년 학생 (지원 가능 대표)",
-  "demo_only": true,
+  "demo_only": true, "email": null,
   "degree": "학부", "enrollment_status": "재학", "current_year": 2, "current_semester": 4, "completed_semesters": 3,
   "college": "경상대학", "department": "경제학부", "majors": ["경제학부"], "academic_fields": ["인문"],
-  "gpa_prev": 3.8, "gpa_total": 3.7, "prev_semester_credits": 15.0, "is_graduating_semester": false,
+  "gpa_prev": 3.8, "gpa_total": 3.7, "prev_semester_credits": 15.0, "current_semester_credits": null, "is_graduating_semester": false,
   "admission_type": "신입", "program_length_years": 4, "income_bracket": 3, "scholarship_history": [],
   "nationality": "대한민국", "hometown_region": "서울특별시", "residence_region": "서울특별시", "housing_type": "자취",
   "special_status": ["기초생활수급", "다자녀"], "employed": false, "volunteer_hours": 20.0, "activities": ["교내 멘토링"]
@@ -448,6 +501,8 @@
 ```
 
 - `special_status`, `activities` 같은 목록 값은 `[]`이면 "확인된 해당 없음", `null`이면 "정보 없음"이에요.
+- **새 필드 (포털 정보 확대)**: `email`(마감 알림 메일을 받는 주소, 이메일 형식이 아니면 거절, 비어 있으면 메일을 보내지 않아요), `current_semester_credits`(이번 학기 수강 중인 학점, 0~40). 가상 학생 12명은 아직 두 값이 모두 `null`이라 **지금 판정 결과는 달라지지 않아요**. 공고 조건 `field`에도 `current_semester_credits`(이번 학기 수강 학점)를 쓸 수 있어요
+- **학번 형식**: `student_id`는 `VS-0001`(가상), `RS-0001`(예약), **숫자 6~10자리 학번**을 받아요. 실제 학번은 학교가 포털 연동을 허용한 뒤에 쓰고, 지금 시연은 가상 학생만 써요
 - 학생 12명의 시나리오와 판정 결과는 `eval/reports/judge_review.md`에 있어요.
 
 ### 오류
