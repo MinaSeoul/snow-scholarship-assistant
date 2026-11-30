@@ -46,8 +46,10 @@ def test_ninth_semester_is_ineligible_for_internal_scholarships():
     assert reason.field == "current_semester" and reason.required == 8 and reason.actual == 9
     assert reason.label == "정규학기 재학 (대전제)"
     assert "9학기" in reason.message and "8학기" in reason.message and "정규학기" in reason.message
+    assert "내규 제2조" in reason.message and "공고 원문" in reason.message  # 근거 조항과 예외 안내
     assert reason.evidence.source_id == "prerequisite:regular-semesters"
-    assert "정규학기 재학" in reason.evidence.quote
+    assert "정규학기 재학생에게 지급하는 것을 원칙" in reason.evidence.quote
+    assert "장학금 지급에 관한 내규(2026.01.15) 제2조" in reason.evidence.quote
 
 
 def test_prerequisite_comes_first_and_is_counted_in_the_summary():
@@ -94,6 +96,28 @@ def test_graduate_students_are_not_checked_until_the_rule_is_confirmed():
 
 def test_unknown_degree_is_not_checked():
     assert check_prerequisites(student(degree=None, current_semester=9), INTERNAL) == []
+
+
+# ---------- 예외 (내규 제2조 제1·2호) ----------
+
+@pytest.mark.parametrize("keyword", ["산학연수", "GKS", "정부초청", "숙명글로벌인재", "조교장학", "명재대학원"])
+def test_scholarships_the_rule_exempts_are_not_checked(keyword):
+    notice = make([cond("degree", "==", "학부")], sid=f"{keyword}장학금", source="internal")
+    assert keyword in notice.name
+    result = judge(ninth(), notice, student_id="VS-X")
+    assert reasons_of(result) == [] and result.status == "eligible"
+
+
+def test_a_similar_looking_name_is_not_exempt():
+    notice = make([cond("degree", "==", "학부")], sid="성적우수장학금", source="internal")
+    assert reasons_of(judge(ninth(), notice, student_id="VS-X"))
+
+
+def test_none_of_the_real_notices_is_exempt_today():
+    from app.services.prerequisites import exemption_for
+
+    rule = load_rules()[0]
+    assert all(exemption_for(rule, n) is None for n in scholarships.load_scholarships_from_files().items)
 
 
 # ---------- 학기를 모를 때 ----------
@@ -173,4 +197,6 @@ def test_rule_file_is_well_formed():
     for rule in data["rules"]:
         assert {"id", "title", "applies_to", "default_max_semesters", "semesters_per_program_year", "message", "evidence"} <= rule.keys()
         assert "{max}" in rule["message"] and "{current}" in rule["message"]
-        assert rule["evidence"]["quote"] and rule["evidence"]["source"]
+        assert rule["evidence"]["quote"] and rule["evidence"]["source"] and rule["evidence"]["clause"]
+        for exemption in rule.get("exemptions", []):
+            assert exemption["clause"] and exemption["quote"] and exemption["keywords"]
