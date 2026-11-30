@@ -94,6 +94,26 @@ export const scholarshipApi = {
 
 export type ExportResponse = components["schemas"]["ExportResponse"];
 
+export type HistoryResponse = components["schemas"]["HistoryResponse"];
+export type HistoryRound = components["schemas"]["HistoryRound"];
+
+export const historyApi = {
+  get: (scholarshipId: string) =>
+    request<HistoryResponse>(`/history?scholarship_id=${encodeURIComponent(scholarshipId)}`),
+};
+
+/**
+ * 관리자 화면용 조회. 서버에 공고 전체 목록 API가 아직 없어서, 지금은 /list(검수 완료 공고만)로
+ * 아이디를 모은 뒤 공고를 하나씩 불러온다. 관리자 API(GET /admin/scholarships)가 생기면 바꾼다.
+ */
+export const adminApi = {
+  listScholarships: async (): Promise<ScholarshipDetail[]> => {
+    const { items } = await scholarshipApi.list("VS-0001");
+    return Promise.all(items.map((item) => scholarshipApi.get(item.scholarship_id)));
+  },
+  getScholarship: (scholarshipId: string) => scholarshipApi.get(scholarshipId),
+};
+
 export type ChatTurn = components["schemas"]["ChatTurn"];
 export type CounselRequest = components["schemas"]["CounselRequest"];
 export type CounselResponse = components["schemas"]["CounselResponse"];

@@ -1,8 +1,11 @@
 import { BadgeCheck } from "lucide-react";
+import type { ReactNode } from "react";
 import { Link } from "react-router-dom";
 import { DdayBadge } from "./DdayBadge";
 import { StatusBadge } from "./StatusBadge";
 import { SelfConfirmedBadge } from "./SelfConfirmedBadge";
+import { ScrapButton } from "./ScrapButton";
+import { ChangedBadge } from "./ReviewFreshness";
 import { Button } from "@/components/ui/button";
 import type { ScholarshipStatus } from "@/lib/constants";
 
@@ -14,7 +17,8 @@ interface ScholarshipCardProps {
   amount?: string | null;
   quota?: string | null;
   rolling?: boolean;
-  status: ScholarshipStatus;
+  /** 없으면 판정 배지를 빼고 보여 준다 (관리자의 학생 화면) */
+  status?: ScholarshipStatus;
   dday?: string | null;
   deadline?: string | null;
   isClosed?: boolean;
@@ -23,21 +27,27 @@ interface ScholarshipCardProps {
   autoCleared?: boolean;
   /** 확인할 정보를 학생이 모두 체크함 (판정 상태는 그대로) */
   selfConfirmed?: boolean;
+  showScrap?: boolean;
+  detailHref?: string;
+  footer?: ReactNode;
+  actionLabel?: string;
 }
 
-export function ScholarshipCard({ id, name, sourceLabel, category, amount, quota, rolling, status, dday, deadline, isClosed, conditions, checkCount, autoCleared, selfConfirmed }: ScholarshipCardProps) {
+export function ScholarshipCard({ id, name, sourceLabel, category, amount, quota, rolling, status, dday, deadline, isClosed, conditions, checkCount, autoCleared, selfConfirmed, showScrap = true, detailHref, footer, actionLabel = "상세 보기" }: ScholarshipCardProps) {
   return (
     <article className="surface flex h-full flex-col gap-3 p-4 sm:p-5">
       <div className="flex items-start gap-3.5">
         <DdayBadge label={dday} deadline={deadline} isClosed={isClosed} rolling={rolling} className="h-12 min-w-[4.25rem] shrink-0 text-base" />
         <div className="min-w-0 flex-1">
           <div className="mb-1.5 flex flex-wrap items-center gap-x-2 gap-y-1.5">
-            <StatusBadge status={status} />
+            {status && <StatusBadge status={status} />}
             {selfConfirmed && <SelfConfirmedBadge />}
+            <ChangedBadge scholarshipId={id} />
             <span className="text-xs font-semibold text-slate-500">{sourceLabel} · {category}</span>
           </div>
           <h3 className="text-wrap-ko font-bold leading-6 text-slate-900">{name}</h3>
         </div>
+        {showScrap && <ScrapButton scholarshipId={id} scholarshipName={name} />}
       </div>
       {(amount || quota) && (
         <dl className="text-wrap-ko grid gap-1 text-xs text-slate-600">
@@ -67,8 +77,9 @@ export function ScholarshipCard({ id, name, sourceLabel, category, amount, quota
         ) : (
           <ul className="text-wrap-ko flex flex-wrap gap-x-4 gap-y-1 text-xs text-slate-500">{conditions.map((condition) => <li key={condition}>• {condition}</li>)}</ul>
         )}
-        <Button asChild size="sm" className="shrink-0"><Link to={`/scholarships/${id}`}>상세 보기</Link></Button>
+        <Button asChild size="sm" className="shrink-0"><Link to={detailHref ?? `/scholarships/${id}`}>{actionLabel}</Link></Button>
       </div>
+      {footer}
     </article>
   );
 }
