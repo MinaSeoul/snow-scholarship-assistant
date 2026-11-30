@@ -32,7 +32,7 @@ export default function PortalLoginPage() {
       <div className="mx-auto grid min-h-[calc(100vh-2rem)] max-w-6xl overflow-hidden rounded-[2rem] bg-white shadow-[0_24px_80px_rgba(15,40,80,0.15)] sm:min-h-[calc(100vh-4rem)] lg:grid-cols-[1.05fr_0.95fr]">
         <section className="relative flex flex-col bg-[image:var(--sm-login-gradient)] p-8 text-white sm:p-12 lg:p-16">
           <div className="flex items-center gap-3">
-            <img src="/brand/ssa-logo-square.png" alt="SSA" className="h-14 w-14 rounded-2xl object-contain" />
+            <img src="/brand/snow-icon.svg" alt="SSA" className="h-14 w-14 rounded-2xl object-contain" />
             <div><p className="text-lg font-black tracking-tight">SNOW SCHOLARSHIP</p><p className="text-xs font-semibold text-blue-100">숙명여대 맞춤 장학 내비게이터</p></div>
           </div>
           <div className="my-auto py-16">
@@ -51,7 +51,7 @@ export default function PortalLoginPage() {
         <section className="flex items-center justify-center p-7 sm:p-12 lg:p-16">
           <div className="w-full max-w-md">
             <div className="mb-9">
-              <img src="/brand/ssa-logo-web.png" alt="SSA SNOW Scholarship Assistant" className="mb-7 h-auto w-64 max-w-full object-contain" />
+              <img src="/brand/snow-logo-horizontal.svg" alt="SSA SNOW Scholarship Assistant" className="mb-7 h-auto w-64 max-w-full object-contain" />
               <p className="text-xs font-extrabold tracking-[0.18em] text-[var(--sm-royal-blue)]">SSA DEMO PORTAL</p>
               <h2 className="mt-2 text-3xl font-extrabold text-slate-800">포털 계정 로그인</h2>
               <p className="mt-3 text-sm leading-6 text-slate-500">가상 학생 아이디와 데모 비밀번호를 입력해 주세요.</p>
