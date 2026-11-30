@@ -11,6 +11,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from app.config import cors_origin_regex, cors_origins
 from app.db.seed import init_db_if_configured
 from app.db.session import database_url, db_enabled
+from app.routers.admin import router as admin_router
 from app.routers.chat import router as chat_router
 from app.routers.documents import router as documents_router
 from app.routers.export import router as export_router
@@ -50,6 +51,7 @@ app.include_router(feedback_router)
 app.include_router(history_router)
 app.include_router(export_router)
 app.include_router(scraps_router)
+app.include_router(admin_router)
 
 
 @app.get("/health")

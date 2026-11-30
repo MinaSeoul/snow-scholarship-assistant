@@ -90,12 +90,45 @@ def load_scholarships() -> LoadResult:
 
     if db_enabled():
         try:
-            from app.db.repository import read_scholarships
+            from app.db.repository import read_edits, read_scholarships
+            from app.services.admin import overlay
 
-            return LoadResult(items=read_scholarships(get_engine()))
+            engine = get_engine()
+            # 관리자 승인 상태를 반영한다: 승인 전·확인 필요 공고는 빼고, 승인본이 있으면 그 값으로 바꾼다.
+            return LoadResult(items=overlay(read_scholarships(engine), read_edits(engine)))
         except Exception:
             log.exception("DB에서 공고를 읽지 못해 파일에서 읽어요")
     return load_scholarships_from_files()
+
+
+def get_base_scholarship(scholarship_id: str) -> Scholarship | None:
+    """관리자 승인 상태를 반영하지 않은 기본 공고 (관리자 화면용). DB가 켜져 있으면 DB, 아니면 파일."""
+    if not _ID.match(scholarship_id):
+        return None
+    from app.db.session import db_enabled, get_engine
+
+    if db_enabled():
+        try:
+            from app.db.repository import read_scholarship
+
+            return read_scholarship(get_engine(), scholarship_id)
+        except Exception:
+            log.exception("DB에서 공고를 읽지 못해 파일에서 읽어요")
+    return get_scholarship_from_files(scholarship_id)
+
+
+def load_base_scholarships() -> list[Scholarship]:
+    """관리자 승인 상태를 반영하지 않은 기본 공고 전체 (관리자 목록용)."""
+    from app.db.session import db_enabled, get_engine
+
+    if db_enabled():
+        try:
+            from app.db.repository import read_scholarships
+
+            return read_scholarships(get_engine())
+        except Exception:
+            log.exception("DB에서 공고를 읽지 못해 파일에서 읽어요")
+    return load_scholarships_from_files().items
 
 
 def get_scholarship(scholarship_id: str) -> Scholarship | None:
@@ -106,9 +139,12 @@ def get_scholarship(scholarship_id: str) -> Scholarship | None:
 
     if db_enabled():
         try:
-            from app.db.repository import read_scholarship
+            from app.db.repository import read_edit, read_scholarship
+            from app.services.admin import overlay_one
 
-            return read_scholarship(get_engine(), scholarship_id)
+            engine = get_engine()
+            base = read_scholarship(engine, scholarship_id)
+            return overlay_one(base, read_edit(engine, scholarship_id)) if base else None
         except Exception:
             log.exception("DB에서 공고를 읽지 못해 파일에서 읽어요")
     return get_scholarship_from_files(scholarship_id)

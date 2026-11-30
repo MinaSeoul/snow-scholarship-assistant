@@ -1,0 +1,181 @@
+"""관리자 검수·수정: 상태 전이와 학생 쪽 반영
+
+상태: pending(미검수) / approved(승인) / changed(승인 후 수정 중) / needs_check(확인 필요)
+- 학생 API·판정·챗봇에는 승인본만 보인다: approved·changed 공고는 승인본(없으면 기본 공고), pending·needs_check는 숨긴다.
+- 수정(draft)은 승인하기 전까지 학생에게 보이지 않는다. 되돌리기(discard)는 수정본을 버린다.
+- DB가 있어야 동작한다. 기록이 없는 공고는 기본 공고의 review.status로 상태를 정한다(approved → 승인).
+
+담당: ① 백엔드·판정
+"""
+from __future__ import annotations
+
+import logging
+from datetime import datetime, timezone
+from typing import Literal
+
+from pydantic import BaseModel
+
+from app.db import repository
+from app.db.session import db_enabled, get_engine
+from app.models import Scholarship
+from app.services.admin_edits import (
+    ChangeItem, EditableFields, EditError, apply_fields, diff_fields, fields_from_scholarship,
+)
+
+log = logging.getLogger("ssa.admin")
+
+ReviewState = Literal["pending", "approved", "changed", "needs_check"]
+HistoryAction = Literal["edit", "approve", "flag", "discard"]
+ADMIN_NAME = "장학팀 관리자"
+VISIBLE_STATES = ("approved", "changed")
+
+
+class AdminUnavailable(RuntimeError):
+    """DB를 쓸 수 없어서 관리자 기능을 쓸 수 없다."""
+
+
+class HistoryEntry(BaseModel):
+    id: int | None = None
+    at: str
+    by: str
+    action: HistoryAction
+    note: str | None = None
+    changes: list[ChangeItem]
+
+
+class AdminRecord(BaseModel):
+    state: ReviewState
+    approved: EditableFields | None = None
+    draft: EditableFields | None = None
+    last_verified_at: str | None = None
+    changed_at: str | None = None
+    history: list[HistoryEntry] = []
+
+
+def _engine():
+    engine = get_engine()
+    if engine is None or not db_enabled():
+        raise AdminUnavailable("관리자 기능은 DB가 필요해요")
+    return engine
+
+
+def _now() -> str:
+    return datetime.now(timezone.utc).isoformat(timespec="seconds")
+
+
+def _default_record(base: Scholarship) -> AdminRecord:
+    return AdminRecord(
+        state="approved" if base.review.status == "approved" else "pending",
+        last_verified_at=base.review.reviewed_at.isoformat() if base.review.reviewed_at else None,
+    )
+
+
+def _parse(stored: dict) -> AdminRecord:
+    return AdminRecord(
+        state=stored["state"],
+        approved=EditableFields.model_validate(stored["approved"]) if stored["approved"] else None,
+        draft=EditableFields.model_validate(stored["draft"]) if stored["draft"] else None,
+        last_verified_at=stored["last_verified_at"],
+        changed_at=stored["changed_at"],
+    )
+
+
+def get_record(base: Scholarship, *, with_history: bool = True) -> AdminRecord:
+    engine = _engine()
+    stored = repository.read_edit(engine, base.id)
+    record = _parse(stored) if stored else _default_record(base)
+    if with_history:
+        record.history = [HistoryEntry.model_validate(h) for h in repository.read_changes(engine, base.id)]
+    return record
+
+
+def _save(base: Scholarship, record: AdminRecord, action: HistoryAction, changes: list[ChangeItem], note: str | None) -> AdminRecord:
+    engine = _engine()
+    entry = {"at": _now(), "by": ADMIN_NAME, "action": action, "note": note, "changes": [c.model_dump() for c in changes]}
+    repository.save_edit(
+        engine, base.id,
+        {
+            "state": record.state,
+            "approved": record.approved.model_dump() if record.approved else None,
+            "draft": record.draft.model_dump() if record.draft else None,
+            "last_verified_at": record.last_verified_at,
+            "changed_at": record.changed_at,
+        },
+        entry,
+    )
+    return get_record(base)
+
+
+def save_draft(base: Scholarship, fields: EditableFields) -> tuple[AdminRecord, bool]:
+    """수정본을 저장한다 (학생 화면에는 아직 반영 안 됨). 바뀐 게 없으면 (기존 기록, False). 값이 올바르지 않으면 EditError."""
+    apply_fields(base, fields)  # 올바른 값인지 먼저 확인
+    record = get_record(base, with_history=False)
+    before = record.draft or record.approved or fields_from_scholarship(base)
+    changes = diff_fields(before, fields, base)
+    if not changes:
+        return get_record(base), False
+    record.draft = fields
+    record.state = "changed" if record.state != "pending" else "pending"
+    return _save(base, record, "edit", changes, None), True
+
+
+def approve(base: Scholarship, note: str | None = None) -> AdminRecord:
+    """수정본(없으면 지금의 승인본)을 학생에게 보이는 승인본으로 만든다."""
+    record = get_record(base, with_history=False)
+    previous = record.approved or fields_from_scholarship(base)
+    target = record.draft or previous
+    apply_fields(base, target)
+    changes = [] if record.state == "pending" else diff_fields(previous, target, base)
+    now = _now()
+    record.state = "approved"
+    record.approved = target
+    record.draft = None
+    record.last_verified_at = now
+    if changes:
+        record.changed_at = now
+    return _save(base, record, "approve", changes, note)
+
+
+def flag(base: Scholarship, note: str) -> AdminRecord:
+    """확인 필요로 표시한다: 학생 화면·판정·챗봇에서 숨긴다."""
+    if not note.strip():
+        raise EditError("확인이 필요한 이유를 적어 주세요")
+    record = get_record(base, with_history=False)
+    record.state = "needs_check"
+    return _save(base, record, "flag", [], note.strip())
+
+
+def discard(base: Scholarship) -> AdminRecord:
+    """수정본을 버린다. 변경됨이면 이전 승인본으로 돌아간다."""
+    record = get_record(base, with_history=False)
+    record.draft = None
+    if record.state == "changed":
+        record.state = "approved"
+    return _save(base, record, "discard", [], None)
+
+
+# ---------- 학생 쪽 반영 (services/scholarships.py가 부른다) ----------
+
+def overlay(items: list[Scholarship], edits: dict[str, dict]) -> list[Scholarship]:
+    """기본 공고에 관리자 승인 상태를 반영한다. 숨길 공고는 빼고, 승인본이 있으면 그 값으로 바꾼다."""
+    result: list[Scholarship] = []
+    for item in items:
+        edited = overlay_one(item, edits.get(item.id))
+        if edited is not None:
+            result.append(edited)
+    return result
+
+
+def overlay_one(item: Scholarship, stored: dict | None) -> Scholarship | None:
+    if stored is None:
+        return item
+    if stored["state"] not in VISIBLE_STATES:
+        return None
+    if not stored["approved"]:
+        return item
+    try:
+        return apply_fields(item, EditableFields.model_validate(stored["approved"]))
+    except (EditError, ValueError):
+        # 기본 공고가 바뀌어 승인본을 더는 적용할 수 없는 경우. 서비스는 계속하고 기본 공고를 쓴다.
+        log.exception("%s: 승인본을 적용하지 못해 기본 공고를 써요", item.id)
+        return item

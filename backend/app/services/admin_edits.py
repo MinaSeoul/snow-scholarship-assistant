@@ -1,0 +1,204 @@
+"""관리자 수정본: 화면이 고치는 값(EditableFields) ↔ 공고(Scholarship)
+
+- 관리자 화면은 글자(문자열)로 값을 고친다. 서버는 그 글자를 공고 모델이 받는 값으로 바꿔서 검증한 뒤 적용한다.
+- 조건의 기준값은 원래 값의 모양(숫자·참거짓·목록·글자)에 맞춰 바꾼다. 글자가 원래와 같으면 원래 값을 그대로 둔다.
+- 조건 개수·종류·원문 근거(evidence)는 바꾸지 않는다. 기준값만 고친다.
+- 문의 이메일·전화는 공고 모델에 필드가 없어서 저장만 하고 적용하지 않는다 (models.py 변경 후 적용).
+
+담당: ① 백엔드·판정
+"""
+from __future__ import annotations
+
+from datetime import date, datetime, timedelta, timezone
+from typing import Any
+
+from pydantic import BaseModel, Field, ValidationError
+
+from app.models import Scholarship
+
+KST = timezone(timedelta(hours=9))
+
+
+class EditableFields(BaseModel):
+    """관리자가 고칠 수 있는 값. 날짜는 한국 시간 "YYYY-MM-DDTHH:mm", 발표일은 "YYYY-MM-DD"."""
+
+    name: str
+    organization: str
+    amount: str = ""
+    quota: str = ""
+    recruit_start: str = ""
+    deadline_school: str = ""
+    deadline_foundation: str = ""
+    announce_at: str = ""
+    submit_url: str = ""
+    contact_email: str = Field(default="", description="공고 모델에 필드가 없어 저장만 한다")
+    contact_phone: str = Field(default="", description="공고 모델에 필드가 없어 저장만 한다")
+    conditions: list[str] = Field(default_factory=list, description="조건 순서대로 기준값 (목록은 ', '로 이어 씀)")
+
+
+class ChangeItem(BaseModel):
+    key: str
+    label: str
+    before: str
+    after: str
+
+
+class EditError(ValueError):
+    """수정 값이 올바르지 않다. 메시지는 관리자에게 그대로 보여 준다."""
+
+
+SCALAR_LABELS = {
+    "name": "공고명",
+    "organization": "기관",
+    "amount": "지원 금액",
+    "quota": "선발 규모",
+    "recruit_start": "모집 시작",
+    "deadline_school": "교내 마감",
+    "deadline_foundation": "재단 마감",
+    "announce_at": "발표일",
+    "submit_url": "제출처 링크",
+    "contact_email": "문의 이메일",
+    "contact_phone": "문의 전화",
+}
+
+
+# ---------- 공고 → 글자 ----------
+
+def _local(value: datetime | None) -> str:
+    return value.astimezone(KST).strftime("%Y-%m-%dT%H:%M") if value else ""
+
+
+def value_text(value: Any) -> str:
+    if value is None:
+        return ""
+    if isinstance(value, bool):
+        return "예" if value else "아니요"
+    if isinstance(value, list):
+        return ", ".join(str(v) for v in value)
+    return str(value)
+
+
+def fields_from_scholarship(s: Scholarship) -> EditableFields:
+    return EditableFields(
+        name=s.name,
+        organization=s.organization,
+        amount=s.amount or "",
+        quota=s.quota or "",
+        recruit_start=_local(s.recruit_start),
+        deadline_school=_local(s.deadlines.school),
+        deadline_foundation=_local(s.deadlines.foundation),
+        announce_at=s.announce_at.isoformat() if s.announce_at else "",
+        submit_url=s.application.submit_url or "",
+        conditions=[value_text(c.value) for c in s.conditions],
+    )
+
+
+# ---------- 글자 → 공고 ----------
+
+def _datetime(text: str, label: str) -> datetime | None:
+    text = text.strip()
+    if not text:
+        return None
+    try:
+        parsed = datetime.fromisoformat(text)
+    except ValueError as exc:
+        raise EditError(f"{label}: 날짜·시간 형식이 올바르지 않아요 (예: 2026-12-11T17:00)") from exc
+    return parsed if parsed.tzinfo else parsed.replace(tzinfo=KST)
+
+
+def _date(text: str, label: str) -> date | None:
+    text = text.strip()
+    if not text:
+        return None
+    try:
+        return date.fromisoformat(text)
+    except ValueError as exc:
+        raise EditError(f"{label}: 날짜 형식이 올바르지 않아요 (예: 2026-12-18)") from exc
+
+
+def _condition_value(text: str, original: Any, label: str) -> Any:
+    """글자를 원래 값의 모양에 맞춰 바꾼다. 글자가 원래와 같으면 원래 값을 그대로 쓴다."""
+    text = text.strip()
+    if text == value_text(original):
+        return original
+    if original is None:
+        return text or None
+    if isinstance(original, bool):
+        if text in ("예", "true", "True"):
+            return True
+        if text in ("아니요", "false", "False"):
+            return False
+        raise EditError(f"{label}: '예' 또는 '아니요'로 적어 주세요")
+    if isinstance(original, int):
+        try:
+            return int(text)
+        except ValueError as exc:
+            raise EditError(f"{label}: 정수로 적어 주세요 (예: 2)") from exc
+    if isinstance(original, float):
+        try:
+            return float(text)
+        except ValueError as exc:
+            raise EditError(f"{label}: 숫자로 적어 주세요 (예: 3.5)") from exc
+    if isinstance(original, list):
+        parts = [p.strip() for p in text.split(",") if p.strip()]
+        if original and all(isinstance(v, int) for v in original):
+            try:
+                return [int(p) for p in parts]
+            except ValueError as exc:
+                raise EditError(f"{label}: 정수를 쉼표로 이어 적어 주세요 (예: 2, 3)") from exc
+        return parts
+    return text
+
+
+def apply_fields(base: Scholarship, fields: EditableFields) -> Scholarship:
+    """기본 공고에 수정값을 적용한 새 공고. 올바르지 않으면 EditError."""
+    if len(fields.conditions) != len(base.conditions):
+        raise EditError(f"조건은 {len(base.conditions)}개여야 해요 (지금 {len(fields.conditions)}개). 조건을 더하거나 빼는 것은 지원하지 않아요")
+    name = fields.name.strip()
+    organization = fields.organization.strip()
+    if not name:
+        raise EditError("공고명을 비울 수 없어요")
+    if not organization:
+        raise EditError("기관을 비울 수 없어요")
+    submit_url = fields.submit_url.strip()
+    if submit_url and submit_url != (base.application.submit_url or "") and not submit_url.lower().startswith(("http://", "https://")):
+        raise EditError("제출처 링크는 http:// 또는 https://로 시작해야 해요")
+
+    data = base.model_dump(mode="python", by_alias=True)
+    data["name"] = name
+    data["organization"] = organization
+    data["amount"] = fields.amount.strip() or None
+    data["quota"] = fields.quota.strip() or None
+    data["recruit_start"] = _datetime(fields.recruit_start, SCALAR_LABELS["recruit_start"])
+    data["deadlines"] = {
+        "school": _datetime(fields.deadline_school, SCALAR_LABELS["deadline_school"]),
+        "foundation": _datetime(fields.deadline_foundation, SCALAR_LABELS["deadline_foundation"]),
+    }
+    data["announce_at"] = _date(fields.announce_at, SCALAR_LABELS["announce_at"])
+    data["application"]["submit_url"] = submit_url or None
+    for index, (text, condition) in enumerate(zip(fields.conditions, base.conditions)):
+        label = f"조건 {index + 1}"
+        data["conditions"][index]["value"] = _condition_value(text, condition.value, label)
+    try:
+        return Scholarship.model_validate(data)
+    except ValidationError as exc:
+        first = exc.errors()[0]
+        where = ".".join(str(part) for part in first["loc"])
+        raise EditError(f"공고 형식에 맞지 않아요 ({where}: {first['msg']})") from exc
+
+
+# ---------- 변경 비교 ----------
+
+def diff_fields(before: EditableFields, after: EditableFields, base: Scholarship) -> list[ChangeItem]:
+    changes: list[ChangeItem] = []
+    for key, label in SCALAR_LABELS.items():
+        old, new = getattr(before, key), getattr(after, key)
+        if old.strip() != new.strip():
+            changes.append(ChangeItem(key=key, label=label, before=old, after=new))
+    for index in range(max(len(before.conditions), len(after.conditions))):
+        old = before.conditions[index] if index < len(before.conditions) else ""
+        new = after.conditions[index] if index < len(after.conditions) else ""
+        if old.strip() != new.strip():
+            field = base.conditions[index].field if index < len(base.conditions) else "조건"
+            changes.append(ChangeItem(key=f"conditions.{index}", label=f"C{index + 1} {field}", before=old, after=new))
+    return changes

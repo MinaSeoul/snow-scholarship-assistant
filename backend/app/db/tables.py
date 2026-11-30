@@ -75,3 +75,35 @@ class ScrapRow(Base):
     student_id: Mapped[str] = mapped_column(String, primary_key=True)
     scholarship_id: Mapped[str] = mapped_column(String, primary_key=True)
     created_at: Mapped[str] = mapped_column(String)  # ISO 시각 문자열(+09:00)
+
+
+class ScholarshipEditRow(Base):
+    """관리자 검수·수정 상태. 시드가 지우지 않는다 (공고 테이블과 외래키 없음).
+
+    state: pending(미검수) / approved(승인) / changed(승인 후 수정 중) / needs_check(확인 필요)
+    approved: 학생에게 보이는 승인본(수정값, EditableFields JSON). null이면 기본 공고 그대로
+    draft: 승인 전 수정본. null이면 수정 중인 내용 없음
+    """
+
+    __tablename__ = "scholarship_edits"
+
+    scholarship_id: Mapped[str] = mapped_column(String, primary_key=True)
+    state: Mapped[str] = mapped_column(String)
+    approved: Mapped[dict | None] = mapped_column(Json, nullable=True)
+    draft: Mapped[dict | None] = mapped_column(Json, nullable=True)
+    last_verified_at: Mapped[str | None] = mapped_column(String, nullable=True)
+    changed_at: Mapped[str | None] = mapped_column(String, nullable=True)
+
+
+class ScholarshipChangeRow(Base):
+    """관리자 작업 이력 (누가·언제·무엇을). 수정·승인·확인 필요 표시·수정 취소마다 한 줄."""
+
+    __tablename__ = "scholarship_changes"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
+    scholarship_id: Mapped[str] = mapped_column(String, index=True)
+    at: Mapped[str] = mapped_column(String)
+    by: Mapped[str] = mapped_column(String)
+    action: Mapped[str] = mapped_column(String)
+    note: Mapped[str | None] = mapped_column(String, nullable=True)
+    changes: Mapped[list] = mapped_column(Json)

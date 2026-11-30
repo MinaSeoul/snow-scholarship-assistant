@@ -11,7 +11,10 @@ from sqlalchemy import Engine, delete, select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
-from app.db.tables import Base, HistoryTableRow, IssuerRow, ScholarshipRow, ScrapRow, VirtualStudentRow
+from app.db.tables import (
+    Base, HistoryTableRow, IssuerRow, ScholarshipChangeRow, ScholarshipEditRow, ScholarshipRow, ScrapRow,
+    VirtualStudentRow,
+)
 from app.models import HistoryRow, Issuer, Scholarship, VirtualStudent
 
 SOURCE_ORDER = {"internal": 0, "external": 1}
@@ -129,3 +132,58 @@ def add_scrap(engine: Engine, student_id: str, scholarship_id: str, created_at: 
 def remove_scrap(engine: Engine, student_id: str, scholarship_id: str) -> None:
     with Session(engine) as db, db.begin():
         db.execute(delete(ScrapRow).where(ScrapRow.student_id == student_id, ScrapRow.scholarship_id == scholarship_id))
+
+
+# ---------- 관리자 검수·수정 (시드가 건드리지 않는 테이블) ----------
+
+def read_edits(engine: Engine) -> dict[str, dict]:
+    """공고 id → 검수 상태(dict). 이력은 포함하지 않는다."""
+    with Session(engine) as db:
+        rows = db.scalars(select(ScholarshipEditRow)).all()
+        return {r.scholarship_id: _edit_dict(r) for r in rows}
+
+
+def read_edit(engine: Engine, scholarship_id: str) -> dict | None:
+    with Session(engine) as db:
+        row = db.get(ScholarshipEditRow, scholarship_id)
+        return _edit_dict(row) if row else None
+
+
+def _edit_dict(row: ScholarshipEditRow) -> dict:
+    return {
+        "state": row.state, "approved": row.approved, "draft": row.draft,
+        "last_verified_at": row.last_verified_at, "changed_at": row.changed_at,
+    }
+
+
+def read_changes(engine: Engine, scholarship_id: str, limit: int = 200) -> list[dict]:
+    """작업 이력, 최근 것이 먼저."""
+    with Session(engine) as db:
+        rows = db.scalars(
+            select(ScholarshipChangeRow)
+            .where(ScholarshipChangeRow.scholarship_id == scholarship_id)
+            .order_by(ScholarshipChangeRow.id.desc())
+            .limit(limit)
+        ).all()
+        return [
+            {"id": r.id, "at": r.at, "by": r.by, "action": r.action, "note": r.note, "changes": r.changes}
+            for r in rows
+        ]
+
+
+def save_edit(engine: Engine, scholarship_id: str, record: dict, change: dict) -> None:
+    """검수 상태를 저장하고 이력 한 줄을 남긴다 (한 트랜잭션)."""
+    with Session(engine) as db, db.begin():
+        row = db.get(ScholarshipEditRow, scholarship_id)
+        if row is None:
+            row = ScholarshipEditRow(scholarship_id=scholarship_id, state=record["state"])
+            db.add(row)
+        row.state = record["state"]
+        row.approved = record["approved"]
+        row.draft = record["draft"]
+        row.last_verified_at = record["last_verified_at"]
+        row.changed_at = record["changed_at"]
+        db.add(ScholarshipChangeRow(
+            scholarship_id=scholarship_id, at=change["at"], by=change["by"], action=change["action"],
+            note=change.get("note"), changes=change["changes"],
+        ))
