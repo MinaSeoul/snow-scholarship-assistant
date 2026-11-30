@@ -8,9 +8,10 @@
 from __future__ import annotations
 
 from sqlalchemy import Engine, delete, select
+from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
-from app.db.tables import Base, HistoryTableRow, IssuerRow, ScholarshipRow, VirtualStudentRow
+from app.db.tables import Base, HistoryTableRow, IssuerRow, ScholarshipRow, ScrapRow, VirtualStudentRow
 from app.models import HistoryRow, Issuer, Scholarship, VirtualStudent
 
 SOURCE_ORDER = {"internal": 0, "external": 1}
@@ -95,3 +96,36 @@ def replace_all(
             for h in history
         )
         db.add_all(VirtualStudentRow(id=s.student_id, profile=s.model_dump(mode="json")) for s in students)
+
+
+# ---------- 스크랩 (시드가 건드리지 않는 테이블) ----------
+
+def read_scraps(engine: Engine, student_id: str) -> list[tuple[str, str]]:
+    """(공고 id, 저장 시각) 최근 저장순. 시각이 같으면 공고 id 순."""
+    with Session(engine) as db:
+        rows = db.scalars(select(ScrapRow).where(ScrapRow.student_id == student_id)).all()
+        pairs = [(r.scholarship_id, r.created_at) for r in rows]
+    pairs.sort(key=lambda p: p[0])
+    pairs.sort(key=lambda p: p[1], reverse=True)  # 안정 정렬이라 같은 시각은 공고 id 순이 유지된다
+    return pairs
+
+
+def add_scrap(engine: Engine, student_id: str, scholarship_id: str, created_at: str) -> str:
+    """저장하고 저장 시각을 돌려준다. 이미 있으면 처음 저장한 시각을 그대로 돌려준다."""
+    with Session(engine) as db:
+        existing = db.get(ScrapRow, (student_id, scholarship_id))
+        if existing:
+            return existing.created_at
+        try:
+            db.add(ScrapRow(student_id=student_id, scholarship_id=scholarship_id, created_at=created_at))
+            db.commit()
+            return created_at
+        except IntegrityError:  # 동시에 같은 요청이 들어온 경우
+            db.rollback()
+            existing = db.get(ScrapRow, (student_id, scholarship_id))
+            return existing.created_at if existing else created_at
+
+
+def remove_scrap(engine: Engine, student_id: str, scholarship_id: str) -> None:
+    with Session(engine) as db, db.begin():
+        db.execute(delete(ScrapRow).where(ScrapRow.student_id == student_id, ScrapRow.scholarship_id == scholarship_id))

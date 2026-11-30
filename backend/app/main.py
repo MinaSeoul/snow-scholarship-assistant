@@ -19,6 +19,7 @@ from app.routers.history import router as history_router
 from app.routers.judge import router as judge_router
 from app.routers.mock_portal import router as mock_portal_router
 from app.routers.scholarships import router as scholarships_router
+from app.routers.scraps import router as scraps_router
 
 
 
@@ -36,7 +37,7 @@ app.add_middleware(
     allow_origins=cors_origins(),
     allow_origin_regex=cors_origin_regex(),
     allow_credentials=False,
-    allow_methods=["GET", "POST", "OPTIONS"],
+    allow_methods=["GET", "POST", "PUT", "DELETE", "OPTIONS"],
     allow_headers=["*"],
     expose_headers=["Retry-After"],  # /chat/counsel 429에서 프론트가 기다릴 초를 읽음
 )
@@ -48,6 +49,7 @@ app.include_router(scholarships_router)
 app.include_router(feedback_router)
 app.include_router(history_router)
 app.include_router(export_router)
+app.include_router(scraps_router)
 
 
 @app.get("/health")
