@@ -1,9 +1,13 @@
 import { useState, type FormEvent } from "react";
-import { LockKeyhole, ShieldCheck, UserRound } from "lucide-react";
-import { useNavigate } from "react-router-dom";
+import { ClipboardCheck, LockKeyhole, ShieldCheck, UserRound } from "lucide-react";
+import { useNavigate, useSearchParams } from "react-router-dom";
 import { ApiError, mockPortalApi } from "@/api/client";
 import { Button } from "@/components/ui/button";
 import { useStudent } from "@/hooks/useStudent";
+import { checkAdminLogin, DEMO_ADMIN_ID, useAdminSession } from "@/lib/admin/session";
+import { cn } from "@/lib/utils";
+
+type Role = "student" | "admin";
 
 export default function PortalLoginPage() {
   const navigate = useNavigate();
@@ -12,6 +16,24 @@ export default function PortalLoginPage() {
   const [password, setPassword] = useState("");
   const [hasConsented, setHasConsented] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [searchParams, setSearchParams] = useSearchParams();
+  const role: Role = searchParams.get("role") === "admin" ? "admin" : "student";
+  const { enterAdmin } = useAdminSession();
+  const [adminId, setAdminId] = useState("");
+  const [adminPassword, setAdminPassword] = useState("");
+  const [adminError, setAdminError] = useState<string | null>(null);
+
+  function handleAdminSubmit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (!adminId.trim() || !adminPassword) return;
+    if (!checkAdminLogin(adminId, adminPassword)) {
+      setAdminError("관리자 아이디 또는 비밀번호가 맞지 않아요.");
+      return;
+    }
+    setAdminError(null);
+    enterAdmin();
+    navigate("/admin");
+  }
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -29,21 +51,21 @@ export default function PortalLoginPage() {
 
   return (
     <main className="min-h-screen bg-[var(--sm-page-gray)] p-4 sm:p-8 lg:p-12">
-      <div className="mx-auto grid min-h-[calc(100vh-2rem)] max-w-6xl overflow-hidden rounded-[2rem] bg-white shadow-[0_24px_80px_rgba(56,0,75,0.15)] sm:min-h-[calc(100vh-4rem)] lg:grid-cols-[1.05fr_0.95fr]">
+      <div className="mx-auto grid min-h-[calc(100vh-2rem)] max-w-6xl overflow-hidden rounded-[2rem] bg-white shadow-2xl shadow-purple-900/15 sm:min-h-[calc(100vh-4rem)] lg:grid-cols-[1.05fr_0.95fr]">
         <section className="relative flex flex-col bg-[image:var(--sm-login-gradient)] p-8 text-white sm:p-12 lg:p-16">
           <div className="flex items-center gap-3">
             <img src="/brand/snow-icon.svg" alt="SSA" className="h-14 w-14 rounded-2xl object-contain" />
-            <div><p className="text-lg font-black tracking-tight">SNOW SCHOLARSHIP</p><p className="text-xs font-semibold text-blue-100">숙명여대 맞춤 장학 내비게이터</p></div>
+            <div><p className="text-lg font-black tracking-tight">SNOW SCHOLARSHIP</p><p className="text-xs font-semibold text-purple-100">숙명여대 맞춤 장학 내비게이터</p></div>
           </div>
           <div className="my-auto py-16">
-            <p className="text-sm font-bold text-blue-100">가상 포털 계정 로그인</p>
+            <p className="text-sm font-bold text-purple-100">가상 포털 계정 로그인</p>
             <h1 className="mt-4 max-w-md text-3xl font-extrabold leading-[1.25] sm:text-4xl">
               <span className="block">내 조건에 맞는 장학금을</span>
               <span className="mt-2 block">한눈에 확인하세요.</span>
             </h1>
-            <p className="mt-7 max-w-lg text-sm leading-7 text-blue-50/90">학적·성적·소득구간을 바탕으로 지원 가능한 장학금과 자격 조건을 확인하고,<br />준비해야 할 서류까지 한곳에서 안내받을 수 있습니다.</p>
+            <p className="mt-7 max-w-lg text-sm leading-7 text-purple-50/90">학적·성적·소득구간을 바탕으로 지원 가능한 장학금과 자격 조건을 확인하고,<br />준비해야 할 서류까지 한곳에서 안내받을 수 있습니다.</p>
           </div>
-          <div className="flex items-center gap-2 text-xs font-semibold text-blue-100"><ShieldCheck className="h-4 w-4" />실제 숙명포털 계정과 연결되지 않는 시연용 화면입니다.</div>
+          <div className="flex items-center gap-2 text-xs font-semibold text-purple-100"><ShieldCheck className="h-4 w-4" />실제 숙명포털 계정과 연결되지 않는 시연용 화면입니다.</div>
           <div className="pointer-events-none absolute -bottom-24 -right-20 h-72 w-72 rounded-full bg-[var(--sm-blue-soft)]/25" />
           <div className="pointer-events-none absolute right-20 top-24 h-20 w-20 rotate-12 rounded-3xl bg-[var(--sm-blue-soft)]/25" />
         </section>
@@ -52,11 +74,57 @@ export default function PortalLoginPage() {
           <div className="w-full max-w-md">
             <div className="mb-9">
               <img src="/brand/snow-logo-horizontal.svg" alt="SSA SNOW Scholarship Assistant" className="mb-7 h-auto w-64 max-w-full object-contain" />
-              <p className="text-xs font-extrabold tracking-[0.18em] text-[var(--sm-royal-blue)]">SSA DEMO PORTAL</p>
-              <h2 className="mt-2 text-3xl font-extrabold text-slate-800">포털 계정 로그인</h2>
-              <p className="mt-3 text-sm leading-6 text-slate-500">가상 학생 아이디와 데모 비밀번호를 입력해 주세요.</p>
+              <div role="tablist" aria-label="접속 유형" className="mb-7 grid grid-cols-2 rounded-xl bg-slate-100 p-1">
+                {(["student", "admin"] as const).map((option) => (
+                  <button
+                    key={option}
+                    type="button"
+                    role="tab"
+                    aria-selected={role === option}
+                    onClick={() => setSearchParams(option === "admin" ? { role: "admin" } : {}, { replace: true })}
+                    className={cn(
+                      "inline-flex h-10 items-center justify-center gap-1.5 rounded-lg text-sm font-bold transition-colors",
+                      role === option ? "bg-white text-[var(--sm-royal-blue)] shadow-sm" : "text-slate-500 hover:text-slate-700",
+                    )}
+                  >
+                    {option === "student" ? <UserRound className="h-4 w-4" /> : <ClipboardCheck className="h-4 w-4" />}
+                    {option === "student" ? "학생" : "관리자"}
+                  </button>
+                ))}
+              </div>
+              <p className="text-xs font-extrabold tracking-[0.18em] text-[var(--sm-royal-blue)]">{role === "student" ? "SSA DEMO PORTAL" : "SSA ADMIN"}</p>
+              <h2 className="mt-2 text-3xl font-extrabold text-slate-800">{role === "student" ? "포털 계정 로그인" : "장학팀 관리자"}</h2>
+              <p className="mt-3 text-sm leading-6 text-slate-500">
+                {role === "student"
+                  ? "가상 학생 아이디와 데모 비밀번호를 입력해 주세요."
+                  : "공고를 검수·수정하고, 승인한 공고만 학생 화면과 챗봇에 보이도록 관리해요."}
+              </p>
             </div>
 
+            {role === "admin" ? (
+              <form className="space-y-5" onSubmit={handleAdminSubmit}>
+                <label className="block">
+                  <span className="mb-2 block text-sm font-bold text-slate-700">관리자 아이디</span>
+                  <span className="flex items-center gap-3 rounded-xl border border-slate-200 bg-white px-4 focus-within:border-[var(--sm-royal-light-blue)] focus-within:ring-4 focus-within:ring-[var(--sm-blue-ring)]">
+                    <ClipboardCheck className="h-5 w-5 text-slate-400" />
+                    <input className="h-14 w-full bg-transparent text-sm font-semibold uppercase outline-none placeholder:normal-case placeholder:font-normal placeholder:text-slate-400" value={adminId} onChange={(event) => setAdminId(event.target.value)} placeholder={`예: ${DEMO_ADMIN_ID}`} autoComplete="username" />
+                  </span>
+                </label>
+                <label className="block">
+                  <span className="mb-2 block text-sm font-bold text-slate-700">비밀번호</span>
+                  <span className="flex items-center gap-3 rounded-xl border border-slate-200 bg-white px-4 focus-within:border-[var(--sm-royal-light-blue)] focus-within:ring-4 focus-within:ring-[var(--sm-blue-ring)]">
+                    <LockKeyhole className="h-5 w-5 text-slate-400" />
+                    <input type="password" className="h-14 w-full bg-transparent text-sm outline-none placeholder:text-slate-400" value={adminPassword} onChange={(event) => setAdminPassword(event.target.value)} placeholder="관리자 비밀번호" autoComplete="current-password" />
+                  </span>
+                </label>
+
+                {adminError && <p role="alert" className="rounded-xl bg-ineligible-soft px-4 py-3 text-sm font-semibold text-ineligible">{adminError}</p>}
+
+                <Button className="h-14 w-full bg-[var(--sm-royal-blue)] text-base hover:bg-[var(--sm-royal-blue-deep)]" size="lg" type="submit" disabled={!adminId.trim() || !adminPassword}>
+                  관리자로 로그인
+                </Button>
+              </form>
+            ) : (
             <form className="space-y-5" onSubmit={handleSubmit}>
               <label className="block">
                 <span className="mb-2 block text-sm font-bold text-slate-700">가상 학생 아이디</span>
@@ -84,6 +152,7 @@ export default function PortalLoginPage() {
                 {isLoading ? "학생 정보 연동 중..." : "로그인하고 장학금 확인하기"}
               </Button>
             </form>
+            )}
             <p className="mt-7 text-center text-xs text-slate-400">본 화면과 계정은 기능 개발 및 시연 전용입니다.</p>
           </div>
         </section>

@@ -6,7 +6,14 @@ import PortalLoginPage from "@/pages/PortalLogin";
 import ProfilePage from "@/pages/Profile";
 import ScholarshipDetailPage from "@/pages/ScholarshipDetail";
 import ScholarshipListPage from "@/pages/ScholarshipList";
-import PlaceholderPage from "@/pages/PlaceholderPage";
+import SavedPage from "@/pages/Saved";
+import CalendarPage from "@/pages/Calendar";
+import AdminQueuePage from "@/pages/Admin/Queue";
+import AdminEditPage from "@/pages/Admin/Edit";
+import AdminProfilePage from "@/pages/Admin/Profile";
+import AdminPreviewListPage from "@/pages/Admin/PreviewList";
+import AdminPreviewDetailPage from "@/pages/Admin/PreviewDetail";
+import { useAdminSession } from "@/lib/admin/session";
 import ChatPage from "@/pages/Chat";
 import PreparePage from "@/pages/Prepare";
 import PrepareWritePage from "@/pages/PrepareWrite";
@@ -17,6 +24,11 @@ function ProtectedRoutes() {
   return studentId ? <Outlet /> : <Navigate to="/login" replace />;
 }
 
+function AdminRoutes() {
+  const { isAdmin } = useAdminSession();
+  return isAdmin ? <Outlet /> : <Navigate to="/login?role=admin" replace />;
+}
+
 export default function App() {
-  return <Routes><Route path="/login" element={<PortalLoginPage />} /><Route element={<ProtectedRoutes />}><Route path="/profile" element={<ProfilePage />} /><Route path="/scholarships" element={<ScholarshipListPage />} /><Route path="/scholarships/:id" element={<ScholarshipDetailPage />} /><Route path="/chat" element={<ChatPage />} /><Route path="/prepare" element={<PreparePage />} /><Route path="/prepare/write" element={<PrepareWritePage />} /><Route path="/feedback" element={<Navigate to="/prepare" replace />} /><Route path="/timing" element={<PlaceholderPage title="예년 공고 시기" description="이전 모집 이력을 바탕으로 다음 공고 시기를 준비합니다." />} /></Route><Route path="/" element={<Navigate to="/scholarships" replace />} /><Route path="*" element={<Navigate to="/" replace />} /></Routes>;
+  return <Routes><Route path="/login" element={<PortalLoginPage />} /><Route element={<ProtectedRoutes />}><Route path="/profile" element={<ProfilePage />} /><Route path="/scholarships" element={<ScholarshipListPage />} /><Route path="/scholarships/:id" element={<ScholarshipDetailPage />} /><Route path="/saved" element={<SavedPage />} /><Route path="/calendar" element={<CalendarPage />} /><Route path="/chat" element={<ChatPage />} /><Route path="/prepare" element={<PreparePage />} /><Route path="/prepare/write" element={<PrepareWritePage />} /><Route path="/feedback" element={<Navigate to="/prepare" replace />} /><Route path="/timing" element={<Navigate to="/saved#last-year" replace />} /></Route><Route element={<AdminRoutes />}><Route path="/admin" element={<AdminQueuePage />} /><Route path="/admin/profile" element={<AdminProfilePage />} /><Route path="/admin/scholarships/:id" element={<AdminEditPage />} /><Route path="/admin/preview" element={<AdminPreviewListPage />} /><Route path="/admin/preview/:id" element={<AdminPreviewDetailPage />} /></Route><Route path="/" element={<Navigate to="/scholarships" replace />} /><Route path="*" element={<Navigate to="/" replace />} /></Routes>;
 }
