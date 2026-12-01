@@ -13,6 +13,7 @@ from app.models import Condition
 from app.services.condition_links import effective_conditions
 from app.services.judge import FIELD_LABELS, judge
 from app.services.mock_portal import list_students
+from app.services.prerequisites import SOURCE_PREFIX
 from app.services.scholarships import load_scholarships
 
 
@@ -82,6 +83,11 @@ def mark(reason) -> str:
     return {"met": "O", "unmet": "X", "missing": "?", "manual": "?"}[reason.result]
 
 
+def split_prerequisites(reasons) -> tuple[list, list]:
+    pre = [r for r in reasons if r.evidence and (r.evidence.source_id or "").startswith(SOURCE_PREFIX)]
+    return pre, [r for r in reasons if r not in pre]
+
+
 def build_report() -> str:
     students = list_students()
     scholarships = [item for item in load_scholarships().items if not item.id.startswith("DEMO-")]
@@ -92,6 +98,7 @@ def build_report() -> str:
         f"- 가상 학생 {len(students)}명 · 실제 공고 {len(scholarships)}건 · 판정 {len(students) * len(scholarships)}건",
         "- O: 조건 충족 · X: 조건 미충족 · ?: 정보 부족 또는 직접 확인 · —: 택일 조건으로 판정에서 제외",
         "- 제외 조건의 O는 제외 대상이 아님, X는 제외 대상에 해당함을 뜻합니다.",
+        "- P: 교내 공고에 공통으로 붙는 대전제(장학금 지급에 관한 내규 제2조, 정규학기 재학). O는 대전제에 걸리지 않음",
         "- 최종 판정: X가 있으면 미충족, X 없이 ?가 있으면 확인 필요, 모두 O이면 지원 가능입니다. 우대 조건은 최종 판정에 반영하지 않습니다.",
         "",
         "## 가상 학생 프로필",
@@ -117,13 +124,17 @@ def build_report() -> str:
             "| 번호 | 유형 | 판정 방식 | 기준 |",
             "| --- | --- | --- | --- |",
         ])
+        split = [split_prerequisites(result.reasons) for result in results]
+        prerequisite = next((pre[0] for pre, _ in split if pre), None)
+        if prerequisite is not None:
+            lines.append(f"| P | 대전제 | 자동 | {md(prerequisite.label.replace(' (대전제)', ''))} (현재 학기 {prerequisite.required}학기 이하) |")
         for index, condition in enumerate(conditions, 1):
             method = "자동" if condition.judgeable and condition.op != "manual" else "직접 확인"
             lines.append(f"| C{index} | {TYPE_LABELS[condition.type]} | {method} | {condition_rule(condition)} |")
-        if not conditions:
+        if not conditions and prerequisite is None:
             lines.append("| - | - | - | 적용 조건 없음 |")
 
-        headers = [f"C{i}" for i in range(1, len(conditions) + 1)]
+        headers = (["P"] if prerequisite is not None else []) + [f"C{i}" for i in range(1, len(conditions) + 1)]
         lines.extend([
             "",
             "### 학생별 충족 여부",
@@ -131,8 +142,10 @@ def build_report() -> str:
             "| 학생 | " + " | ".join(headers + ["최종 판정"]) + " |",
             "| --- | " + " | ".join(["---"] * (len(headers) + 1)) + " |",
         ])
-        for student, result in zip(students, results):
-            marks = [mark(reason) for reason in result.reasons]
+        for student, result, (pre, rest) in zip(students, results, split):
+            marks = [mark(reason) for reason in rest]
+            if prerequisite is not None:
+                marks.insert(0, mark(pre[0]) if pre else "O")
             lines.append(f"| {student.student_id} | " + " | ".join(marks + [STATUS_LABELS[result.status]]) + " |")
 
     return "\n".join(lines) + "\n"
