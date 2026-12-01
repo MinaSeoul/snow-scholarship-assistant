@@ -1,0 +1,279 @@
+{
+  "EX-2026-001": {
+    "format": "mixed",
+    "pages": 8,
+    "image_pages": 1,
+    "files": [
+      "EX-2026-001_notice.pdf"
+    ]
+  },
+  "EX-2026-002": {
+    "format": "image",
+    "pages": 1,
+    "image_pages": 1,
+    "files": [
+      "EX-2026-002_notice.pdf"
+    ]
+  },
+  "EX-2026-003": {
+    "format": "text",
+    "pages": 2,
+    "image_pages": 0,
+    "files": [
+      "EX-2026-003_notice.pdf"
+    ]
+  },
+  "EX-2026-004": {
+    "format": "text",
+    "pages": 2,
+    "image_pages": 0,
+    "files": [
+      "EX-2026-004_notice.pdf"
+    ]
+  },
+  "EX-2026-005": {
+    "format": "text",
+    "pages": 3,
+    "image_pages": 0,
+    "files": [
+      "EX-2026-005_notice.pdf"
+    ]
+  },
+  "EX-2026-006": {
+    "format": "text",
+    "pages": 3,
+    "image_pages": 0,
+    "files": [
+      "EX-2026-006_notice.pdf"
+    ]
+  },
+  "EX-2026-007": {
+    "format": "mixed",
+    "pages": 2,
+    "image_pages": 1,
+    "files": [
+      "EX-2026-007_notice.pdf"
+    ]
+  },
+  "EX-2026-008": {
+    "format": "mixed",
+    "pages": 7,
+    "image_pages": 4,
+    "files": [
+      "EX-2026-008_notice_1.pdf",
+      "EX-2026-008_notice_2.pdf"
+    ]
+  },
+  "EX-2026-009": {
+    "format": "mixed",
+    "pages": 9,
+    "image_pages": 3,
+    "files": [
+      "EX-2026-009_notice_1.pdf",
+      "EX-2026-009_notice_2.pdf"
+    ]
+  },
+  "EX-2026-010": {
+    "format": "mixed",
+    "pages": 7,
+    "image_pages": 5,
+    "files": [
+      "EX-2026-010_notice.pdf",
+      "EX-2026-010_guide.pdf"
+    ]
+  },
+  "EX-2026-011": {
+    "format": "text",
+    "pages": 2,
+    "image_pages": 0,
+    "files": [
+      "EX-2026-011_notice.pdf"
+    ]
+  },
+  "EX-2026-012": {
+    "format": "text",
+    "pages": 4,
+    "image_pages": 0,
+    "files": [
+      "EX-2026-012_notice.pdf",
+      "EX-2026-012_guide.pdf"
+    ]
+  },
+  "EX-2026-013": {
+    "format": "text",
+    "pages": 4,
+    "image_pages": 0,
+    "files": [
+      "EX-2026-013_notice.pdf",
+      "EX-2026-013_guide.pdf"
+    ]
+  },
+  "EX-2026-014": {
+    "format": "text",
+    "pages": 3,
+    "image_pages": 0,
+    "files": [
+      "EX-2026-014_notice.pdf",
+      "EX-2026-014_guide.pdf"
+    ]
+  },
+  "EX-2026-015": {
+    "format": "text",
+    "pages": 4,
+    "image_pages": 0,
+    "files": [
+      "EX-2026-015_notice.pdf"
+    ]
+  },
+  "EX-2026-016": {
+    "format": "text",
+    "pages": 10,
+    "image_pages": 0,
+    "files": [
+      "EX-2026-016_notice.pdf",
+      "EX-2026-016_guide.pdf",
+      "EX-2026-016_essay_form.pdf"
+    ]
+  },
+  "EX-2026-017": {
+    "format": "image",
+    "pages": 1,
+    "image_pages": 1,
+    "files": [
+      "EX-2026-017_notice.pdf"
+    ]
+  },
+  "EX-2026-018": {
+    "format": "text",
+    "pages": 3,
+    "image_pages": 0,
+    "files": [
+      "EX-2026-018_notice_1.pdf",
+      "EX-2026-018_notice_2.pdf"
+    ]
+  },
+  "EX-2026-019": {
+    "format": "text",
+    "pages": 16,
+    "image_pages": 0,
+    "files": [
+      "EX-2026-019_notice.pdf",
+      "EX-2026-019_notice_internal.pdf",
+      "EX-2026-019_guide_1.pdf",
+      "EX-2026-019_guide_2.pdf",
+      "EX-2026-019_recommendation_form.pdf"
+    ]
+  },
+  "EX-2026-020": {
+    "format": "mixed",
+    "pages": 6,
+    "image_pages": 1,
+    "files": [
+      "EX-2026-020_notice.pdf"
+    ]
+  },
+  "EX-2026-021": {
+    "format": "mixed",
+    "pages": 9,
+    "image_pages": 1,
+    "files": [
+      "EX-2026-021_notice.pdf",
+      "EX-2026-021_guide.pdf",
+      "EX-2026-021_essay_form.pdf"
+    ]
+  },
+  "EX-2026-022": {
+    "format": "mixed",
+    "pages": 6,
+    "image_pages": 2,
+    "files": [
+      "EX-2026-022_notice.pdf",
+      "EX-2026-022_guide.pdf"
+    ]
+  },
+  "EX-2026-023": {
+    "format": "mixed",
+    "pages": 13,
+    "image_pages": 1,
+    "files": [
+      "EX-2026-023_notice.pdf",
+      "EX-2026-023_guide.pdf",
+      "EX-2026-023_essay_form.pdf"
+    ]
+  },
+  "EX-2026-024": {
+    "format": "mixed",
+    "pages": 3,
+    "image_pages": 2,
+    "files": [
+      "EX-2026-024_notice.pdf",
+      "EX-2026-024_guide.pdf"
+    ]
+  },
+  "EX-2026-025": {
+    "format": "mixed",
+    "pages": 9,
+    "image_pages": 1,
+    "files": [
+      "EX-2026-025_notice.pdf",
+      "EX-2026-025_guide.pdf"
+    ]
+  },
+  "EX-2026-026": {
+    "format": "mixed",
+    "pages": 9,
+    "image_pages": 6,
+    "files": [
+      "EX-2026-026_notice.pdf",
+      "EX-2026-026_notice_internal.pdf",
+      "EX-2026-026_guide.pdf",
+      "EX-2026-026_essay_form.pdf"
+    ]
+  },
+  "IN-2026-001": {
+    "format": "text",
+    "pages": 6,
+    "image_pages": 0,
+    "files": [
+      "IN-2026-001_notice.pdf",
+      "IN-2026-001_guide.pdf"
+    ]
+  },
+  "IN-2026-002": {
+    "format": "text",
+    "pages": 2,
+    "image_pages": 0,
+    "files": [
+      "IN-2026-002_notice.pdf",
+      "IN-2026-002_application_form.pdf"
+    ]
+  },
+  "IN-2026-003": {
+    "format": "text",
+    "pages": 3,
+    "image_pages": 0,
+    "files": [
+      "IN-2026-003_notice.pdf",
+      "IN-2026-003_application_form.pdf",
+      "IN-2026-003_guide.pdf"
+    ]
+  },
+  "IN-2026-004": {
+    "format": "text",
+    "pages": 5,
+    "image_pages": 0,
+    "files": [
+      "IN-2026-004_notice.pdf",
+      "IN-2026-004_application_form.pdf"
+    ]
+  },
+  "IN-2026-005": {
+    "format": "mixed",
+    "pages": 7,
+    "image_pages": 1,
+    "files": [
+      "IN-2026-005_notice.pdf",
+      "IN-2026-005_guide.pdf"
+    ]
+  }
+}
