@@ -1,21 +1,17 @@
 /**
  * 관리자의 학생 화면: 특정 학생 없이 "모든 학생에게 공통으로 보이는" 공고 화면을 만든다.
- * 개인별 자격 판정(지원 가능/확인 필요/미충족)은 빼고, 학생에게 보이는 승인본 내용만 보여 준다.
+ * 개인별 자격 판정(지원 가능/확인 필요/미충족)은 빼고, 학생 API(`/scholarships/{id}`)가 돌려주는
+ * 승인본 내용만 보여 준다. 승인본 적용과 숨김은 서버가 한다.
  */
 import type { ScholarshipDetail } from "@/api/client";
 import { FIELD_LABELS } from "@/lib/constants";
-import { conditionValueText, fieldsFromScholarship, type AdminRecord, type EditableFields } from "./store";
+import { conditionValueText, type EditableFields } from "./store";
 
 export const CONDITION_TYPE_LABELS = { required: "필수", exclude: "제외", preferred: "우대" } as const;
 
 export const OP_LABELS: Record<string, string> = {
   ">=": "이상", "<=": "이하", "==": "일치", in: "중 하나", not_in: "해당 없음", bool: "여부", manual: "직접 확인",
 };
-
-/** 학생에게 보이는 내용 = 승인본 (관리자가 고쳐 승인한 값, 없으면 서버 공고 그대로) */
-export function approvedFields(s: ScholarshipDetail, record: AdminRecord): EditableFields {
-  return record.approved ?? fieldsFromScholarship(s);
-}
 
 /**
  * 조건 한 줄. 예) "현재 학년 2학년 이상", "전체 평점 3.5 이상 (4.5 만점)", "학적: 재학, 휴학 중 하나".

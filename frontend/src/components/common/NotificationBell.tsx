@@ -1,31 +1,32 @@
-import { Bell, CalendarClock, PencilLine } from "lucide-react";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { Bell, CalendarClock, CalendarMinus, CalendarPlus, ListChecks, PencilLine } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
+import type { NotificationKind } from "@/api/client";
 import { useStudent } from "@/hooks/useStudent";
-import { useAdminRecords } from "@/lib/admin/store";
-import { buildNotifications, useNotificationReads, useStudentList, type AppNotification } from "@/lib/notifications";
+import { formatStamp } from "@/lib/admin/format";
+import { useNotifications } from "@/lib/notifications";
 import { useScraps } from "@/lib/scraps";
 import { cn } from "@/lib/utils";
 
-const KIND_STYLE: Record<AppNotification["kind"], { icon: typeof Bell; className: string }> = {
+type KindStyle = { icon: typeof Bell; className: string };
+
+const KIND_STYLE: Record<NotificationKind, KindStyle> = {
   deadline_d1: { icon: CalendarClock, className: "bg-urgent-soft text-urgent" },
   deadline_d7: { icon: CalendarClock, className: "bg-soon-soft text-soon" },
-  changed: { icon: PencilLine, className: "bg-brand-soft text-brand" },
+  deadline_shortened: { icon: CalendarMinus, className: "bg-urgent-soft text-urgent" },
+  condition_changed: { icon: ListChecks, className: "bg-check-soft text-check" },
+  deadline_extended: { icon: CalendarPlus, className: "bg-brand-soft text-brand" },
+  info_changed: { icon: PencilLine, className: "bg-brand-soft text-brand" },
 };
+const DEFAULT_STYLE: KindStyle = { icon: Bell, className: "bg-slate-100 text-slate-500" };
 
 export function NotificationBell() {
   const { studentId } = useStudent();
   const navigate = useNavigate();
   const { scraps } = useScraps(studentId);
-  const records = useAdminRecords();
-  const list = useStudentList(studentId);
-  const { readIds, markRead } = useNotificationReads(studentId);
+  const { items: notifications, unreadCount: unread, loading, error, reload, markRead } = useNotifications(studentId);
   const [open, setOpen] = useState(false);
   const rootRef = useRef<HTMLDivElement>(null);
-
-  const notifications = useMemo(() => buildNotifications(list?.items ?? [], scraps, records), [list, scraps, records]);
-  const read = new Set(readIds);
-  const unread = notifications.filter((n) => !read.has(n.id)).length;
   const alertCount = scraps.filter((s) => s.alert_enabled).length;
 
   useEffect(() => {
@@ -50,7 +51,10 @@ export function NotificationBell() {
     <div ref={rootRef} className="relative">
       <button
         type="button"
-        onClick={() => setOpen((v) => !v)}
+        onClick={() => {
+          if (!open) void reload();
+          setOpen((v) => !v);
+        }}
         aria-label={unread > 0 ? `알림 ${unread}개 읽지 않음` : "알림"}
         aria-expanded={open}
         className={cn("relative grid h-9 w-9 place-items-center rounded-full border text-slate-500 hover:bg-slate-50", open && "border-brand text-brand")}
@@ -68,13 +72,23 @@ export function NotificationBell() {
           <div className="flex items-center justify-between border-b px-4 py-3">
             <p className="font-bold">알림</p>
             {unread > 0 && (
-              <button type="button" onClick={() => markRead(notifications.map((n) => n.id))} className="text-xs font-semibold text-brand hover:underline">
+              <button type="button" onClick={() => void markRead("all")} className="text-xs font-semibold text-brand hover:underline">
                 모두 읽음
               </button>
             )}
           </div>
 
-          {notifications.length === 0 ? (
+          {error && notifications.length === 0 ? (
+            <div className="px-4 py-8 text-center">
+              <p className="text-sm font-semibold text-slate-700">알림을 불러오지 못했어요</p>
+              <p className="text-wrap-ko mt-1 text-xs leading-5 text-slate-500">{error}</p>
+              <button type="button" onClick={() => void reload()} className="mt-3 text-xs font-semibold text-brand hover:underline">
+                다시 불러오기
+              </button>
+            </div>
+          ) : loading && notifications.length === 0 ? (
+            <p className="px-4 py-8 text-center text-sm text-slate-500">알림을 불러오고 있어요.</p>
+          ) : notifications.length === 0 ? (
             <div className="px-4 py-8 text-center">
               <p className="text-sm font-semibold text-slate-700">새 알림이 없어요</p>
               <p className="text-wrap-ko mt-1 text-xs leading-5 text-slate-500">
@@ -86,24 +100,25 @@ export function NotificationBell() {
           ) : (
             <ul className="max-h-[22rem] divide-y overflow-y-auto">
               {notifications.map((n) => {
-                const style = KIND_STYLE[n.kind];
+                const style = KIND_STYLE[n.kind as NotificationKind] ?? DEFAULT_STYLE;
                 const Icon = style.icon;
-                const isRead = read.has(n.id);
+                const isRead = Boolean(n.read_at);
                 return (
                   <li key={n.id}>
                     <button
                       type="button"
                       onClick={() => {
-                        markRead([n.id]);
+                        if (!isRead) void markRead([n.id]);
                         setOpen(false);
-                        navigate(`/scholarships/${encodeURIComponent(n.scholarshipId)}`);
+                        navigate(`/scholarships/${encodeURIComponent(n.scholarship_id)}`);
                       }}
                       className={cn("flex w-full gap-3 px-4 py-3 text-left hover:bg-slate-50", !isRead && "bg-purple-50/40")}
                     >
                       <span className={cn("mt-0.5 grid h-7 w-7 shrink-0 place-items-center rounded-full", style.className)}><Icon className="h-3.5 w-3.5" /></span>
                       <span className="min-w-0 flex-1">
                         <span className={cn("text-wrap-ko block text-sm leading-5", isRead ? "font-semibold text-slate-600" : "font-bold text-slate-900")}>{n.title}</span>
-                        <span className="text-wrap-ko mt-0.5 block text-xs leading-5 text-slate-500">{n.body}</span>
+                        <span className="text-wrap-ko mt-0.5 block whitespace-pre-line text-xs leading-5 text-slate-500">{n.body}</span>
+                        <span className="mt-1 block text-[11px] text-slate-400">{formatStamp(n.created_at)}</span>
                       </span>
                       {!isRead && <span className="mt-2 h-2 w-2 shrink-0 rounded-full bg-brand" aria-label="읽지 않음" />}
                     </button>

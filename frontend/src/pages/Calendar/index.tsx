@@ -9,7 +9,6 @@ import { Loading } from "@/components/common/Loading";
 import { StatusBadge } from "@/components/common/StatusBadge";
 import { ViewToggle } from "@/components/common/ViewToggle";
 import { useStudent } from "@/hooks/useStudent";
-import { isVisibleToStudents, recordFor, useAdminRecords } from "@/lib/admin/store";
 import {
   buildEvents,
   EVENT_KIND_LABELS,
@@ -45,7 +44,6 @@ const MAX_CHIPS = 3;
 export default function CalendarPage() {
   const { studentId } = useStudent();
   const list = useStudentList(studentId);
-  const records = useAdminRecords();
   const { scraps } = useScraps(studentId);
   const [searchParams, setSearchParams] = useSearchParams();
   const scope = searchParams.get("scope") === "saved" ? "saved" : "all";
@@ -55,10 +53,7 @@ export default function CalendarPage() {
   const [hidden, setHidden] = useState<Set<ScholarshipStatus>>(() => new Set());
   const [details, setDetails] = useState<Map<string, ScholarshipDetail>>(() => new Map());
 
-  const visible = useMemo(
-    () => (list?.items ?? []).filter((item) => isVisibleToStudents(recordFor(records, item.scholarship_id))),
-    [list, records],
-  );
+  const visible = useMemo(() => list?.items ?? [], [list]);
 
   // 모집 시작·발표일은 공고 상세에만 있어서 따로 불러온다 (마감일은 먼저 보여 준다)
   useEffect(() => {

@@ -1,4 +1,6 @@
 import type { components } from "./types";
+import { getAdminToken, saveAdminSession } from "@/lib/admin/session";
+import type { AdminRecord, EditableFields, ReviewState } from "@/lib/admin/store";
 
 export type StudentSummary = components["schemas"]["StudentSummary"];
 export type StudentProfile = components["schemas"]["VirtualStudent"];
@@ -94,6 +96,84 @@ export const scholarshipApi = {
 
 export type ExportResponse = components["schemas"]["ExportResponse"];
 
+/** /scraps 응답 (서버 app/routers/scraps.py) */
+export interface ScrapEntry {
+  scholarship_id: string;
+  scraped_at: string;
+  alert_enabled: boolean;
+  /** /list의 한 줄과 같은 모양. 공고를 더 볼 수 없으면 null */
+  item: ScholarshipListItem | null;
+}
+
+export interface ScrapListResponse {
+  student_id: string;
+  count: number;
+  items: ScrapEntry[];
+}
+
+export interface ScrapStateResponse {
+  scholarship_id: string;
+  scraped: boolean;
+  scraped_at?: string | null;
+  alert_enabled?: boolean | null;
+}
+
+function scrapPath(studentId: string, scholarshipId: string) {
+  return `/scraps/${encodeURIComponent(scholarshipId)}?student_id=${encodeURIComponent(studentId)}`;
+}
+
+export const scrapApi = {
+  list: (studentId: string) => request<ScrapListResponse>(`/scraps?student_id=${encodeURIComponent(studentId)}`),
+  /** 저장. alert_enabled를 주면 마감 알림도 함께 바꾸고, 비우면 기존 값을 유지한다 */
+  save: (studentId: string, scholarshipId: string, alertEnabled?: boolean) =>
+    request<ScrapStateResponse>(scrapPath(studentId, scholarshipId), {
+      method: "PUT",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(alertEnabled === undefined ? {} : { alert_enabled: alertEnabled }),
+    }),
+  remove: (studentId: string, scholarshipId: string) =>
+    request<ScrapStateResponse>(scrapPath(studentId, scholarshipId), { method: "DELETE" }),
+};
+
+/** /notifications 응답 (서버 app/routers/notifications.py) */
+export type NotificationKind =
+  | "deadline_d7"
+  | "deadline_d1"
+  | "deadline_shortened"
+  | "condition_changed"
+  | "deadline_extended"
+  | "info_changed";
+
+export interface ServerNotification {
+  id: number;
+  /** 서버가 새 종류를 더할 수 있어서 string도 받는다 */
+  kind: NotificationKind | (string & {});
+  scholarship_id: string;
+  title: string;
+  /** 화면에 그대로 보여 줄 문구 (줄바꿈 포함) */
+  body: string;
+  created_at: string;
+  read_at: string | null;
+  data: Record<string, unknown>;
+}
+
+export interface NotificationListResponse {
+  student_id: string;
+  unread_count: number;
+  items: ServerNotification[];
+}
+
+export const notificationApi = {
+  list: (studentId: string, limit = 50) =>
+    request<NotificationListResponse>(`/notifications?student_id=${encodeURIComponent(studentId)}&limit=${limit}`),
+  markRead: (studentId: string, target: { ids: number[] } | { all: true }) =>
+    request<{ unread_count: number }>("/notifications/read", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ student_id: studentId, ...target }),
+    }),
+};
+
 export type HistoryResponse = components["schemas"]["HistoryResponse"];
 export type HistoryRound = components["schemas"]["HistoryRound"];
 
@@ -102,16 +182,83 @@ export const historyApi = {
     request<HistoryResponse>(`/history?scholarship_id=${encodeURIComponent(scholarshipId)}`),
 };
 
-/**
- * 관리자 화면용 조회. 서버에 공고 전체 목록 API가 아직 없어서, 지금은 /list(검수 완료 공고만)로
- * 아이디를 모은 뒤 공고를 하나씩 불러온다. 관리자 API(GET /admin/scholarships)가 생기면 바꾼다.
- */
+export interface AdminLoginResponse {
+  token: string;
+  admin_id: string;
+  name: string;
+  expires_at: number;
+}
+
+export interface AdminListItem {
+  scholarship_id: string;
+  name: string;
+  source: ScholarshipDetail["source"];
+  state: ReviewState;
+  visible_to_students: boolean;
+  has_draft: boolean;
+  last_verified_at: string | null;
+  changed_at: string | null;
+  deadline_school: string | null;
+  deadline_foundation: string | null;
+}
+
+export interface AdminListResponse {
+  count: number;
+  counts: Record<ReviewState, number>;
+  /** 알림 작업: pending(다시 시도 중), failed(5번 실패) */
+  notification_jobs: Record<string, number>;
+  items: AdminListItem[];
+}
+
+export interface AdminDetailResponse {
+  /** 기본 공고 (관리자 수정 전 값). 승인본은 record.approved */
+  scholarship: ScholarshipDetail;
+  record: AdminRecord;
+}
+
+/** /admin/* 요청. 토큰을 붙이고, 401이면 로그아웃한다 */
+async function adminRequest<T>(path: string, init?: RequestInit): Promise<T> {
+  const token = getAdminToken();
+  try {
+    return await request<T>(`/admin${path}`, {
+      ...init,
+      headers: { ...(token ? { Authorization: `Bearer ${token}` } : {}), ...init?.headers },
+    });
+  } catch (e) {
+    if (e instanceof ApiError && e.status === 401) saveAdminSession(null);
+    throw e;
+  }
+}
+
+function adminPost<T>(path: string, body?: unknown) {
+  return adminRequest<T>(path, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(body ?? {}),
+  });
+}
+
+const adminPath = (id: string) => `/scholarships/${encodeURIComponent(id)}`;
+
 export const adminApi = {
-  listScholarships: async (): Promise<ScholarshipDetail[]> => {
-    const { items } = await scholarshipApi.list("VS-0001");
-    return Promise.all(items.map((item) => scholarshipApi.get(item.scholarship_id)));
-  },
-  getScholarship: (scholarshipId: string) => scholarshipApi.get(scholarshipId),
+  login: (adminId: string, password: string) =>
+    request<AdminLoginResponse>("/admin/login", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ admin_id: adminId, password }),
+    }),
+  list: () => adminRequest<AdminListResponse>("/scholarships"),
+  get: (id: string) => adminRequest<AdminDetailResponse>(adminPath(id)),
+  saveDraft: (id: string, fields: EditableFields) =>
+    adminRequest<AdminDetailResponse & { changed: boolean }>(`${adminPath(id)}/draft`, {
+      method: "PUT",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(fields),
+    }),
+  approve: (id: string, note?: string) => adminPost<AdminDetailResponse>(`${adminPath(id)}/approve`, { note: note ?? "" }),
+  flag: (id: string, note: string) => adminPost<AdminDetailResponse>(`${adminPath(id)}/flag`, { note }),
+  discard: (id: string) => adminPost<AdminDetailResponse>(`${adminPath(id)}/discard`),
+  retryNotifications: () => adminPost<{ reset: number; done: number; failed: number; notifications: number }>("/notifications/retry"),
 };
 
 export type ChatTurn = components["schemas"]["ChatTurn"];

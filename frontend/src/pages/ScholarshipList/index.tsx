@@ -13,7 +13,6 @@ import { STATUS_LABELS, STATUS_ORDER, type ScholarshipStatus } from "@/lib/const
 import { checkProgress, readChecks, type CheckProgress } from "@/lib/selfCheck";
 import { cn } from "@/lib/utils";
 import { useStudent } from "@/hooks/useStudent";
-import { isVisibleToStudents, recordFor, useAdminRecords } from "@/lib/admin/store";
 
 type ExportState = "idle" | "working" | "copied" | "downloaded" | "error";
 
@@ -82,7 +81,6 @@ export default function ScholarshipListPage() {
   const [category, setCategory] = useState<(typeof CATEGORIES)[number] | null>(null);
   const [excludeClosed, setExcludeClosed] = useState(false);
   const [sortOrder, setSortOrder] = useState<SortOrder>("recommended");
-  const adminRecords = useAdminRecords();
 
   function resetFilters() {
     setFilter("all");
@@ -145,8 +143,8 @@ export default function ScholarshipListPage() {
     exportTimer.current = window.setTimeout(() => setExportState("idle"), 5000);
   }
 
-  // 장학팀이 승인한 공고만 (관리자 API가 생기면 서버가 걸러서 보낸다)
-  const items = (data?.items ?? []).filter((item) => isVisibleToStudents(recordFor(adminRecords, item.scholarship_id)));
+  // 장학팀이 승인한 공고만 서버가 보내 준다
+  const items = data?.items ?? [];
   const categories = CATEGORIES.filter((option) => items.some((item) => item.category === option));
   const matching = items.filter((item) =>
     (category === null || item.category === category) && (!excludeClosed || !item.closed),

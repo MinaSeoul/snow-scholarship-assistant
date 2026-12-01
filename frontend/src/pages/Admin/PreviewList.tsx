@@ -1,16 +1,15 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { adminApi, ApiError, type ScholarshipDetail } from "@/api/client";
+import { adminApi, scholarshipApi, type ScholarshipDetail } from "@/api/client";
 import { PreviewLayout } from "@/components/admin/PreviewLayout";
 import { PageHeader } from "@/components/admin/PageParts";
 import { EmptyState } from "@/components/common/EmptyState";
 import { Loading } from "@/components/common/Loading";
 import { ScholarshipCard } from "@/components/common/ScholarshipCard";
-import { approvedFields, nextPreviewDeadline } from "@/lib/admin/preview";
-import { isVisibleToStudents, recordFor, useAdminRecords } from "@/lib/admin/store";
+import { nextPreviewDeadline } from "@/lib/admin/preview";
+import { errorMessage, fieldsFromScholarship } from "@/lib/admin/store";
 import { SOURCE_LABELS } from "@/lib/constants";
 
 export default function AdminPreviewListPage() {
-  const records = useAdminRecords();
   const [items, setItems] = useState<ScholarshipDetail[] | null>(null);
   const [error, setError] = useState<string | null>(null);
 
@@ -18,9 +17,12 @@ export default function AdminPreviewListPage() {
     setError(null);
     setItems(null);
     try {
-      setItems(await adminApi.listScholarships());
+      // 학생에게 보이는 공고만, 학생 API로 불러온다 (승인본 적용은 서버가 한다)
+      const { items: all } = await adminApi.list();
+      const visible = all.filter((item) => item.visible_to_students);
+      setItems(await Promise.all(visible.map((item) => scholarshipApi.get(item.scholarship_id))));
     } catch (e) {
-      setError(e instanceof ApiError ? e.message : "공고를 불러오지 못했습니다.");
+      setError(errorMessage(e, "공고를 불러오지 못했어요."));
     }
   }, []);
 
@@ -29,17 +31,15 @@ export default function AdminPreviewListPage() {
   }, [load]);
 
   const shown = useMemo(() => {
-    const rows = (items ?? []).map((s) => {
-      const record = recordFor(records, s.id, s.review);
-      const fields = approvedFields(s, record);
-      return { s, record, fields, deadline: nextPreviewDeadline(fields) };
+    const visible = (items ?? []).map((s) => {
+      const fields = fieldsFromScholarship(s);
+      return { s, fields, deadline: nextPreviewDeadline(fields) };
     });
-    const visible = rows.filter(({ record }) => isVisibleToStudents(record));
     // 마감 전 → 마감일 없음·상시 → 마감 지남, 같은 칸에서는 마감 빠른 순
     const rank = (r: (typeof visible)[number]) => (r.deadline?.closed ? 2 : !r.deadline || r.s.rolling ? 1 : 0);
     visible.sort((a, b) => rank(a) - rank(b) || (a.deadline?.deadline ?? "").localeCompare(b.deadline?.deadline ?? ""));
     return visible;
-  }, [items, records]);
+  }, [items]);
 
   return (
     <PreviewLayout>

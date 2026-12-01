@@ -1,127 +1,99 @@
 /**
- * 알림함(종 모양): 관심 공고에서 생기는 알림을 만든다.
+ * 알림함(종 모양): 서버 `/notifications`의 알림을 보여 준다. 다른 브라우저에서도 알림과 읽음이 유지된다.
  *
- * - 마감 알림: 알림을 켠 관심 공고가 마감 7일 이내(D-7 알림), 1일 이내(D-1 알림, 당일 포함)가 되면.
- *   서버 메일 발송(백엔드, 하루 1회 cron)과 같은 규칙이다. 메일이 생기기 전까지는 이 알림함에만 보인다.
- * - 변경 알림: 관심 공고를 장학팀이 최근에 고쳐 승인했을 때 (알림 설정과 상관없이).
- * - 읽음 표시는 이 브라우저에 학생별로 저장한다.
+ * - 마감 알림(deadline_d7·deadline_d1): 마감 알림을 켠 관심 공고의 마감 7일·1일 전. 서버가 알림함을 열 때 만든다.
+ * - 변경 알림(deadline_shortened·condition_changed·deadline_extended·info_changed): 관리자가 관심 공고를 고쳐 승인했을 때.
+ * - 제목·본문은 서버 문구를 그대로 쓴다 (판정 단정 금지 규칙을 서버가 지킨다).
+ * - 알림함을 열 때와 창으로 돌아올 때 다시 불러온다.
  */
 import { useCallback, useEffect, useState, useSyncExternalStore } from "react";
-import { scholarshipApi, type ScholarshipListItem, type ScholarshipListResponse } from "@/api/client";
-import { formatStamp } from "@/lib/admin/format";
-import { isRecentlyChanged, isVisibleToStudents, recordFor, type AdminRecord } from "@/lib/admin/store";
-import { nextDeadline } from "@/lib/deadline";
-import { formatDeadline } from "@/lib/format";
-import type { Scrap } from "@/lib/scraps";
+import {
+  ApiError,
+  notificationApi,
+  scholarshipApi,
+  type ScholarshipListResponse,
+  type ServerNotification,
+} from "@/api/client";
 
-export type NotificationKind = "deadline_d1" | "deadline_d7" | "changed";
-
-export interface AppNotification {
-  id: string;
-  kind: NotificationKind;
-  scholarshipId: string;
-  title: string;
-  body: string;
-  /** 정렬용: 마감 알림은 남은 날, 변경 알림은 뒤로 */
-  rank: number;
+export interface NotificationState {
+  items: ServerNotification[];
+  unreadCount: number;
+  status: "idle" | "loading" | "ready" | "error";
+  error: string | null;
 }
 
-export function buildNotifications(
-  items: ScholarshipListItem[],
-  scraps: Scrap[],
-  records: Record<string, AdminRecord>,
-): AppNotification[] {
-  const byId = new Map(items.map((item) => [item.scholarship_id, item]));
-  const result: AppNotification[] = [];
+const IDLE: NotificationState = { items: [], unreadCount: 0, status: "idle", error: null };
+const states = new Map<string, NotificationState>();
+const listeners = new Set<() => void>();
+const loading = new Map<string, Promise<void>>();
 
-  for (const scrap of scraps) {
-    const item = byId.get(scrap.scholarship_id);
-    if (!item) continue;
-    const record = recordFor(records, item.scholarship_id);
-    if (!isVisibleToStudents(record)) continue;
-
-    const next = nextDeadline(item);
-    if (scrap.alert_enabled && next && !item.rolling && next.days_left <= 7) {
-      const d1 = next.days_left <= 1;
-      const when = formatDeadline(next.deadline);
-      result.push({
-        // 같은 마감·같은 단계 알림은 한 번만 (마감일이 바뀌면 새 알림)
-        id: `${item.scholarship_id}:${next.deadline}:${d1 ? "d1" : "d7"}`,
-        kind: d1 ? "deadline_d1" : "deadline_d7",
-        scholarshipId: item.scholarship_id,
-        title: d1 ? `${next.days_left <= 0 ? "오늘 마감" : "내일 마감"} · ${item.name}` : `마감 일주일 전 · ${item.name}`,
-        body: d1
-          ? `${when} 마감이에요. 제출 서류와 공고 원문을 다시 확인해 주세요.`
-          : `${next.label} · ${when} 마감이에요. 미리 서류를 준비해 두세요.`,
-        rank: next.days_left,
-      });
-    }
-
-    if (isRecentlyChanged(record)) {
-      result.push({
-        id: `${item.scholarship_id}:changed:${record.changed_at}`,
-        kind: "changed",
-        scholarshipId: item.scholarship_id,
-        title: `공고 내용이 바뀌었어요 · ${item.name}`,
-        body: `장학팀이 ${formatStamp(record.changed_at)}에 고쳤어요. 바뀐 일정과 조건을 확인해 주세요.`,
-        rank: 100,
-      });
-    }
-  }
-  return result.sort((a, b) => a.rank - b.rank);
+function getState(studentId: string): NotificationState {
+  return states.get(studentId) ?? IDLE;
 }
 
-const READ_PREFIX = "ssa.notifications.read.v1";
-const READ_EVENT = "ssa:notifications-read-changed";
-const EMPTY_READ: string[] = [];
-const readCache = new Map<string, { raw: string | null; value: string[] }>();
-
-function readIds(studentId: string): string[] {
-  let raw: string | null = null;
-  try {
-    raw = window.localStorage.getItem(`${READ_PREFIX}:${studentId}`);
-  } catch {
-    raw = null;
-  }
-  const hit = readCache.get(studentId);
-  if (hit && hit.raw === raw) return hit.value;
-  let value = EMPTY_READ;
-  try {
-    const parsed: unknown = raw ? JSON.parse(raw) : [];
-    if (Array.isArray(parsed)) value = parsed.filter((x): x is string => typeof x === "string");
-  } catch {
-    value = EMPTY_READ;
-  }
-  readCache.set(studentId, { raw, value });
-  return value;
+function setState(studentId: string, patch: Partial<NotificationState>) {
+  states.set(studentId, { ...getState(studentId), ...patch });
+  listeners.forEach((fn) => fn());
 }
 
-function markRead(studentId: string, ids: string[]) {
-  const next = Array.from(new Set([...readIds(studentId), ...ids])).slice(-300);
-  try {
-    window.localStorage.setItem(`${READ_PREFIX}:${studentId}`, JSON.stringify(next));
-  } catch {
-  }
-  window.dispatchEvent(new CustomEvent(READ_EVENT));
-}
-
-function subscribeRead(onChange: () => void) {
-  window.addEventListener(READ_EVENT, onChange);
-  window.addEventListener("storage", onChange);
+function subscribe(onChange: () => void) {
+  listeners.add(onChange);
   return () => {
-    window.removeEventListener(READ_EVENT, onChange);
-    window.removeEventListener("storage", onChange);
+    listeners.delete(onChange);
   };
 }
 
-export function useNotificationReads(studentId: string | null) {
-  const ids = useSyncExternalStore(subscribeRead, () => (studentId ? readIds(studentId) : EMPTY_READ));
-  const read = useCallback((list: string[]) => studentId && markRead(studentId, list), [studentId]);
-  return { readIds: ids, markRead: read };
+export function loadNotifications(studentId: string): Promise<void> {
+  const running = loading.get(studentId);
+  if (running) return running;
+  if (getState(studentId).status !== "ready") setState(studentId, { status: "loading", error: null });
+  const promise = notificationApi
+    .list(studentId)
+    .then((res) => setState(studentId, { items: res.items, unreadCount: res.unread_count, status: "ready", error: null }))
+    .catch((e) =>
+      setState(studentId, { status: "error", error: e instanceof ApiError ? e.message : "알림을 불러오지 못했어요." }),
+    )
+    .finally(() => loading.delete(studentId));
+  loading.set(studentId, promise);
+  return promise;
+}
+
+/** 읽음 표시. 화면에 먼저 반영하고, 서버가 돌려준 안 읽은 개수로 맞춘다. 실패하면 다시 불러온다 */
+async function markRead(studentId: string, ids: number[] | "all") {
+  const now = new Date().toISOString();
+  const state = getState(studentId);
+  const target = ids === "all" ? null : new Set(ids);
+  const items = state.items.map((n) => (!n.read_at && (!target || target.has(n.id)) ? { ...n, read_at: now } : n));
+  const unreadCount = ids === "all" ? 0 : Math.max(0, state.unreadCount - state.items.filter((n) => !n.read_at && target?.has(n.id)).length);
+  setState(studentId, { items, unreadCount });
+  try {
+    const res = await notificationApi.markRead(studentId, ids === "all" ? { all: true } : { ids });
+    setState(studentId, { unreadCount: res.unread_count });
+  } catch {
+    await loadNotifications(studentId);
+  }
+}
+
+export function useNotifications(studentId: string | null) {
+  const state = useSyncExternalStore(subscribe, () => (studentId ? getState(studentId) : IDLE));
+
+  useEffect(() => {
+    if (!studentId) return;
+    void loadNotifications(studentId);
+    const onFocus = () => void loadNotifications(studentId);
+    window.addEventListener("focus", onFocus);
+    return () => window.removeEventListener("focus", onFocus);
+  }, [studentId]);
+
+  const reload = useCallback(() => (studentId ? loadNotifications(studentId) : Promise.resolve()), [studentId]);
+  const read = useCallback((ids: number[] | "all") => (studentId ? markRead(studentId, ids) : Promise.resolve()), [studentId]);
+
+  return { ...state, loading: state.status === "idle" || state.status === "loading", reload, markRead: read };
 }
 
 const listCache = new Map<string, Promise<ScholarshipListResponse>>();
 
+/** 학생 맞춤 리스트 (캘린더에서 쓴다). 같은 학생이면 한 번만 부른다 */
 export function useStudentList(studentId: string | null) {
   const [data, setData] = useState<ScholarshipListResponse | null>(null);
   useEffect(() => {

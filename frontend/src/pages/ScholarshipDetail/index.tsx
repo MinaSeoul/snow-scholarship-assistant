@@ -25,8 +25,7 @@ import { StatusBadge } from "@/components/common/StatusBadge";
 import { ScrapButton } from "@/components/common/ScrapButton";
 import { PostAwardSection } from "@/components/common/PostAwardSection";
 import { AlertToggle } from "@/components/common/AlertToggle";
-import { ChangedBadge, LastVerifiedNote } from "@/components/common/ReviewFreshness";
-import { isVisibleToStudents, recordFor, useAdminRecords } from "@/lib/admin/store";
+import { LastVerifiedNote } from "@/components/common/ReviewFreshness";
 import { Button } from "@/components/ui/button";
 import { FIELD_LABELS, type ScholarshipStatus } from "@/lib/constants";
 import { formatDeadline, formatMonthDay, isPlaceholderDocument, safeUrl } from "@/lib/format";
@@ -266,12 +265,15 @@ export default function ScholarshipDetailPage() {
   const [scholarship, setScholarship] = useState<ScholarshipDetail | null>(null);
   const [documentsFailed, setDocumentsFailed] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  /** 서버가 404: 없는 공고이거나 장학팀이 숨긴(미검수·확인 필요) 공고 */
+  const [hidden, setHidden] = useState(false);
   const [loading, setLoading] = useState(true);
 
   const load = useCallback(async () => {
     if (!studentId || !id) return;
     setLoading(true);
     setError(null);
+    setHidden(false);
     try {
       // 서류 정보가 실패해도 판정과 마감은 보여 준다.
       const documentsRequest = scholarshipApi.documents(id).then(
@@ -289,6 +291,7 @@ export default function ScholarshipDetailPage() {
       setDday(null);
       setDocuments(null);
       setScholarship(null);
+      setHidden(e instanceof ApiError && e.status === 404);
       setError(e instanceof ApiError ? e.message : "장학금 정보를 불러오지 못했습니다.");
     } finally {
       setLoading(false);
@@ -330,8 +333,6 @@ export default function ScholarshipDetailPage() {
     [studentId, id, selfCheck, checked],
   );
 
-  const adminRecords = useAdminRecords();
-
   const back = (
     <Link to="/scholarships" className="mb-5 inline-flex items-center gap-1 text-sm font-semibold text-slate-500 hover:text-slate-900">
       <ArrowLeft className="h-4 w-4" />
@@ -340,6 +341,17 @@ export default function ScholarshipDetailPage() {
   );
 
   if (loading) return <Layout>{back}<Loading label="판정 결과를 불러오고 있어요." /></Layout>;
+  if (hidden) {
+    return (
+      <Layout>
+        {back}
+        <EmptyState
+          title="지금은 볼 수 없는 공고예요"
+          description="장학팀이 공고 내용을 다시 확인하고 있거나 내려간 공고예요. 확인이 끝나면 다시 나타나요."
+        />
+      </Layout>
+    );
+  }
   if (error || !judge || !dday || !scholarship) {
     return (
       <Layout>
@@ -349,18 +361,6 @@ export default function ScholarshipDetailPage() {
           description={error ?? "잠시 후 다시 시도해 주세요."}
           actionLabel="다시 불러오기"
           onAction={() => void load()}
-        />
-      </Layout>
-    );
-  }
-
-  if (!isVisibleToStudents(recordFor(adminRecords, scholarship.id, scholarship.review))) {
-    return (
-      <Layout>
-        {back}
-        <EmptyState
-          title="장학팀이 이 공고를 다시 확인하고 있어요"
-          description="공고 내용을 검수하는 중이라 잠시 보여 드리지 않아요. 확인이 끝나면 다시 나타나요."
         />
       </Layout>
     );
@@ -387,7 +387,6 @@ export default function ScholarshipDetailPage() {
           <StatusBadge status={status} className="text-sm" />
           {status === "needs_check" && judge.summary.auto_cleared && <AutoClearedBadge />}
           {selfConfirmed ? <SelfConfirmedBadge /> : status === "needs_check" && <CheckItemsBadge count={remaining} />}
-          <ChangedBadge scholarshipId={scholarship.id} />
           <span className="text-sm text-slate-600">
             {selfConfirmed
               ? "확인할 정보를 모두 본인이 확인했어요. 지원 전에 공고 원문으로 한 번 더 확인해 주세요."

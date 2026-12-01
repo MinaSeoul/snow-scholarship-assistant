@@ -31,9 +31,11 @@ interface ScholarshipCardProps {
   detailHref?: string;
   footer?: ReactNode;
   actionLabel?: string;
+  /** 장학팀이 고쳐 승인한 시각. 최근 7일 안이면 "변경됨" 배지 */
+  changedAt?: string | null;
 }
 
-export function ScholarshipCard({ id, name, sourceLabel, category, amount, quota, rolling, status, dday, deadline, isClosed, conditions, checkCount, autoCleared, selfConfirmed, showScrap = true, detailHref, footer, actionLabel = "상세 보기" }: ScholarshipCardProps) {
+export function ScholarshipCard({ id, name, sourceLabel, category, amount, quota, rolling, status, dday, deadline, isClosed, conditions, checkCount, autoCleared, selfConfirmed, showScrap = true, detailHref, footer, actionLabel = "상세 보기", changedAt }: ScholarshipCardProps) {
   return (
     <article className="surface flex h-full flex-col gap-3 p-4 sm:p-5">
       <div className="flex items-start gap-3.5">
@@ -42,7 +44,7 @@ export function ScholarshipCard({ id, name, sourceLabel, category, amount, quota
           <div className="mb-1.5 flex flex-wrap items-center gap-x-2 gap-y-1.5">
             {status && <StatusBadge status={status} />}
             {selfConfirmed && <SelfConfirmedBadge />}
-            <ChangedBadge scholarshipId={id} />
+            <ChangedBadge changedAt={changedAt} />
             <span className="text-xs font-semibold text-slate-500">{sourceLabel} · {category}</span>
           </div>
           <h3 className="text-wrap-ko font-bold leading-6 text-slate-900">{name}</h3>

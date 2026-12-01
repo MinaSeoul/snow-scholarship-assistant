@@ -13,13 +13,11 @@ import { deadlineRank, nextDeadline } from "@/lib/deadline";
 import { useScraps } from "@/lib/scraps";
 import { checkProgress, readChecks } from "@/lib/selfCheck";
 import { useStudent } from "@/hooks/useStudent";
-import { isVisibleToStudents, recordFor, useAdminRecords } from "@/lib/admin/store";
 
 export default function SavedPage() {
   const navigate = useNavigate();
   const { studentId } = useStudent();
-  const { scraps } = useScraps(studentId);
-  const adminRecords = useAdminRecords();
+  const { scraps, loading: scrapsLoading, error: scrapsError, actionError, reload: reloadScraps } = useScraps(studentId);
   const [data, setData] = useState<ScholarshipListResponse | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
@@ -42,8 +40,15 @@ export default function SavedPage() {
     void load();
   }, [load]);
 
+  const busy = loading || scrapsLoading;
+  const failure = error ?? scrapsError;
+  const retry = () => {
+    void load();
+    void reloadScraps();
+  };
+
   const { open, closed, missing, visible } = useMemo(() => {
-    const visible = (data?.items ?? []).filter((item) => isVisibleToStudents(recordFor(adminRecords, item.scholarship_id)));
+    const visible = data?.items ?? [];
     const byId = new Map(visible.map((item) => [item.scholarship_id, item]));
     const saved = scraps.flatMap((scrap) => {
       const item = byId.get(scrap.scholarship_id);
@@ -57,7 +62,7 @@ export default function SavedPage() {
       missing: data ? scraps.length - saved.length : 0,
       visible,
     };
-  }, [data, scraps, adminRecords]);
+  }, [data, scraps]);
 
   const progressOf = (id: string, checkItems: readonly string[] | null | undefined, status: string) =>
     studentId && status === "needs_check" ? checkProgress(checkItems ?? [], readChecks(studentId, id)) : undefined;
@@ -92,13 +97,19 @@ export default function SavedPage() {
         action={<ViewToggle current="list" listHref="/saved" calendarHref="/calendar?scope=saved" />}
       />
 
-      {loading && <Loading label="관심 공고를 불러오고 있어요." />}
-
-      {!loading && error && (
-        <EmptyState title="관심 공고를 불러오지 못했어요" description={error} actionLabel="다시 불러오기" onAction={() => void load()} />
+      {actionError && (
+        <p role="alert" className="mb-4 rounded-lg border border-ineligible-line bg-ineligible-soft px-4 py-2.5 text-sm text-ineligible">
+          {actionError}
+        </p>
       )}
 
-      {!loading && !error && data && (
+      {busy && <Loading label="관심 공고를 불러오고 있어요." />}
+
+      {!busy && failure && (
+        <EmptyState title="관심 공고를 불러오지 못했어요" description={failure} actionLabel="다시 불러오기" onAction={retry} />
+      )}
+
+      {!busy && !failure && data && (
         open.length + closed.length === 0 ? (
           <EmptyState
             title="아직 저장한 공고가 없어요"
@@ -122,11 +133,11 @@ export default function SavedPage() {
         )
       )}
 
-      {!loading && !error && missing > 0 && (
+      {!busy && !failure && missing > 0 && (
         <p className="mt-6 text-xs text-slate-500">저장한 공고 중 {missing}건은 장학팀이 확인 중이거나 내려간 공고라 보여 드리지 못했어요.</p>
       )}
 
-      {!loading && !error && data && <LastYearSection items={visible} />}
+      {!busy && !failure && data && <LastYearSection items={visible} />}
     </Layout>
   );
 }

@@ -1,10 +1,10 @@
 import { useState, type FormEvent } from "react";
 import { ClipboardCheck, LockKeyhole, ShieldCheck, UserRound } from "lucide-react";
 import { useNavigate, useSearchParams } from "react-router-dom";
-import { ApiError, mockPortalApi } from "@/api/client";
+import { adminApi, ApiError, mockPortalApi } from "@/api/client";
 import { Button } from "@/components/ui/button";
 import { useStudent } from "@/hooks/useStudent";
-import { checkAdminLogin, DEMO_ADMIN_ID, useAdminSession } from "@/lib/admin/session";
+import { ADMIN_ID_PLACEHOLDER, saveAdminSession } from "@/lib/admin/session";
 import { cn } from "@/lib/utils";
 
 type Role = "student" | "admin";
@@ -18,21 +18,31 @@ export default function PortalLoginPage() {
   const [error, setError] = useState<string | null>(null);
   const [searchParams, setSearchParams] = useSearchParams();
   const role: Role = searchParams.get("role") === "admin" ? "admin" : "student";
-  const { enterAdmin } = useAdminSession();
+  const [adminLoading, setAdminLoading] = useState(false);
   const [adminId, setAdminId] = useState("");
   const [adminPassword, setAdminPassword] = useState("");
   const [adminError, setAdminError] = useState<string | null>(null);
 
-  function handleAdminSubmit(event: FormEvent<HTMLFormElement>) {
+  async function handleAdminSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (!adminId.trim() || !adminPassword) return;
-    if (!checkAdminLogin(adminId, adminPassword)) {
-      setAdminError("관리자 아이디 또는 비밀번호가 맞지 않아요.");
-      return;
-    }
+    if (!adminId.trim() || !adminPassword || adminLoading) return;
     setAdminError(null);
-    enterAdmin();
-    navigate("/admin");
+    setAdminLoading(true);
+    try {
+      saveAdminSession(await adminApi.login(adminId.trim(), adminPassword));
+      setAdminPassword("");
+      navigate("/admin");
+    } catch (e) {
+      setAdminError(
+        e instanceof ApiError && e.status === 401
+          ? "관리자 아이디 또는 비밀번호가 맞지 않아요."
+          : e instanceof ApiError
+            ? e.message
+            : "로그인하지 못했어요. 잠시 뒤 다시 시도해 주세요.",
+      );
+    } finally {
+      setAdminLoading(false);
+    }
   }
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
@@ -107,7 +117,7 @@ export default function PortalLoginPage() {
                   <span className="mb-2 block text-sm font-bold text-slate-700">관리자 아이디</span>
                   <span className="flex items-center gap-3 rounded-xl border border-slate-200 bg-white px-4 focus-within:border-[var(--sm-royal-light-blue)] focus-within:ring-4 focus-within:ring-[var(--sm-blue-ring)]">
                     <ClipboardCheck className="h-5 w-5 text-slate-400" />
-                    <input className="h-14 w-full bg-transparent text-sm font-semibold uppercase outline-none placeholder:normal-case placeholder:font-normal placeholder:text-slate-400" value={adminId} onChange={(event) => setAdminId(event.target.value)} placeholder={`예: ${DEMO_ADMIN_ID}`} autoComplete="username" />
+                    <input className="h-14 w-full bg-transparent text-sm font-semibold uppercase outline-none placeholder:normal-case placeholder:font-normal placeholder:text-slate-400" value={adminId} onChange={(event) => setAdminId(event.target.value)} placeholder={`예: ${ADMIN_ID_PLACEHOLDER}`} autoComplete="username" />
                   </span>
                 </label>
                 <label className="block">
@@ -120,7 +130,7 @@ export default function PortalLoginPage() {
 
                 {adminError && <p role="alert" className="rounded-xl bg-ineligible-soft px-4 py-3 text-sm font-semibold text-ineligible">{adminError}</p>}
 
-                <Button className="h-14 w-full bg-[var(--sm-royal-blue)] text-base hover:bg-[var(--sm-royal-blue-deep)]" size="lg" type="submit" disabled={!adminId.trim() || !adminPassword}>
+                <Button className="h-14 w-full bg-[var(--sm-royal-blue)] text-base hover:bg-[var(--sm-royal-blue-deep)]" size="lg" type="submit" disabled={!adminId.trim() || !adminPassword || adminLoading}>
                   관리자로 로그인
                 </Button>
               </form>
