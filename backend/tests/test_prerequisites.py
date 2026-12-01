@@ -145,13 +145,31 @@ def test_students_who_keep_the_rule_see_no_change_at_all():
         assert result.summary.total == len(INTERNAL.conditions)
 
 
+# 대전제 시연용 9학기 학생. 나머지 가상 학생은 모두 8학기 이하라 대전제에 걸리지 않는다
+NINTH_SEMESTER_STUDENT = "VS-0013"
+
+
 def test_virtual_students_are_unaffected_on_the_real_notices():
     notices = scholarships.load_scholarships_from_files().items
     internal = [n for n in notices if n.source == "internal"]
     assert internal  # 교내 공고가 있어야 의미가 있다
     for s in mock_portal.list_students_from_files():
+        if s.student_id == NINTH_SEMESTER_STUDENT:
+            continue
         for notice in notices:
             assert reasons_of(judge(s, notice, student_id=s.student_id)) == [], (s.student_id, notice.id)
+
+
+def test_the_ninth_semester_virtual_student_fails_only_internal_notices():
+    s = mock_portal.get_student(NINTH_SEMESTER_STUDENT)
+    assert s.current_semester == 9 and s.program_length_years == 4
+    for notice in scholarships.load_scholarships_from_files().items:
+        result = judge(s, notice, student_id=s.student_id)
+        if notice.source == "internal":
+            assert result.status == "ineligible", notice.id
+            assert [r.evidence.source_id for r in reasons_of(result)] == ["prerequisite:regular-semesters"], notice.id
+        else:
+            assert reasons_of(result) == [], notice.id
 
 
 def test_a_ninth_semester_student_fails_every_real_internal_notice_but_no_external_one():

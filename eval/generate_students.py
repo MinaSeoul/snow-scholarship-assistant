@@ -21,7 +21,7 @@ BASE_STUDENT = {
 PROGRAM_LENGTH_YEARS = {"약학부": 6}
 
 SCENARIOS = [
-    # 12명의 결과가 다양하게 갈리도록 설계 (사람 확인 조건은 빼고, 프로필로 판정되는 조건만 기준)
+    # 13명의 결과가 다양하게 갈리도록 설계 (사람 확인 조건은 빼고, 프로필로 판정되는 조건만 기준)
     # 세 학생(VS-0001~0003)은 각각 지원 가능(자동 판정 조건 모두 충족)·확인 필요·지원 불가가 가장 많이 나오는 대표 학생
     ("자동 판정 조건을 가장 많이 충족하는 경제학부 2학년 학생 (지원 가능 대표)", {"majors": ["경제학부"], "special_status": ["기초생활수급", "다자녀"]}),
     ("학적·이수 학점·특수 자격 정보가 넘어오지 않은 화공생명공학부 학생 (확인 필요 대표)", {"majors": ["화공생명공학부"], "degree": None, "enrollment_status": None, "current_year": None, "current_semester": None, "completed_semesters": None, "prev_semester_credits": None, "special_status": None}),
@@ -35,6 +35,9 @@ SCENARIOS = [
     ("베트남 국적의 부모모두외국인전형 학생", {"majors": ["중어중문학부"], "admission_type": "부모모두외국인전형", "nationality": "베트남"}),
     ("법학부 4학년 졸업학기 학생", {"majors": ["법학부"], "current_year": 4, "current_semester": 8, "completed_semesters": 7, "is_graduating_semester": True}),
     ("휴학 중인 역사문화학과 학생", {"majors": ["역사문화학과"], "enrollment_status": "휴학"}),
+    # 교내장학 대전제(정규학기 8학기 이내, 장학금 지급에 관한 내규 제2조)를 보여 주는 학생. 다른 조건은 보통 이상이라
+    # 교내 공고에서는 대전제 때문에만 미충족이 되고, 외부 공고는 공고 조건대로 판정된다
+    ("수업연한(8학기)을 넘겨 9학기에 다니는 경영학부 학생 (교내장학 대전제 미충족 대표)", {"majors": ["경영학부"], "current_year": 4, "current_semester": 9, "completed_semesters": 8, "gpa_prev": 3.6, "gpa_total": 3.5, "income_bracket": 4, "hometown_region": "경기도", "volunteer_hours": 30.0, "activities": ["교내 동아리"]}),
 ]
 
 

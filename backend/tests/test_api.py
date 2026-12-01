@@ -34,8 +34,8 @@ def test_list_virtual_students() -> None:
     response = client.get("/mock-portal/students")
     assert response.status_code == 200
     students = response.json()
-    assert [student["student_id"] for student in students] == [f"VS-{index:04d}" for index in range(1, 13)]
-    assert len(students) == 12
+    assert [student["student_id"] for student in students] == [f"VS-{index:04d}" for index in range(1, 14)]
+    assert len(students) == 13
     assert all("income_bracket" not in student for student in students)
 
 
