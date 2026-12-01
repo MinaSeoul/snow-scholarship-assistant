@@ -69,6 +69,12 @@ function sortReasons(reasons: ConditionReason[]): ConditionReason[] {
   return reasons.map((r, i) => ({ r, i })).sort((a, b) => rank(a.r) - rank(b.r) || a.i - b.i).map(({ r }) => r);
 }
 
+/** 교내장학 공통 조건(대전제) 줄: 서버가 evidence.source_id를 "prerequisite:"로 표시한다 */
+function isPrerequisite(r: ConditionReason): boolean {
+  const sourceId = (r.evidence as { source_id?: string | null } | null | undefined)?.source_id;
+  return typeof sourceId === "string" && sourceId.startsWith("prerequisite:");
+}
+
 function formatValue(value: unknown): string {
   if (value === null || value === undefined) return "정보 없음";
   if (typeof value === "boolean") return value ? "예" : "아니요";
@@ -88,7 +94,7 @@ function ConditionRow({ condition, scholarshipId, selfCheck }: { condition: Cond
     <li className={cn("rounded-xl border p-4", style.box)}>
       <div className="flex flex-wrap items-center gap-2">
         <Icon className={cn("h-5 w-5", style.text)} />
-        <h3 className="text-wrap-ko min-w-0 font-bold text-slate-900">{condition.label}</h3>
+        <h3 className="text-wrap-ko min-w-0 font-bold text-slate-900">{condition.label.replace(/\s*\(대전제\)$/, "")}</h3>
         <span className={cn("rounded-full bg-white px-2 py-0.5 text-xs font-bold", style.text)}>{style.label}</span>
         {condition.waived && (
           <span className="rounded-full bg-white px-2 py-0.5 text-xs font-semibold text-slate-500">
@@ -106,7 +112,7 @@ function ConditionRow({ condition, scholarshipId, selfCheck }: { condition: Cond
         <dl className="text-wrap-ko mt-2 flex flex-wrap gap-x-6 gap-y-1 text-xs text-slate-500">
           {condition.operator !== "manual" && (
             <div className="flex gap-1">
-              <dt className="font-semibold">공고 기준</dt>
+              <dt className="font-semibold">{isPrerequisite(condition) ? "규정 기준" : "공고 기준"}</dt>
               <dd>{formatValue(condition.required)}</dd>
             </div>
           )}
@@ -118,7 +124,7 @@ function ConditionRow({ condition, scholarshipId, selfCheck }: { condition: Cond
       )}
       {condition.evidence && (
         <div className="mt-3">
-          <EvidenceQuote quote={condition.evidence.quote} source={condition.evidence.source_id} file={condition.evidence.file} page={condition.evidence.page} href={condition.evidence.file ? scholarshipFileUrl(scholarshipId, condition.evidence.file, condition.evidence.page) : null} />
+          <EvidenceQuote quote={condition.evidence.quote} source={isPrerequisite(condition) ? null : condition.evidence.source_id} title={isPrerequisite(condition) ? "규정 근거" : undefined} file={condition.evidence.file} page={condition.evidence.page} href={condition.evidence.file ? scholarshipFileUrl(scholarshipId, condition.evidence.file, condition.evidence.page) : null} />
         </div>
       )}
       {selfCheck && (

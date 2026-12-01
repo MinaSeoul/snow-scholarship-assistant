@@ -1,4 +1,4 @@
-import { BriefcaseBusiness, GraduationCap, House, MapPin, WalletCards } from "lucide-react";
+import { BriefcaseBusiness, GraduationCap, House, Mail, MapPin, WalletCards } from "lucide-react";
 import type { StudentProfile } from "@/api/client";
 import { displayValue, formatBoolean, formatGpa, formatNumber } from "@/lib/format";
 import { cn } from "@/lib/utils";
@@ -27,6 +27,7 @@ export function AcademicProfileSection({ student, variant = "full" }: StudentPro
       <ProfileField label="직전 학기 평점" value={formatGpa(student.gpa_prev)} variant={variant} />
       <ProfileField label="전체 평점" value={formatGpa(student.gpa_total)} variant={variant} />
       <ProfileField label="직전 학기 이수학점" value={formatNumber(student.prev_semester_credits, "학점")} variant={variant} />
+      <ProfileField label="이번 학기 수강 학점" value={formatNumber(student.current_semester_credits, "학점")} variant={variant} />
       <ProfileField label="졸업학기 여부" value={formatBoolean(student.is_graduating_semester)} variant={variant} />
       <ProfileField label="입학 유형" value={displayValue(student.admission_type)} variant={variant} />
       <ProfileField label="수업연한" value={displayValue(student.program_length_years, "년")} variant={variant} />
@@ -80,6 +81,20 @@ export function ActivityProfileSection({ student, variant = "full" }: StudentPro
   );
 }
 
+/** 마감 알림 메일을 받는 주소. 챗봇 등 요약 화면(compact)에는 넣지 않는다 (판정에 쓰지 않는 개인정보) */
+export function ContactProfileSection({ student, variant = "full" }: StudentProfileSectionProps) {
+  return (
+    <ProfileSection number={6} title="연락처·알림" icon={Mail} variant={variant}>
+      <ProfileField label="이메일" value={displayValue(student.email)} variant={variant} />
+      <ProfileField
+        label="마감 알림 메일"
+        value={student.email ? "알림을 켠 관심 공고의 마감 7일 전·1일 전에 보내요" : "이메일이 없어 알림함으로만 알려 드려요"}
+        variant={variant}
+      />
+    </ProfileSection>
+  );
+}
+
 export function ProfileSections({ student, variant = "full" }: StudentProfileSectionProps) {
   return (
     <div className={cn("grid", variant === "compact" ? "gap-3" : "gap-5")}>
@@ -88,6 +103,7 @@ export function ProfileSections({ student, variant = "full" }: StudentProfileSec
       <RegionProfileSection student={student} variant={variant} />
       <SpecialStatusProfileSection student={student} variant={variant} />
       <ActivityProfileSection student={student} variant={variant} />
+      {variant === "full" && <ContactProfileSection student={student} variant={variant} />}
     </div>
   );
 }

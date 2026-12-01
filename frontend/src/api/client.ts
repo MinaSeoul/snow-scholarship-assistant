@@ -1,4 +1,5 @@
 import type { components } from "./types";
+import { FIELD_LABELS } from "@/lib/constants";
 import { getAdminToken, saveAdminSession } from "@/lib/admin/session";
 import type { AdminRecord, EditableFields, ReviewState } from "@/lib/admin/store";
 
@@ -26,6 +27,31 @@ export function scholarshipFileUrl(scholarshipId: string, file: string, page?: n
   return `${API_BASE_URL}/scholarships/${encodeURIComponent(scholarshipId)}/files/${encodeURIComponent(filename)}${query}${fragment}`;
 }
 
+/**
+ * 서버 오류 detail → 화면 문구. 문자열, `{ message, issues: [{ field, message }] }`(/profile/import),
+ * FastAPI 검증 오류 목록(`[{ msg }]`)을 모두 받는다.
+ */
+function detailMessage(detail: unknown): string | null {
+  if (typeof detail === "string") return detail || null;
+  if (Array.isArray(detail)) {
+    const first = detail[0] as { msg?: unknown } | undefined;
+    return typeof first?.msg === "string" ? first.msg : null;
+  }
+  if (detail && typeof detail === "object") {
+    const { message, issues } = detail as { message?: unknown; issues?: { field?: unknown; message?: unknown }[] };
+    const parts = Array.isArray(issues)
+      ? issues.flatMap((i) => {
+          if (typeof i.message !== "string") return [];
+          const field = typeof i.field === "string" ? FIELD_LABELS[i.field] ?? i.field : null;
+          return [field ? `${field}: ${i.message}` : i.message];
+        })
+      : [];
+    const head = typeof message === "string" ? message : null;
+    return [head, ...parts].filter(Boolean).join(" · ") || null;
+  }
+  return null;
+}
+
 async function request<T>(path: string, init?: RequestInit): Promise<T> {
   let response: Response;
   try {
@@ -40,8 +66,8 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
   if (!response.ok) {
     let detail = "요청을 처리하지 못했습니다.";
     try {
-      const body = (await response.json()) as { detail?: string };
-      if (body.detail) detail = body.detail;
+      const body = (await response.json()) as { detail?: unknown };
+      detail = detailMessage(body.detail) ?? detail;
     } catch {}
     const retryAfter = Number.parseInt(response.headers.get("Retry-After") ?? "", 10);
     throw new ApiError(detail, response.status, Number.isNaN(retryAfter) ? undefined : retryAfter);
@@ -54,8 +80,24 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
   }
 }
 
+export type PortalRecord = components["schemas"]["PortalRecord"];
+export type ProfileImportResponse = components["schemas"]["ImportResponse"];
+
+/** 포털 항목 → 프로필 변환. 서버는 아무것도 저장하지 않고 변환 결과만 돌려준다 */
+export const profileApi = {
+  import: (consent: boolean, record?: PortalRecord) =>
+    request<ProfileImportResponse>("/profile/import", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(consent ? { consent, record } : { consent }),
+    }),
+};
+
 export const mockPortalApi = {
   listStudents: () => request<StudentSummary[]>("/mock-portal/students"),
+  /** 가상 포털이 주는 포털 항목 (실제 포털과 같은 모양) */
+  getRecord: (studentId: string) =>
+    request<PortalRecord>(`/mock-portal/students/${encodeURIComponent(studentId)}/record`),
   getStudent: (studentId: string) =>
     request<StudentProfile>(`/mock-portal/students/${encodeURIComponent(studentId)}`),
   login: (studentId: string, password: string) =>

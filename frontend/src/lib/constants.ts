@@ -31,6 +31,7 @@ export const FIELD_LABELS: Record<string, string> = {
   gpa_prev: "직전 학기 평점",
   gpa_total: "전체 평점",
   prev_semester_credits: "직전 학기 이수 학점",
+  current_semester_credits: "이번 학기 수강 학점",
   is_graduating_semester: "졸업학기 여부",
   admission_type: "입학 유형",
   program_length_years: "수업연한",
