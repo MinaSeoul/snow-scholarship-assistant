@@ -1,4 +1,4 @@
-import { Check, ChevronDown, Copy } from "lucide-react";
+import { Check, Copy } from "lucide-react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { ApiError, scholarshipApi, type ScholarshipListItem, type ScholarshipListResponse } from "@/api/client";
@@ -8,6 +8,21 @@ import { PageTitle } from "@/components/common/PageTitle";
 import { Loading } from "@/components/common/Loading";
 import { ListItemCard } from "@/components/common/ListItemCard";
 import { ViewToggle } from "@/components/common/ViewToggle";
+import {
+  categoriesIn,
+  CategoryFilter,
+  DeadlineLegend,
+  ExcludeClosedToggle,
+  FILTER_BUTTON,
+  NEUTRAL_OFF,
+  RegularSemesterNote,
+  SortSelect,
+  SourceSelect,
+  TAB_OFF,
+  type Category,
+  type SortOrder,
+  type SourceFilter,
+} from "@/components/common/ListFilters";
 import { deadlineRank, nextDeadline } from "@/lib/deadline";
 import { STATUS_LABELS, STATUS_ORDER, type ScholarshipStatus } from "@/lib/constants";
 import { checkProgress, readChecks, type CheckProgress } from "@/lib/selfCheck";
@@ -40,36 +55,15 @@ function downloadMarkdown(markdown: string, filename: string) {
 }
 
 type Filter = "all" | ScholarshipStatus;
-type SortOrder = "recommended" | "deadline";
 
-const CATEGORIES = ["성적", "생활", "유학", "근로", "활동", "기타"] as const;
-const FILTER_BUTTON = "whitespace-nowrap rounded-full border px-3.5 py-1.5 text-sm font-bold transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-purple-300";
 
-/**
- * 상단 버튼은 역할별로 색을 나눈다.
- * - 판정 필터: 판정 3색 (전체만 브랜드 보라)
- * - 유형 필터: 라일락(연보라 단계)
- * - 마감 제외·정렬·내보내기: 따뜻한 회색(중립)
- */
 const STATUS_TAB: Record<Filter, { on: string; dot?: string }> = {
   all: { on: "border-primary bg-primary text-white" },
   eligible: { on: "border-eligible-solid bg-eligible-soft text-eligible", dot: "bg-eligible-solid" },
   needs_check: { on: "border-check-solid bg-check-soft text-check", dot: "bg-check-solid" },
   ineligible: { on: "border-ineligible-solid bg-ineligible-soft text-ineligible", dot: "bg-ineligible-solid" },
 };
-const DEADLINE_LEGEND = [
-  { label: "3일 이내", swatch: "border-urgent-line bg-urgent-soft" },
-  { label: "7일 이내", swatch: "border-soon-line bg-soon-soft" },
-  { label: "30일 이내", swatch: "border-purple-100 bg-purple-100" },
-  { label: "한 달 이상", swatch: "border-purple-100 bg-purple-50" },
-  { label: "상시", swatch: "border-rolling-line bg-rolling-soft" },
-  { label: "마감", swatch: "border-slate-200 bg-slate-100" },
-];
-const TAB_OFF = "border-slate-200 bg-white text-ink-sub hover:bg-slate-50";
-const CATEGORY_ON = "border-purple-400 bg-purple-100 text-purple-700";
-const CATEGORY_OFF = "border-purple-200 bg-white text-purple-500 hover:bg-purple-50";
-const NEUTRAL_ON = "border-slate-500 bg-slate-100 text-ink";
-const NEUTRAL_OFF = "border-slate-300 bg-white text-ink-sub hover:bg-slate-50";
+
 
 export default function ScholarshipListPage() {
   const navigate = useNavigate();
@@ -78,12 +72,14 @@ export default function ScholarshipListPage() {
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
   const [filter, setFilter] = useState<Filter>("all");
-  const [category, setCategory] = useState<(typeof CATEGORIES)[number] | null>(null);
+  const [category, setCategory] = useState<Category | null>(null);
+  const [source, setSource] = useState<SourceFilter>("all");
   const [excludeClosed, setExcludeClosed] = useState(false);
   const [sortOrder, setSortOrder] = useState<SortOrder>("recommended");
 
   function resetFilters() {
     setFilter("all");
+    setSource("all");
     setCategory(null);
     setExcludeClosed(false);
     setSortOrder("recommended");
@@ -145,9 +141,11 @@ export default function ScholarshipListPage() {
 
   // 장학팀이 승인한 공고만 서버가 보내 준다
   const items = data?.items ?? [];
-  const categories = CATEGORIES.filter((option) => items.some((item) => item.category === option));
+  const categories = categoriesIn(items);
   const matching = items.filter((item) =>
-    (category === null || item.category === category) && (!excludeClosed || !item.closed),
+    (source === "all" || item.source === source)
+    && (category === null || item.category === category)
+    && (!excludeClosed || !item.closed),
   );
   const shown = matching
     .filter((item) => filter === "all" || item.status === filter)
@@ -196,8 +194,8 @@ export default function ScholarshipListPage() {
 
       {!loading && !error && data && (
         <>
-          <div className="mb-5 flex flex-wrap items-center gap-x-4 gap-y-3 xl:justify-between">
-            <div className="flex flex-wrap gap-2" role="group" aria-label="판정 상태 필터">
+          <div className="-mx-4 mb-4 flex items-center gap-3 overflow-x-auto px-4 pb-1 sm:mx-0 sm:px-0">
+            <div className="flex shrink-0 gap-1.5" role="group" aria-label="판정 상태 필터">
               {tabs.map((tab) => (
                 <button
                   key={tab.key}
@@ -215,91 +213,41 @@ export default function ScholarshipListPage() {
                 </button>
               ))}
             </div>
-            <div className="flex flex-wrap gap-2" role="group" aria-label="장학 유형 필터">
-              {[null, ...categories].map((option) => (
-                <button
-                  key={option ?? "all"}
-                  type="button"
-                  aria-pressed={category === option}
-                  onClick={() => setCategory(option)}
-                  className={cn(
-                    FILTER_BUTTON,
-                    category === option ? CATEGORY_ON : CATEGORY_OFF,
-                  )}
-                >
-                  {option ?? "전체 유형"}
-                </button>
-              ))}
-            </div>
-            <div className="flex flex-wrap items-center gap-2" role="group" aria-label="마감 필터 및 정렬">
-              <label className={cn(
-                "inline-flex cursor-pointer items-center gap-2 whitespace-nowrap rounded-full border px-3.5 py-1.5 text-sm font-bold transition-colors",
-                excludeClosed ? NEUTRAL_ON : NEUTRAL_OFF,
-              )}>
-                <span className="relative grid h-4 w-4 shrink-0 place-items-center">
-                  <input
-                    type="checkbox"
-                    checked={excludeClosed}
-                    onChange={(event) => setExcludeClosed(event.target.checked)}
-                    className="peer h-4 w-4 cursor-pointer appearance-none rounded border-[1.5px] border-slate-500 bg-white checked:border-slate-700 checked:bg-slate-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-purple-300"
-                  />
-                  <Check aria-hidden strokeWidth={3} className="pointer-events-none absolute h-3 w-3 text-white opacity-0 peer-checked:opacity-100" />
-                </span>
-                마감 공고 제외
-              </label>
-              <div className="relative">
-                <select
-                  aria-label="장학 공고 정렬"
-                  value={sortOrder}
-                  onChange={(event) => setSortOrder(event.target.value === "deadline" ? "deadline" : "recommended")}
-                  className={cn(
-                    FILTER_BUTTON,
-                    "cursor-pointer appearance-none pr-9",
-                    sortOrder === "deadline" ? NEUTRAL_ON : NEUTRAL_OFF,
-                  )}
-                >
-                  <option value="recommended">추천순</option>
-                  <option value="deadline">마감 임박순</option>
-                </select>
-                <ChevronDown aria-hidden className="pointer-events-none absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-500" />
-              </div>
-            </div>
+            <CategoryFilter options={categories} value={category} onChange={setCategory} className="ml-auto" />
+            <SourceSelect value={source} onChange={setSource} />
           </div>
 
-          <p className="mb-4 flex flex-wrap items-center gap-x-3 gap-y-1.5 text-xs text-slate-500" aria-label="마감 색 안내">
-            <span className="font-semibold text-slate-600">마감</span>
-            {DEADLINE_LEGEND.map((item) => (
-              <span key={item.label} className="inline-flex items-center gap-1.5">
-                <span aria-hidden className={cn("h-3 w-4 rounded-[4px] border", item.swatch)} />
-                {item.label}
+          <div className="mb-4 flex flex-wrap items-center justify-between gap-x-4 gap-y-3">
+            <DeadlineLegend />
+            <div className="flex shrink-0 items-center gap-1.5" role="group" aria-label="마감 필터 및 정렬">
+              <ExcludeClosedToggle checked={excludeClosed} onChange={setExcludeClosed} />
+              <SortSelect value={sortOrder} onChange={setSortOrder} />
+              <button
+                type="button"
+                onClick={() => void exportMarkdown()}
+                disabled={exportState === "working"}
+                title="마감 전 후보 장학금과 준비 서류를 Markdown으로 복사해요. 노션 등에 붙여 넣을 수 있어요."
+                className={cn(
+                  FILTER_BUTTON,
+                  "inline-flex items-center gap-1.5 disabled:cursor-wait disabled:opacity-60",
+                  exportState === "error"
+                    ? "border-ineligible-line bg-white text-ineligible"
+                    : exportState === "copied" || exportState === "downloaded"
+                      ? "border-eligible-line bg-eligible-soft text-eligible"
+                      : NEUTRAL_OFF,
+                )}
+              >
+                {exportState === "copied" || exportState === "downloaded" ? <Check className="h-4 w-4" /> : <Copy className="h-4 w-4" />}
+                {EXPORT_LABELS[exportState]}
+              </button>
+              <span role="status" className="sr-only">
+                {exportState === "idle" || exportState === "working" ? "" : EXPORT_MESSAGES[exportState]}
               </span>
-            ))}
-          </p>
-
-          <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-            <p role="status" className="text-sm font-semibold text-slate-600">장학 공고 {shown.length}건</p>
-            <button
-              type="button"
-              onClick={() => void exportMarkdown()}
-              disabled={exportState === "working"}
-              title="마감 전 후보 장학금과 준비 서류를 Markdown으로 복사해요. 노션 등에 붙여 넣을 수 있어요."
-              className={cn(
-                FILTER_BUTTON,
-                "inline-flex items-center gap-1.5 disabled:cursor-wait disabled:opacity-60",
-                exportState === "error"
-                  ? "border-ineligible-line bg-white text-ineligible"
-                  : exportState === "copied" || exportState === "downloaded"
-                    ? "border-eligible-line bg-eligible-soft text-eligible"
-                    : NEUTRAL_OFF,
-              )}
-            >
-              {exportState === "copied" || exportState === "downloaded" ? <Check className="h-4 w-4" /> : <Copy className="h-4 w-4" />}
-              {EXPORT_LABELS[exportState]}
-            </button>
-            <span role="status" className="sr-only">
-              {exportState === "idle" || exportState === "working" ? "" : EXPORT_MESSAGES[exportState]}
-            </span>
+            </div>
           </div>
+
+          <p role="status" className="mb-3 text-sm font-semibold text-slate-600">장학 공고 {shown.length}건</p>
+          {shown.some(({ item }) => item.source === "internal") && <RegularSemesterNote />}
           {shown.length === 0 ? (
             <EmptyState
               title="해당하는 장학금이 없어요"

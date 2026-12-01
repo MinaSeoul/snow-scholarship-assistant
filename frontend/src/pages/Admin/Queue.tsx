@@ -1,4 +1,4 @@
-import { ChevronRight, RotateCcw, Search } from "lucide-react";
+import { ChevronDown, ChevronRight, RotateCcw, Search } from "lucide-react";
 import { useState } from "react";
 import { Link } from "react-router-dom";
 import { adminApi } from "@/api/client";
@@ -21,18 +21,20 @@ export default function AdminQueuePage() {
   const { data, error, reload } = useAdminList();
   const [tab, setTab] = useState<Tab>("all");
   const [query, setQuery] = useState("");
+  const [source, setSource] = useState<"all" | keyof typeof SOURCE_LABELS>("all");
   const [retryNotice, setRetryNotice] = useState<string | null>(null);
 
   const items = data?.items ?? null;
   const q = query.trim().toLowerCase();
-  const shown = (items ?? [])
+  const bySource = (items ?? []).filter((s) => source === "all" || s.source === source);
+  const shown = bySource
     .filter((s) => tab === "all" || s.state === tab)
     .filter((s) => !q || `${s.scholarship_id} ${s.name}`.toLowerCase().includes(q))
     .sort((a, b) => STATE_ORDER.indexOf(a.state) - STATE_ORDER.indexOf(b.state) || a.scholarship_id.localeCompare(b.scholarship_id));
 
   const tabs: { key: Tab; label: string; n: number }[] = [
-    { key: "all", label: "전체", n: data?.count ?? 0 },
-    ...STATE_ORDER.map((state) => ({ key: state, label: REVIEW_STATE_LABELS[state], n: data?.counts[state] ?? 0 })),
+    { key: "all", label: "전체", n: bySource.length },
+    ...STATE_ORDER.map((state) => ({ key: state, label: REVIEW_STATE_LABELS[state], n: bySource.filter((s) => s.state === state).length })),
   ];
   const failedJobs = data?.notification_jobs.failed ?? 0;
 
@@ -90,6 +92,23 @@ export default function AdminQueuePage() {
                 </button>
               ))}
             </div>
+            <div className="flex w-full flex-wrap items-center gap-2 sm:w-auto">
+            <div className="relative">
+              <select
+                value={source}
+                onChange={(e) => setSource(e.target.value as typeof source)}
+                aria-label="교내·교외 필터"
+                className={cn(
+                  "h-9 cursor-pointer appearance-none rounded-full border bg-white pl-3.5 pr-9 text-sm font-semibold transition-colors hover:bg-slate-50",
+                  source === "all" ? "text-slate-600" : "border-slate-500 bg-slate-100 text-slate-900",
+                )}
+              >
+                <option value="all">교내·교외 전체</option>
+                <option value="internal">{SOURCE_LABELS.internal}</option>
+                <option value="external">{SOURCE_LABELS.external}</option>
+              </select>
+              <ChevronDown aria-hidden className="pointer-events-none absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-500" />
+            </div>
             <label className="flex h-9 w-full items-center gap-2 rounded-full border bg-white px-3 sm:w-72">
               <Search className="h-4 w-4 text-slate-400" />
               <input
@@ -100,6 +119,7 @@ export default function AdminQueuePage() {
                 className="w-full bg-transparent text-sm outline-none"
               />
             </label>
+            </div>
           </div>
 
           {tab !== "all" && <p className="mb-3 text-xs text-slate-500">{REVIEW_STATE_HINTS[tab]}</p>}

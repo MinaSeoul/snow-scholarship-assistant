@@ -1,9 +1,11 @@
-import { Bell, CalendarClock, CalendarMinus, CalendarPlus, ListChecks, PencilLine } from "lucide-react";
+import { ArrowRight, Bell, CalendarClock, CalendarMinus, CalendarPlus, ListChecks, PencilLine } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import type { NotificationKind } from "@/api/client";
+import type { NotificationKind, ServerNotification } from "@/api/client";
+import { StatusBadge } from "@/components/common/StatusBadge";
 import { useStudent } from "@/hooks/useStudent";
 import { formatStamp } from "@/lib/admin/format";
+import { STATUS_LABELS, type ScholarshipStatus } from "@/lib/constants";
 import { useNotifications } from "@/lib/notifications";
 import { useScraps } from "@/lib/scraps";
 import { cn } from "@/lib/utils";
@@ -19,6 +21,16 @@ const KIND_STYLE: Record<NotificationKind, KindStyle> = {
   info_changed: { icon: PencilLine, className: "bg-brand-soft text-brand" },
 };
 const DEFAULT_STYLE: KindStyle = { icon: Bell, className: "bg-slate-100 text-slate-500" };
+
+function isStatus(value: unknown): value is ScholarshipStatus {
+  return value === "eligible" || value === "needs_check" || value === "ineligible";
+}
+
+function statusChange(n: ServerNotification): { before: ScholarshipStatus; after: ScholarshipStatus } | null {
+  const { status_changed, status_before, status_after } = n.data ?? {};
+  if (status_changed !== true || !isStatus(status_before) || !isStatus(status_after)) return null;
+  return { before: status_before, after: status_after };
+}
 
 export function NotificationBell() {
   const { studentId } = useStudent();
@@ -103,6 +115,11 @@ export function NotificationBell() {
                 const style = KIND_STYLE[n.kind as NotificationKind] ?? DEFAULT_STYLE;
                 const Icon = style.icon;
                 const isRead = Boolean(n.read_at);
+                const change = statusChange(n);
+                const cut = n.title.indexOf(" · ");
+                const headline = cut >= 0 ? n.title.slice(0, cut) : n.title;
+                const scholarshipName = cut >= 0 ? n.title.slice(cut + 3) : null;
+                const body = change ? n.body.split("\n").filter((line) => !line.startsWith("내 판정:")).join("\n") : n.body;
                 return (
                   <li key={n.id}>
                     <button
@@ -116,8 +133,18 @@ export function NotificationBell() {
                     >
                       <span className={cn("mt-0.5 grid h-7 w-7 shrink-0 place-items-center rounded-full", style.className)}><Icon className="h-3.5 w-3.5" /></span>
                       <span className="min-w-0 flex-1">
-                        <span className={cn("text-wrap-ko block text-sm leading-5", isRead ? "font-semibold text-slate-600" : "font-bold text-slate-900")}>{n.title}</span>
-                        <span className="text-wrap-ko mt-0.5 block whitespace-pre-line text-xs leading-5 text-slate-500">{n.body}</span>
+                        {change && (
+                          <span className="mb-1.5 flex flex-wrap items-center gap-1" aria-label={`내 판정 ${STATUS_LABELS[change.before]}에서 ${STATUS_LABELS[change.after]}로 바뀜`}>
+                            <StatusBadge status={change.before} className="px-2 py-0.5 text-[11px] opacity-70" />
+                            <ArrowRight className="h-3.5 w-3.5 text-slate-400" aria-hidden />
+                            <StatusBadge status={change.after} className="px-2 py-0.5 text-[11px]" />
+                          </span>
+                        )}
+                        <span className={cn("text-wrap-ko block text-sm leading-5", isRead ? "font-semibold text-slate-600" : "font-bold text-slate-900")}>{headline}</span>
+                        {scholarshipName && (
+                          <span className={cn("text-wrap-ko mt-0.5 block text-[13px] leading-5", isRead ? "text-slate-500" : "font-semibold text-slate-700")}>{scholarshipName}</span>
+                        )}
+                        <span className="text-wrap-ko mt-0.5 block whitespace-pre-line text-xs leading-5 text-slate-500">{body}</span>
                         <span className="mt-1 block text-[11px] text-slate-400">{formatStamp(n.created_at)}</span>
                       </span>
                       {!isRead && <span className="mt-2 h-2 w-2 shrink-0 rounded-full bg-brand" aria-label="읽지 않음" />}
