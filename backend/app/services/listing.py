@@ -14,6 +14,7 @@ from app.judge_models import DdayInfo, ListItem, ListResponse
 from app.models import JudgeStatus, Scholarship
 from app.services.dates import Dday, dday_pair, now_kst
 from app.services.judge import judge
+from app.services.verification import read_verifications
 
 _STATUS_ORDER = {"eligible": 0, "needs_check": 1, "ineligible": 2}
 
@@ -41,6 +42,7 @@ def build_list(
     now = now or now_kst()
     rows: list[tuple[tuple, ListItem]] = []
     counts = {s: 0 for s in get_args(JudgeStatus)}
+    verified = read_verifications(scholarships)  # 마지막 확인 시각·변경 시각 (DB를 한 번만 읽는다)
     for sch in scholarships:
         result = judge(student, sch, student_id=student_id)
         counts[result.status] += 1
@@ -77,6 +79,8 @@ def build_list(
             summary=result.summary,
             missing_fields=result.missing_fields,
             check_items=result.check_items,
+            last_verified_at=verified[sch.id][0],
+            changed_at=verified[sch.id][1],
         )
         rows.append((key, item))
     rows.sort(key=lambda r: r[0])

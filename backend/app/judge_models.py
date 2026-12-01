@@ -44,6 +44,8 @@ class ListItem(BaseModel):
     summary: JudgeSummary
     missing_fields: list[str]
     check_items: list[str] = []
+    last_verified_at: str | None = None     # 장학팀이 마지막으로 확인한 시각 (승인한 적이 없으면 공고 검수일 "YYYY-MM-DD")
+    changed_at: str | None = None           # 승인하면서 내용이 바뀐 마지막 시각 (바뀐 적이 없으면 null)
 
 
 class ListResponse(BaseModel):
