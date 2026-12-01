@@ -1673,6 +1673,10 @@ export interface components {
              * @default []
              */
             check_items: string[];
+            /** Last Verified At */
+            last_verified_at?: string | null;
+            /** Changed At */
+            changed_at?: string | null;
         };
         /** ListResponse */
         ListResponse: {
@@ -2183,6 +2187,98 @@ export interface components {
             /** Collected At */
             collected_at?: string | null;
             review?: components["schemas"]["Review"];
+        };
+        /**
+         * ScholarshipDetail
+         * @description 공고 + 학생에게 보여 줄 확인 시각 (공유 모델 Scholarship은 바꾸지 않고 이 응답에서만 더한다).
+         */
+        ScholarshipDetail: {
+            /**
+             * Id
+             * @example IN-2026-001
+             * @example EX-0153
+             */
+            id: string;
+            /**
+             * Source
+             * @enum {string}
+             */
+            source: "internal" | "external";
+            /**
+             * Name
+             * @description 공고명(원문 그대로)
+             */
+            name: string;
+            /**
+             * Group Id
+             * @description 해마다 이름이 달라도 같은 장학을 묶는 ID
+             */
+            group_id: string;
+            /** Organization */
+            organization: string;
+            /**
+             * Category
+             * @enum {string}
+             */
+            category: "성적" | "생활" | "유학" | "근로" | "활동" | "기타";
+            /**
+             * Quota
+             * @description 선발 규모(원문 표기 그대로)
+             * @example 20명 내외
+             * @example 미정(서류전형)
+             */
+            quota?: string | null;
+            /**
+             * Amount
+             * @description 지원 금액(원문 그대로 문자열)
+             */
+            amount?: string | null;
+            /**
+             * Purpose
+             * @description 장학 취지. 지원서 피드백 기준
+             */
+            purpose?: string | null;
+            /**
+             * Evaluation Points
+             * @description 평가 요소. 지원서 피드백 기준
+             */
+            evaluation_points?: string[];
+            /** Recruit Start */
+            recruit_start?: string | null;
+            deadlines?: components["schemas"]["Deadlines"];
+            /** Announce At */
+            announce_at?: string | null;
+            /**
+             * Rolling
+             * @description 연중 수시 모집이면 true (예산 소진 시 마감 등). 마감일은 회계연도 말 등으로 둠
+             * @default false
+             */
+            rolling: boolean;
+            /** Conditions */
+            conditions?: components["schemas"]["Condition"][];
+            duplicate_policy?: components["schemas"]["DuplicatePolicy"] | null;
+            /** Documents */
+            documents?: components["schemas"]["Document"][];
+            application?: components["schemas"]["Application"];
+            /** Source Url */
+            source_url?: string | null;
+            /** Raw Files */
+            raw_files?: string[];
+            /** Posted At */
+            posted_at?: string | null;
+            /** Collected At */
+            collected_at?: string | null;
+            review?: components["schemas"]["Review"];
+            /**
+             * Last Verified At
+             * @description 장학팀이 마지막으로 확인한 시각(+09:00). 승인한 적이 없으면 공고 검수일 YYYY-MM-DD
+             */
+            last_verified_at?: string | null;
+            /**
+             * Changed At
+             * @description 승인하면서 내용이 바뀐 마지막 시각(+09:00). 바뀐 적이 없으면 null
+             */
+            changed_at?: string | null;
         };
         /** ScholarshipHistoryItem */
         ScholarshipHistoryItem: {
@@ -2802,7 +2898,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["Scholarship"];
+                    "application/json": components["schemas"]["ScholarshipDetail"];
                 };
             };
             /** @description Validation Error */
