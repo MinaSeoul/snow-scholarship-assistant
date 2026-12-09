@@ -15,6 +15,8 @@ from __future__ import annotations
 import re
 from typing import TYPE_CHECKING, Any, Iterable, Literal, Protocol
 
+from app.services.experience_file import normalize_experience_text
+
 if TYPE_CHECKING:
     from app.models import ConditionReason, JudgeResult
 
@@ -320,16 +322,11 @@ MAX_EXPERIENCES_CHARS = 4000
 
 
 def format_experiences(text: str | None) -> str | None:
-    """붙여 넣은 경험 목록을 맥락 블록용으로. 엑셀·시트에서 복사한 탭 구분 표는 ' | '로 바꾸고 빈 줄은 지운다."""
+    """붙여 넣은 경험 목록을 맥락 블록용으로. 엑셀·시트 복사 표와 마크다운 표를 "칸 | 칸"으로 정리한다
+    (services/experience_file.py normalize_experience_text: 구분선·바깥 |·<br> 정리, 셀 안 줄바꿈 합침, 빈 칸 '-')."""
     if not text:
         return None
-    lines = []
-    for line in text.replace("\r\n", "\n").replace("\r", "\n").split("\n"):
-        cells = [c.strip() for c in line.split("\t")]
-        row = " | ".join(c for c in cells if c) if "\t" in line else line.strip()
-        if row:
-            lines.append(row)
-    return "\n".join(lines) or None
+    return "\n".join(normalize_experience_text(text)) or None
 
 
 def build_coach_messages(
