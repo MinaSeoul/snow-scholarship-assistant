@@ -323,6 +323,10 @@ export type ReviewResponse = components["schemas"]["ReviewResponse"];
 export type CriterionFeedback = components["schemas"]["CriterionFeedback"];
 export type CoachRequest = components["schemas"]["CoachRequest"];
 export type CoachResponse = components["schemas"]["CoachResponse"];
+/** 지원서 초안 작성 (마스터 자소서·경험 목록 기반). 서버가 근거 quote를 원문과 대조하고 글자 수를 센다 */
+export type EssayDraftRequest = components["schemas"]["EssayDraftRequest"];
+export type EssayDraftResponse = components["schemas"]["EssayDraftResponse"];
+export type EssayDraftParagraph = components["schemas"]["EssayDraftParagraph"];
 export type ExperienceFileResponse = components["schemas"]["ExperienceFileResponse"];
 
 /** 지원서 초안 점검·소재 찾기. 초안과 대화는 서버에 저장하지 않아요. */
@@ -335,6 +339,13 @@ export const feedbackApi = {
     }),
   coach: (body: CoachRequest) =>
     request<CoachResponse>("/feedback/coach", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(body),
+    }),
+  /** 마스터 자소서·경험 목록으로 문항 하나의 초안을 쓴다. 호출 1~2회(분량 재시도), 약 5~12초. 화면에는 notice를 항상 함께 보여 줄 것 */
+  draft: (body: EssayDraftRequest) =>
+    request<EssayDraftResponse>("/feedback/draft", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(body),
