@@ -2,14 +2,15 @@
 
 담당: ① 백엔드·판정
 """
-from fastapi import APIRouter, HTTPException
+from fastapi import APIRouter, HTTPException, Query
 
-from app.judge_models import DdayResponse, ListResponse
+from app.judge_models import DdayResponse, ListResponse, RecommendedResponse
 from app.models import JudgeResult, JudgeStatus
 from app.services.dates import dday_pair
 from app.services.judge import judge
 from app.services.listing import build_list, to_dday_info
 from app.services.mock_portal import StudentDataError, get_student
+from app.services.recommend import recommend
 from app.services.scholarships import get_scholarship, load_scholarships
 
 router = APIRouter(tags=["judge"])
@@ -41,6 +42,22 @@ def read_list(student_id: str, status: JudgeStatus | None = None) -> ListRespons
         raise HTTPException(status_code=404, detail="가상 학생을 찾을 수 없습니다.")
     loaded = load_scholarships()
     return build_list(student, student_id, loaded.items, status=status, warnings=loaded.warnings)
+
+
+@router.get("/list/recommended", response_model=RecommendedResponse)
+def read_recommended(student_id: str, limit: int = Query(default=3, ge=1, le=5)) -> RecommendedResponse:
+    """맞춤 목록 위에 보여 줄 추천 공고. 학생 개인 조건이 맞고 직접 확인할 것이 적은 순 (코드 판정, AI 호출 없음).
+
+    "지원 가능"이라는 뜻이 아니다. 자동으로 확인된 조건이 모두 맞고 지역 조건을 사람이 확인해야 하지 않은 공고만 고른다.
+    추천할 공고가 없으면 items가 빈 배열이다.
+    """
+    try:
+        student = get_student(student_id)
+    except StudentDataError as exc:
+        raise HTTPException(status_code=500, detail="가상 학생 데이터가 올바르지 않습니다.") from exc
+    if student is None:
+        raise HTTPException(status_code=404, detail="가상 학생을 찾을 수 없습니다.")
+    return recommend(student, student_id, load_scholarships().items, limit=limit)
 
 
 @router.get("/dday", response_model=DdayResponse)

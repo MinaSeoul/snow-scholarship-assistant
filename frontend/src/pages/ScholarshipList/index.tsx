@@ -7,6 +7,7 @@ import { Layout } from "@/components/common/Layout";
 import { PageTitle } from "@/components/common/PageTitle";
 import { Loading } from "@/components/common/Loading";
 import { ListItemCard } from "@/components/common/ListItemCard";
+import { RecommendedScholarships } from "@/components/common/RecommendedScholarships";
 import { ViewToggle } from "@/components/common/ViewToggle";
 import {
   categoriesIn,
@@ -185,6 +186,8 @@ export default function ScholarshipListPage() {
           </ul>
         </details>
       )}
+
+      {!loading && !error && data && studentId && <RecommendedScholarships studentId={studentId} />}
 
       {loading && <Loading label="맞춤 장학금을 찾고 있어요." />}
 
