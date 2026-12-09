@@ -4,13 +4,16 @@ POST /feedback/review: 붙여 넣은 초안을 공고의 평가 요소별로 점
                        v2: 막연한 문장 구체화 질문(B), 분량 맞추기(C), 글의 구성대로 썼는지(D), 여러 문항 함께 점검(F)
 POST /feedback/coach : 깔때기 질문으로 학생 자신의 소재를 끌어내는 대화 (지원서 코치 챗봇, 멀티턴).
                        붙여 넣은 경험 목록이 있으면 그 안에서 맞는 경험을 먼저 추천하고, 끝에 글의 구성을 제안
+POST /feedback/draft : 마스터 자소서·경험 목록을 재료로 문항 하나의 초안을 쓴다 (지원서 초안 챗봇, 별도 챗봇).
+                       학생이 읽고 고쳐 쓰는 글이며, 문단마다 근거 quote를 서버가 원문과 대조한다. AI 활용 규정 공고는 막는다
 
 - 입력은 붙여넣기만 받는다 (파일 업로드 없음). 초안과 대화는 저장하지 않고, 로그에는 글자 수만 남긴다.
 - 개인정보 마스킹은 두 챗봇의 Studio 가드레일 노드가 맡는다 (상담 챗봇과 같은 설정).
 - 글자 수는 코드가 센다. 챗봇이 돌려준 근거 문장은 초안에 실제로 있는지 서버가 다시 확인한다.
 - 초안은 서버가 문장으로 나눠 번호와 글자 수를 붙여 보낸다. 챗봇은 문장을 번호로만 고르고(B·C),
   서버가 번호를 초안 원문 문장으로 바꾸고 줄인 뒤 길이를 다시 계산한다. AI는 글자 수를 세지 않는다.
-- SSA는 지원서를 대신 써 주지 않는다. 대필 금지 규칙은 studio/feedback/의 프롬프트에 있다.
+- /review·/coach의 챗봇은 지원서를 대신 써 주지 않는다 (대필 금지 규칙은 studio/feedback/의 프롬프트).
+  초안 작성은 /draft의 별도 챗봇이 맡고, 학생이 쓴 재료만 쓰며 화면에는 항상 "AI가 쓴 초안" 안내를 함께 보인다.
 
 담당: ③ SNOWCHAT (글자 수 계산 services/text_count.py는 ①)
 """
@@ -25,6 +28,8 @@ from pydantic import BaseModel, Field
 
 from app.routers.chat import ERROR_RESPONSES, ChatTurn
 from app.routers.judge import read_dday
+from app.routers.scraps import _require_student
+from app.services import profile_materials as materials
 from app.services.experience_file import MAX_FILE_BYTES, ExperienceFileError, convert_experience_file
 from app.services.scholarships import get_scholarship
 from app.services.text_count import (
@@ -43,8 +48,11 @@ from app.snowchat.messages import (
     MAX_EXPERIENCES_CHARS,
     build_application_context,
     build_coach_messages,
+    build_draft_messages,
+    build_fit_messages,
     build_review_messages,
     evaluation_criteria,
+    format_experiences,
 )
 
 router = APIRouter(prefix="/feedback", tags=["feedback"])
@@ -198,6 +206,91 @@ class CoachResponse(BaseModel):
     elapsed_ms: int
 
 
+class EssayDraftRequest(BaseModel):
+    scholarship_id: str
+    essay_index: int | None = Field(default=None, ge=0, description="공고 문항 번호(0부터). 비우면 첫 문항. 문항이 없는 공고는 422")
+    student_id: str | None = Field(default=None, description="주면 프로필의 마스터 자소서를 불러와 재료로 쓴다. 비우면 경험 목록만 쓴다")
+    exclude_items: list[str] = Field(default_factory=list, max_length=5, description="이 공고에서 뺄 마스터 자소서 항목 id (growth, experience, economic, study_plan, career)")
+    experiences: str | None = Field(
+        default=None, max_length=MAX_EXPERIENCES_CHARS,
+        description="화면이 합친 경험 목록(프로필 이력 중 뺀 것 제외 + 이 공고에서 더한 경험). 저장하지 않음",
+    )
+    memo: str | None = Field(default=None, max_length=300, description="이번 초안에서 강조하고 싶은 점 (선택)")
+    limit_override: str | None = Field(default=None, max_length=40, description="공고에 분량이 없을 때 학생이 입력한 분량. 공고 분량이 있으면 무시")
+
+
+class EssayDraftSource(BaseModel):
+    source: str = Field(description="마스터 자소서 항목 id 또는 list(경험 목록)")
+    label: str = Field(description="화면에 보일 이름 (항목 제목 또는 '경험 목록')")
+    quote: str = Field(description="재료에서 그대로 옮긴 구간. 서버가 원문에 있는지 확인한 것만 남음")
+
+
+class EssayDraftParagraph(BaseModel):
+    text: str
+    shows: str | None = Field(default=None, description="이 문단이 보여 주는 평가 요소 이름 또는 '문항'")
+    sources: list[EssayDraftSource]
+    status: Literal["ok", "no_source", "check_numbers"] = Field(
+        description="no_source: 확인된 근거가 없음, check_numbers: 글 속 숫자가 근거에 없음, ok: 이상 없음"
+    )
+    unverified_numbers: list[str] = Field(default_factory=list, description="status가 check_numbers일 때 근거에서 찾지 못한 숫자")
+
+
+class EssayDraftUnfilled(BaseModel):
+    topic: str = Field(description="학생 재료에 없어서 쓰지 못한 문항·평가 요소")
+    ask: str = Field(description="학생이 직접 채우면 좋을 내용의 방향")
+
+
+class EssayDraftResponse(BaseModel):
+    request_id: str | None = None
+    scholarship_id: str
+    essay_index: int | None
+    blocked: bool = Field(default=False, description="AI 활용 규정이 있는 공고라서 쓰지 않음. reason을 보여 주세요")
+    reason: str | None = None
+    text: str = Field(default="", description="문단을 빈 줄로 이은 초안. 학생이 검토·수정할 글")
+    paragraphs: list[EssayDraftParagraph] = Field(default_factory=list)
+    unfilled: list[EssayDraftUnfilled] = Field(default_factory=list)
+    count: TextCountInfo | None = Field(default=None, description="초안 글자 수와 분량 판정 (코드 계산)")
+    length_note: str | None = Field(default=None, description="분량을 못 맞췄을 때 숫자와 함께 학생에게 보여 줄 문장")
+    retried: bool = Field(default=False, description="분량 때문에 한 번 다시 썼음")
+    notice: str = "AI가 쓴 초안이에요. 직접 읽고 고쳐서 쓰세요. 사실과 다른 부분이 없는지 꼭 확인해 주세요."
+    credits: float | None = None
+    elapsed_ms: int = 0
+
+
+class FitRequest(BaseModel):
+    """내 자료가 이 공고의 평가 요소에 얼마나 맞는지 본다. 글을 쓰지 않는다."""
+
+    scholarship_id: str
+    student_id: str | None = Field(default=None, description="프로필 마스터 자소서를 재료로 쓸 학생 (없으면 경험 목록만)")
+    exclude_items: list[str] = Field(default_factory=list, max_length=20, description="재료에서 뺄 마스터 자소서 항목 id")
+    experiences: str | None = Field(default=None, max_length=MAX_EXPERIENCES_CHARS, description="경험 목록 (화면이 합친 텍스트)")
+
+
+class FitEvidence(BaseModel):
+    source: str = Field(description="근거가 있는 재료: 마스터 자소서 항목 id 또는 list(경험 목록)")
+    label: str
+    quote: str = Field(description="재료에 실제로 있는 문장 그대로 (서버가 확인함)")
+
+
+class FitCriterion(BaseModel):
+    name: str = Field(description="공고의 평가 요소 이름 그대로")
+    level: str = Field(description="enough(충분) | partial(부분) | lacking(부족) | unverified(근거를 확인하지 못함)")
+    why: str = ""
+    evidence: list[FitEvidence] = []
+    ask: str = Field(default="", description="보강하려면 학생에게 물을 한 가지")
+
+
+class FitResponse(BaseModel):
+    request_id: str | None = None
+    scholarship_id: str
+    blocked: bool = False
+    reason: str | None = None
+    criteria: list[FitCriterion] = []
+    overall: str = ""
+    credits: float | None = None
+    elapsed_ms: int = 0
+
+
 # ---------- 공통 ----------
 
 def _load(scholarship_id: str, essay_index: int | None, default_first: bool = True):
@@ -211,6 +304,17 @@ def _load(scholarship_id: str, essay_index: int | None, default_first: bool = Tr
     if essay_index is None and essays and default_first:
         essay_index = 0
     return scholarship, essays, essay_index
+
+
+def get_draft_client(default: SnowchatClient = Depends(get_snowchat_client)) -> SnowchatClient:
+    """초안 챗봇용 클라이언트. SNOWCHAT_DRAFT_API_KEY가 있으면 그 키로, 없으면 다른 챗봇과 같은 키로 부른다.
+
+    초안 챗봇이 SNOWCHAT_API_KEY 계정과 다른 계정에 있으면 그 키로는 챗봇이 보이지 않아 404가 난다.
+    """
+    settings = get_settings()
+    if not settings.snowchat_draft_api_key:
+        return default
+    return SnowchatClient(settings.snowchat_draft_api_key, settings.snowchat_base_url, settings.snowchat_timeout_seconds)
 
 
 def _call(client: SnowchatClient, bot_id: str | None, feature: str, scholarship_id: str, messages: list[dict[str, str]]):
@@ -415,6 +519,171 @@ def parse_review(
     }
 
 
+_DIGITS = re.compile(r"\d+")
+_THOUSANDS = re.compile(r"(?<=\d),(?=\d{3}(?!\d))")
+
+
+def _numbers(text: str, with_shown: bool = False):
+    """글 속 숫자 묶음. 2025.03~12는 2025·03·12로, 3월과 03은 같은 수로, 1,000과 1000도 같은 수로 본다.
+    묶음 전체로 비교하므로 지어낸 5가 근거의 2025 안에 들어 있다고 통과시키지 않는다."""
+    found = _DIGITS.findall(_THOUSANDS.sub("", text))
+    return [(s, str(int(s))) for s in found] if with_shown else {str(int(s)) for s in found}
+
+
+AI_POLICY_BLOCK = "이 공고는 AI 활용 규정이 있어서 지원서를 직접 써야 해요."
+
+
+def _blocked_reason(data: dict) -> str | None:
+    if data.get("blocked") is True:
+        return _text(data.get("reason"), 200) or AI_POLICY_BLOCK
+    return None
+
+
+def _keep_quotes(items, squashed: dict[str, str], labels: dict[str, str], limit: int) -> list[dict]:
+    """챗봇이 낸 근거 중 재료에 실제로 있는 것만 남긴다. from이 틀려도 다른 재료에 있으면 출처를 고친다. 4자 미만은 근거로 치지 않는다."""
+    kept, seen = [], set()
+    for src in items or []:
+        if not isinstance(src, dict):
+            continue
+        quote = str(src.get("quote") or "").strip().strip('"“”')
+        key = _squash(quote)
+        if len(key) < 4:
+            continue
+        origin = str(src.get("from") or "").strip().lower()
+        candidates = ([origin] if origin in squashed else []) + [c for c in squashed if c != origin]
+        found = next((c for c in candidates if key in squashed[c]), None)
+        if found is None or (found, key) in seen:
+            continue
+        seen.add((found, key))
+        kept.append({"source": found, "label": labels.get(found, found), "quote": quote})
+    return kept[:limit]
+
+
+def parse_draft(content: str, sources: dict[str, str], labels: dict[str, str]) -> dict:
+    """초안 챗봇 JSON을 검증한다. 읽을 수 없으면 ValueError. blocked면 {"blocked": 이유}만 돌려준다.
+
+    - 근거 quote가 재료에 그대로 없으면 그 근거를 지운다 (공백·줄바꿈 차이는 무시). from의 재료를 먼저 보고,
+      거기 없으면 다른 재료에서 찾아 출처를 고친다. 4자 미만 quote는 근거로 치지 않는다.
+    - 문단 text의 숫자(통째로 비교)가 남은 근거 어디에도 없으면 status를 check_numbers로, 근거가 하나도 안 남으면 no_source로 둔다.
+    - 문단은 6개, 근거는 문단당 4개, 못 쓴 부분(unfilled)은 4개까지.
+    """
+    data = _load_json_object(content)
+    if "paragraphs" not in data and "blocked" not in data:
+        for value in data.values():  # Studio 스키마 필드로 한 겹 감싸져 온 경우
+            inner = value if isinstance(value, dict) else None
+            if inner is None and isinstance(value, str) and "paragraphs" in value:
+                try:
+                    inner = _load_json_object(value)
+                except (ValueError, json.JSONDecodeError):
+                    continue
+            if inner is not None and ("paragraphs" in inner or "blocked" in inner):
+                data = inner
+                break
+    reason = _blocked_reason(data)
+    if reason:
+        return {"blocked": reason}
+
+    squashed = {key: _squash(text) for key, text in sources.items()}
+    paragraphs = []
+    for item in data.get("paragraphs") or []:
+        if not isinstance(item, dict):
+            continue
+        text = " ".join(str(item.get("text") or "").split())
+        if not text:
+            continue
+        kept = _keep_quotes(item.get("sources"), squashed, labels, 4)
+        evidence = {n for k in kept for n in _numbers(k["quote"])}
+        numbers = []
+        for shown, value in _numbers(text, with_shown=True):
+            if value not in evidence and shown not in numbers:
+                numbers.append(shown)
+        status = "no_source" if not kept else ("check_numbers" if numbers else "ok")
+        paragraphs.append({
+            "text": text, "shows": _text(item.get("shows"), 60), "sources": kept,
+            "status": status, "unverified_numbers": numbers if kept else [],
+        })
+    paragraphs = paragraphs[:6]
+
+    unfilled = []
+    for item in data.get("unfilled") or []:
+        if isinstance(item, dict) and _text(item.get("topic"), 120):
+            unfilled.append({"topic": _text(item.get("topic"), 120), "ask": _text(item.get("ask"), 120) or ""})
+    unfilled = unfilled[:4]
+    if not paragraphs and not unfilled:
+        raise ValueError("초안도 못 쓴 부분도 없어요")
+    return {"paragraphs": paragraphs, "unfilled": unfilled}
+
+
+def parse_fit(content: str, sources: dict[str, str], labels: dict[str, str], criteria: list[str]) -> dict:
+    """적합성 분석 JSON을 검증한다. 읽을 수 없으면 ValueError. blocked면 {"blocked": 이유}만 돌려준다.
+
+    - 결과는 공고의 평가 요소(criteria) 순서·이름대로만 남긴다. 챗봇이 만든 요소는 버리고, 빠진 요소는 unverified로 채운다.
+    - 근거(quote)가 재료에 그대로 없으면 지운다. enough·partial인데 남은 근거가 없으면 unverified로 낮춘다.
+    - level은 enough·partial·lacking만 인정한다. 근거는 요소당 3개까지.
+    """
+    data = _load_json_object(content)
+    if "criteria" not in data and "blocked" not in data:
+        for value in data.values():  # Studio 스키마 필드로 한 겹 감싸져 온 경우
+            inner = value if isinstance(value, dict) else None
+            if inner is None and isinstance(value, str) and "criteria" in value:
+                try:
+                    inner = _load_json_object(value)
+                except (ValueError, json.JSONDecodeError):
+                    continue
+            if inner is not None and ("criteria" in inner or "blocked" in inner):
+                data = inner
+                break
+    reason = _blocked_reason(data)
+    if reason:
+        return {"blocked": reason}
+    rows = [row for row in data.get("criteria") or [] if isinstance(row, dict)]
+    if not rows:
+        raise ValueError("분석한 평가 요소가 없어요")
+
+    squashed = {key: _squash(text) for key, text in sources.items()}
+    by_name = {_squash(name): name for name in criteria}
+    found: dict[str, dict] = {}
+    for row in rows:
+        key = _squash(str(row.get("name") or ""))
+        name = by_name.get(key) or next((n for k, n in by_name.items() if len(key) >= 2 and (key in k or k in key)), None)
+        if name is None or name in found:
+            continue
+        kept = _keep_quotes(row.get("sources"), squashed, labels, 3)
+        level = str(row.get("level") or "").strip().lower()
+        if level not in ("enough", "partial", "lacking"):
+            level = "unverified"
+        if level in ("enough", "partial") and not kept:
+            level = "unverified"
+        found[name] = {
+            "name": name, "level": level, "why": _text(row.get("why"), 160) or "",
+            "evidence": kept, "ask": _text(row.get("ask"), 120) or "",
+        }
+    ordered = [
+        found.get(name) or {"name": name, "level": "unverified", "why": "AI가 이 요소를 분석하지 않았어요.", "evidence": [], "ask": ""}
+        for name in criteria
+    ]
+    if all(row["name"] not in found for row in ordered):
+        raise ValueError("공고의 평가 요소와 맞는 결과가 없어요")
+    return {"criteria": ordered, "overall": _text(data.get("overall"), 240) or ""}
+
+
+def _limit_phrase(limit: Limit) -> str:
+    unit = "CP949 바이트" if limit.unit == "bytes" else "공백 포함 글자"
+    word = "바이트" if limit.unit == "bytes" else "자"
+    if limit.min_chars is not None and limit.max_chars is not None:
+        return f"{unit} {limit.min_chars:,}~{limit.max_chars:,}{word}"
+    if limit.max_chars is not None:
+        return f"{unit} {limit.max_chars:,}{word} 이내"
+    return f"{unit} {limit.min_chars:,}{word} 이상"
+
+
+def _off_by(status: str | None, current: int, limit: Limit | None) -> int:
+    """분량을 얼마나 벗어났는지 (맞으면 0)."""
+    if limit is None or status not in ("over", "under"):
+        return 0
+    return current - limit.max_chars if status == "over" else limit.min_chars - current
+
+
 # ---------- 엔드포인트 ----------
 
 @router.post("/review", response_model=ReviewResponse)
@@ -543,6 +812,168 @@ def coach(body: CoachRequest, client: SnowchatClient = Depends(get_snowchat_clie
     )
     request_id, result = _call(client, get_settings().snowchat_coach_chatbot_id, "feedback_coach", scholarship.id, messages)
     return CoachResponse(request_id=request_id, answer=result.content, credits=result.credits, elapsed_ms=result.elapsed_ms)
+
+
+def _collect_materials(student_id: str | None, exclude_items: list[str], experiences_text: str | None, action: str):
+    """재료: 프로필의 마스터 자소서(뺀 항목 제외, 쓴 항목만 틀 순서대로) + 화면이 합친 경험 목록.
+
+    돌려주는 값: (마스터 [(id, 제목, 글)], 정리한 경험 목록, 근거 확인용 {id: 글}, {id: 제목}). 재료가 없으면 422.
+    """
+    masters: list[tuple[str, str, str]] = []
+    if student_id:
+        _require_student(student_id)
+        try:
+            saved = materials.read_master(student_id)
+        except materials.MaterialsUnavailable:
+            saved = {}  # DB가 꺼진 환경에서는 경험 목록만으로 진행한다
+        skip = set(exclude_items)
+        for item in materials.load_template()["items"]:
+            text = (saved.get(item["id"]) or ("", ""))[0].strip()
+            if text and item["id"] not in skip:
+                masters.append((item["id"], item["title"], text))
+    experiences = format_experiences(experiences_text)
+    if not masters and not experiences:
+        raise HTTPException(status_code=422, detail=f"마스터 자소서나 경험 목록을 먼저 채워 주세요. 학생이 쓴 내용만 재료로 쓰기 때문에 재료가 없으면 {action} 않아요.")
+    sources = {item_id: text for item_id, _, text in masters}
+    labels = {item_id: title for item_id, title, _ in masters}
+    if experiences:
+        sources["list"], labels["list"] = experiences, "경험 목록"
+    return masters, experiences, sources, labels
+
+
+@router.post("/draft", response_model=EssayDraftResponse)
+def draft(body: EssayDraftRequest, client: SnowchatClient = Depends(get_draft_client)) -> EssayDraftResponse:
+    """마스터 자소서와 경험 목록을 재료로 문항 하나의 초안을 쓴다. 학생이 읽고 고쳐 쓰는 글이다.
+
+    - AI 활용 규정이 있는 공고는 챗봇을 부르지 않고 blocked로 돌려준다.
+    - 문단마다 근거(quote)가 재료에 실제로 있는지, 글 속 숫자가 근거에 있는지 서버가 다시 확인한다.
+    - 글자 수는 코드가 센다. 분량을 벗어나면 한 번만 다시 쓰게 하고, 그래도 안 맞으면 숫자와 함께 알린다.
+    - 초안·재료는 저장하지 않고, 로그에는 글자 수와 크레딧만 남긴다.
+    """
+    scholarship, essays, essay_index = _load(body.scholarship_id, body.essay_index)
+    if essay_index is None:
+        raise HTTPException(status_code=422, detail="이 공고는 문항을 찾지 못해서 초안을 쓸 수 없어요. 공고 원문의 양식을 보며 직접 써 주세요.")
+    essay = essays[essay_index]
+    app_info = scholarship.application
+    base = dict(scholarship_id=scholarship.id, essay_index=essay_index)
+
+    if app_info is not None and (app_info.ai_policy or "").strip():
+        return EssayDraftResponse(blocked=True, reason=AI_POLICY_BLOCK, **base)
+
+    masters, experiences, sources, labels = _collect_materials(body.student_id, body.exclude_items, body.experiences, "초안을 쓰지")
+
+    limit_text = essay.limit or (body.limit_override or "").strip() or None
+    limit: Limit | None = parse_limit(limit_text)
+    dday = read_dday(scholarship.id)
+    context = build_application_context(scholarship, essay_index, dday.school, dday.foundation)
+    bot_id = get_settings().snowchat_draft_chatbot_id
+
+    def write(adjust: str | None):
+        messages = build_draft_messages(
+            context, masters, experiences, body.memo, _limit_phrase(limit) if limit else None, adjust,
+        )
+        request_id, result = _call(client, bot_id, "feedback_draft", scholarship.id, messages)
+        try:
+            parsed = parse_draft(result.content, sources, labels)
+        except (ValueError, json.JSONDecodeError) as exc:
+            raise HTTPException(
+                status_code=502,
+                detail="AI 초안을 읽지 못했어요. 재료에 이름·연락처가 들어 있다면 빼고 다시 시도해 주세요.",
+            ) from exc
+        return request_id, result, parsed
+
+    request_id, result, parsed = write(None)
+    credits, elapsed = result.credits, result.elapsed_ms
+    if "blocked" in parsed:
+        return EssayDraftResponse(request_id=request_id, blocked=True, reason=parsed["blocked"], credits=credits, elapsed_ms=elapsed, **base)
+
+    def measured(paragraphs: list[dict]):
+        joined = "\n\n".join(p["text"] for p in paragraphs)
+        count = count_text(joined)
+        return joined, count, limit_status(count, limit)
+
+    text, count, status = measured(parsed["paragraphs"])
+    retried = False
+    if limit is not None and parsed["paragraphs"] and status in ("over", "under"):
+        # 분량이 안 맞으면 코드가 센 글자 수를 알려 주고 한 번만 다시 쓰게 한다. 못 쓰거나 더 나빠지면 처음 초안을 쓴다.
+        word = "바이트" if limit.unit == "bytes" else "자"
+        diff = _off_by(status, measure(count, limit), limit)
+        adjust = f"지난 초안 {measure(count, limit):,}{word}: {abs(diff):,}{word} {'넘침' if status == 'over' else '모자람'}"
+        try:
+            _, again, parsed_again = write(adjust)
+        except HTTPException:
+            again = parsed_again = None
+        if again is not None:
+            credits = (credits or 0) + (again.credits or 0) if (credits is not None or again.credits is not None) else None
+            elapsed += again.elapsed_ms
+            retried = True
+            if "blocked" not in parsed_again and parsed_again["paragraphs"]:
+                text2, count2, status2 = measured(parsed_again["paragraphs"])
+                if abs(_off_by(status2, measure(count2, limit), limit)) <= abs(diff):
+                    parsed, text, count, status = parsed_again, text2, count2, status2
+
+    length_note = None
+    if limit is not None and parsed["paragraphs"] and status in ("over", "under"):
+        word = "바이트" if limit.unit == "bytes" else "자"
+        diff = abs(_off_by(status, measure(count, limit), limit))
+        length_note = f"분량({limit_text or _limit_phrase(limit)})을 {diff:,}{word} {'넘었어요. 덜 중요한 문장을 줄여 주세요.' if status == 'over' else '못 채웠어요. 경험을 더 구체적으로 보태 주세요.'}"
+
+    return EssayDraftResponse(
+        request_id=request_id,
+        text=text,
+        paragraphs=[EssayDraftParagraph(**{**p, "sources": [EssayDraftSource(**s) for s in p["sources"]]}) for p in parsed["paragraphs"]],
+        unfilled=[EssayDraftUnfilled(**u) for u in parsed["unfilled"]],
+        count=TextCountInfo(
+            chars_with_spaces=count.chars_with_spaces,
+            chars_without_spaces=count.chars_without_spaces,
+            bytes_cp949=count.bytes_cp949,
+            limit=limit_text,
+            limit_source=("공고" if essay.limit else "직접 입력") if limit is not None else None,
+            limit_unit=limit.unit if limit is not None else None,
+            limit_status=status,
+        ),
+        length_note=length_note,
+        retried=retried,
+        credits=credits,
+        elapsed_ms=elapsed,
+        **base,
+    )
+
+
+@router.post("/fit", response_model=FitResponse)
+def fit(body: FitRequest, client: SnowchatClient = Depends(get_draft_client)) -> FitResponse:
+    """내 자료가 공고의 평가 요소에 얼마나 맞는지 요소별로 본다. 글을 쓰지 않고, 학생을 평가·점수화하지도 않는다.
+
+    - 초안 챗봇의 분석 모드를 쓴다. AI 활용 규정이 있는 공고는 초안과 같이 챗봇을 부르지 않는다.
+    - 평가 요소 이름·순서는 공고 데이터가 정한다. 근거 문장은 재료에 실제로 있는지 서버가 다시 확인한다.
+    - 재료는 저장하지 않고, 로그에는 글자 수와 크레딧만 남긴다.
+    """
+    scholarship = get_scholarship(body.scholarship_id)
+    if scholarship is None:
+        raise HTTPException(status_code=404, detail="장학금을 찾을 수 없습니다.")
+    app_info = scholarship.application
+    if app_info is not None and (app_info.ai_policy or "").strip():
+        return FitResponse(scholarship_id=scholarship.id, blocked=True, reason=AI_POLICY_BLOCK)
+    criteria = list(evaluation_criteria(scholarship))
+    if not criteria:
+        raise HTTPException(status_code=422, detail="이 공고는 평가 요소를 찾지 못해서 적합성을 볼 수 없어요. 공고 원문의 심사 기준을 직접 확인해 주세요.")
+
+    masters, experiences, sources, labels = _collect_materials(body.student_id, body.exclude_items, body.experiences, "적합성을 보지")
+    dday = read_dday(scholarship.id)
+    context = build_application_context(scholarship, None, dday.school, dday.foundation)
+    messages = build_fit_messages(context, masters, experiences)
+    request_id, result = _call(client, get_settings().snowchat_draft_chatbot_id, "feedback_fit", scholarship.id, messages)
+    try:
+        parsed = parse_fit(result.content, sources, labels, criteria)
+    except (ValueError, json.JSONDecodeError) as exc:
+        raise HTTPException(status_code=502, detail="AI 분석 결과를 읽지 못했어요. 잠시 후 다시 시도해 주세요.") from exc
+    if "blocked" in parsed:
+        return FitResponse(request_id=request_id, scholarship_id=scholarship.id, blocked=True, reason=parsed["blocked"], credits=result.credits, elapsed_ms=result.elapsed_ms)
+    return FitResponse(
+        request_id=request_id, scholarship_id=scholarship.id, overall=parsed["overall"],
+        criteria=[FitCriterion(**{**row, "evidence": [FitEvidence(**e) for e in row["evidence"]]}) for row in parsed["criteria"]],
+        credits=result.credits, elapsed_ms=result.elapsed_ms,
+    )
 
 
 @router.post("/experiences/convert", response_model=ExperienceFileResponse)

@@ -166,9 +166,37 @@ export type WritingDoc = {
   version: 1;
   updatedAt: string | null;
   essays: Record<number, WritingEssay>; // 문항 번호(0부터). 문항이 없는 공고는 0 하나
-  experiences?: string; // 경험 목록 (모든 문항 탭이 같이 씀). 파일 자체는 저장하지 않고 변환된 글만
+  experiences?: string; // 이 공고에서만 더한 경험 목록 (모든 문항 탭이 같이 씀). 파일 자체는 저장하지 않고 변환된 글만
   experiencesFile?: string | null; // 경험 목록을 불러온 파일 이름 (화면 표시용)
+  profileOff?: number[]; // 프로필 이력 자료 중 이 공고에서 뺀 자료 id (비어 있으면 전부 포함)
+  profileLinesOff?: Record<string, string[]>; // 자료 id → 이 공고에서 뺀 줄. 프로필의 원본은 그대로
+  masterOff?: string[]; // 프로필 마스터 자소서 중 이 공고의 초안 만들기에서 뺀 항목 id (비어 있으면 쓴 항목 전부 사용)
 };
+
+/** 프로필에 올려 둔 이력 자료 한 건 (서버 /profile/experience-files의 필요한 값만) */
+export type ProfileFile = { id: number; name: string; text: string };
+
+/** 코치에 보낼 경험 목록을 합친다: 프로필 이력(뺀 자료·줄 제외) + 이 공고에서 더한 경험. 4,000자(서버 한도)를 넘으면 줄 단위로 자른다. */
+export function composeExperiences(
+  files: ProfileFile[],
+  off: number[] = [],
+  linesOff: Record<string, string[]> = {},
+  extra = "",
+): { text: string; total: number; truncated: boolean } {
+  const parts: string[] = [];
+  for (const file of files) {
+    if (off.includes(file.id)) continue;
+    const skip = new Set(linesOff[String(file.id)] ?? []);
+    const lines = file.text.split("\n").filter((line) => line.trim() && !skip.has(line));
+    if (lines.length) parts.push(lines.join("\n"));
+  }
+  if (extra.trim()) parts.push(extra.trim());
+  const full = parts.join("\n");
+  if (full.length <= EXPERIENCES_MAX) return { text: full, total: full.length, truncated: false };
+  const cut = full.slice(0, EXPERIENCES_MAX);
+  const at = cut.lastIndexOf("\n");
+  return { text: at > 0 ? cut.slice(0, at) : cut, total: full.length, truncated: true };
+}
 
 export const EMPTY_ESSAY: WritingEssay = { draft: "", limitOverride: "", plan: null, carryOver: null, review: null, reviewedDraft: null };
 

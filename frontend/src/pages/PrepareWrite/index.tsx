@@ -1,7 +1,7 @@
 import { ArrowLeft, Cloud, CloudOff } from "lucide-react";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
-import { ApiError, feedbackApi, scholarshipApi, type ChatTurn, type DdayResult, type ScholarshipDetail } from "@/api/client";
+import { ApiError, feedbackApi, profileMaterialsApi, scholarshipApi, type ChatTurn, type DdayResult, type ScholarshipDetail } from "@/api/client";
 import { EmptyState } from "@/components/common/EmptyState";
 import { Layout } from "@/components/common/Layout";
 import { PageTitle } from "@/components/common/PageTitle";
@@ -12,6 +12,7 @@ import { cn } from "@/lib/utils";
 import {
   EMPTY_ESSAY,
   REVIEW_MIN,
+  composeExperiences,
   countChars,
   emptyDoc,
   errorText,
@@ -24,11 +25,14 @@ import {
   shortEssayTitle,
   totalLimitLabel,
   totalProgressNote,
+  type ProfileFile,
   type WritingDoc,
   type WritingEssay,
   type WritingStorage,
 } from "@/pages/Prepare/writing";
 import { CoachPanel } from "./CoachPanel";
+import { DraftPanel, toDraftResult, type DraftResult, type MasterChoice } from "./DraftPanel";
+import { FitCard, toFitResult, type FitResult } from "./FitCard";
 import { EssayEditor } from "./EssayEditor";
 import { EssayTabs, type TabKey } from "./EssayTabs";
 import { ExperiencesBox } from "./ExperiencesBox";
@@ -187,14 +191,89 @@ function Writer({
     window.addEventListener("beforeunload", warn);
     return () => window.removeEventListener("beforeunload", warn);
   }, [hasChat]);
+  // 이 공고에서만 더한 경험 (doc에 저장)
   const experiences = doc.experiences ?? "";
   const setExperiences = (value: string, file?: string | null) =>
     updateDoc(file !== undefined ? { experiences: value, experiencesFile: file } : value.trim() ? { experiences: value } : { experiences: value, experiencesFile: null });
-  const experiencesBox = <ExperiencesBox value={experiences} fileName={doc.experiencesFile ?? null} onChange={setExperiences} />;
+
+  // 프로필에 올려 둔 이력 자료: 기본으로 모두 쓰고, 이 공고에서 뺀 자료·줄만 doc에 저장한다 (프로필 원본은 그대로)
+  const [profileFiles, setProfileFiles] = useState<ProfileFile[]>([]);
+  useEffect(() => {
+    let alive = true;
+    profileMaterialsApi
+      .files(studentId)
+      .then((res) => alive && setProfileFiles(res.files.map((f) => ({ id: f.id, name: f.name, text: f.text }))))
+      .catch(() => {}); // 못 불러와도 직접 입력은 그대로 쓸 수 있다
+    return () => {
+      alive = false;
+    };
+  }, [studentId]);
+  // 프로필에 쓴 마스터 자소서 항목(쓴 것만). 이 공고의 초안 만들기에서 항목 단위로 뺄 수 있다
+  const [masterItems, setMasterItems] = useState<MasterChoice[]>([]);
+  useEffect(() => {
+    let alive = true;
+    profileMaterialsApi
+      .master(studentId)
+      .then((res) => alive && setMasterItems(res.items.filter((i) => i.text).map((i) => ({ id: i.id, title: i.title }))))
+      .catch(() => {}); // 못 불러오면 경험 목록만으로 초안을 만든다
+    return () => {
+      alive = false;
+    };
+  }, [studentId]);
+  const masterOff = doc.masterOff ?? [];
+  const toggleMaster = (id: string) => updateDoc({ masterOff: masterOff.includes(id) ? masterOff.filter((x) => x !== id) : [...masterOff, id] });
+
+  const profileOff = doc.profileOff ?? [];
+  const profileLinesOff = doc.profileLinesOff ?? {};
+  const toggleProfileFile = (id: number) => updateDoc({ profileOff: profileOff.includes(id) ? profileOff.filter((x) => x !== id) : [...profileOff, id] });
+  const toggleProfileLine = (id: number, line: string) => {
+    const current = profileLinesOff[String(id)] ?? [];
+    updateDoc({ profileLinesOff: { ...profileLinesOff, [String(id)]: current.includes(line) ? current.filter((l) => l !== line) : [...current, line] } });
+  };
+  // 소재 찾기(코치)에 보내는 경험 목록 = 프로필 이력(뺀 것 제외) + 이 공고에서 더한 경험
+  const composed = composeExperiences(profileFiles, profileOff, profileLinesOff, experiences);
+
+  // 소재 찾기 시작 버튼은 경험 목록 섹션 안에 두고, 누르면 오른쪽 코치 패널에 시작 신호를 보낸다
+  const [startToken, setStartToken] = useState(0);
+  const experiencesBox = (
+    <ExperiencesBox
+      value={experiences}
+      fileName={doc.experiencesFile ?? null}
+      onChange={setExperiences}
+      profileFiles={profileFiles}
+      profileOff={profileOff}
+      profileLinesOff={profileLinesOff}
+      onToggleProfileFile={toggleProfileFile}
+      onToggleProfileLine={toggleProfileLine}
+      composedChars={composed.text.length}
+      truncated={composed.truncated}
+      onStart={() => setStartToken((n) => n + 1)}
+    />
+  );
   const [usePlan, setUsePlan] = useState(true);
   const [reviewing, setReviewing] = useState<Record<number, boolean>>({});
   const [reviewErrors, setReviewErrors] = useState<Record<number, string | null>>({});
   const [reviewingAll, setReviewingAll] = useState<{ done: number; total: number } | null>(null);
+
+  // 내 자료로 초안 만들기: 결과는 서버에도 이 브라우저에도 저장하지 않는다 (초안에 넣은 문단만 저장됨)
+  const [draftResults, setDraftResults] = useState<Record<number, DraftResult | null>>({});
+  const [draftBusy, setDraftBusy] = useState<Record<number, boolean>>({});
+  const [draftErrors, setDraftErrors] = useState<Record<number, string | null>>({});
+  const [draftMemos, setDraftMemos] = useState<Record<number, string>>({});
+  // 적합성 분석은 공고 전체에 대한 것이라 문항 탭과 상관없이 하나만 둔다 (저장하지 않음)
+  const [fitResult, setFitResult] = useState<FitResult | null>(null);
+  const [fitBusy, setFitBusy] = useState(false);
+  const [fitError, setFitError] = useState<string | null>(null);
+  const hasDraftResult = Object.values(draftResults).some((r) => r && !r.blocked && r.paragraphs.length > 0);
+  useEffect(() => {
+    if (!hasDraftResult) return;
+    const warn = (e: BeforeUnloadEvent) => {
+      e.preventDefault();
+      e.returnValue = "";
+    };
+    window.addEventListener("beforeunload", warn);
+    return () => window.removeEventListener("beforeunload", warn);
+  }, [hasDraftResult]);
 
   const essayCount = Math.max(essays.length, 1); // 문항이 없는 공고도 초안 하나는 쓸 수 있다
   const essayOf = (i: number) => doc.essays[i] ?? EMPTY_ESSAY;
@@ -207,6 +286,46 @@ function Writer({
       Object.entries(allocation).forEach(([i, lines]) => updateEssay(Number(i), { carryOver: lines }));
     } else if (answer.includes("글의 구성 제안") || answer.includes("소재 메모")) {
       updateEssay(key, { plan: answer }); // 편집기 위 정리 카드와 초안 점검의 구성 점검에 쓴다
+    }
+  };
+
+  const generateDraft = async (index: number) => {
+    const essay = essayOf(index);
+    setDraftBusy((b) => ({ ...b, [index]: true }));
+    setDraftErrors((e) => ({ ...e, [index]: null }));
+    try {
+      const res = await feedbackApi.draft({
+        scholarship_id: scholarship.id,
+        essay_index: essays.length ? index : null,
+        student_id: studentId,
+        exclude_items: masterOff,
+        experiences: composed.text || null,
+        memo: draftMemos[index]?.trim() || null,
+        limit_override: !essays[index]?.limit && essay.limitOverride.trim() ? essay.limitOverride.trim() : null,
+      });
+      setDraftResults((r) => ({ ...r, [index]: toDraftResult(res) }));
+    } catch (e) {
+      setDraftErrors((er) => ({ ...er, [index]: errorText(e, "초안을 받지 못했어요. 잠시 후 다시 시도해 주세요.") }));
+    } finally {
+      setDraftBusy((b) => ({ ...b, [index]: false }));
+    }
+  };
+
+  const runFit = async () => {
+    setFitBusy(true);
+    setFitError(null);
+    try {
+      const res = await feedbackApi.fit({
+        scholarship_id: scholarship.id,
+        student_id: studentId,
+        exclude_items: masterOff,
+        experiences: composed.text || null,
+      });
+      setFitResult(toFitResult(res));
+    } catch (e) {
+      setFitError(errorText(e, "분석 결과를 받지 못했어요. 잠시 후 다시 시도해 주세요."));
+    } finally {
+      setFitBusy(false);
     }
   };
 
@@ -276,10 +395,12 @@ function Writer({
         setTurns((prev) => ({ ...prev, [essayKey]: t }));
         if (t.length === 0) setInserted((prev) => ({ ...prev, [essayKey]: [] }));
       }}
-      experiences={experiences}
+      experiences={composed.text}
       carryOver={active === "all" ? null : essayOf(active).carryOver}
       onAnswer={onAnswer(active)}
       intro={!multi ? experiencesBox : undefined}
+      startToken={startToken}
+      startInExperiences={!multi || active === "all"}
       onInsertDraft={
         active === "all"
           ? undefined
@@ -364,13 +485,53 @@ function Writer({
             onUsePlan={setUsePlan}
             otherTitles={rows.filter((r) => r.index !== active && r.draft.trim()).map((r) => r.title)}
             essayTitle={titleOf}
+            draftPanel={
+              <div className="flex flex-col gap-4">
+              <FitCard
+                aiPolicy={app?.ai_policy ?? null}
+                noMaterials={masterItems.every((m) => masterOff.includes(m.id)) && composed.text.length === 0}
+                busy={fitBusy}
+                error={fitError}
+                result={fitResult}
+                onRun={() => void runFit()}
+                onClose={() => setFitResult(null)}
+              />
+              <DraftPanel
+                essayTitle={titleOf(active)}
+                aiPolicy={app?.ai_policy ?? null}
+                hasEssay={essays.length > 0}
+                masters={masterItems}
+                masterOff={masterOff}
+                onToggleMaster={toggleMaster}
+                composedChars={composed.text.length}
+                truncated={composed.truncated}
+                profileFilesUsed={profileFiles.filter((f) => !profileOff.includes(f.id)).length}
+                extraText={experiences}
+                extraFileName={doc.experiencesFile ?? null}
+                onExtraChange={setExperiences}
+                memo={draftMemos[active] ?? ""}
+                onMemo={(memo) => setDraftMemos((m) => ({ ...m, [active]: memo }))}
+                generating={!!draftBusy[active]}
+                error={draftErrors[active] ?? null}
+                result={draftResults[active] ?? null}
+                onGenerate={() => void generateDraft(active)}
+                onInsert={(text) => {
+                  const current = essayOf(active).draft.trimEnd();
+                  updateEssay(active, { draft: current ? `${current}
+
+${text.trim()}` : text.trim() });
+                }}
+                onClose={() => setDraftResults((r) => ({ ...r, [active]: null }))}
+              />
+              </div>
+            }
           />
         )}
         <aside className="lg:sticky lg:top-4">{coach}</aside>
       </div>
 
       <p className="mt-6 text-xs text-ink-muted">
-        SSA는 지원서를 대신 써 드리지 않아요. 소재를 함께 찾고, 직접 쓴 초안이 평가 요소를 보여 주는지만 알려 드려요. 초안은 서버에 저장하지 않고 이 브라우저에만 남아요.
+        소재 찾기와 점검은 지원서를 대신 써 드리지 않아요. 「내 자료로 초안 만들기」는 내가 쓴 마스터 자소서·경험만 재료로 한 초안이라, 직접 읽고 고쳐 쓴 글만 제출하세요. 초안은 서버에 저장하지 않고 이 브라우저에만 남아요.
         {app?.ai_policy && <span className="mt-1 block font-semibold text-check">AI 활용 규정(공고 원문): {app.ai_policy}</span>}
       </p>
     </>

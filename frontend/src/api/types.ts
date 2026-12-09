@@ -261,6 +261,55 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/feedback/draft": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Draft
+         * @description 마스터 자소서와 경험 목록을 재료로 문항 하나의 초안을 쓴다. 학생이 읽고 고쳐 쓰는 글이다.
+         *
+         *     - AI 활용 규정이 있는 공고는 챗봇을 부르지 않고 blocked로 돌려준다.
+         *     - 문단마다 근거(quote)가 재료에 실제로 있는지, 글 속 숫자가 근거에 있는지 서버가 다시 확인한다.
+         *     - 글자 수는 코드가 센다. 분량을 벗어나면 한 번만 다시 쓰게 하고, 그래도 안 맞으면 숫자와 함께 알린다.
+         *     - 초안·재료는 저장하지 않고, 로그에는 글자 수와 크레딧만 남긴다.
+         */
+        post: operations["draft_feedback_draft_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/feedback/fit": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Fit
+         * @description 내 자료가 공고의 평가 요소에 얼마나 맞는지 요소별로 본다. 글을 쓰지 않고, 학생을 평가·점수화하지도 않는다.
+         *
+         *     - 초안 챗봇의 분석 모드를 쓴다. AI 활용 규정이 있는 공고는 초안과 같이 챗봇을 부르지 않는다.
+         *     - 평가 요소 이름·순서는 공고 데이터가 정한다. 근거 문장은 재료에 실제로 있는지 서버가 다시 확인한다.
+         *     - 재료는 저장하지 않고, 로그에는 글자 수와 크레딧만 남긴다.
+         */
+        post: operations["fit_feedback_fit_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/feedback/experiences/convert": {
         parameters: {
             query?: never;
@@ -639,6 +688,114 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/profile/master-essay": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Read Master Essay
+         * @description 마스터 자소서: 틀의 5개 항목과 학생이 쓴 글. 한 번 호출로 화면을 그릴 수 있다.
+         */
+        get: operations["read_master_essay_profile_master_essay_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/profile/master-essay/{item_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Put Master Essay
+         * @description 항목 하나를 저장한다. 모든 항목은 선택이라 비워서 보내면 그 항목이 지워진다.
+         */
+        put: operations["put_master_essay_profile_master_essay__item_id__put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/profile/experience-files": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Read Experience Files
+         * @description 프로필에 올려 둔 이력 자료 목록 (올린 순서).
+         */
+        get: operations["read_experience_files_profile_experience_files_get"];
+        put?: never;
+        /**
+         * Upload Experience File
+         * @description 이력 파일을 올린다. 서버가 텍스트로 바꿔 저장하고 파일 자체는 저장하지 않는다 (규칙은 /feedback/experiences/convert와 같다).
+         */
+        post: operations["upload_experience_file_profile_experience_files_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/profile/experience-files/text": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Add Experience Text
+         * @description 직접 입력하거나 붙여 넣은 이력을 저장한다 (엑셀·마크다운 표는 파일과 같은 규칙으로 한 줄씩 정리).
+         */
+        post: operations["add_experience_text_profile_experience_files_text_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/profile/experience-files/{file_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Put Experience File
+         * @description 이름이나 글을 고친다. 개인정보 줄을 지우는 용도이고, 글은 비울 수 없다 (자료를 없애려면 삭제).
+         */
+        put: operations["put_experience_file_profile_experience_files__file_id__put"];
+        post?: never;
+        /**
+         * Delete Experience File
+         * @description 이력 자료를 지운다. 이미 없어도 같은 결과다.
+         */
+        delete: operations["delete_experience_file_profile_experience_files__file_id__delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/internal/deadline-alerts/run": {
         parameters: {
             query?: never;
@@ -826,6 +983,11 @@ export interface components {
         };
         /** Body_convert_experiences_feedback_experiences_convert_post */
         Body_convert_experiences_feedback_experiences_convert_post: {
+            /** File */
+            file: string;
+        };
+        /** Body_upload_experience_file_profile_experience_files_post */
+        Body_upload_experience_file_profile_experience_files_post: {
             /** File */
             file: string;
         };
@@ -1265,6 +1427,147 @@ export interface components {
              */
             limit?: string | null;
         };
+        /** EssayDraftParagraph */
+        EssayDraftParagraph: {
+            /** Text */
+            text: string;
+            /**
+             * Shows
+             * @description 이 문단이 보여 주는 평가 요소 이름 또는 '문항'
+             */
+            shows?: string | null;
+            /** Sources */
+            sources: components["schemas"]["EssayDraftSource"][];
+            /**
+             * Status
+             * @description no_source: 확인된 근거가 없음, check_numbers: 글 속 숫자가 근거에 없음, ok: 이상 없음
+             * @enum {string}
+             */
+            status: "ok" | "no_source" | "check_numbers";
+            /**
+             * Unverified Numbers
+             * @description status가 check_numbers일 때 근거에서 찾지 못한 숫자
+             */
+            unverified_numbers?: string[];
+        };
+        /** EssayDraftRequest */
+        EssayDraftRequest: {
+            /** Scholarship Id */
+            scholarship_id: string;
+            /**
+             * Essay Index
+             * @description 공고 문항 번호(0부터). 비우면 첫 문항. 문항이 없는 공고는 422
+             */
+            essay_index?: number | null;
+            /**
+             * Student Id
+             * @description 주면 프로필의 마스터 자소서를 불러와 재료로 쓴다. 비우면 경험 목록만 쓴다
+             */
+            student_id?: string | null;
+            /**
+             * Exclude Items
+             * @description 이 공고에서 뺄 마스터 자소서 항목 id (growth, experience, economic, study_plan, career)
+             */
+            exclude_items?: string[];
+            /**
+             * Experiences
+             * @description 화면이 합친 경험 목록(프로필 이력 중 뺀 것 제외 + 이 공고에서 더한 경험). 저장하지 않음
+             */
+            experiences?: string | null;
+            /**
+             * Memo
+             * @description 이번 초안에서 강조하고 싶은 점 (선택)
+             */
+            memo?: string | null;
+            /**
+             * Limit Override
+             * @description 공고에 분량이 없을 때 학생이 입력한 분량. 공고 분량이 있으면 무시
+             */
+            limit_override?: string | null;
+        };
+        /** EssayDraftResponse */
+        EssayDraftResponse: {
+            /** Request Id */
+            request_id?: string | null;
+            /** Scholarship Id */
+            scholarship_id: string;
+            /** Essay Index */
+            essay_index: number | null;
+            /**
+             * Blocked
+             * @description AI 활용 규정이 있는 공고라서 쓰지 않음. reason을 보여 주세요
+             * @default false
+             */
+            blocked: boolean;
+            /** Reason */
+            reason?: string | null;
+            /**
+             * Text
+             * @description 문단을 빈 줄로 이은 초안. 학생이 검토·수정할 글
+             * @default
+             */
+            text: string;
+            /** Paragraphs */
+            paragraphs?: components["schemas"]["EssayDraftParagraph"][];
+            /** Unfilled */
+            unfilled?: components["schemas"]["EssayDraftUnfilled"][];
+            /** @description 초안 글자 수와 분량 판정 (코드 계산) */
+            count?: components["schemas"]["TextCountInfo"] | null;
+            /**
+             * Length Note
+             * @description 분량을 못 맞췄을 때 숫자와 함께 학생에게 보여 줄 문장
+             */
+            length_note?: string | null;
+            /**
+             * Retried
+             * @description 분량 때문에 한 번 다시 썼음
+             * @default false
+             */
+            retried: boolean;
+            /**
+             * Notice
+             * @default AI가 쓴 초안이에요. 직접 읽고 고쳐서 쓰세요. 사실과 다른 부분이 없는지 꼭 확인해 주세요.
+             */
+            notice: string;
+            /** Credits */
+            credits?: number | null;
+            /**
+             * Elapsed Ms
+             * @default 0
+             */
+            elapsed_ms: number;
+        };
+        /** EssayDraftSource */
+        EssayDraftSource: {
+            /**
+             * Source
+             * @description 마스터 자소서 항목 id 또는 list(경험 목록)
+             */
+            source: string;
+            /**
+             * Label
+             * @description 화면에 보일 이름 (항목 제목 또는 '경험 목록')
+             */
+            label: string;
+            /**
+             * Quote
+             * @description 재료에서 그대로 옮긴 구간. 서버가 원문에 있는지 확인한 것만 남음
+             */
+            quote: string;
+        };
+        /** EssayDraftUnfilled */
+        EssayDraftUnfilled: {
+            /**
+             * Topic
+             * @description 학생 재료에 없어서 쓰지 못한 문항·평가 요소
+             */
+            topic: string;
+            /**
+             * Ask
+             * @description 학생이 직접 채우면 좋을 내용의 방향
+             */
+            ask: string;
+        };
         /** EvaluationItem */
         EvaluationItem: {
             /** Item */
@@ -1281,6 +1584,27 @@ export interface components {
             target: string;
             /** Advice */
             advice: string;
+        };
+        /** ExperienceEntry */
+        ExperienceEntry: {
+            /** Id */
+            id: number;
+            /** Name */
+            name: string;
+            /**
+             * Kind
+             * @description xlsx, csv, md, txt, docx, pdf, text(직접 입력)
+             */
+            kind: string;
+            /**
+             * Text
+             * @description `칸 | 칸` 한 줄씩 정리된 텍스트. 학생이 고칠 수 있다
+             */
+            text: string;
+            /** Chars */
+            chars: number;
+            /** Updated At */
+            updated_at: string;
         };
         /** ExperienceFileResponse */
         ExperienceFileResponse: {
@@ -1299,6 +1623,45 @@ export interface components {
              * @description 읽은 형식 (xlsx, csv, md, txt, docx, pdf 등)
              */
             kind: string;
+        };
+        /** ExperienceListResponse */
+        ExperienceListResponse: {
+            /** Student Id */
+            student_id: string;
+            /** Max Files */
+            max_files: number;
+            /** Max Chars Per File */
+            max_chars_per_file: number;
+            /** Count */
+            count: number;
+            /**
+             * Files
+             * @description 올린 순서
+             */
+            files: components["schemas"]["ExperienceEntry"][];
+        };
+        /** ExperienceTextBody */
+        ExperienceTextBody: {
+            /**
+             * Name
+             * @description 비우면 '직접 입력한 이력'
+             */
+            name?: string | null;
+            /**
+             * Text
+             * @description 붙여 넣은 경험 목록. 표 정리 규칙을 적용하고 4,000자까지만 저장
+             */
+            text: string;
+        };
+        /** ExperienceUpdateBody */
+        ExperienceUpdateBody: {
+            /** Name */
+            name?: string | null;
+            /**
+             * Text
+             * @description 학생이 개인정보 줄 등을 지운 글. 비어 있을 수 없다
+             */
+            text?: string | null;
         };
         /** ExportResponse */
         ExportResponse: {
@@ -1319,6 +1682,104 @@ export interface components {
              * @description 노션 등에 붙여넣을 Markdown. 후보 표와 공고별 준비 서류 체크리스트
              */
             markdown: string;
+        };
+        /** FitCriterion */
+        FitCriterion: {
+            /**
+             * Name
+             * @description 공고의 평가 요소 이름 그대로
+             */
+            name: string;
+            /**
+             * Level
+             * @description enough(충분) | partial(부분) | lacking(부족) | unverified(근거를 확인하지 못함)
+             */
+            level: string;
+            /**
+             * Why
+             * @default
+             */
+            why: string;
+            /**
+             * Evidence
+             * @default []
+             */
+            evidence: components["schemas"]["FitEvidence"][];
+            /**
+             * Ask
+             * @description 보강하려면 학생에게 물을 한 가지
+             * @default
+             */
+            ask: string;
+        };
+        /** FitEvidence */
+        FitEvidence: {
+            /**
+             * Source
+             * @description 근거가 있는 재료: 마스터 자소서 항목 id 또는 list(경험 목록)
+             */
+            source: string;
+            /** Label */
+            label: string;
+            /**
+             * Quote
+             * @description 재료에 실제로 있는 문장 그대로 (서버가 확인함)
+             */
+            quote: string;
+        };
+        /**
+         * FitRequest
+         * @description 내 자료가 이 공고의 평가 요소에 얼마나 맞는지 본다. 글을 쓰지 않는다.
+         */
+        FitRequest: {
+            /** Scholarship Id */
+            scholarship_id: string;
+            /**
+             * Student Id
+             * @description 프로필 마스터 자소서를 재료로 쓸 학생 (없으면 경험 목록만)
+             */
+            student_id?: string | null;
+            /**
+             * Exclude Items
+             * @description 재료에서 뺄 마스터 자소서 항목 id
+             */
+            exclude_items?: string[];
+            /**
+             * Experiences
+             * @description 경험 목록 (화면이 합친 텍스트)
+             */
+            experiences?: string | null;
+        };
+        /** FitResponse */
+        FitResponse: {
+            /** Request Id */
+            request_id?: string | null;
+            /** Scholarship Id */
+            scholarship_id: string;
+            /**
+             * Blocked
+             * @default false
+             */
+            blocked: boolean;
+            /** Reason */
+            reason?: string | null;
+            /**
+             * Criteria
+             * @default []
+             */
+            criteria: components["schemas"]["FitCriterion"][];
+            /**
+             * Overall
+             * @default
+             */
+            overall: string;
+            /** Credits */
+            credits?: number | null;
+            /**
+             * Elapsed Ms
+             * @default 0
+             */
+            elapsed_ms: number;
         };
         /** Form */
         Form: {
@@ -1770,6 +2231,65 @@ export interface components {
             api_key_set: boolean;
             /** From Set */
             from_set: boolean;
+        };
+        /** MasterEssayResponse */
+        MasterEssayResponse: {
+            /** Student Id */
+            student_id: string;
+            /** Common Guide */
+            common_guide: string;
+            /** Max Chars Per Item */
+            max_chars_per_item: number;
+            /**
+             * Items
+             * @description 틀의 항목 순서대로. 안 쓴 항목도 포함
+             */
+            items: components["schemas"]["MasterItem"][];
+        };
+        /** MasterItem */
+        MasterItem: {
+            /** Id */
+            id: string;
+            /** Title */
+            title: string;
+            /**
+             * Guide
+             * @description 항목별 작성 안내
+             */
+            guide: string;
+            /**
+             * Sensitive
+             * @description 경제적 상황처럼 민감한 항목. 화면에서 선택 작성임을 분명히 보여 주세요
+             */
+            sensitive: boolean;
+            /**
+             * Required
+             * @description 항상 false (모든 항목은 선택)
+             */
+            required: boolean;
+            /**
+             * Used For
+             * @description 이 항목이 쓰이는 공고 문항 종류
+             */
+            used_for: string[];
+            /**
+             * Text
+             * @description 저장한 글. 안 썼으면 빈 문자열
+             */
+            text: string;
+            /**
+             * Updated At
+             * @description 마지막으로 저장한 시각 (ISO, +09:00). 안 썼으면 null
+             */
+            updated_at?: string | null;
+        };
+        /** MasterSaveBody */
+        MasterSaveBody: {
+            /**
+             * Text
+             * @description 항목 글. 공백뿐이거나 비어 있으면 그 항목을 지운다
+             */
+            text: string;
         };
         /** MockPortalLoginRequest */
         MockPortalLoginRequest: {
@@ -3049,6 +3569,72 @@ export interface operations {
             };
         };
     };
+    draft_feedback_draft_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["EssayDraftRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EssayDraftResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    fit_feedback_fit_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["FitRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FitResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     convert_experiences_feedback_experiences_convert_post: {
         parameters: {
             query?: never;
@@ -3712,6 +4298,244 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["ImportResponse"];
                 };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    read_master_essay_profile_master_essay_get: {
+        parameters: {
+            query: {
+                student_id: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MasterEssayResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    put_master_essay_profile_master_essay__item_id__put: {
+        parameters: {
+            query: {
+                student_id: string;
+            };
+            header?: never;
+            path: {
+                /** @description 마스터 자소서 항목 id */
+                item_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["MasterSaveBody"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MasterItem"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    read_experience_files_profile_experience_files_get: {
+        parameters: {
+            query: {
+                student_id: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ExperienceListResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    upload_experience_file_profile_experience_files_post: {
+        parameters: {
+            query: {
+                student_id: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "multipart/form-data": components["schemas"]["Body_upload_experience_file_profile_experience_files_post"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ExperienceEntry"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    add_experience_text_profile_experience_files_text_post: {
+        parameters: {
+            query: {
+                student_id: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ExperienceTextBody"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ExperienceEntry"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    put_experience_file_profile_experience_files__file_id__put: {
+        parameters: {
+            query: {
+                student_id: string;
+            };
+            header?: never;
+            path: {
+                file_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ExperienceUpdateBody"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ExperienceEntry"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    delete_experience_file_profile_experience_files__file_id__delete: {
+        parameters: {
+            query: {
+                student_id: string;
+            };
+            header?: never;
+            path: {
+                file_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
             /** @description Validation Error */
             422: {

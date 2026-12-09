@@ -11,6 +11,7 @@ from __future__ import annotations
 
 import csv
 import io
+import re
 from dataclasses import dataclass
 from pathlib import PurePath
 
@@ -29,15 +30,46 @@ class ConvertedText:
     kind: str
 
 
+EMPTY_CELL = "-"  # 빈 칸 표시. 칸을 지우면 뒤 칸이 앞 열로 당겨져 열 이름과 어긋난다
+_BR = re.compile(r"<br\s*/?>", re.IGNORECASE)
+_TABLE_SEPARATOR = re.compile(r"^\|?\s*:?-{3,}:?\s*(\|\s*:?-{3,}:?\s*)*\|?$")  # | --- | :---: | 같은 마크다운 구분선
+
+
 def _row(cells) -> str:
-    values = []
-    for c in cells:
-        if c is None:
-            continue
-        v = str(c).replace("\r\n", " ").replace("\n", " ").strip()
-        if v:
-            values.append(v)
-    return " | ".join(values)
+    """표 한 행을 "칸 | 칸 | 칸" 한 줄로. 가운데 빈 칸은 '-'로 두고, 끝의 빈 칸은 버리고, 모두 비었으면 빈 문자열."""
+    values = [
+        "" if c is None else " ".join(str(c).replace("\r\n", "\n").replace("\r", "\n").split("\n")).strip()
+        for c in cells
+    ]
+    while values and not values[-1]:
+        values.pop()
+    return " | ".join(v or EMPTY_CELL for v in values) if any(values) else ""
+
+
+def _line(line: str) -> str:
+    """표가 아닌 한 줄(또는 마크다운 표의 한 줄)을 정리한다: 구분선은 지우고, 바깥 |는 떼고 칸은 ' | '로."""
+    s = line.strip()
+    if not s or _TABLE_SEPARATOR.match(s):
+        return ""
+    if len(s) > 1 and s.startswith("|") and s.endswith("|"):
+        return _row(s[1:-1].split("|"))
+    return s
+
+
+def normalize_experience_text(text: str) -> list[str]:
+    """붙여 넣거나 .md·.txt로 올린 경험 목록을 챗봇에 넣을 줄 목록으로 정리한다 (AI를 부르지 않는다).
+
+    - 엑셀·시트에서 복사한 탭 구분 표 → "칸 | 칸 | 칸". 셀 안 줄바꿈(따옴표로 감싸져 복사됨)은 한 줄로 합친다
+    - 마크다운 표 → 구분선 줄 삭제, 바깥 |와 칸 사이 공백 정리, 표 안 <br>은 공백으로
+    - 빈 칸은 '-'로 남겨 열 위치를 지키고, 빈 줄은 지운다
+    """
+    text = _BR.sub(" ", text.replace("\r\n", "\n").replace("\r", "\n"))
+    if "\t" in text and text.count('"') % 2 == 0:  # 따옴표가 홀수면 짝이 안 맞는 글이라 줄 단위로만 읽는다
+        rows = csv.reader(io.StringIO(text), delimiter="\t")
+        lines = [_row(r) if len(r) > 1 else _line(r[0] if r else "") for r in rows]
+    else:
+        lines = [_row(ln.split("\t")) if "\t" in ln else _line(ln) for ln in text.split("\n")]
+    return [ln for ln in lines if ln]
 
 
 def _decode(data: bytes) -> str:
@@ -123,8 +155,8 @@ def convert_experience_file(filename: str, data: bytes, max_chars: int) -> Conve
         lines = _docx(data)
     elif ext == ".pdf":
         lines = _pdf(data)
-    else:  # .md, .txt: 노션 마크다운 표(| a | b |)도 그대로 읽힌다
-        lines = [ln.rstrip() for ln in _decode(data).splitlines() if ln.strip()]
+    else:  # .md, .txt: 노션 마크다운 표(| a | b |)는 구분선·바깥 |를 정리해 "a | b"로
+        lines = normalize_experience_text(_decode(data))
 
     text = "\n".join(lines).strip()
     if not text:

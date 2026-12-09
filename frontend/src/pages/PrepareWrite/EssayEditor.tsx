@@ -1,5 +1,5 @@
 import { ArrowRightLeft, Check, CheckCircle2, ClipboardCopy, Info, LoaderCircle, NotebookPen, PenLine, Trash2 } from "lucide-react";
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import type { CriterionFeedback } from "@/api/client";
 import { Button } from "@/components/ui/button";
 import {
@@ -32,6 +32,7 @@ type Props = {
   onUsePlan: (value: boolean) => void;
   otherTitles: string[]; // 함께 보낼 다른 문항 초안의 제목
   essayTitle: (index: number) => string;
+  draftPanel?: ReactNode; // 「내 자료로 초안 만들기」 (AI 활용 규정이 없는 공고에서도 항상 선택 사항)
 };
 
 /** 문항 하나의 초안 편집기와 점검. 링커리어 자소서 화면처럼 문항 카드 → 큰 편집기 → 글자 수·글자수 변경 → 점검. */
@@ -132,6 +133,8 @@ export function EssayEditor(props: Props) {
           </ul>
         </details>
       )}
+
+      {props.draftPanel}
 
       {/* 편집기 */}
       <div className="flex flex-col rounded-2xl border border-line bg-white focus-within:border-brand">

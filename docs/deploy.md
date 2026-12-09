@@ -41,6 +41,8 @@
 | --- | --- | --- |
 | `SNOWCHAT_API_KEY` | ✔ | SNOWCHAT API 키 (배포용은 팀장 키). 없으면 `/chat/counsel`만 설정 오류가 나요 |
 | `SNOWCHAT_COUNSEL_CHATBOT_ID` | | 상담 챗봇 ID. 비우면 기본값 사용 |
+| `SNOWCHAT_DRAFT_CHATBOT_ID` | | 지원서 초안 챗봇 ID. 비우면 `/feedback/draft`가 503 (점검·코치 챗봇은 `SNOWCHAT_FEEDBACK_CHATBOT_ID`, `SNOWCHAT_COACH_CHATBOT_ID`) |
+| `SNOWCHAT_DRAFT_API_KEY` | | 초안 챗봇이 `SNOWCHAT_API_KEY`와 **다른 계정**에 있을 때만, 그 계정의 키. 비우면 `SNOWCHAT_API_KEY` 사용 |
 | `CORS_ORIGINS` | ✔ | 배포한 프론트 주소. 예: `https://ssa.vercel.app` (끝에 `/` 없이, 여러 개는 쉼표로) |
 | `CORS_ORIGIN_REGEX` | | Vercel 미리보기 주소까지 허용하고 싶을 때. 예: `https://ssa-.*\.vercel\.app` |
 | `PORT` | | Render가 자동으로 넣어요 |
@@ -159,6 +161,7 @@ npx vercel --prod --yes
 | Vercel *Add New → Project*에 저장소가 안 뜸 | 소유주 개인 계정의 비공개 저장소라서 그래요. CLI로 배포해요 |
 | 리스트가 비어 있음 | 공고 JSON이 `data/scholarships/{internal,external}/`에 있고 `id`·`conditions`가 있는지, `main`에 반영돼 다시 배포됐는지 |
 | 챗봇만 실패 | `SNOWCHAT_API_KEY`가 비어 있거나 틀림. Render 로그에서 확인 (키는 로그에 남지 않아요) |
+| 초안 챗봇만 실패 (로그 `feature: feedback_draft`, `http_status: 404`) | 챗봇이 `SNOWCHAT_API_KEY`와 다른 계정에 있어 그 키로는 보이지 않음. 챗봇 소유 계정의 키를 `SNOWCHAT_DRAFT_API_KEY`에 넣거나 챗봇을 같은 계정으로 옮김 |
 
 ## 로컬에서 이미지 확인 (Docker Desktop이 있을 때)
 

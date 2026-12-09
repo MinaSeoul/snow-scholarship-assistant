@@ -477,6 +477,35 @@
 - 동의했는데 `record`가 없으면 422
 - **검증**: 가상 학생 13명 모두 "프로필 → 포털 항목 → 가져오기"를 거쳐 포털 항목에 해당하는 필드가 원래와 같아요 (학기 경계 4개 날짜에서 확인)
 
+## /profile/master-essay · /profile/experience-files · 프로필에 올려 두는 마스터 자소서·이력 자료
+
+학생이 **프로필**에서 마스터 자소서와 이력 자료를 미리 써 두고 올려 두면, **공고의 지원서 작성 화면이 불러와 써요.** 공고에서 어떤 항목·자료·줄을 뺄지는 화면이 정해서 AI 요청에 실어 보내는 것으로 끝나고, 서버에 따로 저장하지 않아요. DB가 필요해서(`DATABASE_URL`) 없으면 모든 호출이 503이에요. 테이블(`master_essays`, `experience_files`)은 시드가 지우지 않아서 서버를 다시 시작해도 남아요. 학생은 다른 API와 같이 `student_id` 쿼리로 구분해요(인증 토큰이 없는 가상 포털이라 학번을 아는 사람은 읽을 수 있어요). 글 내용은 로그에 남기지 않아요. `models.py`는 바꾸지 않았어요.
+
+### 마스터 자소서 (`data/master_essay_template.json`의 5개 항목, **모두 선택**)
+
+| 항목 id | 제목 | 민감 |
+| --- | --- | --- |
+| `growth` | 성장 과정과 나의 강점·약점 | |
+| `experience` | 학업 및 활동 경험 | |
+| `economic` | 경제적 상황 | ✔ (화면에서 선택 작성임을 분명히) |
+| `study_plan` | 학업 계획 | |
+| `career` | 장래 목표와 진로 계획 | |
+
+지원 동기·장학금 활용 방안은 공고마다 다시 써야 해서 마스터에 넣지 않아요(초안을 만들 때 마스터의 경험을 소재로 AI가 만들어요).
+
+- `GET /profile/master-essay?student_id=` → `{student_id, common_guide, max_chars_per_item(2000), items:[{id, title, guide, sensitive, required(항상 false), used_for, text, updated_at}]}`. 틀의 항목 순서대로, 안 쓴 항목은 `text: ""`·`updated_at: null`
+- `PUT /profile/master-essay/{item_id}?student_id=` 본문 `{"text": "..."}` (최대 2,000자). 저장하고 항목을 돌려줘요. **비우거나 공백뿐이면 그 항목이 지워져요.** 틀에 없는 id는 404
+
+### 이력 자료 (파일을 저장하지 않고 정리된 텍스트만 저장, 학생당 5개까지, 하나당 4,000자)
+
+- `GET /profile/experience-files?student_id=` → `{student_id, max_files(5), max_chars_per_file(4000), count, files:[{id, name, kind, text, chars, updated_at}]}` (올린 순서)
+- `POST /profile/experience-files?student_id=` (`multipart/form-data`의 `file`) → 201, 항목 하나. 엑셀·CSV·마크다운·텍스트·워드·PDF를 `/feedback/experiences/convert`와 같은 규칙으로 `칸 | 칸` 줄로 바꿔 저장해요. 읽지 못하는 파일은 422(학생에게 보일 문장), 5개를 넘으면 409
+- `POST /profile/experience-files/text?student_id=` 본문 `{"text": "...", "name": "선택"}` → 201. 직접 입력·붙여넣기를 같은 표 정리 규칙(마크다운 구분선·`<br>`·엑셀 셀 줄바꿈·빈 칸 `-`)으로 정리해 4,000자까지 저장해요. 붙여넣기 입력은 20,000자까지 받아요
+- `PUT /profile/experience-files/{id}?student_id=` 본문 `{"name": "선택", "text": "선택"}` → 학생이 이름이나 글(개인정보 줄 지우기 등)을 고쳐요. 글은 비울 수 없어요(422), 자료를 없애려면 삭제. 본인 것이 아니면 404
+- `DELETE /profile/experience-files/{id}?student_id=` → 204. 이미 없어도 같은 결과예요
+
+**공고 화면이 쓰는 방법**: 작성 화면을 열 때 두 목록을 불러와 기본으로 모두 포함하고, 학생이 파일 단위·줄 단위로 뺄 수 있게 해요. 남은 이력 텍스트를 `/feedback/coach`의 `experiences`(최대 4,000자)로 보내요. 합쳐서 4,000자를 넘으면 화면이 알려 줘서 덜 중요한 자료를 빼게 해요. 마스터 자소서는 초안 작성(`/feedback/draft`)과 적합성 분석(`/feedback/fit`)이 쓰는 재료예요.
+
 ## /mock-portal
 
 > 코드: `backend/app/routers/mock_portal.py`, `backend/app/services/mock_portal.py` · 데이터: `data/students/VS-0001~0013.json`
@@ -759,13 +788,58 @@ VS-0007 두 번째 질문 때 SNOWCHAT에 보내는 `messages`
 
 `scope`가 `all`이면 지원서 전체 범위예요. 맥락 블록에 모든 문항이 `- 문항 n | 제목 | "원문"`으로 들어가고, 코치는 정리 단계에서 「소재 배분」(문항 번호별 소재, 같은 소재를 두 문항에 나누지 않음)을 만들어요. 작성 화면이 배분표를 문항별로 잘라 각 문항의 `carry_over`(최대 2,000자)로 보내면, 문항 범위 코치가 맥락 블록 끝 `[이전 정리]`로 받아 이어서 좁히기부터 시작해요. 맥락 블록에는 `[범위] 지원서 전체 (문항 n개)` 또는 `[범위] 문항 하나`가 붙어요.
 
-`experiences`는 학생이 붙여 넣은 경험 목록이에요(엑셀·시트 복사 또는 텍스트 나열, 최대 4,000자, 저장하지 않음). 서버는 대화를 저장하지 않으니 화면이 **매 요청에 같이** 보내요. 서버가 탭을 ` | `로 바꾸고 빈 줄을 지워 맥락 블록 끝에 `[경험 목록]`으로 붙여요(없으면 `[경험 목록] 없음`). 목록이 있으면 코치가 첫 답에서 목록 줄을 그대로 인용해 2~3개를 추천해요. 정리 단계에서는 소재 메모 뒤에 「글의 구성 제안」(단계 이름: 쓸 소재 → 보여 줄 것)을 붙여요.
+`experiences`는 학생이 붙여 넣은 경험 목록이에요(엑셀·시트 복사 또는 텍스트 나열, 최대 4,000자, 저장하지 않음). 서버는 대화를 저장하지 않으니 화면이 **매 요청에 같이** 보내요. 서버가 표를 `칸 | 칸 | 칸` 한 줄로 정리하고(엑셀·시트 복사 탭 표, 마크다운 표의 구분선 줄·바깥 `|`·`<br>` 제거, 엑셀 셀 안 줄바꿈 합침, 빈 칸은 `-`로 남겨 열 위치 유지) 빈 줄을 지워 맥락 블록 끝에 `[경험 목록]`으로 붙여요(없으면 `[경험 목록] 없음`). 목록이 있으면 코치가 첫 답에서 목록 줄을 그대로 인용해 2~3개를 추천해요. 정리 단계에서는 소재 메모 뒤에 「글의 구성 제안」(단계 이름: 쓸 소재 → 보여 줄 것)을 붙여요.
 
 응답 `{request_id, answer, credits, elapsed_ms}`
 
+### POST /feedback/draft (지원서 초안 작성)
+
+> 챗봇: 별도의 「SSA 지원서 초안」(`SNOWCHAT_DRAFT_CHATBOT_ID`, 프롬프트 `studio/feedback/draft_agent.md`). 점검·코치 챗봇의 "대필 금지"는 그대로예요.
+
+마스터 자소서와 경험 목록을 재료로 **문항 하나**의 초안을 써서, 학생이 읽고 고쳐 쓰게 해요.
+
+요청 `{scholarship_id, essay_index?, student_id?, exclude_items?, experiences?, memo?, limit_override?}`
+- `essay_index`: 비우면 첫 문항. 문항을 찾지 못한 공고는 422.
+- `student_id`: 주면 프로필의 마스터 자소서를 서버가 DB에서 읽어요(쓴 항목만 틀 순서대로). 안 주거나 DB가 꺼진 환경이면 경험 목록만 써요.
+- `exclude_items`: 이 공고에서 뺄 마스터 항목 id(`growth`, `experience`, `economic`, `study_plan`, `career`). 뺀 항목은 AI에 보내지 않아요.
+- `experiences`: 화면이 합친 경험 목록(프로필 이력 중 뺀 것 제외 + 이 공고에서 더한 경험, 최대 4,000자). `/feedback/coach`와 같은 정리 규칙.
+- `memo`(최대 300자): 강조할 점. `limit_override`: 공고에 분량이 없을 때 학생이 넣은 분량(공고 분량이 먼저).
+
+서버가 하는 일:
+- **AI 활용 규정(`application.ai_policy`)이 있는 공고는 챗봇을 부르지 않고** `blocked: true`와 `reason`을 돌려줘요(200). 챗봇이 `blocked`를 돌려줘도 같아요.
+- 마스터 자소서와 경험 목록이 모두 비면(뺀 뒤 포함) 422. 학생이 쓴 내용만 재료로 쓰기 때문에 챗봇을 부르지 않아요.
+- 챗봇이 문단마다 돌려준 근거 `quote`가 재료에 **한 글자도 안 바뀐 채 있는지** 다시 확인해요(공백·줄바꿈 차이는 무시, 4자 미만은 근거로 안 침). 없는 근거는 지우고, 출처(`from`)가 틀려도 다른 재료에 있으면 맞는 출처로 고쳐요.
+- 문단 `status`: `ok` / `no_source`(확인된 근거가 하나도 없음) / `check_numbers`(글 속 숫자가 근거에 없음, `unverified_numbers`에 숫자). 숫자는 통째로 비교해요(지어낸 5가 근거의 2025 안에 있다고 통과시키지 않음).
+- **글자 수는 코드가 세요.** 분량(공고 또는 `limit_override`)을 벗어나면 `[분량 조정] 지난 초안 n자: m자 넘침/모자람`을 붙여 **한 번만** 다시 쓰게 해요. 다시 쓴 것이 더 나빠지거나 읽을 수 없으면 처음 초안을 쓰고, 그래도 안 맞으면 `length_note`에 숫자와 함께 안내해요. 크레딧·시간은 두 호출을 합쳐요.
+- 초안과 재료는 저장하지 않고, 로그에는 글자 수와 크레딧만 남겨요.
+
+응답 `{request_id, scholarship_id, essay_index, blocked, reason, text, paragraphs[{text, shows, sources[{source, label, quote}], status, unverified_numbers}], unfilled[{topic, ask}], count{...}, length_note, retried, notice, credits, elapsed_ms}`
+- `text`는 문단을 빈 줄로 이은 초안, `unfilled`는 재료에 없어서 쓰지 못한 부분(학생이 채울 방향). `notice`("AI가 쓴 초안이에요. 직접 읽고 고쳐서 쓰세요…")는 화면에 항상 함께 보여 주세요.
+- 화면은 `status`가 `no_source`·`check_numbers`인 문단에 "근거를 확인해 주세요" 표시를 붙이는 것을 권해요.
+- 오류: 404 없는 공고/학생, 422 문항 없음·없는 문항 번호·재료 없음, 503 챗봇 ID 미설정(`SNOWCHAT_DRAFT_CHATBOT_ID`)·크레딧 소진·점검 중, 502 응답을 읽지 못함(가드레일 Fail 고정 응답 포함), 400·429·504는 `/chat/counsel`과 같아요.
+
+### POST /feedback/fit (평가 요소별 적합성 분석)
+
+> 챗봇: 「SSA 지원서 초안」(`SNOWCHAT_DRAFT_CHATBOT_ID`, 초안과 같은 챗봇의 분석 모드). 프롬프트는 `studio/feedback/draft_agent.md` v1.1 이상이어야 해요(Studio에 v1.1을 게시하기 전에는 분석 대신 초안을 돌려줘 502가 나요).
+
+내 자료(마스터 자소서·경험 목록)가 공고의 **평가 요소**마다 얼마나 받쳐 주는지 보여 줘요. 글을 쓰지 않고, 점수를 매기지도 않고, 합격 가능성을 말하지도 않아요. 초안을 쓰기 전에 어느 부분이 비었는지 볼 때 써요.
+
+요청 `{scholarship_id, student_id?, exclude_items?, experiences?}` (`/feedback/draft`와 같은 재료 규칙. 문항 번호·메모·분량은 없어요)
+
+서버가 하는 일:
+- AI 활용 규정이 있는 공고는 챗봇을 부르지 않고 `blocked: true`(200). 재료가 모두 비면 422. 공고에 평가 요소가 없으면 422.
+- **평가 요소의 이름·순서는 공고 데이터가 정해요.** 챗봇이 만든 요소는 버리고, 빠진 요소는 `unverified`("AI가 이 요소를 분석하지 않았어요")로 채워요. 챗봇이 쓴 이름이 조금 달라도(공백·괄호) 공고의 요소에 맞춰 줘요.
+- 근거 `quote`가 재료에 그대로 있는지 확인해요(초안과 같은 규칙). 없는 근거는 지우고, **`enough`·`partial`인데 남은 근거가 없으면 `unverified`로 낮춰요.** 모르는 level 값도 `unverified`예요.
+- 재료는 저장하지 않고, 로그에는 글자 수와 크레딧만 남겨요(`feature: feedback_fit`).
+
+응답 `{request_id, scholarship_id, blocked, reason, criteria[{name, level, why, evidence[{source, label, quote}], ask}], overall, credits, elapsed_ms}`
+- `level`: `enough`(충분) · `partial`(부분) · `lacking`(재료에서 확인되지 않음) · `unverified`(근거를 확인하지 못함). `lacking`은 능력이 없다는 뜻이 아니라 **적은 재료에 없다**는 뜻이니 화면 문구도 그렇게 써 주세요.
+- `ask`는 보강하려면 학생에게 물을 질문 하나예요.
+- 오류는 `/feedback/draft`와 같아요(404 없는 공고/학생, 422, 503, 502 …).
+
 ### POST /feedback/experiences/convert (경험 목록 파일 → 텍스트)
 
-`multipart/form-data`의 `file` 하나. AI를 부르지 않고, 파일은 메모리에서만 읽고 저장하지 않아요. 결과는 화면의 경험 목록 입력칸에 채워지고, 학생이 개인정보 줄을 지운 뒤 `/feedback/coach`의 `experiences`로 보내요.
+`multipart/form-data`의 `file` 하나. AI를 부르지 않고, 파일은 메모리에서만 읽고 저장하지 않아요. 표는 붙여넣기와 같은 규칙으로 `칸 | 칸` 줄이 되고(`.md`의 마크다운 표 포함), 결과는 화면의 경험 목록 입력칸에 채워지고, 학생이 개인정보 줄을 지운 뒤 `/feedback/coach`의 `experiences`로 보내요.
 
 | 형식 | 변환 |
 | --- | --- |
@@ -783,5 +857,5 @@ VS-0007 두 번째 질문 때 SNOWCHAT에 보내는 `messages`
 | --- | --- |
 | 404 | 없는 공고 |
 | 422 | 초안 30자 미만, 없는 문항 번호 |
-| 503 | 챗봇 ID 미설정(`SNOWCHAT_FEEDBACK_CHATBOT_ID`, `SNOWCHAT_COACH_CHATBOT_ID`), 크레딧 소진, 점검 중 |
+| 503 | 챗봇 ID 미설정(`SNOWCHAT_FEEDBACK_CHATBOT_ID`, `SNOWCHAT_COACH_CHATBOT_ID`, `SNOWCHAT_DRAFT_CHATBOT_ID`), 크레딧 소진, 점검 중 |
 | 400·429·502·504 | `/chat/counsel`과 같음 |

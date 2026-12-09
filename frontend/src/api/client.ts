@@ -73,6 +73,8 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
     throw new ApiError(detail, response.status, Number.isNaN(retryAfter) ? undefined : retryAfter);
   }
 
+  if (response.status === 204) return undefined as T; // 본문이 없는 성공 응답 (예: 삭제)
+
   try {
     return (await response.json()) as T;
   } catch {
@@ -331,6 +333,14 @@ export type ReviewResponse = components["schemas"]["ReviewResponse"];
 export type CriterionFeedback = components["schemas"]["CriterionFeedback"];
 export type CoachRequest = components["schemas"]["CoachRequest"];
 export type CoachResponse = components["schemas"]["CoachResponse"];
+/** 지원서 초안 작성 (마스터 자소서·경험 목록 기반). 서버가 근거 quote를 원문과 대조하고 글자 수를 센다 */
+export type EssayDraftRequest = components["schemas"]["EssayDraftRequest"];
+export type EssayDraftResponse = components["schemas"]["EssayDraftResponse"];
+export type EssayDraftParagraph = components["schemas"]["EssayDraftParagraph"];
+/** 평가 요소별 적합성 분석 (글을 쓰지 않음). 서버가 근거 quote를 원문과 대조한다 */
+export type FitRequest = components["schemas"]["FitRequest"];
+export type FitResponse = components["schemas"]["FitResponse"];
+export type FitCriterion = components["schemas"]["FitCriterion"];
 export type ExperienceFileResponse = components["schemas"]["ExperienceFileResponse"];
 
 /** 지원서 초안 점검·소재 찾기. 초안과 대화는 서버에 저장하지 않아요. */
@@ -347,10 +357,54 @@ export const feedbackApi = {
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(body),
     }),
+  /** 마스터 자소서·경험 목록으로 문항 하나의 초안을 쓴다. 호출 1~2회(분량 재시도), 약 5~12초. 화면에는 notice를 항상 함께 보여 줄 것 */
+  draft: (body: EssayDraftRequest) =>
+    request<EssayDraftResponse>("/feedback/draft", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(body),
+    }),
+  /** 내 자료가 공고의 평가 요소마다 얼마나 받쳐 주는지. 호출 1회, 약 5~10초. 점수·합격 가능성은 말하지 않음 */
+  fit: (body: FitRequest) =>
+    request<FitResponse>("/feedback/fit", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(body),
+    }),
   /** 경험 목록 파일(.xlsx·.csv·.md·.txt·.docx·.pdf)을 텍스트로. AI 호출 없음, 파일은 저장하지 않음 */
   convertExperiences: (file: File) => {
     const form = new FormData();
     form.append("file", file);
     return request<ExperienceFileResponse>("/feedback/experiences/convert", { method: "POST", body: form });
   },
+};
+
+/** 프로필에 올려 두는 마스터 자소서·이력 자료 (서버 app/routers/profile_materials.py). 공고의 지원서 작성 화면이 불러와 쓴다. */
+export type MasterEssayResponse = components["schemas"]["MasterEssayResponse"];
+export type MasterItem = components["schemas"]["MasterItem"];
+export type ExperienceEntry = components["schemas"]["ExperienceEntry"];
+export type ExperienceListResponse = components["schemas"]["ExperienceListResponse"];
+
+const studentQuery = (studentId: string) => `student_id=${encodeURIComponent(studentId)}`;
+const json = (method: string, body: unknown): RequestInit => ({ method, headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+
+export const profileMaterialsApi = {
+  master: (studentId: string) => request<MasterEssayResponse>(`/profile/master-essay?${studentQuery(studentId)}`),
+  /** 항목 저장. 비우면 그 항목이 지워진다 (모든 항목은 선택) */
+  saveMaster: (studentId: string, itemId: string, text: string) =>
+    request<MasterItem>(`/profile/master-essay/${encodeURIComponent(itemId)}?${studentQuery(studentId)}`, json("PUT", { text })),
+  files: (studentId: string) => request<ExperienceListResponse>(`/profile/experience-files?${studentQuery(studentId)}`),
+  /** 이력 파일 올리기. 서버가 텍스트로 바꿔 저장하고 파일은 저장하지 않는다 */
+  uploadFile: (studentId: string, file: File) => {
+    const form = new FormData();
+    form.append("file", file);
+    return request<ExperienceEntry>(`/profile/experience-files?${studentQuery(studentId)}`, { method: "POST", body: form });
+  },
+  /** 직접 입력·붙여넣기 (표는 서버가 한 줄씩 정리) */
+  addText: (studentId: string, text: string, name?: string) =>
+    request<ExperienceEntry>(`/profile/experience-files/text?${studentQuery(studentId)}`, json("POST", { text, name: name ?? null })),
+  updateFile: (studentId: string, fileId: number, patch: { name?: string; text?: string }) =>
+    request<ExperienceEntry>(`/profile/experience-files/${fileId}?${studentQuery(studentId)}`, json("PUT", patch)),
+  removeFile: (studentId: string, fileId: number) =>
+    request<void>(`/profile/experience-files/${fileId}?${studentQuery(studentId)}`, { method: "DELETE" }),
 };

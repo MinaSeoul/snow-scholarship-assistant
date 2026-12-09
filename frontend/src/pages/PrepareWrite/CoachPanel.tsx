@@ -23,20 +23,32 @@ type Props = {
   /** 이미 초안에 넣은 메시지 번호 (부모가 문항별로 보관, 탭을 오가도 유지) */
   inserted?: number[];
   onInserted?: (index: number) => void;
+  /** 경험 목록 섹션의 시작 버튼이 올리는 신호. 값이 바뀌면 대화가 비어 있을 때 소재 찾기를 시작한다 */
+  startToken?: number;
+  /** 시작 버튼이 경험 목록 섹션 안에 있으면 true (이 패널에는 시작 버튼을 두지 않는다) */
+  startInExperiences?: boolean;
 };
 
 /** 깔때기 질문으로 학생 자신의 소재를 끌어내는 대화. scope=all이면 지원서 전체 소재를 문항별로 배분한다. */
-export function CoachPanel({ scholarshipId, scope, essayIndex, turns, onTurns, experiences, carryOver, onAnswer, intro, onInsertDraft, inserted = [], onInserted }: Props) {
+export function CoachPanel({ scholarshipId, scope, essayIndex, turns, onTurns, experiences, carryOver, onAnswer, intro, onInsertDraft, inserted = [], onInserted, startToken, startInExperiences = false }: Props) {
   const [input, setInput] = useState("");
   const [pending, setPending] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [copiedAt, setCopiedAt] = useState<number | null>(null);
   const bottomRef = useRef<HTMLDivElement>(null);
+  const seenToken = useRef(startToken);
   const whole = scope === "all";
 
   useEffect(() => {
     bottomRef.current?.scrollIntoView({ block: "nearest" });
   }, [turns, pending]);
+
+  // 경험 목록 섹션의 시작 버튼 신호 (마운트 때의 값은 신호가 아니다)
+  useEffect(() => {
+    if (startToken === undefined || startToken === seenToken.current) return;
+    seenToken.current = startToken;
+    if (turns.length === 0 && !pending) void send(COACH_START);
+  }, [startToken]);
 
   const send = async (message: string) => {
     const text = message.trim();
@@ -106,11 +118,15 @@ export function CoachPanel({ scholarshipId, scope, essayIndex, turns, onTurns, e
           </div>
         )}
         {intro}
-        {experiences.trim() && !intro && <p className="text-xs text-ink-muted">경험 목록 {experiences.length.toLocaleString()}자를 함께 봐요. 목록은 「전체」 탭에서 고칠 수 있어요.</p>}
-        <Button onClick={() => void send(COACH_START)}>
-          <MessageCircleQuestion className="h-4 w-4" />
-          {carryOver && !whole ? "나눈 소재로 이어서 시작" : experiences.trim() ? "경험 목록으로 소재 찾기 시작" : "소재 찾기 대화 시작"}
-        </Button>
+        {experiences.trim() && !intro && !startInExperiences && <p className="text-xs text-ink-muted">경험 목록 {experiences.length.toLocaleString()}자를 함께 봐요. 목록은 「전체」 탭에서 고칠 수 있어요.</p>}
+        {startInExperiences ? (
+          <p className="text-xs text-ink-muted">경험 목록 칸 아래의 「소재 찾기 시작」을 누르면 이곳에서 대화가 시작돼요.</p>
+        ) : (
+          <Button onClick={() => void send(COACH_START)}>
+            <MessageCircleQuestion className="h-4 w-4" />
+            {carryOver && !whole ? "나눈 소재로 이어서 시작" : experiences.trim() ? "경험 목록으로 소재 찾기 시작" : "소재 찾기 대화 시작"}
+          </Button>
+        )}
         {error && <p className="text-[13px] text-ineligible">{error}</p>}
       </div>
     );
