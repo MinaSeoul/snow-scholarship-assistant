@@ -1,15 +1,22 @@
 import { Check, Copy } from "lucide-react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { useNavigate } from "react-router-dom";
-import { ApiError, scholarshipApi, type ScholarshipListItem, type ScholarshipListResponse } from "@/api/client";
+import { useSearchParams } from "react-router-dom";
+import {
+  ApiError,
+  scholarshipApi,
+  type ScholarshipListItem,
+  type ScholarshipListQuery,
+  type ScholarshipListResponse,
+} from "@/api/client";
 import { EmptyState } from "@/components/common/EmptyState";
 import { Layout } from "@/components/common/Layout";
 import { PageTitle } from "@/components/common/PageTitle";
 import { Loading } from "@/components/common/Loading";
 import { ListItemCard } from "@/components/common/ListItemCard";
+import { Pagination } from "@/components/common/Pagination";
 import { ViewToggle } from "@/components/common/ViewToggle";
 import {
-  categoriesIn,
+  CATEGORIES,
   CategoryFilter,
   DeadlineLegend,
   ExcludeClosedToggle,
@@ -23,7 +30,7 @@ import {
   type SortOrder,
   type SourceFilter,
 } from "@/components/common/ListFilters";
-import { deadlineRank, nextDeadline } from "@/lib/deadline";
+import { nextDeadline } from "@/lib/deadline";
 import { STATUS_LABELS, STATUS_ORDER, type ScholarshipStatus } from "@/lib/constants";
 import { checkProgress, readChecks, type CheckProgress } from "@/lib/selfCheck";
 import { cn } from "@/lib/utils";
@@ -56,6 +63,57 @@ function downloadMarkdown(markdown: string, filename: string) {
 
 type Filter = "all" | ScholarshipStatus;
 
+/** 한 페이지에 보여 줄 공고 수 */
+const PAGE_SIZE = 10;
+
+/** 목록 조건은 주소(?status=&source=&category=&closed=&sort=&page=)에 둔다 → 상세에 갔다가 뒤로 와도 그대로 */
+type ListParams = {
+  filter: Filter;
+  source: SourceFilter;
+  category: Category | null;
+  excludeClosed: boolean;
+  sortOrder: SortOrder;
+  page: number;
+};
+
+function readParams(params: URLSearchParams): ListParams {
+  const status = params.get("status");
+  const source = params.get("source");
+  const category = params.get("category");
+  const page = Number(params.get("page"));
+  return {
+    filter: STATUS_ORDER.includes(status as ScholarshipStatus) ? (status as ScholarshipStatus) : "all",
+    source: source === "internal" || source === "external" ? source : "all",
+    category: CATEGORIES.includes(category as Category) ? (category as Category) : null,
+    excludeClosed: params.get("closed") === "exclude",
+    sortOrder: params.get("sort") === "deadline" ? "deadline" : "recommended",
+    page: Number.isInteger(page) && page >= 1 ? page : 1,
+  };
+}
+
+function writeParams(list: ListParams): URLSearchParams {
+  const params = new URLSearchParams();
+  if (list.filter !== "all") params.set("status", list.filter);
+  if (list.source !== "all") params.set("source", list.source);
+  if (list.category) params.set("category", list.category);
+  if (list.excludeClosed) params.set("closed", "exclude");
+  if (list.sortOrder !== "recommended") params.set("sort", list.sortOrder);
+  if (list.page > 1) params.set("page", String(list.page));
+  return params;
+}
+
+function toQuery(list: ListParams): ScholarshipListQuery {
+  return {
+    status: list.filter === "all" ? undefined : list.filter,
+    source: list.source === "all" ? undefined : list.source,
+    category: list.category ?? undefined,
+    exclude_closed: list.excludeClosed || undefined,
+    sort: list.sortOrder,
+    page: list.page,
+    size: PAGE_SIZE,
+  };
+}
+
 
 const STATUS_TAB: Record<Filter, { on: string; dot?: string }> = {
   all: { on: "border-primary bg-primary text-white" },
@@ -66,38 +124,56 @@ const STATUS_TAB: Record<Filter, { on: string; dot?: string }> = {
 
 
 export default function ScholarshipListPage() {
-  const navigate = useNavigate();
-  const { studentId, student } = useStudent();
+  const { studentId } = useStudent();
+  const [searchParams, setSearchParams] = useSearchParams();
+  const queryKey = searchParams.toString();
+  const params = useMemo(() => readParams(new URLSearchParams(queryKey)), [queryKey]);
+  const { filter, source, category, excludeClosed, sortOrder, page } = params;
   const [data, setData] = useState<ScholarshipListResponse | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
-  const [filter, setFilter] = useState<Filter>("all");
-  const [category, setCategory] = useState<Category | null>(null);
-  const [source, setSource] = useState<SourceFilter>("all");
-  const [excludeClosed, setExcludeClosed] = useState(false);
-  const [sortOrder, setSortOrder] = useState<SortOrder>("recommended");
 
+  /** 조건을 바꾸면 1페이지부터, 페이지만 바꾸면 기록을 남겨 뒤로 가기로 돌아올 수 있게 */
+  function update(change: Partial<ListParams>) {
+    const pageOnly = Object.keys(change).every((key) => key === "page");
+    setSearchParams(writeParams({ ...params, page: 1, ...change }), { replace: !pageOnly });
+  }
+  const setFilter = (value: Filter) => update({ filter: value });
+  const setSource = (value: SourceFilter) => update({ source: value });
+  const setCategory = (value: Category | null) => update({ category: value });
+  const setExcludeClosed = (value: boolean) => update({ excludeClosed: value });
+  const setSortOrder = (value: SortOrder) => update({ sortOrder: value });
+  function goToPage(next: number) {
+    update({ page: next });
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }
   function resetFilters() {
-    setFilter("all");
-    setSource("all");
-    setCategory(null);
-    setExcludeClosed(false);
-    setSortOrder("recommended");
+    setSearchParams(new URLSearchParams(), { replace: true });
   }
 
+  // 빠르게 페이지를 넘길 때 늦게 온 이전 응답이 화면을 덮지 않도록 마지막 요청만 반영한다
+  const requestId = useRef(0);
   const load = useCallback(async () => {
     if (!studentId) return;
+    const id = ++requestId.current;
     setLoading(true);
     setError(null);
     try {
-      setData(await scholarshipApi.list(studentId));
+      const next = await scholarshipApi.list(studentId, toQuery(params));
+      if (id !== requestId.current) return;
+      setData(next);
+      // 마지막 페이지보다 큰 번호로 들어오면 서버가 마지막 페이지를 보내 준다 → 주소도 맞춘다
+      if (next.page && next.page !== params.page) {
+        setSearchParams(writeParams({ ...params, page: next.page }), { replace: true });
+      }
     } catch (e) {
+      if (id !== requestId.current) return;
       setData(null);
       setError(e instanceof ApiError ? e.message : "장학 리스트를 불러오지 못했습니다.");
     } finally {
-      setLoading(false);
+      if (id === requestId.current) setLoading(false);
     }
-  }, [studentId]);
+  }, [studentId, params, setSearchParams]);
 
   useEffect(() => {
     void load();
@@ -139,21 +215,17 @@ export default function ScholarshipListPage() {
     exportTimer.current = window.setTimeout(() => setExportState("idle"), 5000);
   }
 
-  // 장학팀이 승인한 공고만 서버가 보내 준다
+  // 장학팀이 승인한 공고만 서버가 보내 준다. 필터·정렬·페이지 나누기는 서버(/list)가 한다
   const items = data?.items ?? [];
-  const categories = categoriesIn(items);
-  const matching = items.filter((item) =>
-    (source === "all" || item.source === source)
-    && (category === null || item.category === category)
-    && (!excludeClosed || !item.closed),
-  );
-  const shown = matching
-    .filter((item) => filter === "all" || item.status === filter)
-    .map((item) => ({ item, deadline: nextDeadline(item) }));
-  if (sortOrder === "deadline") {
-    shown.sort((a, b) => deadlineRank(a.item, a.deadline) - deadlineRank(b.item, b.deadline));
-  } else {
+  const total = data?.total ?? 0;
+  const totalPages = data?.total_pages ?? 1;
+  const currentPage = data?.page ?? page;
+  const categories = CATEGORIES.filter((option) => (data?.categories ?? []).includes(option));
+  const noScholarships = Object.values(data?.counts ?? {}).reduce((sum, n) => sum + n, 0) === 0;
+  const shown = items.map((item) => ({ item, deadline: nextDeadline(item) }));
+  if (sortOrder === "recommended") {
     // 서버 순서(상태 → 마감 여부 → …)는 그대로 두고, 같은 칸 안에서 본인 확인을 마친 공고만 위로 올린다
+    // (본인 확인은 이 브라우저에만 저장돼서 서버가 모른다 → 지금 페이지 안에서만 올린다)
     const rank = (item: ScholarshipListItem) => STATUS_ORDER.indexOf(item.status as ScholarshipStatus);
     shown.sort((a, b) =>
       rank(a.item) - rank(b.item)
@@ -161,9 +233,10 @@ export default function ScholarshipListPage() {
       || Number(isSelfConfirmed(b.item)) - Number(isSelfConfirmed(a.item)),
     );
   }
+  const counts = data?.filtered_counts ?? {};
   const tabs: { key: Filter; label: string; n: number }[] = [
-    { key: "all", label: "전체", n: matching.length },
-    ...STATUS_ORDER.map((s) => ({ key: s, label: STATUS_LABELS[s], n: matching.filter((item) => item.status === s).length })),
+    { key: "all", label: "전체", n: STATUS_ORDER.reduce((sum, s) => sum + (counts[s] ?? 0), 0) },
+    ...STATUS_ORDER.map((s) => ({ key: s, label: STATUS_LABELS[s], n: counts[s] ?? 0 })),
   ];
 
   return (
@@ -186,14 +259,14 @@ export default function ScholarshipListPage() {
         </details>
       )}
 
-      {loading && <Loading label="맞춤 장학금을 찾고 있어요." />}
+      {loading && !data && <Loading label="맞춤 장학금을 찾고 있어요." />}
 
       {!loading && error && (
         <EmptyState title="리스트를 불러오지 못했어요" description={error} actionLabel="다시 불러오기" onAction={() => void load()} />
       )}
 
-      {!loading && !error && data && (
-        <>
+      {!error && data && (
+        <div aria-busy={loading} className={cn("transition-opacity", loading && "pointer-events-none opacity-60")}>
           <div className="-mx-4 mb-4 flex items-center gap-3 overflow-x-auto px-4 pb-1 sm:mx-0 sm:px-0">
             <div className="flex shrink-0 gap-1.5" role="group" aria-label="판정 상태 필터">
               {tabs.map((tab) => (
@@ -246,14 +319,17 @@ export default function ScholarshipListPage() {
             </div>
           </div>
 
-          <p role="status" className="mb-3 text-sm font-semibold text-slate-600">장학 공고 {shown.length}건</p>
+          <p role="status" className="mb-3 text-sm font-semibold text-slate-600">
+            장학 공고 {total}건
+            {totalPages > 1 && <span className="ml-1.5 font-medium text-slate-400">({currentPage}/{totalPages}페이지)</span>}
+          </p>
           {shown.some(({ item }) => item.source === "internal") && <RegularSemesterNote />}
           {shown.length === 0 ? (
             <EmptyState
               title="해당하는 장학금이 없어요"
-              description={items.length === 0 ? "아직 등록된 장학 공고가 없어요." : "선택한 조건에 맞는 공고가 없어요."}
-              actionLabel={items.length > 0 ? "필터 초기화" : undefined}
-              onAction={items.length > 0 ? resetFilters : undefined}
+              description={noScholarships ? "아직 등록된 장학 공고가 없어요." : "선택한 조건에 맞는 공고가 없어요."}
+              actionLabel={noScholarships ? undefined : "필터 초기화"}
+              onAction={noScholarships ? undefined : resetFilters}
             />
           ) : (
             <div className="grid gap-3 lg:grid-cols-2 lg:gap-4">
@@ -263,10 +339,12 @@ export default function ScholarshipListPage() {
             </div>
           )}
 
+          <Pagination page={currentPage} totalPages={totalPages} onChange={goToPage} className="mt-6" />
+
           <p className="mt-6 text-xs text-slate-400">
             자격 판정은 공고 조건과 가상 포털 정보를 코드로 비교한 결과이며, 지원 전 공고 원문을 꼭 확인해 주세요.
           </p>
-        </>
+        </div>
       )}
     </Layout>
   );

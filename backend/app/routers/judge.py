@@ -2,13 +2,15 @@
 
 담당: ① 백엔드·판정
 """
-from fastapi import APIRouter, HTTPException
+from typing import Literal
 
-from app.judge_models import DdayResponse, ListResponse
-from app.models import JudgeResult, JudgeStatus
+from fastapi import APIRouter, HTTPException, Query
+
+from app.judge_models import DdayResponse, ListResponse, ListSort
+from app.models import Category, JudgeResult, JudgeStatus
 from app.services.dates import dday_pair
 from app.services.judge import judge
-from app.services.listing import build_list, to_dday_info
+from app.services.listing import build_list, filter_and_page, to_dday_info
 from app.services.mock_portal import StudentDataError, get_student
 from app.services.scholarships import get_scholarship, load_scholarships
 
@@ -31,8 +33,20 @@ def read_judge(student_id: str, scholarship_id: str) -> JudgeResult:
 
 
 @router.get("/list", response_model=ListResponse)
-def read_list(student_id: str, status: JudgeStatus | None = None) -> ListResponse:
-    """학생 맞춤 장학 리스트: 판정 상태별·마감 임박순 (코드 판정, AI 호출 없음)."""
+def read_list(
+    student_id: str,
+    status: JudgeStatus | None = None,
+    source: Literal["internal", "external"] | None = Query(None, description="교내·교외 장학"),
+    category: Category | None = Query(None, description="장학 유형"),
+    exclude_closed: bool = Query(False, description="마감된 공고 빼기"),
+    sort: ListSort = Query("recommended", description="recommended: 추천순 / deadline: 마감 임박순"),
+    page: int | None = Query(None, ge=1, description="페이지 (1부터). 주지 않으면 전체를 한 번에 보낸다"),
+    size: int = Query(10, ge=1, le=50, description="페이지당 공고 수 (page를 줄 때만 씀)"),
+) -> ListResponse:
+    """학생 맞춤 장학 리스트: 판정 상태별·마감 임박순 (코드 판정, AI 호출 없음).
+
+    판정과 정렬은 전체 공고로 먼저 하고, 필터를 적용한 뒤 page·size로 자른다.
+    """
     try:
         student = get_student(student_id)
     except StudentDataError as exc:
@@ -40,7 +54,17 @@ def read_list(student_id: str, status: JudgeStatus | None = None) -> ListRespons
     if student is None:
         raise HTTPException(status_code=404, detail="가상 학생을 찾을 수 없습니다.")
     loaded = load_scholarships()
-    return build_list(student, student_id, loaded.items, status=status, warnings=loaded.warnings)
+    listing = build_list(student, student_id, loaded.items, warnings=loaded.warnings)
+    return filter_and_page(
+        listing,
+        status=status,
+        source=source,
+        category=category,
+        exclude_closed=exclude_closed,
+        sort=sort,
+        page=page,
+        size=size,
+    )
 
 
 @router.get("/dday", response_model=DdayResponse)

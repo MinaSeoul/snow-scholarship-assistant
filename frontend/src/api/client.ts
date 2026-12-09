@@ -1,4 +1,4 @@
-import type { components } from "./types";
+import type { components, operations } from "./types";
 import { FIELD_LABELS } from "@/lib/constants";
 import { getAdminToken, saveAdminSession } from "@/lib/admin/session";
 import type { AdminRecord, EditableFields, ReviewState } from "@/lib/admin/store";
@@ -110,6 +110,16 @@ export const mockPortalApi = {
 
 export type ScholarshipListResponse = components["schemas"]["ListResponse"];
 export type ScholarshipListItem = components["schemas"]["ListItem"];
+/** /list 필터·페이지 (page를 빼면 전체를 한 번에 받는다) */
+export type ScholarshipListQuery = Omit<NonNullable<operations["read_list_list_get"]["parameters"]["query"]>, "student_id">;
+
+function listQueryString(studentId: string, query: ScholarshipListQuery = {}): string {
+  const params = new URLSearchParams({ student_id: studentId });
+  for (const [key, value] of Object.entries(query)) {
+    if (value !== undefined && value !== null) params.set(key, String(value));
+  }
+  return params.toString();
+}
 
 export type JudgeResult = components["schemas"]["JudgeResult"];
 export type ConditionReason = components["schemas"]["ConditionReason"];
@@ -127,8 +137,8 @@ export const scholarshipApi = {
     request<DdayResult>(`/dday?scholarship_id=${encodeURIComponent(scholarshipId)}`),
   documents: (scholarshipId: string) =>
     request<DocumentsResult>(`/documents?scholarship_id=${encodeURIComponent(scholarshipId)}`),
-  list: (studentId: string) =>
-    request<ScholarshipListResponse>(`/list?student_id=${encodeURIComponent(studentId)}`),
+  list: (studentId: string, query?: ScholarshipListQuery) =>
+    request<ScholarshipListResponse>(`/list?${listQueryString(studentId, query)}`),
   get: (scholarshipId: string) =>
     request<ScholarshipDetail>(`/scholarships/${encodeURIComponent(scholarshipId)}`),
   /** 후보 장학금과 준비 서류 Markdown (기본: 미충족·마감 제외, AI 호출 없음) */

@@ -48,11 +48,21 @@ class ListItem(BaseModel):
     changed_at: str | None = None           # 승인하면서 내용이 바뀐 마지막 시각 (바뀐 적이 없으면 null)
 
 
+ListSort = Literal["recommended", "deadline"]  # 추천순(상태 → 마감 여부 → …) / 마감 임박순
+
+
 class ListResponse(BaseModel):
     student_id: str
     counts: dict[JudgeStatus, int]  # status 필터 적용 전 전체 기준
     items: list[ListItem]
     warnings: list[str] = []        # 읽지 못해 건너뛴 공고 (형식 불일치, 검수 전 등)
+    # 아래는 목록 화면용. 필터를 주지 않으면 counts와 같고, page를 주지 않으면 전체를 한 번에 보낸다
+    filtered_counts: dict[JudgeStatus, int] = {}  # 교내·교외·유형·마감 제외 필터 적용 후, status 필터 적용 전 (상태 탭 숫자)
+    categories: list[str] = []      # 전체 공고에 있는 유형 (유형 필터 버튼)
+    total: int = 0                  # 모든 필터 적용 후 공고 수 (페이지로 나누기 전)
+    page: int | None = None         # 지금 페이지 (1부터). 페이지를 나누지 않았으면 null
+    size: int | None = None         # 페이지당 공고 수
+    total_pages: int | None = None  # 전체 페이지 수 (공고가 없어도 1)
 
 
 class IssuerInfo(BaseModel):
