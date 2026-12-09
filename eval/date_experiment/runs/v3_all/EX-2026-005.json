@@ -1,0 +1,69 @@
+{
+ "id": "EX-2026-005",
+ "model": "claude-haiku-5-5",
+ "dates": [
+  {
+   "type": "recruit_start",
+   "raw_text": "접수기간 : 2026. 1. 19. ~ 12. 4.(수시접수)",
+   "date": "2026-01-19",
+   "time": null,
+   "file": "EX-2026-005_notice.pdf",
+   "page": 2,
+   "status": "explicit",
+   "note": "접수 시작일. 접수 방식은 수시접수."
+  },
+  {
+   "type": "foundation_deadline",
+   "raw_text": "접수기간 : 2026. 1. 19. ~ 12. 4.(수시접수)",
+   "date": "2026-12-04",
+   "time": null,
+   "file": "EX-2026-005_notice.pdf",
+   "page": 2,
+   "status": "rolling",
+   "note": "수시접수이며 끝 날짜가 원문에 적혀 있어 date에 기재. 예산 소진 시 조기 마감 가능성은 원문에 없음."
+  },
+  {
+   "type": "school_deadline",
+   "raw_text": null,
+   "date": null,
+   "time": null,
+   "file": "EX-2026-005_notice.pdf",
+   "page": 2,
+   "status": "not_stated",
+   "note": "고등학생 학교 일괄신청은 있으나 교내 마감일은 원문에 없음. 접수는 온라인 장학관리시스템으로만 진행."
+  },
+  {
+   "type": "announce",
+   "raw_text": "접수일 기준 다음 달 선발 결과 공고 후, 지급",
+   "date": null,
+   "time": null,
+   "file": "EX-2026-005_notice.pdf",
+   "page": 2,
+   "status": "ambiguous",
+   "note": "선발 결과 공고일은 '접수일 기준 다음 달'이라고만 되어 있고 구체적 날짜가 없음."
+  },
+  {
+   "type": "payment",
+   "raw_text": "지급시기 : 접수일 기준 다음 달 선발 결과 공고 후, 지급",
+   "date": null,
+   "time": null,
+   "file": "EX-2026-005_notice.pdf",
+   "page": 2,
+   "status": "ambiguous",
+   "note": "지급 시기는 선발 결과 공고 이후라고만 되어 있고 구체적 날짜가 없음."
+  },
+  {
+   "type": "other",
+   "raw_text": "2026. 1.",
+   "date": null,
+   "time": null,
+   "file": "EX-2026-005_notice.pdf",
+   "page": 1,
+   "status": "ambiguous",
+   "note": "공고 게시 연월만 있고 일이 없어 게시일 성격으로만 기록. 신청 일정이 아님."
+  }
+ ],
+ "validation": [
+  "[요일 불일치] 재단 마감 2026-12-04: 원문 '수', 실제 '금' — 날짜나 요일 중 하나가 원문 오기일 수 있음"
+ ]
+}

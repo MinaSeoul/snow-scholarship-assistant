@@ -1,0 +1,87 @@
+{
+ "id": "EX-2026-009",
+ "model": "claude-haiku-5-5",
+ "dates": [
+  {
+   "type": "recruit_start",
+   "raw_text": "접수기간 : 2026. 11. 2.(월) ～ 11. 27.(금) 18:00",
+   "date": "2026-11-02",
+   "time": null,
+   "file": "EX-2026-009_notice_1.pdf",
+   "page": 2,
+   "status": "explicit",
+   "note": "추진일정(p.5)에도 2026. 11. 2. ~11. 27.로 같은 시작일이 나옴. 공휴일 제외."
+  },
+  {
+   "type": "foundation_deadline",
+   "raw_text": "접수기간 : 2026. 11. 2.(월) ～ 11. 27.(금) 18:00 / 우편 접수는 등기우편을 원칙으로 하며, 11. 27.(금) 소인분까지 인정",
+   "date": "2026-11-27",
+   "time": "18:00",
+   "file": "EX-2026-009_notice_1.pdf",
+   "page": 2,
+   "status": "explicit",
+   "note": "방문 및 우편 접수로 재단에 직접 제출하며 교내 추천 단계는 없음. 마감 후 추가 접수 없음. 우편은 11. 27. 소인분까지 인정."
+  },
+  {
+   "type": "school_deadline",
+   "raw_text": null,
+   "date": null,
+   "time": null,
+   "file": "EX-2026-009_notice_1.pdf",
+   "page": 2,
+   "status": "not_stated",
+   "note": "교내 추천·제출 마감에 대한 언급 없음. 재단에 직접 접수."
+  },
+  {
+   "type": "other",
+   "raw_text": "2026. 10. 12. (공고일)",
+   "date": "2026-10-12",
+   "time": null,
+   "file": "EX-2026-009_notice_1.pdf",
+   "page": 1,
+   "status": "explicit",
+   "note": "공고일이자 거주요건 판단 기준일. 신청 일정은 아님."
+  },
+  {
+   "type": "other",
+   "raw_text": "공고일은 2026. 10. 12. 기준 (2023. 10. 12. 이전에 전입)",
+   "date": "2023-10-12",
+   "time": null,
+   "file": "EX-2026-009_notice_1.pdf",
+   "page": 1,
+   "status": "explicit",
+   "note": "거주요건 기준일로 공고일 기준 3년 이상 계속 거주 판단 기준. 신청 일정이 아님."
+  },
+  {
+   "type": "other",
+   "raw_text": "학생이 관내 초,중,고 모두를 졸업하였고 2025.10.23. 이전부터 현재까지 보호자 1인 이상이 영광군에 주소를 둔 경우 한시적 허용",
+   "date": "2025-10-23",
+   "time": null,
+   "file": "EX-2026-009_notice_1.pdf",
+   "page": 2,
+   "status": "explicit",
+   "note": "거주요건 한시적 허용의 기준일. 신청 일정이 아님."
+  },
+  {
+   "type": "announce",
+   "raw_text": "심사 및 지원결정 ⇨ 12월 중",
+   "date": null,
+   "time": null,
+   "file": "EX-2026-009_notice_1.pdf",
+   "page": 5,
+   "status": "ambiguous",
+   "note": "2026년 12월 중으로 추정되나 정확한 일자 없음. 연도는 추진일정 흐름상 2026으로 채움."
+  },
+  {
+   "type": "payment",
+   "raw_text": "등록금 지급 ⇨ 2027. 1월 중",
+   "date": null,
+   "time": null,
+   "file": "EX-2026-009_notice_1.pdf",
+   "page": 5,
+   "status": "ambiguous",
+   "note": "2027년 1월 중으로 정확한 일자 없음."
+  }
+ ],
+ "validation": []
+}

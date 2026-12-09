@@ -1,0 +1,57 @@
+{
+ "id": "EX-2026-006",
+ "model": "claude-haiku-5-5",
+ "dates": [
+  {
+   "type": "recruit_start",
+   "raw_text": "접수기간 : 2026. 1. 19. ~ 12. 4.(수시접수)",
+   "date": "2026-01-19",
+   "time": null,
+   "file": "EX-2026-006_notice.pdf",
+   "page": 2,
+   "status": "explicit",
+   "note": "접수 시작일. 연도는 2026으로 명시됨."
+  },
+  {
+   "type": "foundation_deadline",
+   "raw_text": "접수기간 : 2026. 1. 19. ~ 12. 4.(수시접수)",
+   "date": "2026-12-04",
+   "time": null,
+   "file": "EX-2026-006_notice.pdf",
+   "page": 2,
+   "status": "rolling",
+   "note": "수시접수 공고로 기간 끝 날짜만 적혀 있음. 2026년 12월 4일을 기간 끝으로 넣었으며, 예산 소진 등으로 조기 마감될 수 있음. 교내 추천을 거치는 신청이 아니라 개별 신청이 가능한 예체능 특기자 기준으로도 같은 기간이 적용됨."
+  },
+  {
+   "type": "school_deadline",
+   "raw_text": null,
+   "date": null,
+   "time": null,
+   "file": "EX-2026-006_notice.pdf",
+   "page": 2,
+   "status": "not_stated",
+   "note": "고등학생 학교 일괄신청에 대한 학교 내부 마감일은 원문에 없음."
+  },
+  {
+   "type": "payment",
+   "raw_text": "지급시기 : 접수일 기준 다음 달 선발 결과 공고 후, 지급",
+   "date": null,
+   "time": null,
+   "file": "EX-2026-006_notice.pdf",
+   "page": 2,
+   "status": "ambiguous",
+   "note": "구체적인 지급 날짜가 아니라 접수일 기준 다음 달 선발 결과 공고 후 지급한다는 상대적 시기만 적혀 있음."
+  },
+  {
+   "type": "other",
+   "raw_text": "2026년 1월 (공고일: 2026. 1. . 인제군수)",
+   "date": null,
+   "time": null,
+   "file": "EX-2026-006_notice.pdf",
+   "page": 1,
+   "status": "ambiguous",
+   "note": "공고 발행 연월만 있고 일자가 비어 있어 정확한 공고일을 알 수 없음. 신청 일정이 아닌 날짜."
+  }
+ ],
+ "_raw": "{\n  \"dates\": [\n    {\n      \"type\": \"recruit_start\",\n      \"raw_text\": \"접수기간 : 2026. 1. 19. ~ 12. 4.(수시접수)\",\n      \"date\": \"2026-01-19\",\n      \"time\": null,\n      \"file\": \"EX-2026-006_notice.pdf\",\n      \"page\": 2,\n      \"status\": \"explicit\",\n      \"note\": \"접수 시작일. 연도는 2026으로 명시됨.\"\n    },\n    {\n      \"type\": \"foundation_deadline\",\n      \"raw_text\": \"접수기간 : 2026. 1. 19. ~ 12. 4.(수시접수)\",\n      \"date\": \"2026-12-04\",\n      \"time\": null,\n      \"file\": \"EX-2026-006_notice.pdf\",\n      \"page\": 2,\n      \"status\": \"rolling\",\n      \"note\": \"수시접수 공고로 기간 끝 날짜만 적혀 있음. 2026년 12월 4일을 기간 끝으로 넣었으며, 예산 소진 등으로 조기 마감될 수 있음. 교내 추천을 거치는 신청이 아니라 개별 신청이 가능한 예체능 특기자 기준으로도 같은 기간이 적용됨.\"\n    },\n    {\n      \"type\": \"school_deadline\",\n      \"raw_text\": null,\n      \"date\": null,\n      \"time\": null,\n      \"file\": \"EX-2026-006_notice.pdf\",\n      \"page\": 2,\n      \"status\": \"not_stated\",\n      \"note\": \"고등학생 학교 일괄신청에 대한 학교 내부 마감일은 원문에 없음.\"\n    },\n    {\n      \"type\": \"payment\",\n      \"raw_text\": \"지급시기 : 접수일 기준 다음 달 선발 결과 공고 후, 지급\",\n      \"date\": null,\n      \"time\": null,\n      \"file\": \"EX-2026-006_notice.pdf\",\n      \"page\": 2,\n      \"status\": \"ambiguous\",\n      \"note\": \"구체적인 지급 날짜가 아니라 접수일 기준 다음 달 선발 결과 공고 후 지급한다는 상대적 시기만 적혀 있음.\"\n    },\n    {\n      \"type\": \"other\",\n      \"raw_text\": \"2026년 1월 (공고일: 2026. 1. . 인제군수)\",\n      \"date\": null,\n      \"time\": null,\n      \"file\": \"EX-2026-006_notice.pdf\",\n      \"page\": 1,\n      \"status\": \"ambiguous\",\n      \"note\": \"공고 발행 연월만 있고 일자가 비어 있어 정확한 공고일을 알 수 없음. 신청 일정이 아닌 날짜.\"\n    }\n  ]\n}"
+}

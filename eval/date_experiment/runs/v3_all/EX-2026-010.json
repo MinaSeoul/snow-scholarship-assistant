@@ -1,0 +1,89 @@
+{
+ "id": "EX-2026-010",
+ "model": "claude-haiku-5-5",
+ "dates": [
+  {
+   "type": "recruit_start",
+   "raw_text": "접수기간: 2026. 10. 28.(수) ~ 11. 27.(금) 18:00",
+   "date": "2026-10-28",
+   "time": null,
+   "file": "EX-2026-010_notice.pdf",
+   "page": 1,
+   "status": "explicit",
+   "note": "접수 시작일. 요일(수)과 연도가 일치함."
+  },
+  {
+   "type": "foundation_deadline",
+   "raw_text": "접수기간: 2026. 10. 28.(수) ~ 11. 27.(금) 18:00 ※ 접수마감 이후 접수건 무효",
+   "date": "2026-11-27",
+   "time": "18:00",
+   "file": "EX-2026-010_notice.pdf",
+   "page": 1,
+   "status": "explicit",
+   "note": "이메일 또는 방문접수 마감. 재단 최종 마감으로 보고 school_deadline은 원문에 없어 not_stated로 처리함."
+  },
+  {
+   "type": "school_deadline",
+   "raw_text": null,
+   "date": null,
+   "time": null,
+   "file": null,
+   "page": null,
+   "status": "not_stated",
+   "note": "교내 추천·학교 제출 마감은 없음. 제출처는 강북구청 교육지원과(이메일·방문)."
+  },
+  {
+   "type": "announce",
+   "raw_text": "1차 서류심사 합격자 발표: 2026. 12. 22.(화)",
+   "date": "2026-12-22",
+   "time": null,
+   "file": "EX-2026-010_guide.pdf",
+   "page": 4,
+   "status": "explicit",
+   "note": "1차 서류심사 합격자 발표. 요일(화)과 일치함."
+  },
+  {
+   "type": "other",
+   "raw_text": "2차 현장평가: 2027. 1. 4.(월) ~ 1. 22.(금) 중 실시",
+   "date": "2027-01-04",
+   "time": null,
+   "file": "EX-2026-010_guide.pdf",
+   "page": 4,
+   "status": "explicit",
+   "note": "2차 현장평가 기간 시작일. 종료일은 2027-01-22이며 실시 장소·세부 일정은 별도 통보."
+  },
+  {
+   "type": "announce",
+   "raw_text": "최종 합격자 발표: 2027. 2. 12.(목)",
+   "date": "2027-02-12",
+   "time": null,
+   "file": "EX-2026-010_guide.pdf",
+   "page": 4,
+   "status": "explicit",
+   "note": "최종 합격자 발표. 2027년 2월 12일은 금요일이라 원문 요일(목)과 맞지 않음. 연도 2027은 원문 명시대로 적었으나 확인이 필요함."
+  },
+  {
+   "type": "other",
+   "raw_text": "장학증서 수여식 참석: 2027년 2월 마지막 주 예정",
+   "date": null,
+   "time": null,
+   "file": "EX-2026-010_guide.pdf",
+   "page": 5,
+   "status": "ambiguous",
+   "note": "정확한 날짜가 없고 2027년 2월 마지막 주 예정이라고만 되어 있음."
+  },
+  {
+   "type": "document_deadline",
+   "raw_text": "연 2회 장학금 사용 증빙서류 및 재능계발 성과보고서 제출 - 제출시기: 2027년 8월, 2028년 2월",
+   "date": null,
+   "time": null,
+   "file": "EX-2026-010_guide.pdf",
+   "page": 5,
+   "status": "ambiguous",
+   "note": "월 단위로만 표시되어 정확한 제출 마감일이 없음. 첫 회는 2027년 8월, 두 번째는 2028년 2월."
+  }
+ ],
+ "validation": [
+  "[요일 불일치] announce 2027-02-12: 원문 '목', 실제 '금' — 날짜나 요일 중 하나가 원문 오기일 수 있음"
+ ]
+}

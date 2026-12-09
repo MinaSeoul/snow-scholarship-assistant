@@ -1,0 +1,77 @@
+{
+ "id": "EX-2026-020",
+ "model": "claude-haiku-5-5",
+ "dates": [
+  {
+   "type": "recruit_start",
+   "raw_text": "접수기간2026.10.12~2026.11.05",
+   "date": "2026-10-12",
+   "time": null,
+   "file": "EX-2026-020_notice.pdf",
+   "page": 1,
+   "status": "explicit",
+   "note": "p.3에도 '접수기간 : 2026년 10월 12일(월) ~ 2026년 11월 5일(목) 24:00시 까지'로 같은 날짜가 있음. 시작 시각은 없음."
+  },
+  {
+   "type": "foundation_deadline",
+   "raw_text": "1) 접수기간 : 2026년 10월 12일(월) ~ 2026년 11월 5일(목) 24:00시 까지",
+   "date": "2026-11-05",
+   "time": "24:00",
+   "file": "EX-2026-020_notice.pdf",
+   "page": 3,
+   "status": "explicit",
+   "note": "p.1 접수마감 및 p.2 이미지('11.05.(목) 24:00까지')와 일치. 온라인 접수 마감으로 교내 추천 절차 없음."
+  },
+  {
+   "type": "school_deadline",
+   "raw_text": null,
+   "date": null,
+   "time": null,
+   "file": "EX-2026-020_notice.pdf",
+   "page": null,
+   "status": "not_stated",
+   "note": "교내(학교·학과) 마감 날짜가 원문에 없음."
+  },
+  {
+   "type": "announce",
+   "raw_text": "서류심사 결과발표 2026년 11월 30일(월)",
+   "date": "2026-11-30",
+   "time": null,
+   "file": "EX-2026-020_notice.pdf",
+   "page": 4,
+   "status": "explicit",
+   "note": "서류심사 결과 발표일."
+  },
+  {
+   "type": "other",
+   "raw_text": "면접심사 2026년 12월 12일(토)",
+   "date": "2026-12-12",
+   "time": null,
+   "file": "EX-2026-020_notice.pdf",
+   "page": 4,
+   "status": "explicit",
+   "note": "면접심사일(장소: 아름다운재단)."
+  },
+  {
+   "type": "announce",
+   "raw_text": "최종 합격자 발표 2026년 12월 17일(목)",
+   "date": "2026-12-17",
+   "time": null,
+   "file": "EX-2026-020_notice.pdf",
+   "page": 4,
+   "status": "explicit",
+   "note": "최종 합격자 발표일."
+  },
+  {
+   "type": "other",
+   "raw_text": "오리엔테이션 및 장학증서 전달식 2027년 1월 23일(토) ~ 24일(일) ※ 필수 참석",
+   "date": "2027-01-23",
+   "time": null,
+   "file": "EX-2026-020_notice.pdf",
+   "page": 4,
+   "status": "explicit",
+   "note": "오리엔테이션 및 장학증서 전달식 시작일. 종료일은 2027-01-24(일). 지급일이 아님."
+  }
+ ],
+ "_raw": "{\n  \"dates\": [\n    {\n      \"type\": \"recruit_start\",\n      \"raw_text\": \"접수기간2026.10.12~2026.11.05\",\n      \"date\": \"2026-10-12\",\n      \"time\": null,\n      \"file\": \"EX-2026-020_notice.pdf\",\n      \"page\": 1,\n      \"status\": \"explicit\",\n      \"note\": \"p.3에도 '접수기간 : 2026년 10월 12일(월) ~ 2026년 11월 5일(목) 24:00시 까지'로 같은 날짜가 있음. 시작 시각은 없음.\"\n    },\n    {\n      \"type\": \"foundation_deadline\",\n      \"raw_text\": \"1) 접수기간 : 2026년 10월 12일(월) ~ 2026년 11월 5일(목) 24:00시 까지\",\n      \"date\": \"2026-11-05\",\n      \"time\": \"24:00\",\n      \"file\": \"EX-2026-020_notice.pdf\",\n      \"page\": 3,\n      \"status\": \"explicit\",\n      \"note\": \"p.1 접수마감 및 p.2 이미지('11.05.(목) 24:00까지')와 일치. 온라인 접수 마감으로 교내 추천 절차 없음.\"\n    },\n    {\n      \"type\": \"school_deadline\",\n      \"raw_text\": null,\n      \"date\": null,\n      \"time\": null,\n      \"file\": \"EX-2026-020_notice.pdf\",\n      \"page\": null,\n      \"status\": \"not_stated\",\n      \"note\": \"교내(학교·학과) 마감 날짜가 원문에 없음.\"\n    },\n    {\n      \"type\": \"announce\",\n      \"raw_text\": \"서류심사 결과발표 2026년 11월 30일(월)\",\n      \"date\": \"2026-11-30\",\n      \"time\": null,\n      \"file\": \"EX-2026-020_notice.pdf\",\n      \"page\": 4,\n      \"status\": \"explicit\",\n      \"note\": \"서류심사 결과 발표일.\"\n    },\n    {\n      \"type\": \"other\",\n      \"raw_text\": \"면접심사 2026년 12월 12일(토)\",\n      \"date\": \"2026-12-12\",\n      \"time\": null,\n      \"file\": \"EX-2026-020_notice.pdf\",\n      \"page\": 4,\n      \"status\": \"explicit\",\n      \"note\": \"면접심사일(장소: 아름다운재단).\"\n    },\n    {\n      \"type\": \"announce\",\n      \"raw_text\": \"최종 합격자 발표 2026년 12월 17일(목)\",\n      \"date\": \"2026-12-17\",\n      \"time\": null,\n      \"file\": \"EX-2026-020_notice.pdf\",\n      \"page\": 4,\n      \"status\": \"explicit\",\n      \"note\": \"최종 합격자 발표일.\"\n    },\n    {\n      \"type\": \"other\",\n      \"raw_text\": \"오리엔테이션 및 장학증서 전달식 2027년 1월 23일(토) ~ 24일(일) ※ 필수 참석\",\n      \"date\": \"2027-01-23\",\n      \"time\": null,\n      \"file\": \"EX-2026-020_notice.pdf\",\n      \"page\": 4,\n      \"status\": \"explicit\",\n      \"note\": \"오리엔테이션 및 장학증서 전달식 시작일. 종료일은 2027-01-24(일). 지급일이 아님.\"\n    }\n  ]\n}"
+}

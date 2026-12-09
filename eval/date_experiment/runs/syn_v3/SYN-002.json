@@ -1,0 +1,47 @@
+{
+ "id": "SYN-002",
+ "model": "claude-haiku-5-5",
+ "dates": [
+  {
+   "type": "recruit_start",
+   "raw_text": "가. 교내 신청기간: 2026. 12. 3.(목) ~ 12. 10.(목) 17:00 (학생지원센터 이메일 제출)",
+   "date": "2026-12-03",
+   "time": null,
+   "file": "SYN-002_notice.pdf",
+   "page": 1,
+   "status": "explicit",
+   "note": "교내 신청기간의 시작일이며, 요일(목)이 2026년 12월 3일과 맞음."
+  },
+  {
+   "type": "foundation_deadline",
+   "raw_text": "추천된 학생은 재단 홈페이지에서 12월 18일(금) 12:00까지 온라인 등록을 마쳐야 함",
+   "date": "2026-12-18",
+   "time": "12:00",
+   "file": "SYN-002_notice.pdf",
+   "page": 1,
+   "status": "explicit",
+   "note": "재단 홈페이지 온라인 등록 마감으로, 교내 추천을 거친 뒤의 재단 최종 마감. 요일(금)이 맞음."
+  },
+  {
+   "type": "school_deadline",
+   "raw_text": "가. 교내 신청기간: 2026. 12. 3.(목) ~ 12. 10.(목) 17:00 (학생지원센터 이메일 제출)",
+   "date": "2026-12-10",
+   "time": "17:00",
+   "file": "SYN-002_notice.pdf",
+   "page": 1,
+   "status": "explicit",
+   "note": "학생지원센터 이메일 제출 기한인 교내 신청 마감. 요일(목)이 맞음."
+  },
+  {
+   "type": "announce",
+   "raw_text": "나. 교내 선발 결과 통보: 12. 14. 개별 연락",
+   "date": "2026-12-14",
+   "time": null,
+   "file": "SYN-002_notice.pdf",
+   "page": 1,
+   "status": "explicit",
+   "note": "교내 선발 결과 통보일이며 재단 최종 발표일이 아님. 연도는 같은 문서의 2026년으로 채움."
+  }
+ ],
+ "validation": []
+}

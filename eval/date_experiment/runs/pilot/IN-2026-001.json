@@ -1,0 +1,67 @@
+{
+ "id": "IN-2026-001",
+ "model": "claude-haiku-5-5",
+ "dates": [
+  {
+   "type": "recruit_start",
+   "raw_text": "신청기간: 2026. 11. 17.(화) ~ 11. 24.(화). 17시까지",
+   "date": "2026-11-17",
+   "time": null,
+   "file": "IN-2026-001_notice.pdf",
+   "page": 1,
+   "status": "explicit",
+   "note": null
+  },
+  {
+   "type": "school_deadline",
+   "raw_text": "신청기간: 2026. 11. 17.(화) ~ 11. 24.(화). 17시까지",
+   "date": "2026-11-24",
+   "time": "17:00",
+   "file": "IN-2026-001_notice.pdf",
+   "page": 1,
+   "status": "explicit",
+   "note": "이메일 신청(scholarship@sookmyung.ac.kr) 마감으로 보았음. 선발절차 8번에서 학생 이메일 신청 단계가 이 기간에 해당함. 게시기간 2026.11.17~2026.11.24와 날짜는 같지만 게시기간은 신청 일정이 아니므로 제외함."
+  },
+  {
+   "type": "foundation_deadline",
+   "raw_text": "소속대학 총장의 추천을 받은 신청학생은 한국장학재단 홈페이지(www.kosaf.go.kr)에서 전원 온라인 개별신청절차를 11.27(금) 낮 1200까지 완료",
+   "date": "2026-11-27",
+   "time": "12:00",
+   "file": "IN-2026-001_notice.pdf",
+   "page": 1,
+   "status": "explicit",
+   "note": "재단 온라인 신청 마감. 원문에 '추후 안내 예정'이라는 문구가 있으나 마감일 자체는 명시되어 있음."
+  },
+  {
+   "type": "other",
+   "raw_text": "학생 이메일 신청 → 대학 자체선발/해당 학생 온라인 신청통보(~11/26)",
+   "date": "2026-11-26",
+   "time": null,
+   "file": "IN-2026-001_notice.pdf",
+   "page": 1,
+   "status": "explicit",
+   "note": "대학의 자체 선발 및 학생 온라인 신청 통보 기한."
+  },
+  {
+   "type": "payment",
+   "raw_text": "('26. 12월 중) 장학금 지급 (재단)",
+   "date": null,
+   "time": null,
+   "file": "IN-2026-001_guide.pdf",
+   "page": 2,
+   "status": "ambiguous",
+   "note": "지급 시기는 '12월 중'으로만 적혀 있어 정확한 날짜를 특정할 수 없음. 원문에 '추진상황 등에 따라 변동 가능'이라고 되어 있음."
+  },
+  {
+   "type": "other",
+   "raw_text": "('26. 11. 30. ~ 12. 4.) 수납원장 정비 (대학)",
+   "date": "2026-11-30",
+   "time": null,
+   "file": "IN-2026-001_guide.pdf",
+   "page": 2,
+   "status": "explicit",
+   "note": "기간 끝 날짜는 2026-12-04. 신청 일정이 아니라 대학 측 수납 작업 기간이므로 other로 분류함."
+  }
+ ],
+ "_raw": "{\n  \"dates\": [\n    {\n      \"type\": \"recruit_start\",\n      \"raw_text\": \"신청기간: 2026. 11. 17.(화) ~ 11. 24.(화). 17시까지\",\n      \"date\": \"2026-11-17\",\n      \"time\": null,\n      \"file\": \"IN-2026-001_notice.pdf\",\n      \"page\": 1,\n      \"status\": \"explicit\",\n      \"note\": null\n    },\n    {\n      \"type\": \"school_deadline\",\n      \"raw_text\": \"신청기간: 2026. 11. 17.(화) ~ 11. 24.(화). 17시까지\",\n      \"date\": \"2026-11-24\",\n      \"time\": \"17:00\",\n      \"file\": \"IN-2026-001_notice.pdf\",\n      \"page\": 1,\n      \"status\": \"explicit\",\n      \"note\": \"이메일 신청(scholarship@sookmyung.ac.kr) 마감으로 보았음. 선발절차 8번에서 학생 이메일 신청 단계가 이 기간에 해당함. 게시기간 2026.11.17~2026.11.24와 날짜는 같지만 게시기간은 신청 일정이 아니므로 제외함.\"\n    },\n    {\n      \"type\": \"foundation_deadline\",\n      \"raw_text\": \"소속대학 총장의 추천을 받은 신청학생은 한국장학재단 홈페이지(www.kosaf.go.kr)에서 전원 온라인 개별신청절차를 11.27(금) 낮 1200까지 완료\",\n      \"date\": \"2026-11-27\",\n      \"time\": \"12:00\",\n      \"file\": \"IN-2026-001_notice.pdf\",\n      \"page\": 1,\n      \"status\": \"explicit\",\n      \"note\": \"재단 온라인 신청 마감. 원문에 '추후 안내 예정'이라는 문구가 있으나 마감일 자체는 명시되어 있음.\"\n    },\n    {\n      \"type\": \"other\",\n      \"raw_text\": \"학생 이메일 신청 → 대학 자체선발/해당 학생 온라인 신청통보(~11/26)\",\n      \"date\": \"2026-11-26\",\n      \"time\": null,\n      \"file\": \"IN-2026-001_notice.pdf\",\n      \"page\": 1,\n      \"status\": \"explicit\",\n      \"note\": \"대학의 자체 선발 및 학생 온라인 신청 통보 기한.\"\n    },\n    {\n      \"type\": \"payment\",\n      \"raw_text\": \"('26. 12월 중) 장학금 지급 (재단)\",\n      \"date\": null,\n      \"time\": null,\n      \"file\": \"IN-2026-001_guide.pdf\",\n      \"page\": 2,\n      \"status\": \"ambiguous\",\n      \"note\": \"지급 시기는 '12월 중'으로만 적혀 있어 정확한 날짜를 특정할 수 없음. 원문에 '추진상황 등에 따라 변동 가능'이라고 되어 있음.\"\n    },\n    {\n      \"type\": \"other\",\n      \"raw_text\": \"('26. 11. 30. ~ 12. 4.) 수납원장 정비 (대학)\",\n      \"date\": \"2026-11-30\",\n      \"time\": null,\n      \"file\": \"IN-2026-001_guide.pdf\",\n      \"page\": 2,\n      \"status\": \"explicit\",\n      \"note\": \"기간 끝 날짜는 2026-12-04. 신청 일정이 아니라 대학 측 수납 작업 기간이므로 other로 분류함.\"\n    }\n  ]\n}"
+}

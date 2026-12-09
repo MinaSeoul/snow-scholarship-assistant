@@ -1,0 +1,77 @@
+{
+ "id": "EX-2026-021",
+ "model": "claude-haiku-5-5",
+ "dates": [
+  {
+   "type": "recruit_start",
+   "raw_text": "지원서접수 2026.10.01 ~2026.11.4",
+   "date": "2026-10-01",
+   "time": null,
+   "file": "EX-2026-021_guide.pdf",
+   "page": 1,
+   "status": "explicit",
+   "note": "접수 시작일. 이미지 속 날짜를 읽은 값이다."
+  },
+  {
+   "type": "foundation_deadline",
+   "raw_text": "지원서접수 2026.10.01 ~2026.11.4",
+   "date": "2026-11-04",
+   "time": null,
+   "file": "EX-2026-021_guide.pdf",
+   "page": 1,
+   "status": "explicit",
+   "note": "재단 접수 마감. 원문은 '2026.11.4'로 적혀 있어 11월 4일로 읽었다. 시각은 적혀 있지 않다."
+  },
+  {
+   "type": "school_deadline",
+   "raw_text": "5. 제출기한 : 2026.11.01 23:59",
+   "date": "2026-11-01",
+   "time": "23:59",
+   "file": "EX-2026-021_notice.pdf",
+   "page": 1,
+   "status": "explicit",
+   "note": "학부(교내) 제출 기한이다. 재단 접수 마감(11.04)보다 앞선다. 교내 제출 기한이 실제 신청 마감으로 보인다."
+  },
+  {
+   "type": "other",
+   "raw_text": "서류심사 2026.11.12",
+   "date": "2026-11-12",
+   "time": null,
+   "file": "EX-2026-021_guide.pdf",
+   "page": 1,
+   "status": "explicit",
+   "note": "서류심사 날짜다."
+  },
+  {
+   "type": "other",
+   "raw_text": "면접심사 2026.11.17 ~2026.11.18",
+   "date": "2026-11-17",
+   "time": null,
+   "file": "EX-2026-021_guide.pdf",
+   "page": 1,
+   "status": "explicit",
+   "note": "면접심사 기간은 11월 17일부터 18일까지다. 시작일을 기록했다."
+  },
+  {
+   "type": "announce",
+   "raw_text": "최종발표 2026.11.23",
+   "date": "2026-11-23",
+   "time": null,
+   "file": "EX-2026-021_guide.pdf",
+   "page": 1,
+   "status": "explicit",
+   "note": "최종 합격자 발표일이다."
+  },
+  {
+   "type": "other",
+   "raw_text": "증서수여식 2027.2.25",
+   "date": "2027-02-25",
+   "time": null,
+   "file": "EX-2026-021_guide.pdf",
+   "page": 1,
+   "status": "explicit",
+   "note": "증서수여식 날짜다. 불참하면 합격이 취소된다."
+  }
+ ],
+ "validation": []
+}

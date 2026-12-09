@@ -1,0 +1,37 @@
+{
+ "id": "SYN-003",
+ "model": "claude-haiku-5-5",
+ "dates": [
+  {
+   "type": "recruit_start",
+   "raw_text": "1. 접수기간: 2026. 11. 20.(금) ~ 12. 4.(금) 18:00",
+   "date": "2026-11-20",
+   "time": null,
+   "file": "SYN-003_notice.pdf",
+   "page": 1,
+   "status": "explicit",
+   "note": "접수기간 시작일이며, 시작 시각은 원문에 없음."
+  },
+  {
+   "type": "foundation_deadline",
+   "raw_text": "[마감 연장 안내] 신청 마감을 2026. 12. 11.(금) 18:00으로 연장합니다.",
+   "date": "2026-12-11",
+   "time": "18:00",
+   "file": "SYN-003_notice.pdf",
+   "page": 1,
+   "status": "conflict",
+   "note": "접수기간 항목의 원래 마감 2026-12-04 18:00이 연장 안내로 2026-12-11 18:00으로 바뀌어, 마지막 유효 날짜를 사용함. 접수 방법은 이메일 접수이며 재단 신청 마감으로 봄."
+  },
+  {
+   "type": "school_deadline",
+   "raw_text": null,
+   "date": null,
+   "time": null,
+   "file": "SYN-003_notice.pdf",
+   "page": 1,
+   "status": "not_stated",
+   "note": "교내 신청·추천 마감에 관한 날짜가 원문에 없음."
+  }
+ ],
+ "validation": []
+}

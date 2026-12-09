@@ -1,0 +1,57 @@
+{
+ "id": "EX-2026-024",
+ "model": "claude-haiku-5-5",
+ "dates": [
+  {
+   "type": "recruit_start",
+   "raw_text": "3. 접수 기간: 2026. 11. 18.(수) 10:00 ~ 11. 26.(목) 16:00",
+   "date": "2026-11-18",
+   "time": "10:00",
+   "file": "EX-2026-024_notice.pdf",
+   "page": 1,
+   "status": "explicit",
+   "note": "접수 기간 시작일. 연도는 같은 문장의 2026으로 확인."
+  },
+  {
+   "type": "foundation_deadline",
+   "raw_text": "3. 접수 기간: 2026. 11. 18.(수) 10:00 ~ 11. 26.(목) 16:00",
+   "date": "2026-11-26",
+   "time": "16:00",
+   "file": "EX-2026-024_notice.pdf",
+   "page": 1,
+   "status": "explicit",
+   "note": "접수는 인석장학회 홈페이지 온라인 신청이므로 재단에 내는 마감으로 분류. 연도는 앞 문장에서 채움."
+  },
+  {
+   "type": "school_deadline",
+   "raw_text": null,
+   "date": null,
+   "time": null,
+   "file": "EX-2026-024_notice.pdf",
+   "page": 1,
+   "status": "not_stated",
+   "note": "원문에 숙명여대 교내 마감 정보가 없음. 게시판 게시 정보는 신청 일정이 아니므로 제외."
+  },
+  {
+   "type": "announce",
+   "raw_text": "6. 선발 절차: 온라인 접수>서류전형 >장학생 발표(2026년 12월)>장학금 지급",
+   "date": null,
+   "time": null,
+   "file": "EX-2026-024_notice.pdf",
+   "page": 1,
+   "status": "ambiguous",
+   "note": "발표 월만 있고 일자가 없음."
+  },
+  {
+   "type": "payment",
+   "raw_text": "6. 선발 절차: ... 장학금 지급 (2026-2학기분 12월 중·하순 / 2027-1학기분 2027년 4월 말경)",
+   "date": null,
+   "time": null,
+   "file": "EX-2026-024_notice.pdf",
+   "page": 1,
+   "status": "ambiguous",
+   "note": "2026-2학기분은 '12월 중·하순', 2027-1학기분은 '2027년 4월 말경'으로 정확한 날짜가 없음. 지급 시기가 두 건이라 하나로 묶음."
+  }
+ ],
+ "_raw": "{\n  \"dates\": [\n    {\n      \"type\": \"recruit_start\",\n      \"raw_text\": \"3. 접수 기간: 2026. 11. 18.(수) 10:00 ~ 11. 26.(목) 16:00\",\n      \"date\": \"2026-11-18\",\n      \"time\": \"10:00\",\n      \"file\": \"EX-2026-024_notice.pdf\",\n      \"page\": 1,\n      \"status\": \"explicit\",\n      \"note\": \"접수 기간 시작일. 연도는 같은 문장의 2026으로 확인.\"\n    },\n    {\n      \"type\": \"foundation_deadline\",\n      \"raw_text\": \"3. 접수 기간: 2026. 11. 18.(수) 10:00 ~ 11. 26.(목) 16:00\",\n      \"date\": \"2026-11-26\",\n      \"time\": \"16:00\",\n      \"file\": \"EX-2026-024_notice.pdf\",\n      \"page\": 1,\n      \"status\": \"explicit\",\n      \"note\": \"접수는 인석장학회 홈페이지 온라인 신청이므로 재단에 내는 마감으로 분류. 연도는 앞 문장에서 채움.\"\n    },\n    {\n      \"type\": \"school_deadline\",\n      \"raw_text\": null,\n      \"date\": null,\n      \"time\": null,\n      \"file\": \"EX-2026-024_notice.pdf\",\n      \"page\": 1,\n      \"status\": \"not_stated\",\n      \"note\": \"원문에 숙명여대 교내 마감 정보가 없음. 게시판 게시 정보는 신청 일정이 아니므로 제외.\"\n    },\n    {\n      \"type\": \"announce\",\n      \"raw_text\": \"6. 선발 절차: 온라인 접수>서류전형 >장학생 발표(2026년 12월)>장학금 지급\",\n      \"date\": null,\n      \"time\": null,\n      \"file\": \"EX-2026-024_notice.pdf\",\n      \"page\": 1,\n      \"status\": \"ambiguous\",\n      \"note\": \"발표 월만 있고 일자가 없음.\"\n    },\n    {\n      \"type\": \"payment\",\n      \"raw_text\": \"6. 선발 절차: ... 장학금 지급 (2026-2학기분 12월 중·하순 / 2027-1학기분 2027년 4월 말경)\",\n      \"date\": null,\n      \"time\": null,\n      \"file\": \"EX-2026-024_notice.pdf\",\n      \"page\": 1,\n      \"status\": \"ambiguous\",\n      \"note\": \"2026-2학기분은 '12월 중·하순', 2027-1학기분은 '2027년 4월 말경'으로 정확한 날짜가 없음. 지급 시기가 두 건이라 하나로 묶음.\"\n    }\n  ]\n}"
+}

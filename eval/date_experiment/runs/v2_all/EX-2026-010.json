@@ -1,0 +1,99 @@
+{
+ "id": "EX-2026-010",
+ "model": "claude-haiku-5-5",
+ "dates": [
+  {
+   "type": "recruit_start",
+   "raw_text": "접수기간: 2026. 10. 28.(수) ~ 11. 27.(금) 18:00",
+   "date": "2026-10-28",
+   "time": null,
+   "file": "EX-2026-010_notice.pdf",
+   "page": 1,
+   "status": "explicit",
+   "note": "접수 시작일. 시작 시각은 원문에 없음."
+  },
+  {
+   "type": "foundation_deadline",
+   "raw_text": "접수기간: 2026. 10. 28.(수) ~ 11. 27.(금) 18:00 ※ 접수마감 이후 접수건 무효",
+   "date": "2026-11-27",
+   "time": "18:00",
+   "file": "EX-2026-010_notice.pdf",
+   "page": 1,
+   "status": "explicit",
+   "note": "재단에 직접 이메일 또는 방문으로 제출하며 교내 추천 단계는 별도로 없음."
+  },
+  {
+   "type": "school_deadline",
+   "raw_text": null,
+   "date": null,
+   "time": null,
+   "file": "EX-2026-010_notice.pdf",
+   "page": 1,
+   "status": "not_stated",
+   "note": "학교 추천·제출 마감은 원문에 따로 없음."
+  },
+  {
+   "type": "announce",
+   "raw_text": "가. 1차 서류심사 합격자 발표: 2026. 12. 22.(화) ▶ 개별통보(문자) 및 강북구 홈페이지 '새소식'란 게시",
+   "date": "2026-12-22",
+   "time": null,
+   "file": "EX-2026-010_notice.pdf",
+   "page": 2,
+   "status": "explicit",
+   "note": "1차 서류심사 합격자 발표. 심사일정은 변동될 수 있음."
+  },
+  {
+   "type": "other",
+   "raw_text": "일 시: 2027. 1. 4.(월) ~ 2027. 1. 22.(금) 중 실시",
+   "date": "2027-01-04",
+   "time": null,
+   "file": "EX-2026-010_notice.pdf",
+   "page": 2,
+   "status": "explicit",
+   "note": "2차 현장평가 기간의 시작일. 1차 서류심사 합격자 및 기존 장학생 대상. 종료일은 2027-01-22."
+  },
+  {
+   "type": "announce",
+   "raw_text": "다. 최종 합격자 발표: 2027. 2. 12.(목) ▶ 개별통보 및 강북구 홈페이지 '새소식'란 게시",
+   "date": "2027-02-12",
+   "time": null,
+   "file": "EX-2026-010_notice.pdf",
+   "page": 2,
+   "status": "explicit",
+   "note": "최종 합격자 발표."
+  },
+  {
+   "type": "other",
+   "raw_text": "1. 장학증서 수여식 참석: 2027년 2월 마지막 주 예정",
+   "date": null,
+   "time": null,
+   "file": "EX-2026-010_guide.pdf",
+   "page": 5,
+   "status": "ambiguous",
+   "note": "정확한 날짜가 없고 2027년 2월 마지막 주로만 적혀 있음."
+  },
+  {
+   "type": "document_deadline",
+   "raw_text": "가. 제출시기: 2027년 8월, 2028년 2월",
+   "date": null,
+   "time": null,
+   "file": "EX-2026-010_guide.pdf",
+   "page": 5,
+   "status": "ambiguous",
+   "note": "선정 후 장학금 사용 증빙서류 및 재능계발 성과보고서 제출 시기. 일자 없이 월만 적혀 있음."
+  },
+  {
+   "type": "other",
+   "raw_text": "(발급일 인정기준: 2026. 10. 28. 이후)",
+   "date": "2026-10-28",
+   "time": null,
+   "file": "EX-2026-010_guide.pdf",
+   "page": 3,
+   "status": "explicit",
+   "note": "제출서류 발급일 인정 기준일이며 신청 일정 자체는 아님."
+  }
+ ],
+ "validation": [
+  "[요일 불일치] announce 2027-02-12: 원문 '목', 실제 '금' — 날짜나 요일 중 하나가 원문 오기일 수 있음"
+ ]
+}

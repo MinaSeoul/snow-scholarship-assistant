@@ -1,0 +1,87 @@
+{
+ "id": "EX-2026-010",
+ "model": "claude-haiku-5-5",
+ "dates": [
+  {
+   "type": "recruit_start",
+   "raw_text": "가. 접수기간: 2026. 10. 28.(수) ~ 11. 27.(금) 18:00 ※ 접수마감 이후 접수건 무효",
+   "date": "2026-10-28",
+   "time": null,
+   "file": "EX-2026-010_notice.pdf",
+   "page": 1,
+   "status": "explicit",
+   "note": null
+  },
+  {
+   "type": "foundation_deadline",
+   "raw_text": "가. 접수기간: 2026. 10. 28.(수) ~ 11. 27.(금) 18:00 ※ 접수마감 이후 접수건 무효",
+   "date": "2026-11-27",
+   "time": "18:00",
+   "file": "EX-2026-010_notice.pdf",
+   "page": 1,
+   "status": "explicit",
+   "note": "접수처가 재단 운영 부서(강북구청 교육지원과)이므로 재단 마감으로 분류. 가이드 p.2에도 같은 기간이 있음."
+  },
+  {
+   "type": "school_deadline",
+   "raw_text": null,
+   "date": null,
+   "time": null,
+   "file": "EX-2026-010_notice.pdf",
+   "page": 1,
+   "status": "not_stated",
+   "note": "교내 추천·학교 마감에 대한 언급 없음."
+  },
+  {
+   "type": "other",
+   "raw_text": "제출서류(발급일 인정기준: 2026. 10. 28. 이후)",
+   "date": "2026-10-28",
+   "time": null,
+   "file": "EX-2026-010_guide.pdf",
+   "page": 3,
+   "status": "explicit",
+   "note": "서류 발급일 인정 기준일이며 제출 마감이 아님."
+  },
+  {
+   "type": "other",
+   "raw_text": "작성일 2026-10-26",
+   "date": "2026-10-26",
+   "time": null,
+   "file": "EX-2026-010_notice.pdf",
+   "page": 1,
+   "status": "explicit",
+   "note": "게시판 작성일이라 신청 일정이 아님."
+  },
+  {
+   "type": "announce",
+   "raw_text": "가. 1차 서류심사 합격자 발표: 2026. 12. 22.(화) ▶ 개별통보(문자) 및 강북구 홈페이지 '새소식'란 게시",
+   "date": "2026-12-22",
+   "time": null,
+   "file": "EX-2026-010_notice.pdf",
+   "page": 2,
+   "status": "explicit",
+   "note": "1차 서류심사 합격자 발표일."
+  },
+  {
+   "type": "other",
+   "raw_text": "나. 2차 현장평가: 일 시: 2027. 1. 4.(월) ~ 2027. 1. 22.(금) 중 실시",
+   "date": "2027-01-04",
+   "time": null,
+   "file": "EX-2026-010_notice.pdf",
+   "page": 2,
+   "status": "explicit",
+   "note": "2차 현장평가 실시 기간 2027-01-04~2027-01-22 중 시작일. 세부 일정은 별도 통보."
+  },
+  {
+   "type": "announce",
+   "raw_text": "다. 최종 합격자 발표: 2027. 2. 12.(목) ▶ 개별통보 및 강북구 홈페이지 '새소식'란 게시",
+   "date": "2027-02-12",
+   "time": null,
+   "file": "EX-2026-010_notice.pdf",
+   "page": 2,
+   "status": "explicit",
+   "note": "최종 합격자 발표일. 심사일정 변동 가능."
+  }
+ ],
+ "_raw": "{\n  \"dates\": [\n    {\n      \"type\": \"recruit_start\",\n      \"raw_text\": \"가. 접수기간: 2026. 10. 28.(수) ~ 11. 27.(금) 18:00 ※ 접수마감 이후 접수건 무효\",\n      \"date\": \"2026-10-28\",\n      \"time\": null,\n      \"file\": \"EX-2026-010_notice.pdf\",\n      \"page\": 1,\n      \"status\": \"explicit\",\n      \"note\": null\n    },\n    {\n      \"type\": \"foundation_deadline\",\n      \"raw_text\": \"가. 접수기간: 2026. 10. 28.(수) ~ 11. 27.(금) 18:00 ※ 접수마감 이후 접수건 무효\",\n      \"date\": \"2026-11-27\",\n      \"time\": \"18:00\",\n      \"file\": \"EX-2026-010_notice.pdf\",\n      \"page\": 1,\n      \"status\": \"explicit\",\n      \"note\": \"접수처가 재단 운영 부서(강북구청 교육지원과)이므로 재단 마감으로 분류. 가이드 p.2에도 같은 기간이 있음.\"\n    },\n    {\n      \"type\": \"school_deadline\",\n      \"raw_text\": null,\n      \"date\": null,\n      \"time\": null,\n      \"file\": \"EX-2026-010_notice.pdf\",\n      \"page\": 1,\n      \"status\": \"not_stated\",\n      \"note\": \"교내 추천·학교 마감에 대한 언급 없음.\"\n    },\n    {\n      \"type\": \"other\",\n      \"raw_text\": \"제출서류(발급일 인정기준: 2026. 10. 28. 이후)\",\n      \"date\": \"2026-10-28\",\n      \"time\": null,\n      \"file\": \"EX-2026-010_guide.pdf\",\n      \"page\": 3,\n      \"status\": \"explicit\",\n      \"note\": \"서류 발급일 인정 기준일이며 제출 마감이 아님.\"\n    },\n    {\n      \"type\": \"other\",\n      \"raw_text\": \"작성일 2026-10-26\",\n      \"date\": \"2026-10-26\",\n      \"time\": null,\n      \"file\": \"EX-2026-010_notice.pdf\",\n      \"page\": 1,\n      \"status\": \"explicit\",\n      \"note\": \"게시판 작성일이라 신청 일정이 아님.\"\n    },\n    {\n      \"type\": \"announce\",\n      \"raw_text\": \"가. 1차 서류심사 합격자 발표: 2026. 12. 22.(화) ▶ 개별통보(문자) 및 강북구 홈페이지 '새소식'란 게시\",\n      \"date\": \"2026-12-22\",\n      \"time\": null,\n      \"file\": \"EX-2026-010_notice.pdf\",\n      \"page\": 2,\n      \"status\": \"explicit\",\n      \"note\": \"1차 서류심사 합격자 발표일.\"\n    },\n    {\n      \"type\": \"other\",\n      \"raw_text\": \"나. 2차 현장평가: 일 시: 2027. 1. 4.(월) ~ 2027. 1. 22.(금) 중 실시\",\n      \"date\": \"2027-01-04\",\n      \"time\": null,\n      \"file\": \"EX-2026-010_notice.pdf\",\n      \"page\": 2,\n      \"status\": \"explicit\",\n      \"note\": \"2차 현장평가 실시 기간 2027-01-04~2027-01-22 중 시작일. 세부 일정은 별도 통보.\"\n    },\n    {\n      \"type\": \"announce\",\n      \"raw_text\": \"다. 최종 합격자 발표: 2027. 2. 12.(목) ▶ 개별통보 및 강북구 홈페이지 '새소식'란 게시\",\n      \"date\": \"2027-02-12\",\n      \"time\": null,\n      \"file\": \"EX-2026-010_notice.pdf\",\n      \"page\": 2,\n      \"status\": \"explicit\",\n      \"note\": \"최종 합격자 발표일. 심사일정 변동 가능.\"\n    }\n  ]\n}"
+}

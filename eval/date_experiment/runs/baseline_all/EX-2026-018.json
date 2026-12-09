@@ -1,0 +1,77 @@
+{
+ "id": "EX-2026-018",
+ "model": "claude-haiku-5-5",
+ "dates": [
+  {
+   "type": "recruit_start",
+   "raw_text": "2026년10월 19일(월) ~ 11월 9일(월)(3주간)",
+   "date": "2026-10-19",
+   "time": null,
+   "file": "EX-2026-018_notice_2.pdf",
+   "page": 1,
+   "status": "explicit",
+   "note": "접수 기한 항목의 시작일. 원문에 별도 신청 시작 문구는 없음."
+  },
+  {
+   "type": "foundation_deadline",
+   "raw_text": "2026년10월 19일(월) ~ 11월 9일(월)(3주간)",
+   "date": "2026-11-09",
+   "time": null,
+   "file": "EX-2026-018_notice_2.pdf",
+   "page": 1,
+   "status": "explicit",
+   "note": "서류는 마감일까지 도착 기준(“마감일까지 도착기준이며, 접수기간 이후 도착분은 심사대상에서 제외”). 시각 표기 없음."
+  },
+  {
+   "type": "school_deadline",
+   "raw_text": null,
+   "date": null,
+   "time": null,
+   "file": null,
+   "page": null,
+   "status": "not_stated",
+   "note": "교내(학교·학과) 마감일은 원문에 없음. 추천서는 소속학교 지도교수 또는 학장이 작성해 직접 이메일 발송한다고만 되어 있음."
+  },
+  {
+   "type": "document_deadline",
+   "raw_text": null,
+   "date": null,
+   "time": null,
+   "file": null,
+   "page": null,
+   "status": "not_stated",
+   "note": "신청 마감과 별도로 정한 서류 제출 마감은 없음. 접수 기한 내 도착 기준으로 안내됨."
+  },
+  {
+   "type": "announce",
+   "raw_text": "이메일 개별 통보 및 홈페이지 공지 (12월 말)",
+   "date": null,
+   "time": null,
+   "file": "EX-2026-018_notice_2.pdf",
+   "page": 2,
+   "status": "ambiguous",
+   "note": "선정 발표 시기가 ‘12월 말’로만 적혀 있음. 연도는 접수 기간과 같은 2026년으로 추정되나 원문에 명시되지 않음."
+  },
+  {
+   "type": "other",
+   "raw_text": "이듬해 1월 장학증서 수여식",
+   "date": null,
+   "time": null,
+   "file": "EX-2026-018_notice_2.pdf",
+   "page": 2,
+   "status": "ambiguous",
+   "note": "정확한 날짜 없이 ‘이듬해 1월’로만 적혀 있음. 2027년 1월로 추정."
+  },
+  {
+   "type": "payment",
+   "raw_text": "2월 말 해당 학기분 장학금을 지급",
+   "date": null,
+   "time": null,
+   "file": "EX-2026-018_notice_2.pdf",
+   "page": 2,
+   "status": "ambiguous",
+   "note": "지급 시기가 ‘2월 말’로만 적혀 있음. 이듬해 2월, 즉 2027년 2월로 추정되나 정확한 날짜는 없음."
+  }
+ ],
+ "_raw": "{\n  \"dates\": [\n    {\n      \"type\": \"recruit_start\",\n      \"raw_text\": \"2026년10월 19일(월) ~ 11월 9일(월)(3주간)\",\n      \"date\": \"2026-10-19\",\n      \"time\": null,\n      \"file\": \"EX-2026-018_notice_2.pdf\",\n      \"page\": 1,\n      \"status\": \"explicit\",\n      \"note\": \"접수 기한 항목의 시작일. 원문에 별도 신청 시작 문구는 없음.\"\n    },\n    {\n      \"type\": \"foundation_deadline\",\n      \"raw_text\": \"2026년10월 19일(월) ~ 11월 9일(월)(3주간)\",\n      \"date\": \"2026-11-09\",\n      \"time\": null,\n      \"file\": \"EX-2026-018_notice_2.pdf\",\n      \"page\": 1,\n      \"status\": \"explicit\",\n      \"note\": \"서류는 마감일까지 도착 기준(“마감일까지 도착기준이며, 접수기간 이후 도착분은 심사대상에서 제외”). 시각 표기 없음.\"\n    },\n    {\n      \"type\": \"school_deadline\",\n      \"raw_text\": null,\n      \"date\": null,\n      \"time\": null,\n      \"file\": null,\n      \"page\": null,\n      \"status\": \"not_stated\",\n      \"note\": \"교내(학교·학과) 마감일은 원문에 없음. 추천서는 소속학교 지도교수 또는 학장이 작성해 직접 이메일 발송한다고만 되어 있음.\"\n    },\n    {\n      \"type\": \"document_deadline\",\n      \"raw_text\": null,\n      \"date\": null,\n      \"time\": null,\n      \"file\": null,\n      \"page\": null,\n      \"status\": \"not_stated\",\n      \"note\": \"신청 마감과 별도로 정한 서류 제출 마감은 없음. 접수 기한 내 도착 기준으로 안내됨.\"\n    },\n    {\n      \"type\": \"announce\",\n      \"raw_text\": \"이메일 개별 통보 및 홈페이지 공지 (12월 말)\",\n      \"date\": null,\n      \"time\": null,\n      \"file\": \"EX-2026-018_notice_2.pdf\",\n      \"page\": 2,\n      \"status\": \"ambiguous\",\n      \"note\": \"선정 발표 시기가 ‘12월 말’로만 적혀 있음. 연도는 접수 기간과 같은 2026년으로 추정되나 원문에 명시되지 않음.\"\n    },\n    {\n      \"type\": \"other\",\n      \"raw_text\": \"이듬해 1월 장학증서 수여식\",\n      \"date\": null,\n      \"time\": null,\n      \"file\": \"EX-2026-018_notice_2.pdf\",\n      \"page\": 2,\n      \"status\": \"ambiguous\",\n      \"note\": \"정확한 날짜 없이 ‘이듬해 1월’로만 적혀 있음. 2027년 1월로 추정.\"\n    },\n    {\n      \"type\": \"payment\",\n      \"raw_text\": \"2월 말 해당 학기분 장학금을 지급\",\n      \"date\": null,\n      \"time\": null,\n      \"file\": \"EX-2026-018_notice_2.pdf\",\n      \"page\": 2,\n      \"status\": \"ambiguous\",\n      \"note\": \"지급 시기가 ‘2월 말’로만 적혀 있음. 이듬해 2월, 즉 2027년 2월로 추정되나 정확한 날짜는 없음.\"\n    }\n  ]\n}"
+}

@@ -1,0 +1,77 @@
+{
+ "id": "EX-2026-020",
+ "model": "claude-haiku-5-5",
+ "dates": [
+  {
+   "type": "recruit_start",
+   "raw_text": "1) 접수기간 : 2026년 10월 12일(월) ~ 2026년 11월 5일(목) 24:00시 까지",
+   "date": "2026-10-12",
+   "time": null,
+   "file": "EX-2026-020_notice.pdf",
+   "page": 3,
+   "status": "explicit",
+   "note": "접수 시작 시각은 원문에 없음. p.1에도 접수기간 2026.10.12~2026.11.05로 같게 나옴."
+  },
+  {
+   "type": "foundation_deadline",
+   "raw_text": "1) 접수기간 : 2026년 10월 12일(월) ~ 2026년 11월 5일(목) 24:00시 까지",
+   "date": "2026-11-05",
+   "time": "24:00",
+   "file": "EX-2026-020_notice.pdf",
+   "page": 3,
+   "status": "explicit",
+   "note": "온라인 직접 접수이며 교내 추천 절차가 없어 재단 마감으로 분류. 이미지에도 '11.05.(목) 24:00까지'로 같음."
+  },
+  {
+   "type": "school_deadline",
+   "raw_text": null,
+   "date": null,
+   "time": null,
+   "file": "EX-2026-020_notice.pdf",
+   "page": null,
+   "status": "not_stated",
+   "note": "학교 추천·교내 마감 관련 내용이 원문에 없음."
+  },
+  {
+   "type": "announce",
+   "raw_text": "서류심사 결과발표 2026년 11월 30일(월) – 아름다운재단 및 푸른고리커버리센터 홈페이지 공지 / 개별연락",
+   "date": "2026-11-30",
+   "time": null,
+   "file": "EX-2026-020_notice.pdf",
+   "page": 4,
+   "status": "explicit",
+   "note": "서류심사 합격자 발표. p.1 결과발표 2026.11.30과 일치."
+  },
+  {
+   "type": "other",
+   "raw_text": "면접심사 2026년 12월 12일(토) – 장소 : 아름다운재단",
+   "date": "2026-12-12",
+   "time": null,
+   "file": "EX-2026-020_notice.pdf",
+   "page": 4,
+   "status": "explicit",
+   "note": "면접 일정."
+  },
+  {
+   "type": "announce",
+   "raw_text": "최종 합격자 발표 2026년 12월 17일(목) – 아름다운재단 및 푸른고래리커버리센터 홈페이지 공지 / 개별연락",
+   "date": "2026-12-17",
+   "time": null,
+   "file": "EX-2026-020_notice.pdf",
+   "page": 4,
+   "status": "explicit",
+   "note": "최종 합격자 발표."
+  },
+  {
+   "type": "other",
+   "raw_text": "오리엔테이션 및 장학증서 전달식 2027년 1월 23일(토) ~ 24일(일) ※ 필수 참석",
+   "date": "2027-01-23",
+   "time": null,
+   "file": "EX-2026-020_notice.pdf",
+   "page": 4,
+   "status": "explicit",
+   "note": "행사 기간이 2027-01-24까지이며, 시작일만 date에 넣음."
+  }
+ ],
+ "validation": []
+}

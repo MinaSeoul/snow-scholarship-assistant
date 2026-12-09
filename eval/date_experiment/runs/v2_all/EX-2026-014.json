@@ -1,0 +1,87 @@
+{
+ "id": "EX-2026-014",
+ "model": "claude-haiku-5-5",
+ "dates": [
+  {
+   "type": "recruit_start",
+   "raw_text": "접수기간 2026. 11. 2.(월) 9시 ~ 2026. 11. 13.(금) 18시",
+   "date": "2026-11-02",
+   "time": "09:00",
+   "file": "EX-2026-014_guide.pdf",
+   "page": 2,
+   "status": "explicit",
+   "note": "공고 p.1에는 시작일이 없고, 안내문 p.2에만 시작일과 시각이 있음."
+  },
+  {
+   "type": "foundation_deadline",
+   "raw_text": "접수기간: 2026.11.13(금)18시까지",
+   "date": "2026-11-13",
+   "time": "18:00",
+   "file": "EX-2026-014_notice.pdf",
+   "page": 1,
+   "status": "explicit",
+   "note": "안내문 p.2의 접수기간 종료일(2026. 11. 13.(금) 18시)과 같음. 온라인 원서접수로 재단에 직접 접수하며 교내 추천 절차는 없음."
+  },
+  {
+   "type": "school_deadline",
+   "raw_text": null,
+   "date": null,
+   "time": null,
+   "file": null,
+   "page": null,
+   "status": "not_stated",
+   "note": "교내 추천·제출 마감은 원문에 없음. 장학회 게시 요청 기간은 교내 신청 마감이 아님."
+  },
+  {
+   "type": "announce",
+   "raw_text": "합격발표: 2026년 12월 중",
+   "date": null,
+   "time": null,
+   "file": "EX-2026-014_notice.pdf",
+   "page": 1,
+   "status": "ambiguous",
+   "note": "월만 있고 일자가 없음. 안내문 p.2에 '일정 변경 시 장학회 홈페이지 공지'라고 되어 있음."
+  },
+  {
+   "type": "payment",
+   "raw_text": "지급기간 2027년도 1학기 및 2학기(정규학기에 한정)",
+   "date": null,
+   "time": null,
+   "file": "EX-2026-014_guide.pdf",
+   "page": 2,
+   "status": "ambiguous",
+   "note": "지급 대상 학기만 있고 지급일은 없음. 계절학기·초과학기는 지원 불가."
+  },
+  {
+   "type": "other",
+   "raw_text": "시행일자 2026. 10. 26.",
+   "date": "2026-10-26",
+   "time": null,
+   "file": "EX-2026-014_guide.pdf",
+   "page": 1,
+   "status": "explicit",
+   "note": "재단이 대학에 보낸 공문의 시행일자로, 신청 일정이 아님."
+  },
+  {
+   "type": "other",
+   "raw_text": "게시기간: 2026. 10. 26.(월) ~ 2026. 11. 13.(금) 18시",
+   "date": "2026-10-26",
+   "time": null,
+   "file": "EX-2026-014_guide.pdf",
+   "page": 1,
+   "status": "explicit",
+   "note": "대학 측 공고 게시 기간이며 신청 마감이 아님. 시작일만 date에 넣었고 종료일(11-13 18시)은 foundation_deadline과 같음."
+  },
+  {
+   "type": "other",
+   "raw_text": "작성일 2026-11-10",
+   "date": "2026-11-10",
+   "time": null,
+   "file": "EX-2026-014_notice.pdf",
+   "page": 1,
+   "status": "explicit",
+   "note": "게시판 작성일로, 신청 일정이 아님."
+  }
+ ],
+ "validation": []
+}

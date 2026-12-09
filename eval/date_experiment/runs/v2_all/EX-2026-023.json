@@ -1,0 +1,57 @@
+{
+ "id": "EX-2026-023",
+ "model": "claude-haiku-5-5",
+ "dates": [
+  {
+   "type": "recruit_start",
+   "raw_text": "3. 신청 기간: 2026. 9. 14.(월) - 2026. 12. 11.(금)",
+   "date": "2026-09-14",
+   "time": null,
+   "file": "EX-2026-023_notice.pdf",
+   "page": 2,
+   "status": "explicit",
+   "note": "신청 기간 시작일. 공고 캡처 시점(26.11.21)에는 이미 접수 중이다."
+  },
+  {
+   "type": "foundation_deadline",
+   "raw_text": "3. 신청 기간: 2026. 9. 14.(월) - 2026. 12. 11.(금)",
+   "date": "2026-12-11",
+   "time": null,
+   "file": "EX-2026-023_notice.pdf",
+   "page": 2,
+   "status": "explicit",
+   "note": "제출처가 주교회의 평신도인재양성·기금위원회로 직접 지정되어 있어 교내 추천 단계가 없으므로 재단(위원회) 마감으로 본다."
+  },
+  {
+   "type": "school_deadline",
+   "raw_text": null,
+   "date": null,
+   "time": null,
+   "file": "EX-2026-023_notice.pdf",
+   "page": 3,
+   "status": "not_stated",
+   "note": "학교 추천·제출 마감은 원문에 없다."
+  },
+  {
+   "type": "announce",
+   "raw_text": "6. 선정 결과 통보: 2027년 1월 말에 주교회의 홈페이지에 게시, 당사자에게는 개별 통보",
+   "date": null,
+   "time": null,
+   "file": "EX-2026-023_notice.pdf",
+   "page": 3,
+   "status": "ambiguous",
+   "note": "발표 시기가 '2027년 1월 말'로만 적혀 있어 정확한 날짜는 없다."
+  },
+  {
+   "type": "payment",
+   "raw_text": "③ 장학금의 지급 시기는 특별한 사유가 없는 한 매 학기 초로 한다.",
+   "date": null,
+   "time": null,
+   "file": "EX-2026-023_guide.pdf",
+   "page": 2,
+   "status": "ambiguous",
+   "note": "지급 시기가 '매 학기 초'로만 정해져 있어 구체적 날짜는 없다."
+  }
+ ],
+ "validation": []
+}

@@ -1,0 +1,47 @@
+{
+ "id": "SYN-009",
+ "model": "claude-haiku-5-5",
+ "dates": [
+  {
+   "type": "recruit_start",
+   "raw_text": "접수 시작 12. 7.(월)",
+   "date": "2026-12-07",
+   "time": null,
+   "file": "SYN-009_notice.pdf",
+   "page": 1,
+   "status": "explicit",
+   "note": "연도가 없어 기준일 2026년으로 채웠고, 요일(월)과 2026-12-07이 일치한다."
+  },
+  {
+   "type": "foundation_deadline",
+   "raw_text": "※ 정정: 접수 마감일이 12월 18일(금)로 변경되었습니다.",
+   "date": "2026-12-18",
+   "time": null,
+   "file": "SYN-009_notice.pdf",
+   "page": 1,
+   "status": "conflict",
+   "note": "표의 접수 마감 12. 16.(수)은 변경 전 일정이고, 정정문에 따라 12월 18일(금)이 유효하다."
+  },
+  {
+   "type": "school_deadline",
+   "raw_text": null,
+   "date": null,
+   "time": null,
+   "file": "SYN-009_notice.pdf",
+   "page": 1,
+   "status": "not_stated",
+   "note": "원문에 교내 추천·제출 마감에 대한 내용이 없다."
+  },
+  {
+   "type": "announce",
+   "raw_text": "발표 12월 말",
+   "date": null,
+   "time": null,
+   "file": "SYN-009_notice.pdf",
+   "page": 1,
+   "status": "ambiguous",
+   "note": "발표일이 '12월 말'로만 적혀 정확한 날짜를 특정할 수 없다."
+  }
+ ],
+ "validation": []
+}

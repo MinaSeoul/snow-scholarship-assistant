@@ -1,0 +1,77 @@
+{
+ "id": "EX-2026-001",
+ "model": "claude-haiku-5-5",
+ "dates": [
+  {
+   "type": "recruit_start",
+   "raw_text": "신청기간 : 회계연도 연중 수시신청",
+   "date": null,
+   "time": null,
+   "file": "EX-2026-001_notice.pdf",
+   "page": 3,
+   "status": "not_stated",
+   "note": "연중 수시 접수로 시작일이 따로 적혀 있지 않음."
+  },
+  {
+   "type": "foundation_deadline",
+   "raw_text": "신청기간 : 회계연도 연중 수시신청 / 읍면동에서는 농업정책과 귀농귀촌팀에 예산 잔액 사전 확인 후 신청서 접수",
+   "date": null,
+   "time": null,
+   "file": "EX-2026-001_notice.pdf",
+   "page": 3,
+   "status": "rolling",
+   "note": "연중 수시 신청이며 끝 날짜가 없고, 예산 잔액이 남아 있는 동안 접수됨."
+  },
+  {
+   "type": "school_deadline",
+   "raw_text": "사업별 신청 양식에 의거 신청서와 관련 서류 첨부 → 읍·면·동 담당 부서에 신청 (읍·면·동 취합 후 농업정책과 귀농귀촌팀 송부)",
+   "date": null,
+   "time": null,
+   "file": "EX-2026-001_notice.pdf",
+   "page": 3,
+   "status": "not_stated",
+   "note": "읍·면·동 자체 제출 마감일은 원문에 없음."
+  },
+  {
+   "type": "other",
+   "raw_text": "＊기준일 : 2026. 1. 1.",
+   "date": "2026-01-01",
+   "time": null,
+   "file": "EX-2026-001_notice.pdf",
+   "page": 2,
+   "status": "explicit",
+   "note": "신청자격 판단 기준일로, 신청 일정은 아님."
+  },
+  {
+   "type": "other",
+   "raw_text": "＊‘65세 이하’의 의미 : 1961. 1. 1.이후 출생자(세대주 기준)",
+   "date": "1961-01-01",
+   "time": null,
+   "file": "EX-2026-001_notice.pdf",
+   "page": 3,
+   "status": "explicit",
+   "note": "연령 자격 기준 날짜로, 신청 일정은 아님."
+  },
+  {
+   "type": "other",
+   "raw_text": "＊‘전입’의 의미 : 전입한지 5년 이내인 자(2021. 1. 1.이후 전입한 농가)",
+   "date": "2021-01-01",
+   "time": null,
+   "file": "EX-2026-001_notice.pdf",
+   "page": 3,
+   "status": "explicit",
+   "note": "전입 자격 기준 날짜로, 신청 일정은 아님."
+  },
+  {
+   "type": "other",
+   "raw_text": "재학증명서 1부. (2026. 1. 1 기준)",
+   "date": "2026-01-01",
+   "time": null,
+   "file": "EX-2026-001_notice.pdf",
+   "page": 3,
+   "status": "explicit",
+   "note": "서류 발급 기준일이라 신청 일정이 아님."
+  }
+ ],
+ "validation": []
+}

@@ -1,0 +1,87 @@
+{
+ "id": "EX-2026-026",
+ "model": "claude-haiku-5-5",
+ "dates": [
+  {
+   "type": "recruit_start",
+   "raw_text": "지원 기간 : 2026.11.03(화) ~ 2026.11.11(수) 오전 11시",
+   "date": "2026-11-03",
+   "time": null,
+   "file": "EX-2026-026_notice.pdf",
+   "page": 1,
+   "status": "explicit",
+   "note": "지원 기간 시작일. 시작 시각은 원문에 없음."
+  },
+  {
+   "type": "foundation_deadline",
+   "raw_text": "1차 서류업로드(온라인) | 2026.12.16(수) (예정) | 교내추천 선정자",
+   "date": "2026-12-16",
+   "time": null,
+   "file": "EX-2026-026_notice.pdf",
+   "page": 2,
+   "status": "explicit",
+   "note": "재단 선발 일정표의 1차 서류업로드 일자로, 재단 측 접수 마감으로 봄. 원문에 '(예정)'으로 표기되어 확정 전 일정일 수 있음. 교내 추천 선정자 대상이므로 교내 마감(11.11)과 별개임."
+  },
+  {
+   "type": "school_deadline",
+   "raw_text": "지원 기간 : 2026.11.03(화) ~ 2026.11.11(수) 오전 11시 / 지원 방법 : 구글폼을 통해 제출",
+   "date": "2026-11-11",
+   "time": "11:00",
+   "file": "EX-2026-026_notice.pdf",
+   "page": 1,
+   "status": "explicit",
+   "note": "구글폼으로 학교(학생지원센터)에 제출하는 교내 추천 마감. 같은 내용이 내부 공지 원문에도 있음."
+  },
+  {
+   "type": "announce",
+   "raw_text": "1차 온라인 합격자 발표 | 2026.12.24(목) (예정)",
+   "date": "2026-12-24",
+   "time": null,
+   "file": "EX-2026-026_notice.pdf",
+   "page": 2,
+   "status": "explicit",
+   "note": "1차 온라인 합격자 발표일. '(예정)' 표기."
+  },
+  {
+   "type": "document_deadline",
+   "raw_text": "1차 합격자 추천서 제출 | 2026.12.30(수) (예정) | 추천교수->재단(메일)",
+   "date": "2026-12-30",
+   "time": null,
+   "file": "EX-2026-026_notice.pdf",
+   "page": 2,
+   "status": "explicit",
+   "note": "추천교수가 재단에 이메일로 추천서를 제출하는 기한. '(예정)' 표기."
+  },
+  {
+   "type": "announce",
+   "raw_text": "2차 전문심사 합격자 발표 | 2027.01 둘째주 예정",
+   "date": null,
+   "time": null,
+   "file": "EX-2026-026_notice.pdf",
+   "page": 2,
+   "status": "ambiguous",
+   "note": "정확한 일자가 없고 '2027년 1월 둘째 주 예정'으로만 적혀 있음."
+  },
+  {
+   "type": "other",
+   "raw_text": "3차 면접 | 2027.02 둘째주 예정",
+   "date": null,
+   "time": null,
+   "file": "EX-2026-026_notice.pdf",
+   "page": 2,
+   "status": "ambiguous",
+   "note": "정확한 일자가 없고 '2027년 2월 둘째 주 예정'으로만 적혀 있음. 면접일이므로 other로 분류."
+  },
+  {
+   "type": "announce",
+   "raw_text": "최종 합격자 발표 | 2027.2월 말",
+   "date": null,
+   "time": null,
+   "file": "EX-2026-026_notice.pdf",
+   "page": 2,
+   "status": "ambiguous",
+   "note": "정확한 일자가 없고 '2027년 2월 말'로만 적혀 있음."
+  }
+ ],
+ "_raw": "{\n  \"dates\": [\n    {\n      \"type\": \"recruit_start\",\n      \"raw_text\": \"지원 기간 : 2026.11.03(화) ~ 2026.11.11(수) 오전 11시\",\n      \"date\": \"2026-11-03\",\n      \"time\": null,\n      \"file\": \"EX-2026-026_notice.pdf\",\n      \"page\": 1,\n      \"status\": \"explicit\",\n      \"note\": \"지원 기간 시작일. 시작 시각은 원문에 없음.\"\n    },\n    {\n      \"type\": \"foundation_deadline\",\n      \"raw_text\": \"1차 서류업로드(온라인) | 2026.12.16(수) (예정) | 교내추천 선정자\",\n      \"date\": \"2026-12-16\",\n      \"time\": null,\n      \"file\": \"EX-2026-026_notice.pdf\",\n      \"page\": 2,\n      \"status\": \"explicit\",\n      \"note\": \"재단 선발 일정표의 1차 서류업로드 일자로, 재단 측 접수 마감으로 봄. 원문에 '(예정)'으로 표기되어 확정 전 일정일 수 있음. 교내 추천 선정자 대상이므로 교내 마감(11.11)과 별개임.\"\n    },\n    {\n      \"type\": \"school_deadline\",\n      \"raw_text\": \"지원 기간 : 2026.11.03(화) ~ 2026.11.11(수) 오전 11시 / 지원 방법 : 구글폼을 통해 제출\",\n      \"date\": \"2026-11-11\",\n      \"time\": \"11:00\",\n      \"file\": \"EX-2026-026_notice.pdf\",\n      \"page\": 1,\n      \"status\": \"explicit\",\n      \"note\": \"구글폼으로 학교(학생지원센터)에 제출하는 교내 추천 마감. 같은 내용이 내부 공지 원문에도 있음.\"\n    },\n    {\n      \"type\": \"announce\",\n      \"raw_text\": \"1차 온라인 합격자 발표 | 2026.12.24(목) (예정)\",\n      \"date\": \"2026-12-24\",\n      \"time\": null,\n      \"file\": \"EX-2026-026_notice.pdf\",\n      \"page\": 2,\n      \"status\": \"explicit\",\n      \"note\": \"1차 온라인 합격자 발표일. '(예정)' 표기.\"\n    },\n    {\n      \"type\": \"document_deadline\",\n      \"raw_text\": \"1차 합격자 추천서 제출 | 2026.12.30(수) (예정) | 추천교수->재단(메일)\",\n      \"date\": \"2026-12-30\",\n      \"time\": null,\n      \"file\": \"EX-2026-026_notice.pdf\",\n      \"page\": 2,\n      \"status\": \"explicit\",\n      \"note\": \"추천교수가 재단에 이메일로 추천서를 제출하는 기한. '(예정)' 표기.\"\n    },\n    {\n      \"type\": \"announce\",\n      \"raw_text\": \"2차 전문심사 합격자 발표 | 2027.01 둘째주 예정\",\n      \"date\": null,\n      \"time\": null,\n      \"file\": \"EX-2026-026_notice.pdf\",\n      \"page\": 2,\n      \"status\": \"ambiguous\",\n      \"note\": \"정확한 일자가 없고 '2027년 1월 둘째 주 예정'으로만 적혀 있음.\"\n    },\n    {\n      \"type\": \"other\",\n      \"raw_text\": \"3차 면접 | 2027.02 둘째주 예정\",\n      \"date\": null,\n      \"time\": null,\n      \"file\": \"EX-2026-026_notice.pdf\",\n      \"page\": 2,\n      \"status\": \"ambiguous\",\n      \"note\": \"정확한 일자가 없고 '2027년 2월 둘째 주 예정'으로만 적혀 있음. 면접일이므로 other로 분류.\"\n    },\n    {\n      \"type\": \"announce\",\n      \"raw_text\": \"최종 합격자 발표 | 2027.2월 말\",\n      \"date\": null,\n      \"time\": null,\n      \"file\": \"EX-2026-026_notice.pdf\",\n      \"page\": 2,\n      \"status\": \"ambiguous\",\n      \"note\": \"정확한 일자가 없고 '2027년 2월 말'로만 적혀 있음.\"\n    }\n  ]\n}"
+}

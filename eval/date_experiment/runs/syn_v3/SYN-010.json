@@ -1,0 +1,77 @@
+{
+ "id": "SYN-010",
+ "model": "claude-haiku-5-5",
+ "dates": [
+  {
+   "type": "recruit_start",
+   "raw_text": "2차: 2026. 11. 16.(월) ~ 2026. 12. 11.(금)",
+   "date": "2026-11-16",
+   "time": null,
+   "file": "SYN-010_notice.pdf",
+   "page": 1,
+   "status": "explicit",
+   "note": "기준일(2026-12-02)에 아직 마감되지 않은 2차 회차를 선택함."
+  },
+  {
+   "type": "foundation_deadline",
+   "raw_text": "2차: 2026. 11. 16.(월) ~ 2026. 12. 11.(금)",
+   "date": "2026-12-11",
+   "time": null,
+   "file": "SYN-010_notice.pdf",
+   "page": 1,
+   "status": "explicit",
+   "note": "원문에 교내 추천 절차가 없어 신청 마감을 재단 마감으로 봄."
+  },
+  {
+   "type": "school_deadline",
+   "raw_text": null,
+   "date": null,
+   "time": null,
+   "file": "SYN-010_notice.pdf",
+   "page": 1,
+   "status": "not_stated",
+   "note": "원문에 학교 제출·추천 마감 정보가 없음."
+  },
+  {
+   "type": "other",
+   "raw_text": "1차: 2026. 6. 1.(월) ~ 2026. 6. 30.(화)",
+   "date": "2026-06-01",
+   "time": null,
+   "file": "SYN-010_notice.pdf",
+   "page": 1,
+   "status": "explicit",
+   "note": "1차 회차 시작일이며 기준일 이전에 이미 마감됨."
+  },
+  {
+   "type": "other",
+   "raw_text": "1차: 2026. 6. 1.(월) ~ 2026. 6. 30.(화)",
+   "date": "2026-06-30",
+   "time": null,
+   "file": "SYN-010_notice.pdf",
+   "page": 1,
+   "status": "explicit",
+   "note": "1차 회차 마감일이며 기준일 이전에 이미 마감됨."
+  },
+  {
+   "type": "other",
+   "raw_text": "3차: 2027. 3. 2.(화) ~ 2027. 3. 31.(수)",
+   "date": "2027-03-02",
+   "time": null,
+   "file": "SYN-010_notice.pdf",
+   "page": 1,
+   "status": "explicit",
+   "note": "3차 회차 시작일이며 현재 기준일 이후의 회차임."
+  },
+  {
+   "type": "other",
+   "raw_text": "3차: 2027. 3. 2.(화) ~ 2027. 3. 31.(수)",
+   "date": "2027-03-31",
+   "time": null,
+   "file": "SYN-010_notice.pdf",
+   "page": 1,
+   "status": "explicit",
+   "note": "3차 회차 마감일이며 현재 기준일 이후의 회차임."
+  }
+ ],
+ "validation": []
+}

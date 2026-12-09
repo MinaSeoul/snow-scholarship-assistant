@@ -1,0 +1,47 @@
+{
+ "id": "EX-2026-017",
+ "model": "claude-haiku-5-5",
+ "dates": [
+  {
+   "type": "recruit_start",
+   "raw_text": "선발 기간 2026년 10월 19일(월) ~ 2026년 11월 13일(금)",
+   "date": "2026-10-19",
+   "time": null,
+   "file": "EX-2026-017_notice.pdf",
+   "page": 1,
+   "status": "explicit",
+   "note": "이미지 속 선발 기간의 시작일이며, 연도는 2026년으로 명시되어 있음."
+  },
+  {
+   "type": "foundation_deadline",
+   "raw_text": "선발 기간 2026년 10월 19일(월) ~ 2026년 11월 13일(금)",
+   "date": "2026-11-13",
+   "time": null,
+   "file": "EX-2026-017_notice.pdf",
+   "page": 1,
+   "status": "explicit",
+   "note": "재단 공고상 선발 기간의 종료일이며, 제목에 [마감] 표시가 있으나 날짜 기준으로 2026-11-13을 마감일로 기재함."
+  },
+  {
+   "type": "school_deadline",
+   "raw_text": null,
+   "date": null,
+   "time": null,
+   "file": "EX-2026-017_notice.pdf",
+   "page": 1,
+   "status": "not_stated",
+   "note": "교내 추천·제출 마감에 대한 내용이 원문에 없음."
+  },
+  {
+   "type": "announce",
+   "raw_text": "합격자 발표 2027년 2월 중",
+   "date": null,
+   "time": null,
+   "file": "EX-2026-017_notice.pdf",
+   "page": 1,
+   "status": "ambiguous",
+   "note": "2027년 2월 중이라고만 되어 있어 정확한 날짜를 특정할 수 없음."
+  }
+ ],
+ "validation": []
+}

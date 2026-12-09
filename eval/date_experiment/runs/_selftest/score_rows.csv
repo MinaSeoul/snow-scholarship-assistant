@@ -1,0 +1,14 @@
+﻿id,type,gold_status,gold_date,gold_time,pred_status,pred_date,pred_time,date_ok,time_result,error,pred_raw_text,pred_file,pred_page,gold_evidence
+EX-2026-005,recruit_start,explicit,2026-01-19,,explicit,2026-01-19,,O,둘 다 없음,,∘ 접수기간 : 2026. 1. 19. ~ 12. 4.(수시접수),,,∘ 접수기간 : 2026. 1. 19. ~ 12. 4.(수시접수)
+EX-2026-005,foundation_deadline,rolling,2026-12-04,,explicit,2026-12-04,,X,,수시 모집 인식 못 함,∘ 접수기간 : 2026. 1. 19. ~ 12. 4.(수시접수),,,∘ 접수기간 : 2026. 1. 19. ~ 12. 4.(수시접수)
+EX-2026-005,school_deadline,not_stated,,,not_stated,,,O,,,,,,
+EX-2026-013,recruit_start,explicit,2026-11-02,10:00,explicit,2026-11-02,10:00,O,맞음,,□ 접수기간 : 2026년 11월 2일(월) 오전 10시 ~ 11월 16일(월) 오후 5시까지,,,□ 접수기간 : 2026년 11월 2일(월) 오전 10시 ~ 11월 16일(월) 오후 5시까지
+EX-2026-013,foundation_deadline,explicit,2026-11-16,17:00,explicit,2026-11-16,,O,시각 누락,시간 오류,□ 접수기간 : 2026년 11월 2일(월) 오전 10시 ~ 11월 16일(월) 오후 5시까지,,,□ 접수기간 : 2026년 11월 2일(월) 오전 10시 ~ 11월 16일(월) 오후 5시까지
+EX-2026-013,school_deadline,not_stated,,,not_stated,,,O,,,,,,
+EX-2026-013,announce,explicit,2027-01-21,,explicit,2027-01-21,,O,둘 다 없음,,□ 최종 합격자 발표 : 2027년 1월 21일(목)(홈페이지에서 조회가능),,,□ 최종 합격자 발표 : 2027년 1월 21일(목)(홈페이지에서 조회가능)
+EX-2026-017,recruit_start,explicit,2026-10-19,,explicit,2026-10-19,,O,둘 다 없음,,작성일: 2026.10.19,,,작성일: 2026.10.19
+EX-2026-017,foundation_deadline,explicit,2026-11-13,,explicit,2026-11-13,,O,둘 다 없음,,,,,
+EX-2026-017,school_deadline,not_stated,,,not_stated,2026-11-10,,X,,없는 날짜 생성,,,,
+IN-2026-001,recruit_start,explicit,2026-11-17,,explicit,2026-11-17,,O,둘 다 없음,,2. 신청기간: 2026. 11. 17.(화) ~ 11. 24.(화). 17시까지,,,2. 신청기간: 2026. 11. 17.(화) ~ 11. 24.(화). 17시까지
+IN-2026-001,foundation_deadline,explicit,2026-11-27,12:00,explicit,2026-11-27,12:00,O,맞음,,온라인 신청 및 대학 추천(~11/27),,,온라인 신청 및 대학 추천(~11/27)
+IN-2026-001,school_deadline,explicit,2026-11-24,17:00,explicit,2026-11-27,17:00,X,,종류 혼동,게시기간 : 2026.11.17 ~ 2026.11.24,,,게시기간 : 2026.11.17 ~ 2026.11.24
