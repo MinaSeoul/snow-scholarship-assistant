@@ -1,0 +1,74 @@
+{
+  "id": "EX-2026-005",
+  "extracted_at": "2026-12-02T02:27:46",
+  "model": "claude-haiku-5-5",
+  "usage": {
+    "completion_tokens": 1288,
+    "prompt_tokens": 5991,
+    "total_tokens": 7279,
+    "completion_tokens_details": null,
+    "prompt_tokens_details": {
+      "audio_tokens": null,
+      "cache_write_tokens": 0,
+      "cached_tokens": 1706,
+      "image_tokens": null,
+      "text_tokens": null
+    }
+  },
+  "usd": 0.0012,
+  "review_needed": false,
+  "validation": [],
+  "list_compare": [],
+  "dates": [
+    {
+      "type": "recruit_start",
+      "raw_text": "접수기간 : 2026. 1. 19. ~ 12. 4.(수시접수)",
+      "date": "2026-01-19",
+      "time": null,
+      "file": "EX-2026-005_notice.pdf",
+      "page": 4,
+      "status": "explicit",
+      "note": "접수기간 시작일. 같은 문장의 끝 날짜는 연중 수시접수 마감으로 foundation_deadline에 기록."
+    },
+    {
+      "type": "foundation_deadline",
+      "raw_text": "접수기간 : 2026. 1. 19. ~ 12. 4.(수시접수)",
+      "date": "2026-12-04",
+      "time": null,
+      "file": "EX-2026-005_notice.pdf",
+      "page": 4,
+      "status": "rolling",
+      "note": "수시접수이며 예산 범위 내 선발이라 끝 날짜만 있음. 기준일 2026-12-02 기준 아직 마감 전."
+    },
+    {
+      "type": "school_deadline",
+      "raw_text": null,
+      "date": null,
+      "time": null,
+      "file": "EX-2026-005_notice.pdf",
+      "page": 2,
+      "status": "not_stated",
+      "note": "고등학생 학교 일괄신청 방식이라 교내 제출 마감일은 원문에 없음."
+    },
+    {
+      "type": "announce",
+      "raw_text": "지급시기 : 접수일 기준 다음 달 선발 결과 공고 후, 지급",
+      "date": null,
+      "time": null,
+      "file": "EX-2026-005_notice.pdf",
+      "page": 4,
+      "status": "ambiguous",
+      "note": "선발 결과 공고 시기가 '접수일 기준 다음 달'로만 적혀 있고 구체적인 날짜는 없음."
+    },
+    {
+      "type": "payment",
+      "raw_text": "지급시기 : 접수일 기준 다음 달 선발 결과 공고 후, 지급",
+      "date": null,
+      "time": null,
+      "file": "EX-2026-005_notice.pdf",
+      "page": 4,
+      "status": "ambiguous",
+      "note": "지급 시기는 선발 결과 공고 이후로만 적혀 있고 구체적인 날짜는 없음."
+    }
+  ]
+}

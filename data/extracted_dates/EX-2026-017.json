@@ -1,0 +1,64 @@
+{
+  "id": "EX-2026-017",
+  "extracted_at": "2026-12-02T02:30:03",
+  "model": "claude-haiku-5-5",
+  "usage": {
+    "completion_tokens": 1275,
+    "prompt_tokens": 4819,
+    "total_tokens": 6094,
+    "completion_tokens_details": null,
+    "prompt_tokens_details": {
+      "audio_tokens": null,
+      "cache_write_tokens": 0,
+      "cached_tokens": 1706,
+      "image_tokens": null,
+      "text_tokens": null
+    }
+  },
+  "usd": 0.0011,
+  "review_needed": false,
+  "validation": [],
+  "list_compare": [],
+  "dates": [
+    {
+      "type": "recruit_start",
+      "raw_text": "선발 기간 2026년 10월 19일(월) ~ 2026년 11월 13일(금)",
+      "date": "2026-10-19",
+      "time": null,
+      "file": "EX-2026-017_notice.pdf",
+      "page": 1,
+      "status": "explicit",
+      "note": "이미지 속 글자 기준. 요일 확인 결과 2026-10-19는 월요일이 맞음."
+    },
+    {
+      "type": "foundation_deadline",
+      "raw_text": "선발 기간 2026년 10월 19일(월) ~ 2026년 11월 13일(금)",
+      "date": "2026-11-13",
+      "time": null,
+      "file": "EX-2026-017_notice.pdf",
+      "page": 1,
+      "status": "explicit",
+      "note": "2026-11-13은 금요일이 맞음. 기준일(2026-12-02) 이전에 이미 마감됨. 제목에 [마감] 표시가 있음."
+    },
+    {
+      "type": "school_deadline",
+      "raw_text": null,
+      "date": null,
+      "time": null,
+      "file": "EX-2026-017_notice.pdf",
+      "page": 1,
+      "status": "not_stated",
+      "note": "교내 추천·제출 마감은 원문에 없음. 지원서류는 재단에 직접 이메일 제출하는 방식임."
+    },
+    {
+      "type": "announce",
+      "raw_text": "합격자 발표 2027년 2월 중",
+      "date": null,
+      "time": null,
+      "file": "EX-2026-017_notice.pdf",
+      "page": 1,
+      "status": "ambiguous",
+      "note": "정확한 발표일 없이 '2월 중'으로만 적혀 있음."
+    }
+  ]
+}

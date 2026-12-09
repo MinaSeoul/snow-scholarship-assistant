@@ -1,0 +1,96 @@
+{
+  "id": "IN-2026-005",
+  "extracted_at": "2026-12-02T02:32:43",
+  "model": "claude-haiku-5-5",
+  "usage": {
+    "completion_tokens": 1684,
+    "prompt_tokens": 14414,
+    "total_tokens": 16098,
+    "completion_tokens_details": null,
+    "prompt_tokens_details": {
+      "audio_tokens": null,
+      "cache_write_tokens": 0,
+      "cached_tokens": 1706,
+      "image_tokens": null,
+      "text_tokens": null
+    }
+  },
+  "usd": 0.0023,
+  "review_needed": true,
+  "validation": [],
+  "list_compare": [
+    "[교내 마감] 목록 2026-12-21 / AI 원문에서 못 찾음(not_stated) — 목록 값을 규칙으로 채웠는지 확인"
+  ],
+  "dates": [
+    {
+      "type": "recruit_start",
+      "raw_text": null,
+      "date": null,
+      "time": null,
+      "file": "IN-2026-005_guide.pdf",
+      "page": 1,
+      "status": "not_stated",
+      "note": "별도 신청 절차 없이 학사팀이 선발하여 개별 통지하므로 신청 시작일이 없다."
+    },
+    {
+      "type": "foundation_deadline",
+      "raw_text": null,
+      "date": null,
+      "time": null,
+      "file": "IN-2026-005_guide.pdf",
+      "page": 1,
+      "status": "not_stated",
+      "note": "재단 신청·접수 마감이 없고 학사팀이 선발한다."
+    },
+    {
+      "type": "school_deadline",
+      "raw_text": null,
+      "date": null,
+      "time": null,
+      "file": "IN-2026-005_guide.pdf",
+      "page": 1,
+      "status": "not_stated",
+      "note": "교내 신청·추천 마감이 없다. 상담 기간은 신청 마감이 아니므로 other로 적었다."
+    },
+    {
+      "type": "other",
+      "raw_text": "2026-2학기 개강 5주차~최종 종강일까지(2026. 10. 1.(목)~12. 21.(월))",
+      "date": "2026-10-01",
+      "time": null,
+      "file": "IN-2026-005_guide.pdf",
+      "page": 3,
+      "status": "explicit",
+      "note": "지도교수·학사팀 상담 기간의 시작일이다. 종료일은 2026-12-21이며 기준일 2026-12-02 기준으로 진행 중이다."
+    },
+    {
+      "type": "announce",
+      "raw_text": "선발시기: 2027년 1월 중",
+      "date": null,
+      "time": null,
+      "file": "IN-2026-005_notice.pdf",
+      "page": 2,
+      "status": "ambiguous",
+      "note": "발표 월만 있고 정확한 날짜가 없다."
+    },
+    {
+      "type": "other",
+      "raw_text": "성적확정일 2027. 1. 5. 기준",
+      "date": "2027-01-05",
+      "time": null,
+      "file": "IN-2026-005_guide.pdf",
+      "page": 4,
+      "status": "explicit",
+      "note": "평점평균 기준일이며 신청 일정이 아니다."
+    },
+    {
+      "type": "other",
+      "raw_text": "WE Start 프로그램: 추후 별도 공지 예정",
+      "date": null,
+      "time": null,
+      "file": "IN-2026-005_guide.pdf",
+      "page": 4,
+      "status": "ambiguous",
+      "note": "WE Start 이수 일정은 아직 공지되지 않았다."
+    }
+  ]
+}

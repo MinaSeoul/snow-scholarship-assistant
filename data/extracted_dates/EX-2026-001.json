@@ -1,0 +1,107 @@
+{
+  "id": "EX-2026-001",
+  "extracted_at": "2026-12-02T02:27:15",
+  "model": "claude-haiku-5-5",
+  "usage": {
+    "completion_tokens": 2304,
+    "prompt_tokens": 20923,
+    "total_tokens": 23227,
+    "completion_tokens_details": null,
+    "prompt_tokens_details": {
+      "audio_tokens": null,
+      "cache_write_tokens": 0,
+      "cached_tokens": 1706,
+      "image_tokens": null,
+      "text_tokens": null
+    }
+  },
+  "usd": 0.0032,
+  "review_needed": true,
+  "validation": [],
+  "list_compare": [
+    "[모집 시작] 목록 2026-01-01 / AI 원문에서 못 찾음(not_stated) — 목록 값을 규칙으로 채웠는지 확인",
+    "[재단 마감] 목록 2026-12-31 / AI 원문에서 못 찾음(rolling) — 목록 값을 규칙으로 채웠는지 확인"
+  ],
+  "dates": [
+    {
+      "type": "recruit_start",
+      "raw_text": null,
+      "date": null,
+      "time": null,
+      "file": "EX-2026-001_notice.pdf",
+      "page": 3,
+      "status": "not_stated",
+      "note": "신청 시작일이 원문에 없고, 신청기간은 '회계연도 연중 수시신청'으로만 되어 있음."
+    },
+    {
+      "type": "foundation_deadline",
+      "raw_text": "신청기간 : 회계연도 연중 수시신청",
+      "date": null,
+      "time": null,
+      "file": "EX-2026-001_notice.pdf",
+      "page": 3,
+      "status": "rolling",
+      "note": "연중 수시 접수이며 끝 날짜가 없음. 예산 잔액 사전 확인 후 신청서를 접수함."
+    },
+    {
+      "type": "school_deadline",
+      "raw_text": null,
+      "date": null,
+      "time": null,
+      "file": "EX-2026-001_notice.pdf",
+      "page": 3,
+      "status": "not_stated",
+      "note": "읍·면·동 행정복지센터 접수 마감일이 원문에 없음."
+    },
+    {
+      "type": "payment",
+      "raw_text": "대상자 선정 후 등록금 납입증명서 제출 시 보조금 지급",
+      "date": null,
+      "time": null,
+      "file": "EX-2026-001_notice.pdf",
+      "page": 3,
+      "status": "not_stated",
+      "note": "지급 시기는 대상자 선정 후 등록금 납입증명서 제출 시점이며, 구체적인 지급일은 없음."
+    },
+    {
+      "type": "other",
+      "raw_text": "＊기준일 : 2026. 1. 1.",
+      "date": "2026-01-01",
+      "time": null,
+      "file": "EX-2026-001_notice.pdf",
+      "page": 2,
+      "status": "explicit",
+      "note": "신청자격 판단 기준일이며 신청 일정이 아님."
+    },
+    {
+      "type": "other",
+      "raw_text": "＊‘65세 이하’의 의미 : 1961. 1. 1.이후 출생자(세대주 기준)",
+      "date": "1961-01-01",
+      "time": null,
+      "file": "EX-2026-001_notice.pdf",
+      "page": 3,
+      "status": "explicit",
+      "note": "연령 자격 기준 날짜이며 신청 일정이 아님."
+    },
+    {
+      "type": "other",
+      "raw_text": "＊‘전입’의 의미 : 전입한지 5년 이내인 자(2021. 1. 1.이후 전입한 농가)",
+      "date": "2021-01-01",
+      "time": null,
+      "file": "EX-2026-001_notice.pdf",
+      "page": 3,
+      "status": "explicit",
+      "note": "전입 자격 기준 날짜이며 신청 일정이 아님."
+    },
+    {
+      "type": "other",
+      "raw_text": "재학증명서 1부. (2026. 1. 1 기준)",
+      "date": "2026-01-01",
+      "time": null,
+      "file": "EX-2026-001_notice.pdf",
+      "page": 3,
+      "status": "explicit",
+      "note": "구비서류 재학증명서의 발급 기준일이며 신청 마감일이 아님."
+    }
+  ]
+}

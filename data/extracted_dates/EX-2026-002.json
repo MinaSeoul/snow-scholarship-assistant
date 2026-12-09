@@ -1,0 +1,67 @@
+{
+  "id": "EX-2026-002",
+  "extracted_at": "2026-12-02T02:27:24",
+  "model": "claude-haiku-5-5",
+  "usage": {
+    "completion_tokens": 1296,
+    "prompt_tokens": 4659,
+    "total_tokens": 5955,
+    "completion_tokens_details": null,
+    "prompt_tokens_details": {
+      "audio_tokens": null,
+      "cache_write_tokens": 0,
+      "cached_tokens": 1706,
+      "image_tokens": null,
+      "text_tokens": null
+    }
+  },
+  "usd": 0.0011,
+  "review_needed": true,
+  "validation": [],
+  "list_compare": [
+    "[모집 시작] 목록 2026-01-26 / AI 원문에서 못 찾음(not_stated) — 목록 값을 규칙으로 채웠는지 확인",
+    "[재단 마감] 목록 2026-12-31 / AI 원문에서 못 찾음(rolling) — 목록 값을 규칙으로 채웠는지 확인"
+  ],
+  "dates": [
+    {
+      "type": "recruit_start",
+      "raw_text": "3. 신청기간 : 수시접수(수상기준일·국가대표 선발일로부터 1년 이내 신청)",
+      "date": null,
+      "time": null,
+      "file": "EX-2026-002_notice.pdf",
+      "page": 1,
+      "status": "not_stated",
+      "note": "신청 시작일이 적혀 있지 않고 수시접수라고만 되어 있음."
+    },
+    {
+      "type": "foundation_deadline",
+      "raw_text": "3. 신청기간 : 수시접수(수상기준일·국가대표 선발일로부터 1년 이내 신청)",
+      "date": null,
+      "time": null,
+      "file": "EX-2026-002_notice.pdf",
+      "page": 1,
+      "status": "rolling",
+      "note": "수시접수이며 고정 마감일이 없음. 각 수상기준일(국가대표 선발일)로부터 1년 이내 신청이라는 조건만 있음."
+    },
+    {
+      "type": "school_deadline",
+      "raw_text": "5. 접 수 처 : 남원시청 교육체육과(남원시청 4층)",
+      "date": null,
+      "time": null,
+      "file": "EX-2026-002_notice.pdf",
+      "page": 1,
+      "status": "not_stated",
+      "note": "교내 추천·제출 절차가 없고 접수처가 남원시청 교육체육과라서 교내 마감일은 해당 없음."
+    },
+    {
+      "type": "other",
+      "raw_text": "2026.01.25 23:11 (게시일)",
+      "date": "2026-01-25",
+      "time": "23:11",
+      "file": "EX-2026-002_notice.pdf",
+      "page": 1,
+      "status": "explicit",
+      "note": "게시판 작성일이므로 신청 일정이 아님."
+    }
+  ]
+}
