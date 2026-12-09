@@ -1,0 +1,97 @@
+{
+ "id": "EX-2026-019",
+ "model": "claude-haiku-5-5",
+ "dates": [
+  {
+   "type": "recruit_start",
+   "raw_text": "6. 접수 기간 : 2026년 10월 14 일(수) 09 시 ~ 11월 13일(금) 18 시(한국시간 기준)",
+   "date": "2026-10-14",
+   "time": "09:00",
+   "file": "EX-2026-019_notice.pdf",
+   "page": 2,
+   "status": "explicit",
+   "note": "접수 시작일. 공고 본문과 교내 게시문의 접수 기간이 같음."
+  },
+  {
+   "type": "foundation_deadline",
+   "raw_text": "6. 접수 기간 : 2026년 10월 14 일(수) 09 시 ~ 11월 13일(금) 18 시(한국시간 기준)",
+   "date": "2026-11-13",
+   "time": "18:00",
+   "file": "EX-2026-019_notice.pdf",
+   "page": 2,
+   "status": "explicit",
+   "note": "재단 홈페이지에서 직접 접수하며, 마감 후에는 수정과 추가 접수가 불가함."
+  },
+  {
+   "type": "school_deadline",
+   "raw_text": null,
+   "date": null,
+   "time": null,
+   "file": "EX-2026-019_notice.pdf",
+   "page": 2,
+   "status": "not_stated",
+   "note": "교내 추천·제출 마감은 없고 재단 홈페이지에서 직접 접수함. 공고문 말미에 성균관대학교 장학담당 표기가 있으나 교내 마감일은 없음."
+  },
+  {
+   "type": "announce",
+   "raw_text": "나. 서류 합격자 발표 : '26년 12월 14일(월) 예정",
+   "date": "2026-12-14",
+   "time": null,
+   "file": "EX-2026-019_notice.pdf",
+   "page": 1,
+   "status": "explicit",
+   "note": "서류 합격자 발표 예정일."
+  },
+  {
+   "type": "other",
+   "raw_text": "다. 서류 합격자 면접 : '27년 1월 초",
+   "date": null,
+   "time": null,
+   "file": "EX-2026-019_notice.pdf",
+   "page": 1,
+   "status": "ambiguous",
+   "note": "2027년 1월 초로만 적혀 있어 정확한 날짜를 특정할 수 없음."
+  },
+  {
+   "type": "announce",
+   "raw_text": "라. 최종 합격자 발표 : '27년 2월 초",
+   "date": null,
+   "time": null,
+   "file": "EX-2026-019_notice.pdf",
+   "page": 1,
+   "status": "ambiguous",
+   "note": "2027년 2월 초로만 적혀 있어 정확한 날짜를 특정할 수 없음."
+  },
+  {
+   "type": "other",
+   "raw_text": "마. 장학증서 수여식 : '27년 2월 22일(월) 예정",
+   "date": "2027-02-22",
+   "time": null,
+   "file": "EX-2026-019_notice.pdf",
+   "page": 1,
+   "status": "explicit",
+   "note": "재단 사정에 따라 변경될 수 있음. 불참 시 장학생 선발이 취소됨."
+  },
+  {
+   "type": "other",
+   "raw_text": "※ 모든 발급서류는 공고일(2026년 10월 14일) 이후에 발행된 것만 인정하며",
+   "date": "2026-10-14",
+   "time": null,
+   "file": "EX-2026-019_notice.pdf",
+   "page": 2,
+   "status": "explicit",
+   "note": "서류 발급 기준일이며 신청 일정이 아님."
+  },
+  {
+   "type": "payment",
+   "raw_text": "재단에서 장학생 최종 선발 이후 소속 대학으로 장학금을 지급하며, 대학 담당 부서에서 검토 후 장학생 앞으로 지급합니다",
+   "date": null,
+   "time": null,
+   "file": "EX-2026-019_guide_2.pdf",
+   "page": 2,
+   "status": "ambiguous",
+   "note": "지급 시기는 최종 선발 이후라고만 적혀 있고, 학교마다 지급 시기가 다름."
+  }
+ ],
+ "validation": []
+}

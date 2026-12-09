@@ -1,0 +1,57 @@
+{
+ "id": "SYN-001",
+ "model": "claude-haiku-5-5",
+ "dates": [
+  {
+   "type": "recruit_start",
+   "raw_text": "온라인 신청: 2026. 12. 1.(화) 10:00 ~ 12. 15.(화) 18:00 (재단 홈페이지)",
+   "date": "2026-12-01",
+   "time": "10:00",
+   "file": "SYN-001_notice.pdf",
+   "page": 1,
+   "status": "explicit",
+   "note": "온라인 신청 시작일. 요일(화)이 2026년 12월 1일과 맞음."
+  },
+  {
+   "type": "foundation_deadline",
+   "raw_text": "온라인 신청: 2026. 12. 1.(화) 10:00 ~ 12. 15.(화) 18:00 (재단 홈페이지)",
+   "date": "2026-12-15",
+   "time": "18:00",
+   "file": "SYN-001_notice.pdf",
+   "page": 1,
+   "status": "explicit",
+   "note": "재단 홈페이지 온라인 신청 마감. 요일(화)이 2026년 12월 15일과 맞음."
+  },
+  {
+   "type": "school_deadline",
+   "raw_text": null,
+   "date": null,
+   "time": null,
+   "file": "SYN-001_notice.pdf",
+   "page": 1,
+   "status": "not_stated",
+   "note": "교내 추천·제출 마감에 대한 내용이 원문에 없음."
+  },
+  {
+   "type": "document_deadline",
+   "raw_text": "증빙서류 우편 제출: 12. 19.(토) 도착분까지",
+   "date": "2026-12-19",
+   "time": null,
+   "file": "SYN-001_notice.pdf",
+   "page": 1,
+   "status": "explicit",
+   "note": "우편 도착 기준 서류 제출 마감. 요일(토)이 2026년 12월 19일과 맞음."
+  },
+  {
+   "type": "announce",
+   "raw_text": "최종 발표: 2027. 1. 15.(금) 홈페이지 공지",
+   "date": "2027-01-15",
+   "time": null,
+   "file": "SYN-001_notice.pdf",
+   "page": 1,
+   "status": "explicit",
+   "note": "최종 발표일. 요일(금)이 2027년 1월 15일과 맞음."
+  }
+ ],
+ "validation": []
+}

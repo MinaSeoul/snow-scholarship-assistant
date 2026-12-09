@@ -1,0 +1,47 @@
+{
+ "id": "EX-2026-003",
+ "model": "claude-haiku-5-5",
+ "dates": [
+  {
+   "type": "recruit_start",
+   "raw_text": null,
+   "date": null,
+   "time": null,
+   "file": "EX-2026-003_notice.pdf",
+   "page": 1,
+   "status": "not_stated",
+   "note": "SOS 장학금은 '(수시신청)'으로만 표기되어 시작일이 없다."
+  },
+  {
+   "type": "foundation_deadline",
+   "raw_text": "SOS 장학금 (수시신청)",
+   "date": null,
+   "time": null,
+   "file": "EX-2026-003_notice.pdf",
+   "page": 1,
+   "status": "rolling",
+   "note": "수시신청으로 명시되어 있고 마감일은 원문에 없다."
+  },
+  {
+   "type": "school_deadline",
+   "raw_text": null,
+   "date": null,
+   "time": null,
+   "file": "EX-2026-003_notice.pdf",
+   "page": 1,
+   "status": "not_stated",
+   "note": "추천권자가 '학교장(대학생:읍면동장)'으로만 적혀 있고 교내 마감일은 없다."
+  },
+  {
+   "type": "other",
+   "raw_text": "2026. 11. 22. 오전 1:26",
+   "date": "2026-11-22",
+   "time": "01:26",
+   "file": "EX-2026-003_notice.pdf",
+   "page": 1,
+   "status": "explicit",
+   "note": "웹페이지 출력 시각이며 신청 일정과 무관하다."
+  }
+ ],
+ "validation": []
+}

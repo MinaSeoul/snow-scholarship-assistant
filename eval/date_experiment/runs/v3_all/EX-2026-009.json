@@ -1,0 +1,97 @@
+{
+ "id": "EX-2026-009",
+ "model": "claude-haiku-5-5",
+ "dates": [
+  {
+   "type": "recruit_start",
+   "raw_text": "접수기간 : 2026. 11. 2.(월) ～ 11. 27.(금) 18:00",
+   "date": "2026-11-02",
+   "time": null,
+   "file": "EX-2026-009_notice_1.pdf",
+   "page": 2,
+   "status": "explicit",
+   "note": "접수 시작일. 요일(월)과 2026년 연도가 일치함."
+  },
+  {
+   "type": "foundation_deadline",
+   "raw_text": "접수기간 : 2026. 11. 2.(월) ～ 11. 27.(금) 18:00 / 우편 접수는 등기우편을 원칙으로 하며, 11. 27.(금) 소인분까지 인정",
+   "date": "2026-11-27",
+   "time": "18:00",
+   "file": "EX-2026-009_notice_1.pdf",
+   "page": 2,
+   "status": "explicit",
+   "note": "재단 직접 접수 마감. 우편은 11.27 소인분까지 인정. 공고 기준일(2026-12-02)보다 이전이라 이미 마감됨."
+  },
+  {
+   "type": "school_deadline",
+   "raw_text": null,
+   "date": null,
+   "time": null,
+   "file": "EX-2026-009_notice_1.pdf",
+   "page": 2,
+   "status": "not_stated",
+   "note": "교내 추천·제출 마감 없이 방문 또는 우편으로 재단에 직접 접수함."
+  },
+  {
+   "type": "announce",
+   "raw_text": "심사 및 지원결정 — 12월 중",
+   "date": null,
+   "time": null,
+   "file": "EX-2026-009_notice_1.pdf",
+   "page": 5,
+   "status": "ambiguous",
+   "note": "2026년 12월 중이라는 기간만 있고 정확한 날짜가 없음."
+  },
+  {
+   "type": "payment",
+   "raw_text": "등록금 지급 — 2027. 1월 중",
+   "date": null,
+   "time": null,
+   "file": "EX-2026-009_notice_1.pdf",
+   "page": 5,
+   "status": "ambiguous",
+   "note": "2027년 1월 중이라는 시기만 있고 정확한 날짜가 없음."
+  },
+  {
+   "type": "other",
+   "raw_text": "2026년 10월 12일 (재)영광군미래교육재단 이사장 (공고일)",
+   "date": "2026-10-12",
+   "time": null,
+   "file": "EX-2026-009_notice_1.pdf",
+   "page": 1,
+   "status": "explicit",
+   "note": "공고 작성일. 신청 일정이 아니므로 other로 기록."
+  },
+  {
+   "type": "other",
+   "raw_text": "※ 공고일은 2026. 10. 12. 기준 (2023. 10. 12. 이전에 전입)",
+   "date": "2026-10-12",
+   "time": null,
+   "file": "EX-2026-009_notice_1.pdf",
+   "page": 1,
+   "status": "explicit",
+   "note": "거주요건 판단 기준일. 신청 일정이 아님."
+  },
+  {
+   "type": "other",
+   "raw_text": "2023. 10. 12. 이전에 전입",
+   "date": "2023-10-12",
+   "time": null,
+   "file": "EX-2026-009_notice_1.pdf",
+   "page": 1,
+   "status": "explicit",
+   "note": "거주요건 전입 기준일. 신청 일정이 아님."
+  },
+  {
+   "type": "other",
+   "raw_text": "2025.10.23. 이전부터 현재까지 보호자 1인 이상이 영광군에 주소를 둔 경우 한시적 허용",
+   "date": "2025-10-23",
+   "time": null,
+   "file": "EX-2026-009_notice_1.pdf",
+   "page": 2,
+   "status": "explicit",
+   "note": "예외 적용 기준일. 신청 일정이 아님."
+  }
+ ],
+ "validation": []
+}

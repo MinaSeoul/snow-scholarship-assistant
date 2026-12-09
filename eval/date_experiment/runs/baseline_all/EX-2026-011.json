@@ -1,0 +1,57 @@
+{
+ "id": "EX-2026-011",
+ "model": "claude-haiku-5-5",
+ "dates": [
+  {
+   "type": "recruit_start",
+   "raw_text": "가. 신청기간: 2026. 11. 2.(월)~11. 23.(월)",
+   "date": "2026-11-02",
+   "time": null,
+   "file": "EX-2026-011_notice.pdf",
+   "page": 1,
+   "status": "explicit",
+   "note": null
+  },
+  {
+   "type": "foundation_deadline",
+   "raw_text": "가. 신청기간: 2026. 11. 2.(월)~11. 23.(월)",
+   "date": "2026-11-23",
+   "time": null,
+   "file": "EX-2026-011_notice.pdf",
+   "page": 1,
+   "status": "explicit",
+   "note": "외부 재단이 아니라 공고 기관인 통영시청(평생교육과 평생학습팀)에 직접 내는 신청 마감이라 foundation_deadline에 넣음. 교내 추천 단계는 없음. 시각은 원문에 없음. 방문 업무시간(09:00~18:00)은 접수 가능 시간이지 마감 시각이 아니므로 time은 null. 우편은 마감일 소인 분까지 인정."
+  },
+  {
+   "type": "school_deadline",
+   "raw_text": null,
+   "date": null,
+   "time": null,
+   "file": "EX-2026-011_notice.pdf",
+   "page": 1,
+   "status": "not_stated",
+   "note": "교내 마감 관련 문구 없음. 신청은 통영시 평생교육과 평생학습팀으로 직접 제출."
+  },
+  {
+   "type": "payment",
+   "raw_text": "가. 지급시기: 2026년 12월 일괄 지급",
+   "date": null,
+   "time": null,
+   "file": "EX-2026-011_notice.pdf",
+   "page": 1,
+   "status": "ambiguous",
+   "note": "2026년 12월 중 일괄 지급이라는 뜻이며 일(日)이 없어 date는 null."
+  },
+  {
+   "type": "other",
+   "raw_text": "2026년 10월 28일 (공고일, 통영시장 명의 공고 날짜)",
+   "date": "2026-10-28",
+   "time": null,
+   "file": "EX-2026-011_notice.pdf",
+   "page": 1,
+   "status": "explicit",
+   "note": "공고일. 제출서류 발급 기준(공고일 이후 발급분)에 쓰이는 기준일이며 신청 일정 자체는 아님."
+  }
+ ],
+ "_raw": "{\n  \"dates\": [\n    {\n      \"type\": \"recruit_start\",\n      \"raw_text\": \"가. 신청기간: 2026. 11. 2.(월)~11. 23.(월)\",\n      \"date\": \"2026-11-02\",\n      \"time\": null,\n      \"file\": \"EX-2026-011_notice.pdf\",\n      \"page\": 1,\n      \"status\": \"explicit\",\n      \"note\": null\n    },\n    {\n      \"type\": \"foundation_deadline\",\n      \"raw_text\": \"가. 신청기간: 2026. 11. 2.(월)~11. 23.(월)\",\n      \"date\": \"2026-11-23\",\n      \"time\": null,\n      \"file\": \"EX-2026-011_notice.pdf\",\n      \"page\": 1,\n      \"status\": \"explicit\",\n      \"note\": \"외부 재단이 아니라 공고 기관인 통영시청(평생교육과 평생학습팀)에 직접 내는 신청 마감이라 foundation_deadline에 넣음. 교내 추천 단계는 없음. 시각은 원문에 없음. 방문 업무시간(09:00~18:00)은 접수 가능 시간이지 마감 시각이 아니므로 time은 null. 우편은 마감일 소인 분까지 인정.\"\n    },\n    {\n      \"type\": \"school_deadline\",\n      \"raw_text\": null,\n      \"date\": null,\n      \"time\": null,\n      \"file\": \"EX-2026-011_notice.pdf\",\n      \"page\": 1,\n      \"status\": \"not_stated\",\n      \"note\": \"교내 마감 관련 문구 없음. 신청은 통영시 평생교육과 평생학습팀으로 직접 제출.\"\n    },\n    {\n      \"type\": \"payment\",\n      \"raw_text\": \"가. 지급시기: 2026년 12월 일괄 지급\",\n      \"date\": null,\n      \"time\": null,\n      \"file\": \"EX-2026-011_notice.pdf\",\n      \"page\": 1,\n      \"status\": \"ambiguous\",\n      \"note\": \"2026년 12월 중 일괄 지급이라는 뜻이며 일(日)이 없어 date는 null.\"\n    },\n    {\n      \"type\": \"other\",\n      \"raw_text\": \"2026년 10월 28일 (공고일, 통영시장 명의 공고 날짜)\",\n      \"date\": \"2026-10-28\",\n      \"time\": null,\n      \"file\": \"EX-2026-011_notice.pdf\",\n      \"page\": 1,\n      \"status\": \"explicit\",\n      \"note\": \"공고일. 제출서류 발급 기준(공고일 이후 발급분)에 쓰이는 기준일이며 신청 일정 자체는 아님.\"\n    }\n  ]\n}"
+}

@@ -1,0 +1,77 @@
+{
+ "id": "EX-2026-023",
+ "model": "claude-haiku-5-5",
+ "dates": [
+  {
+   "type": "recruit_start",
+   "raw_text": "신청 기간: 2026. 9. 14.(월) - 2026. 12. 11.(금)",
+   "date": "2026-09-14",
+   "time": null,
+   "file": "EX-2026-023_notice.pdf",
+   "page": 2,
+   "status": "explicit",
+   "note": "신청 기간의 시작일. 시각은 원문에 없음."
+  },
+  {
+   "type": "foundation_deadline",
+   "raw_text": "신청 기간: 2026. 9. 14.(월) - 2026. 12. 11.(금)",
+   "date": "2026-12-11",
+   "time": null,
+   "file": "EX-2026-023_notice.pdf",
+   "page": 2,
+   "status": "explicit",
+   "note": "접수처가 주교회의 평신도인재양성·기금위원회이므로 재단 마감으로 분류. 마감 시각은 원문에 없음."
+  },
+  {
+   "type": "school_deadline",
+   "raw_text": null,
+   "date": null,
+   "time": null,
+   "file": "EX-2026-023_notice.pdf",
+   "page": null,
+   "status": "not_stated",
+   "note": "교내 마감이나 학교 추천 절차에 대한 언급이 없음. 제출처는 위원회."
+  },
+  {
+   "type": "announce",
+   "raw_text": "6. 선정 결과 통보: 2027년 1월 말에 주교회의 홈페이지에 게시, 당사자에게는 개별 통보",
+   "date": null,
+   "time": null,
+   "file": "EX-2026-023_notice.pdf",
+   "page": 3,
+   "status": "ambiguous",
+   "note": "2027년 1월 말이라고만 되어 있어 정확한 날짜를 특정할 수 없음."
+  },
+  {
+   "type": "payment",
+   "raw_text": "③ 장학금의 지급 시기는 특별한 사유가 없는 한 매 학기 초로 한다.",
+   "date": null,
+   "time": null,
+   "file": "EX-2026-023_guide.pdf",
+   "page": 2,
+   "status": "ambiguous",
+   "note": "세칙 제9조. 지급 시기는 매 학기 초이며 구체적인 날짜는 없음."
+  },
+  {
+   "type": "other",
+   "raw_text": "제5조(장학생의 모집) 장학생은 연 1회 모집하며, 매년 10월 초에 공고한다.",
+   "date": null,
+   "time": null,
+   "file": "EX-2026-023_guide.pdf",
+   "page": 1,
+   "status": "ambiguous",
+   "note": "장학생 모집 공고 시기에 대한 일반 규정으로, 이번 공고의 구체적인 날짜가 아님."
+  },
+  {
+   "type": "other",
+   "raw_text": "제12조(지원 대상자 모집) 학술 연구비 지원 대상자는 연 1회 모집하며, 매년 10월 초에 공고한다.",
+   "date": null,
+   "time": null,
+   "file": "EX-2026-023_guide.pdf",
+   "page": 3,
+   "status": "ambiguous",
+   "note": "학술 연구비 모집 공고 시기에 대한 일반 규정으로, 이번 공고의 구체적인 날짜가 아님."
+  }
+ ],
+ "_raw": "{\n  \"dates\": [\n    {\n      \"type\": \"recruit_start\",\n      \"raw_text\": \"신청 기간: 2026. 9. 14.(월) - 2026. 12. 11.(금)\",\n      \"date\": \"2026-09-14\",\n      \"time\": null,\n      \"file\": \"EX-2026-023_notice.pdf\",\n      \"page\": 2,\n      \"status\": \"explicit\",\n      \"note\": \"신청 기간의 시작일. 시각은 원문에 없음.\"\n    },\n    {\n      \"type\": \"foundation_deadline\",\n      \"raw_text\": \"신청 기간: 2026. 9. 14.(월) - 2026. 12. 11.(금)\",\n      \"date\": \"2026-12-11\",\n      \"time\": null,\n      \"file\": \"EX-2026-023_notice.pdf\",\n      \"page\": 2,\n      \"status\": \"explicit\",\n      \"note\": \"접수처가 주교회의 평신도인재양성·기금위원회이므로 재단 마감으로 분류. 마감 시각은 원문에 없음.\"\n    },\n    {\n      \"type\": \"school_deadline\",\n      \"raw_text\": null,\n      \"date\": null,\n      \"time\": null,\n      \"file\": \"EX-2026-023_notice.pdf\",\n      \"page\": null,\n      \"status\": \"not_stated\",\n      \"note\": \"교내 마감이나 학교 추천 절차에 대한 언급이 없음. 제출처는 위원회.\"\n    },\n    {\n      \"type\": \"announce\",\n      \"raw_text\": \"6. 선정 결과 통보: 2027년 1월 말에 주교회의 홈페이지에 게시, 당사자에게는 개별 통보\",\n      \"date\": null,\n      \"time\": null,\n      \"file\": \"EX-2026-023_notice.pdf\",\n      \"page\": 3,\n      \"status\": \"ambiguous\",\n      \"note\": \"2027년 1월 말이라고만 되어 있어 정확한 날짜를 특정할 수 없음.\"\n    },\n    {\n      \"type\": \"payment\",\n      \"raw_text\": \"③ 장학금의 지급 시기는 특별한 사유가 없는 한 매 학기 초로 한다.\",\n      \"date\": null,\n      \"time\": null,\n      \"file\": \"EX-2026-023_guide.pdf\",\n      \"page\": 2,\n      \"status\": \"ambiguous\",\n      \"note\": \"세칙 제9조. 지급 시기는 매 학기 초이며 구체적인 날짜는 없음.\"\n    },\n    {\n      \"type\": \"other\",\n      \"raw_text\": \"제5조(장학생의 모집) 장학생은 연 1회 모집하며, 매년 10월 초에 공고한다.\",\n      \"date\": null,\n      \"time\": null,\n      \"file\": \"EX-2026-023_guide.pdf\",\n      \"page\": 1,\n      \"status\": \"ambiguous\",\n      \"note\": \"장학생 모집 공고 시기에 대한 일반 규정으로, 이번 공고의 구체적인 날짜가 아님.\"\n    },\n    {\n      \"type\": \"other\",\n      \"raw_text\": \"제12조(지원 대상자 모집) 학술 연구비 지원 대상자는 연 1회 모집하며, 매년 10월 초에 공고한다.\",\n      \"date\": null,\n      \"time\": null,\n      \"file\": \"EX-2026-023_guide.pdf\",\n      \"page\": 3,\n      \"status\": \"ambiguous\",\n      \"note\": \"학술 연구비 모집 공고 시기에 대한 일반 규정으로, 이번 공고의 구체적인 날짜가 아님.\"\n    }\n  ]\n}"
+}

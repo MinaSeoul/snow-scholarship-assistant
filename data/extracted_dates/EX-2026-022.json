@@ -1,0 +1,64 @@
+{
+  "id": "EX-2026-022",
+  "extracted_at": "2026-12-02T02:31:04",
+  "model": "claude-haiku-5-5",
+  "usage": {
+    "completion_tokens": 1683,
+    "prompt_tokens": 8881,
+    "total_tokens": 10564,
+    "completion_tokens_details": null,
+    "prompt_tokens_details": {
+      "audio_tokens": null,
+      "cache_write_tokens": 0,
+      "cached_tokens": 1706,
+      "image_tokens": null,
+      "text_tokens": null
+    }
+  },
+  "usd": 0.0017,
+  "review_needed": false,
+  "validation": [],
+  "list_compare": [],
+  "dates": [
+    {
+      "type": "recruit_start",
+      "raw_text": null,
+      "date": null,
+      "time": null,
+      "file": null,
+      "page": null,
+      "status": "not_stated",
+      "note": "원문에 신청 시작일이 없음. 게시일(2026-10-02)은 공고 작성일이라 신청 시작일로 쓰지 않음."
+    },
+    {
+      "type": "foundation_deadline",
+      "raw_text": "제출기한 2026. 11. 11.(수)",
+      "date": "2026-11-11",
+      "time": null,
+      "file": "EX-2026-022_guide.pdf",
+      "page": 3,
+      "status": "explicit",
+      "note": "재단에 이메일(dsa@dsa.or.kr)로 제출하는 마감. 기준일(2026-12-02)보다 이전이라 이미 마감됨. 요일(수)과 연도 2026이 맞음."
+    },
+    {
+      "type": "school_deadline",
+      "raw_text": null,
+      "date": null,
+      "time": null,
+      "file": null,
+      "page": null,
+      "status": "not_stated",
+      "note": "교내 추천·제출 절차가 원문에 없음. 제출처는 재단 이메일만 적혀 있음."
+    },
+    {
+      "type": "other",
+      "raw_text": "1단계: 서류심사 / 2단계: 면접심사 ※ 11.27.(금) 예정. 서류심사 통과자에 한해 일정 개별통보",
+      "date": "2026-11-27",
+      "time": null,
+      "file": "EX-2026-022_guide.pdf",
+      "page": 3,
+      "status": "explicit",
+      "note": "면접심사 예정일이며 서류심사 통과자에게만 개별 통보. 요일(금)과 연도 2026이 맞음."
+    }
+  ]
+}

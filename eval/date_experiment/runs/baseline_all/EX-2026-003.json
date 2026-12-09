@@ -1,0 +1,37 @@
+{
+ "id": "EX-2026-003",
+ "model": "claude-haiku-5-5",
+ "dates": [
+  {
+   "type": "recruit_start",
+   "raw_text": null,
+   "date": null,
+   "time": null,
+   "file": "EX-2026-003_notice.pdf",
+   "page": 1,
+   "status": "not_stated",
+   "note": "SOS 장학금 항목에 신청 시작일이 없고 '(수시신청)'이라고만 적혀 있음."
+  },
+  {
+   "type": "foundation_deadline",
+   "raw_text": "SOS 장학금 (수시신청)",
+   "date": null,
+   "time": null,
+   "file": "EX-2026-003_notice.pdf",
+   "page": 1,
+   "status": "rolling",
+   "note": "수시신청으로 연중 접수하며 끝 날짜가 원문에 없음."
+  },
+  {
+   "type": "school_deadline",
+   "raw_text": null,
+   "date": null,
+   "time": null,
+   "file": "EX-2026-003_notice.pdf",
+   "page": 1,
+   "status": "not_stated",
+   "note": "교내 마감일이 원문에 없음. 추천권자는 학교장(대학생은 읍면동장)으로만 표기됨."
+  }
+ ],
+ "_raw": "{\n  \"dates\": [\n    {\n      \"type\": \"recruit_start\",\n      \"raw_text\": null,\n      \"date\": null,\n      \"time\": null,\n      \"file\": \"EX-2026-003_notice.pdf\",\n      \"page\": 1,\n      \"status\": \"not_stated\",\n      \"note\": \"SOS 장학금 항목에 신청 시작일이 없고 '(수시신청)'이라고만 적혀 있음.\"\n    },\n    {\n      \"type\": \"foundation_deadline\",\n      \"raw_text\": \"SOS 장학금 (수시신청)\",\n      \"date\": null,\n      \"time\": null,\n      \"file\": \"EX-2026-003_notice.pdf\",\n      \"page\": 1,\n      \"status\": \"rolling\",\n      \"note\": \"수시신청으로 연중 접수하며 끝 날짜가 원문에 없음.\"\n    },\n    {\n      \"type\": \"school_deadline\",\n      \"raw_text\": null,\n      \"date\": null,\n      \"time\": null,\n      \"file\": \"EX-2026-003_notice.pdf\",\n      \"page\": 1,\n      \"status\": \"not_stated\",\n      \"note\": \"교내 마감일이 원문에 없음. 추천권자는 학교장(대학생은 읍면동장)으로만 표기됨.\"\n    }\n  ]\n}"
+}

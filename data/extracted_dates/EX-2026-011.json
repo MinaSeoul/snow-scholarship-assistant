@@ -1,0 +1,76 @@
+{
+  "id": "EX-2026-011",
+  "extracted_at": "2026-12-02T02:29:00",
+  "model": "claude-haiku-5-5",
+  "usage": {
+    "completion_tokens": 1851,
+    "prompt_tokens": 4639,
+    "total_tokens": 6490,
+    "completion_tokens_details": null,
+    "prompt_tokens_details": {
+      "audio_tokens": null,
+      "cache_write_tokens": 0,
+      "cached_tokens": 1706,
+      "image_tokens": null,
+      "text_tokens": null
+    }
+  },
+  "usd": 0.0014,
+  "review_needed": true,
+  "validation": [],
+  "list_compare": [
+    "[재단 마감 시각] 목록 18:00 / AI 시각 없음 — 원문에 시각이 있는지 확인 (원문: EX-2026-011_notice.pdf p.1)"
+  ],
+  "dates": [
+    {
+      "type": "recruit_start",
+      "raw_text": "가. 신청기간: 2026. 11. 2.(월)~11. 23.(월)",
+      "date": "2026-11-02",
+      "time": null,
+      "file": "EX-2026-011_notice.pdf",
+      "page": 1,
+      "status": "explicit",
+      "note": "괄호 속 요일(월)과 2026년 11월 2일이 일치함."
+    },
+    {
+      "type": "foundation_deadline",
+      "raw_text": "가. 신청기간: 2026. 11. 2.(월)~11. 23.(월)",
+      "date": "2026-11-23",
+      "time": null,
+      "file": "EX-2026-011_notice.pdf",
+      "page": 1,
+      "status": "explicit",
+      "note": "신청처가 재단이 아닌 통영시 평생교육과이므로 외부 접수 마감으로 분류함. 마감 시각은 원문에 없음. 우편은 마감일 소인 분까지 인정, 방문은 평일 09:00~18:00 업무시간 내만 가능. 요일(월)과 2026년 11월 23일이 일치함."
+    },
+    {
+      "type": "school_deadline",
+      "raw_text": null,
+      "date": null,
+      "time": null,
+      "file": "EX-2026-011_notice.pdf",
+      "page": 1,
+      "status": "not_stated",
+      "note": "교내 추천 절차가 없고 통영시 평생학습팀에 직접 신청하므로 교내 마감일은 없음."
+    },
+    {
+      "type": "other",
+      "raw_text": "2026년   10월    28일 (통영시장 명의 공고일)",
+      "date": "2026-10-28",
+      "time": null,
+      "file": "EX-2026-011_notice.pdf",
+      "page": 1,
+      "status": "explicit",
+      "note": "공고일이며 신청 일정이 아님. 제출서류는 공고일 이후 발급분이어야 하고 주민등록 6년 요건도 공고일 기준임."
+    },
+    {
+      "type": "payment",
+      "raw_text": "가. 지급시기: 2026년 12월 일괄 지급",
+      "date": null,
+      "time": null,
+      "file": "EX-2026-011_notice.pdf",
+      "page": 1,
+      "status": "ambiguous",
+      "note": "지급 월만 있고 날짜는 없음."
+    }
+  ]
+}

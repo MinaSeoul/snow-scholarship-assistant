@@ -1,0 +1,57 @@
+{
+ "id": "EX-2026-022",
+ "model": "claude-haiku-5-5",
+ "dates": [
+  {
+   "type": "recruit_start",
+   "raw_text": null,
+   "date": null,
+   "time": null,
+   "file": null,
+   "page": null,
+   "status": "not_stated",
+   "note": "원문에 신청 접수 시작일이 없음."
+  },
+  {
+   "type": "foundation_deadline",
+   "raw_text": "제출기한 2026. 11. 11.(수)",
+   "date": "2026-11-11",
+   "time": null,
+   "file": "EX-2026-022_guide.pdf",
+   "page": 3,
+   "status": "explicit",
+   "note": "모집기한 이미지(notice p.2, guide p.1)에도 같은 날짜가 있음. 제출처는 dsa@dsa.or.kr 이메일 제출이며 교내 추천 절차는 없음."
+  },
+  {
+   "type": "school_deadline",
+   "raw_text": null,
+   "date": null,
+   "time": null,
+   "file": null,
+   "page": null,
+   "status": "not_stated",
+   "note": "교내 추천·제출 마감은 없고 재단에 직접 이메일로 제출함."
+  },
+  {
+   "type": "other",
+   "raw_text": "1단계: 서류심사 / 2단계: 면접심사 ※ 11.27.(금) 예정. 서류심사 통과자에 한해 일정 개별통보",
+   "date": "2026-11-27",
+   "time": null,
+   "file": "EX-2026-022_guide.pdf",
+   "page": 3,
+   "status": "explicit",
+   "note": "2단계 면접심사 예정일이며 '예정'이라 확정이 아님. 연도는 제출기한과 같은 2026년으로 채움."
+  },
+  {
+   "type": "other",
+   "raw_text": "「2023년도 대산장학생」 선발요강 (guide 표지)",
+   "date": null,
+   "time": null,
+   "file": "EX-2026-022_guide.pdf",
+   "page": 1,
+   "status": "conflict",
+   "note": "요강 표지 제목에만 2023년도로 적혀 있고 본문·공고는 모두 2027년도임. 날짜가 아닌 오기로 보이며 다른 날짜와 충돌은 없음."
+  }
+ ],
+ "validation": []
+}

@@ -1,0 +1,47 @@
+{
+ "id": "EX-2026-007",
+ "model": "claude-haiku-5-5",
+ "dates": [
+  {
+   "type": "recruit_start",
+   "raw_text": null,
+   "date": null,
+   "time": null,
+   "file": "EX-2026-007_notice.pdf",
+   "page": 1,
+   "status": "not_stated",
+   "note": "신청 시작일이 원문에 없습니다."
+  },
+  {
+   "type": "foundation_deadline",
+   "raw_text": "- 신청기간 : 당해연도 2학기 말까지",
+   "date": null,
+   "time": null,
+   "file": "EX-2026-007_notice.pdf",
+   "page": 1,
+   "status": "ambiguous",
+   "note": "마감이 '2026년 2학기 말'로만 적혀 있고 정확한 날짜가 없어 date를 비웠습니다. 상시 접수로 볼 근거는 없습니다."
+  },
+  {
+   "type": "school_deadline",
+   "raw_text": null,
+   "date": null,
+   "time": null,
+   "file": "EX-2026-007_notice.pdf",
+   "page": 1,
+   "status": "not_stated",
+   "note": "교내 추천·제출 절차가 없고 신청장소가 거주지 행정복지센터여서 학교 마감은 해당하지 않습니다."
+  },
+  {
+   "type": "payment",
+   "raw_text": "- 지급시기 : 연중",
+   "date": null,
+   "time": null,
+   "file": "EX-2026-007_notice.pdf",
+   "page": 1,
+   "status": "ambiguous",
+   "note": "지급 시기가 '연중'으로만 적혀 있어 특정 날짜가 없습니다."
+  }
+ ],
+ "validation": []
+}

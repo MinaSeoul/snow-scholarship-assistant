@@ -1,0 +1,114 @@
+{
+  "id": "EX-2026-019",
+  "extracted_at": "2026-12-02T02:30:31",
+  "model": "claude-haiku-5-5",
+  "usage": {
+    "completion_tokens": 4583,
+    "prompt_tokens": 14454,
+    "total_tokens": 19037,
+    "completion_tokens_details": null,
+    "prompt_tokens_details": {
+      "audio_tokens": null,
+      "cache_write_tokens": 0,
+      "cached_tokens": 1706,
+      "image_tokens": null,
+      "text_tokens": null
+    }
+  },
+  "usd": 0.0037,
+  "review_needed": false,
+  "validation": [],
+  "list_compare": [],
+  "dates": [
+    {
+      "type": "recruit_start",
+      "raw_text": "접수 기간 : 2026년 10월 14 일(수) 09 시 ~ 11월 13일(금) 18 시(한국시간 기준)",
+      "date": "2026-10-14",
+      "time": "09:00",
+      "file": "EX-2026-019_notice.pdf",
+      "page": 2,
+      "status": "explicit",
+      "note": "2026-10-14는 수요일이며, 4번 항목 '가'의 접수 시작일과 같다."
+    },
+    {
+      "type": "foundation_deadline",
+      "raw_text": "접수 기간 : 2026년 10월 14 일(수) 09 시 ~ 11월 13일(금) 18 시(한국시간 기준)",
+      "date": "2026-11-13",
+      "time": "18:00",
+      "file": "EX-2026-019_notice.pdf",
+      "page": 2,
+      "status": "explicit",
+      "note": "재단 홈페이지에서 직접 접수하며 기준일(2026-12-02) 이전에 마감됨. 2026-11-13은 금요일이다."
+    },
+    {
+      "type": "school_deadline",
+      "raw_text": null,
+      "date": null,
+      "time": null,
+      "file": "EX-2026-019_notice.pdf",
+      "page": 2,
+      "status": "not_stated",
+      "note": "교내 추천·제출 마감은 원문에 없고, 재단 홈페이지에서 직접 접수하도록 되어 있다."
+    },
+    {
+      "type": "announce",
+      "raw_text": "나. 서류 합격자 발표 : '26년 12월 14일(월) 예정",
+      "date": "2026-12-14",
+      "time": null,
+      "file": "EX-2026-019_notice.pdf",
+      "page": 1,
+      "status": "explicit",
+      "note": "서류 합격자 발표 예정일이며, 재단 사정에 따라 변경될 수 있다."
+    },
+    {
+      "type": "other",
+      "raw_text": "다. 서류 합격자 면접 : '27년 1월 초",
+      "date": null,
+      "time": null,
+      "file": "EX-2026-019_notice.pdf",
+      "page": 1,
+      "status": "ambiguous",
+      "note": "'27년 1월 초'로만 적혀 있어 정확한 날짜가 없다."
+    },
+    {
+      "type": "announce",
+      "raw_text": "라. 최종 합격자 발표 : '27년 2월 초",
+      "date": null,
+      "time": null,
+      "file": "EX-2026-019_notice.pdf",
+      "page": 1,
+      "status": "ambiguous",
+      "note": "'27년 2월 초'로만 적혀 있어 정확한 날짜가 없다."
+    },
+    {
+      "type": "other",
+      "raw_text": "마. 장학증서 수여식 : '27년 2월 22일(월) 예정",
+      "date": "2027-02-22",
+      "time": null,
+      "file": "EX-2026-019_notice.pdf",
+      "page": 1,
+      "status": "explicit",
+      "note": "2027-02-22는 월요일이 맞다. 예정이며 재단 사정에 따라 일정이 바뀔 수 있고, 불참 시 선발이 취소된다."
+    },
+    {
+      "type": "payment",
+      "raw_text": "재단에서 장학생 최종 선발 이후 소속 대학으로 장학금을 지급하며, 대학 담당 부서에서 검토 후 장학생 앞으로 지급합니다(단, 학교마다 장학생 앞으로 장학금을 지급하는 시기는 상이합니다).",
+      "date": null,
+      "time": null,
+      "file": "EX-2026-019_guide_2.pdf",
+      "page": 2,
+      "status": "ambiguous",
+      "note": "지급 시기는 최종 선발 이후이며 구체적인 날짜는 없고, 학교마다 다르다."
+    },
+    {
+      "type": "other",
+      "raw_text": "※ 모든 발급서류는 공고일(2026년 10월 14일) 이후에 발행된 것만 인정하며",
+      "date": "2026-10-14",
+      "time": null,
+      "file": "EX-2026-019_notice.pdf",
+      "page": 2,
+      "status": "explicit",
+      "note": "제출 서류의 발급일 기준으로, 신청 일정이 아니다."
+    }
+  ]
+}

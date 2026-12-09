@@ -1,0 +1,37 @@
+{
+ "id": "SYN-006",
+ "model": "claude-haiku-5-5",
+ "dates": [
+  {
+   "type": "recruit_start",
+   "raw_text": "",
+   "date": null,
+   "time": null,
+   "file": "SYN-006_notice.pdf",
+   "page": 1,
+   "status": "not_stated",
+   "note": "원문에 신청 시작일이 없습니다."
+  },
+  {
+   "type": "foundation_deadline",
+   "raw_text": "1. 신청 마감: 2026년 12월 14일(월) 24:00까지 이메일 도착분",
+   "date": "2026-12-14",
+   "time": "24:00",
+   "file": "SYN-006_notice.pdf",
+   "page": 1,
+   "status": "explicit",
+   "note": "이메일 도착분 기준이며, 요일(월)은 2026년 12월 14일과 일치합니다."
+  },
+  {
+   "type": "school_deadline",
+   "raw_text": "",
+   "date": null,
+   "time": null,
+   "file": "SYN-006_notice.pdf",
+   "page": 1,
+   "status": "not_stated",
+   "note": "교내 추천·제출 절차에 대한 날짜가 원문에 없습니다."
+  }
+ ],
+ "validation": []
+}

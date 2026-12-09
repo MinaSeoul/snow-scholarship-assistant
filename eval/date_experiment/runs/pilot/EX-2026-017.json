@@ -1,0 +1,47 @@
+{
+ "id": "EX-2026-017",
+ "model": "claude-haiku-5-5",
+ "dates": [
+  {
+   "type": "recruit_start",
+   "raw_text": "선발 기간 2026년 10월 19일(월) ~ 2026년 11월 13일(금)",
+   "date": "2026-10-19",
+   "time": null,
+   "file": "EX-2026-017_notice.pdf",
+   "page": 1,
+   "status": "explicit",
+   "note": "이미지 속 '선발 기간'의 시작일. 시각은 원문에 없음."
+  },
+  {
+   "type": "foundation_deadline",
+   "raw_text": "선발 기간 2026년 10월 19일(월) ~ 2026년 11월 13일(금)",
+   "date": "2026-11-13",
+   "time": null,
+   "file": "EX-2026-017_notice.pdf",
+   "page": 1,
+   "status": "explicit",
+   "note": "이미지 속 '선발 기간'의 종료일. 지원 방법이 재단 홈페이지·이메일·온라인 신청서이므로 재단 마감으로 분류. 시각은 원문에 없음. 게시판 제목에 '[마감]' 표시가 있으나 날짜 정보는 아님."
+  },
+  {
+   "type": "school_deadline",
+   "raw_text": null,
+   "date": null,
+   "time": null,
+   "file": "EX-2026-017_notice.pdf",
+   "page": 1,
+   "status": "not_stated",
+   "note": "교내 마감 관련 날짜가 원문에 없음."
+  },
+  {
+   "type": "announce",
+   "raw_text": "합격자 발표 2027년 2월 중",
+   "date": null,
+   "time": null,
+   "file": "EX-2026-017_notice.pdf",
+   "page": 1,
+   "status": "ambiguous",
+   "note": "'2027년 2월 중'은 정확한 날짜가 없음."
+  }
+ ],
+ "_raw": "{\n  \"dates\": [\n    {\n      \"type\": \"recruit_start\",\n      \"raw_text\": \"선발 기간 2026년 10월 19일(월) ~ 2026년 11월 13일(금)\",\n      \"date\": \"2026-10-19\",\n      \"time\": null,\n      \"file\": \"EX-2026-017_notice.pdf\",\n      \"page\": 1,\n      \"status\": \"explicit\",\n      \"note\": \"이미지 속 '선발 기간'의 시작일. 시각은 원문에 없음.\"\n    },\n    {\n      \"type\": \"foundation_deadline\",\n      \"raw_text\": \"선발 기간 2026년 10월 19일(월) ~ 2026년 11월 13일(금)\",\n      \"date\": \"2026-11-13\",\n      \"time\": null,\n      \"file\": \"EX-2026-017_notice.pdf\",\n      \"page\": 1,\n      \"status\": \"explicit\",\n      \"note\": \"이미지 속 '선발 기간'의 종료일. 지원 방법이 재단 홈페이지·이메일·온라인 신청서이므로 재단 마감으로 분류. 시각은 원문에 없음. 게시판 제목에 '[마감]' 표시가 있으나 날짜 정보는 아님.\"\n    },\n    {\n      \"type\": \"school_deadline\",\n      \"raw_text\": null,\n      \"date\": null,\n      \"time\": null,\n      \"file\": \"EX-2026-017_notice.pdf\",\n      \"page\": 1,\n      \"status\": \"not_stated\",\n      \"note\": \"교내 마감 관련 날짜가 원문에 없음.\"\n    },\n    {\n      \"type\": \"announce\",\n      \"raw_text\": \"합격자 발표 2027년 2월 중\",\n      \"date\": null,\n      \"time\": null,\n      \"file\": \"EX-2026-017_notice.pdf\",\n      \"page\": 1,\n      \"status\": \"ambiguous\",\n      \"note\": \"'2027년 2월 중'은 정확한 날짜가 없음.\"\n    }\n  ]\n}"
+}

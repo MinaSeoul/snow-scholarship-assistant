@@ -1,0 +1,99 @@
+{
+ "id": "IN-2026-001",
+ "model": "claude-haiku-5-5",
+ "dates": [
+  {
+   "type": "recruit_start",
+   "raw_text": "신청기간: 2026. 11. 17.(화) ~ 11. 24.(화). 17시까지",
+   "date": "2026-11-17",
+   "time": null,
+   "file": "IN-2026-001_notice.pdf",
+   "page": 1,
+   "status": "explicit",
+   "note": "교내 이메일 신청의 시작일이며 시각은 원문에 없음."
+  },
+  {
+   "type": "foundation_deadline",
+   "raw_text": "소속대학 총장의 추천을 받은 신청학생은 한국장학재단 홈페이지(www.kosaf.go.kr)에서 전원 온라인 개별신청절차를 11.27(금) 낮 1200까지 완료",
+   "date": "2026-11-27",
+   "time": "12:00",
+   "file": "IN-2026-001_notice.pdf",
+   "page": 1,
+   "status": "explicit",
+   "note": "교내 추천을 거친 뒤 재단에 온라인 신청하는 최종 마감이므로 재단 마감으로 분류함."
+  },
+  {
+   "type": "school_deadline",
+   "raw_text": "2. 신청기간: 2026. 11. 17.(화) ~ 11. 24.(화). 17시까지",
+   "date": "2026-11-24",
+   "time": "17:00",
+   "file": "IN-2026-001_notice.pdf",
+   "page": 1,
+   "status": "explicit",
+   "note": "학생이 이메일(scholarship@sookmyung.ac.kr)로 내는 교내 신청 마감임."
+  },
+  {
+   "type": "other",
+   "raw_text": "대학 자체선발/해당 학생 온라인 신청통보(~11/26)",
+   "date": "2026-11-26",
+   "time": null,
+   "file": "IN-2026-001_notice.pdf",
+   "page": 1,
+   "status": "explicit",
+   "note": "대학의 자체 선발 및 온라인 신청 통보 기한이며 신청 마감이 아님."
+  },
+  {
+   "type": "other",
+   "raw_text": "('26. 11. 13. ~ 27.) 장학생 추천 및 온라인 신청 (대학, 학생)",
+   "date": "2026-11-27",
+   "time": null,
+   "file": "IN-2026-001_guide.pdf",
+   "page": 2,
+   "status": "explicit",
+   "note": "재단 안내 일정상 추천 및 온라인 신청 종료일로, foundation_deadline과 같은 날짜임."
+  },
+  {
+   "type": "other",
+   "raw_text": "('26. 11. 30. ~ 12. 4.) 수납원장 정비 (대학)",
+   "date": null,
+   "time": null,
+   "file": "IN-2026-001_guide.pdf",
+   "page": 2,
+   "status": "explicit",
+   "note": "기간은 원문에 있으나 날짜 종류가 신청 일정이 아니므로 other로 기록함. 시작일과 종료일을 함께 적을 수 있도록 date는 null로 둠."
+  },
+  {
+   "type": "payment",
+   "raw_text": "('26. 12월 중) 장학금 지급 (재단)",
+   "date": null,
+   "time": null,
+   "file": "IN-2026-001_guide.pdf",
+   "page": 2,
+   "status": "ambiguous",
+   "note": "12월 중으로만 적혀 있어 정확한 날짜를 알 수 없음."
+  },
+  {
+   "type": "announce",
+   "raw_text": "선정자확정및발표 ’26. 12월중",
+   "date": null,
+   "time": null,
+   "file": "IN-2026-001_guide.pdf",
+   "page": 2,
+   "status": "ambiguous",
+   "note": "선발절차 표에서 날짜 표기가 여러 단계에 걸쳐 있어 선정자 발표 시기를 특정하기 어려움."
+  },
+  {
+   "type": "other",
+   "raw_text": "’26. 11. 13.(금), AI우수장학부 AI장학팀",
+   "date": "2026-11-13",
+   "time": null,
+   "file": "IN-2026-001_guide.pdf",
+   "page": 1,
+   "status": "explicit",
+   "note": "안내문 작성일이므로 신청 일정이 아님."
+  }
+ ],
+ "validation": [
+  "[상태 불일치] other: explicit인데 날짜 없음"
+ ]
+}

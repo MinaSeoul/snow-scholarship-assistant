@@ -1,0 +1,97 @@
+{
+ "id": "EX-2026-026",
+ "model": "claude-haiku-5-5",
+ "dates": [
+  {
+   "type": "recruit_start",
+   "raw_text": "지원 기간 : 2026.11.03(화) ~ 2026.11.11(수) 오전 11시",
+   "date": "2026-11-03",
+   "time": null,
+   "file": "EX-2026-026_notice.pdf",
+   "page": 1,
+   "status": "explicit",
+   "note": "교내 추천 신청 기간의 시작일이며, 시작 시각은 원문에 없음."
+  },
+  {
+   "type": "foundation_deadline",
+   "raw_text": "1차 서류업로드(온라인) 2026.12.16(수) (예정) / 비고: 교내추천 선정자",
+   "date": "2026-12-16",
+   "time": null,
+   "file": "EX-2026-026_notice.pdf",
+   "page": 2,
+   "status": "explicit",
+   "note": "재단 1차 온라인 서류 업로드 예정일이며 '예정' 표기. 교내추천 선정자가 대상이라 재단 쪽 신청 마감으로 봄. 재단 공식 마감 시각은 없음."
+  },
+  {
+   "type": "school_deadline",
+   "raw_text": "지원 기간 : 2026.11.03(화) ~ 2026.11.11(수) 오전 11시 / 지원 방법: 구글폼을 통해 제출",
+   "date": "2026-11-11",
+   "time": "11:00",
+   "file": "EX-2026-026_notice.pdf",
+   "page": 1,
+   "status": "explicit",
+   "note": "구글폼으로 학교(학생지원센터)에 내는 교내 추천 신청 마감."
+  },
+  {
+   "type": "announce",
+   "raw_text": "1차 온라인 합격자 발표 2026.12.24(목) (예정)",
+   "date": "2026-12-24",
+   "time": null,
+   "file": "EX-2026-026_notice.pdf",
+   "page": 2,
+   "status": "explicit",
+   "note": "예정 일정."
+  },
+  {
+   "type": "document_deadline",
+   "raw_text": "1차 합격자 추천서 제출 2026.12.30(수) (예정) / 추천교수->재단(메일)",
+   "date": "2026-12-30",
+   "time": null,
+   "file": "EX-2026-026_notice.pdf",
+   "page": 2,
+   "status": "explicit",
+   "note": "추천교수가 재단에 이메일로 제출하는 추천서 기한. 예정 일정."
+  },
+  {
+   "type": "announce",
+   "raw_text": "2차 전문심사 합격자 발표 2027.01 둘째주 예정",
+   "date": null,
+   "time": null,
+   "file": "EX-2026-026_notice.pdf",
+   "page": 2,
+   "status": "ambiguous",
+   "note": "2027년 1월 둘째 주로만 표기되어 정확한 날짜는 없음."
+  },
+  {
+   "type": "other",
+   "raw_text": "3차 면접 2027.02 둘째주 예정",
+   "date": null,
+   "time": null,
+   "file": "EX-2026-026_notice.pdf",
+   "page": 2,
+   "status": "ambiguous",
+   "note": "2027년 2월 둘째 주로만 표기되어 정확한 날짜는 없음."
+  },
+  {
+   "type": "announce",
+   "raw_text": "최종 합격자 발표 2027.2월 말",
+   "date": null,
+   "time": null,
+   "file": "EX-2026-026_notice.pdf",
+   "page": 2,
+   "status": "ambiguous",
+   "note": "2027년 2월 말로만 표기되어 정확한 날짜는 없음."
+  },
+  {
+   "type": "other",
+   "raw_text": "게시기간 : 2026.11.03 ~ 2026.11.11",
+   "date": "2026-11-11",
+   "time": null,
+   "file": "EX-2026-026_notice_internal.pdf",
+   "page": 1,
+   "status": "explicit",
+   "note": "학교 게시판 게시기간이라 신청 일정이 아님. 마지막 날은 교내 신청 마감일과 같음."
+  }
+ ],
+ "validation": []
+}

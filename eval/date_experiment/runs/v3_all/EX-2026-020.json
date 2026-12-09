@@ -1,0 +1,77 @@
+{
+ "id": "EX-2026-020",
+ "model": "claude-haiku-5-5",
+ "dates": [
+  {
+   "type": "recruit_start",
+   "raw_text": "접수기간2026.10.12~2026.11.05",
+   "date": "2026-10-12",
+   "time": null,
+   "file": "EX-2026-020_notice.pdf",
+   "page": 1,
+   "status": "explicit",
+   "note": "접수 시작일. 단일 접수 기간이며 기준일 2026-12-02 이전에 이미 마감됨."
+  },
+  {
+   "type": "foundation_deadline",
+   "raw_text": "1) 접수기간 : 2026년 10월 12일(월) ~ 2026년 11월 5일(목) 24:00시 까지",
+   "date": "2026-11-05",
+   "time": "24:00",
+   "file": "EX-2026-020_notice.pdf",
+   "page": 3,
+   "status": "explicit",
+   "note": "재단이 직접 접수하는 공고라 교내 추천 절차가 없음. 요일(목)과 연도 일치 확인."
+  },
+  {
+   "type": "school_deadline",
+   "raw_text": null,
+   "date": null,
+   "time": null,
+   "file": "EX-2026-020_notice.pdf",
+   "page": 4,
+   "status": "not_stated",
+   "note": "교내 추천·제출 마감은 원문에 없음. 온라인으로 재단에 직접 신청."
+  },
+  {
+   "type": "announce",
+   "raw_text": "서류심사 결과발표 2026년 11월 30일(월)",
+   "date": "2026-11-30",
+   "time": null,
+   "file": "EX-2026-020_notice.pdf",
+   "page": 4,
+   "status": "explicit",
+   "note": "서류심사 결과 발표일."
+  },
+  {
+   "type": "other",
+   "raw_text": "면접심사 2026년 12월 12일(토)",
+   "date": "2026-12-12",
+   "time": null,
+   "file": "EX-2026-020_notice.pdf",
+   "page": 4,
+   "status": "explicit",
+   "note": "면접심사일(장소: 아름다운재단)."
+  },
+  {
+   "type": "announce",
+   "raw_text": "최종 합격자 발표 2026년 12월 17일(목)",
+   "date": "2026-12-17",
+   "time": null,
+   "file": "EX-2026-020_notice.pdf",
+   "page": 4,
+   "status": "explicit",
+   "note": "최종 합격자 발표일."
+  },
+  {
+   "type": "other",
+   "raw_text": "오리엔테이션 및 장학증서 전달식 2027년 1월 23일(토) ~ 24일(일)",
+   "date": "2027-01-23",
+   "time": null,
+   "file": "EX-2026-020_notice.pdf",
+   "page": 4,
+   "status": "explicit",
+   "note": "오리엔테이션 및 장학증서 전달식 시작일(종료는 1월 24일). 필수 참석."
+  }
+ ],
+ "validation": []
+}

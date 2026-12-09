@@ -1,0 +1,14 @@
+﻿id,source,attachments,공고명,기관,함정
+SYN-001,external,SYN-001_notice.pdf,미래인재 장학생 선발 안내,가상미래장학재단,신청 마감과 서류 제출 마감이 다름
+SYN-002,internal,SYN-002_notice.pdf,[장학] 가상희망재단 장학생 교내 추천 안내,학생지원센터,교내 마감과 재단 마감이 다름
+SYN-003,external,SYN-003_notice.pdf,새싹 장학금 신청 안내,가상새싹재단,마감 연장 후 본문에 이전 마감이 남아 있음
+SYN-004,external,SYN-004_notice.pdf,동계 학업지원 장학금 모집,가상동행재단,접수 기간이 해를 넘김 (끝 날짜 연도 생략)
+SYN-005,external,SYN-005_notice.pdf,2027학년도 1학기 학업장려 장학생 선발,가상장려재단,"날짜에 연도 생략, 제목엔 다음 연도, '오전/오후' 시각"
+SYN-006,external,SYN-006_notice.pdf,청년 꿈 장학금 안내,가상꿈재단,"'24:00까지' 표기, 시작일 없음"
+SYN-007,external,SYN-007_notice.pdf,지역 인재 학비 지원,가상군청,예산 소진 시까지 연중 수시 (마감 날짜 없음)
+SYN-008,external,SYN-008_notice.pdf,나눔 장학생 모집 예고,가상나눔재단,"신청기간 추후 공지, '12월 중', '2월 중' (날짜 만들면 안 됨)"
+SYN-009,external,SYN-009_notice.pdf,한빛 장학금 선발 공고,가상한빛재단,표의 마감과 본문 정정 마감이 다름
+SYN-010,external,SYN-010_notice.pdf,연간 학업지원 장학금 (3회 모집),가상연간재단,신청 회차가 3개 (기준일에 진행 중인 2차를 골라야 함)
+SYN-011,external,SYN-011_notice.pdf,별빛 장학생 모집 포스터,가상별빛재단,글자 정보 없는 포스터 이미지
+SYN-012,internal,SYN-012_notice.pdf,[장학] 교내 근로 장학생 모집,학생지원센터,게시기간·작성일·서류 발급 기준일이 신청기간과 섞여 있음
+SYN-013,external,SYN-013_notice.pdf,희망나래 장학금,가상나래재단,"'26.12.04. 같은 짧은 연도, 시각 없음 (23:59를 붙이면 안 됨)"

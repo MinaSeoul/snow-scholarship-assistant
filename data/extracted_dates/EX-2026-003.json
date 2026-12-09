@@ -1,0 +1,57 @@
+{
+  "id": "EX-2026-003",
+  "extracted_at": "2026-12-02T02:27:29",
+  "model": "claude-haiku-5-5",
+  "usage": {
+    "completion_tokens": 949,
+    "prompt_tokens": 4858,
+    "total_tokens": 5807,
+    "completion_tokens_details": null,
+    "prompt_tokens_details": {
+      "audio_tokens": null,
+      "cache_write_tokens": 0,
+      "cached_tokens": 1706,
+      "image_tokens": null,
+      "text_tokens": null
+    }
+  },
+  "usd": 0.001,
+  "review_needed": true,
+  "validation": [],
+  "list_compare": [
+    "[모집 시작] 목록 2025-12-24 / AI 원문에서 못 찾음(not_stated) — 목록 값을 규칙으로 채웠는지 확인",
+    "[재단 마감] 목록 2026-12-31 / AI 원문에서 못 찾음(rolling) — 목록 값을 규칙으로 채웠는지 확인"
+  ],
+  "dates": [
+    {
+      "type": "recruit_start",
+      "raw_text": null,
+      "date": null,
+      "time": null,
+      "file": null,
+      "page": null,
+      "status": "not_stated",
+      "note": "SOS 장학금 항목에 신청 시작일이 없고, '(수시신청)'이라고만 적혀 있음."
+    },
+    {
+      "type": "foundation_deadline",
+      "raw_text": "SOS 장학금 (수시신청)",
+      "date": null,
+      "time": null,
+      "file": "EX-2026-003_notice.pdf",
+      "page": 1,
+      "status": "rolling",
+      "note": "수시신청이지만 끝 날짜가 원문에 없어 마감일은 null로 둠."
+    },
+    {
+      "type": "school_deadline",
+      "raw_text": null,
+      "date": null,
+      "time": null,
+      "file": null,
+      "page": null,
+      "status": "not_stated",
+      "note": "추천권자는 학교장(대학생은 읍면동장)으로 적혀 있으나 교내 추천 마감일은 없음."
+    }
+  ]
+}

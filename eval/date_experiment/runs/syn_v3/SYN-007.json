@@ -1,0 +1,37 @@
+{
+ "id": "SYN-007",
+ "model": "claude-haiku-5-5",
+ "dates": [
+  {
+   "type": "recruit_start",
+   "raw_text": "신청기간: 2026. 3. 2.(월)부터 예산 소진 시까지 (연중 수시 접수)",
+   "date": "2026-03-02",
+   "time": null,
+   "file": "SYN-007_notice.pdf",
+   "page": 1,
+   "status": "explicit",
+   "note": "괄호 속 요일(월)과 2026-03-02가 일치함."
+  },
+  {
+   "type": "foundation_deadline",
+   "raw_text": "신청기간: 2026. 3. 2.(월)부터 예산 소진 시까지 (연중 수시 접수)",
+   "date": null,
+   "time": null,
+   "file": "SYN-007_notice.pdf",
+   "page": 1,
+   "status": "rolling",
+   "note": "연중 수시 접수이며 예산 소진 시 마감이라 종료 날짜가 없음."
+  },
+  {
+   "type": "school_deadline",
+   "raw_text": null,
+   "date": null,
+   "time": null,
+   "file": "SYN-007_notice.pdf",
+   "page": 1,
+   "status": "not_stated",
+   "note": "교내 신청·추천 마감에 해당하는 내용이 원문에 없음."
+  }
+ ],
+ "validation": []
+}

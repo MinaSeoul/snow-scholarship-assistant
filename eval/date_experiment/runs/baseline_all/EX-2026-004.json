@@ -1,0 +1,77 @@
+{
+ "id": "EX-2026-004",
+ "model": "claude-haiku-5-5",
+ "dates": [
+  {
+   "type": "recruit_start",
+   "raw_text": "1학기: 2026. 3. 3.（화） ~ 2026. 6. 30.（화） / 7월 중 지급 예정",
+   "date": "2026-03-03",
+   "time": null,
+   "file": "EX-2026-004_notice.pdf",
+   "page": 1,
+   "status": "explicit",
+   "note": "1학기 신청 시작일. 2학기 신청 시작일은 2026-08-03이며 other 항목에 별도로 기록함."
+  },
+  {
+   "type": "foundation_deadline",
+   "raw_text": "2학기: 2026. 8. 3.（월） ~ 2026. 12. 11.（금） / 12월 말 지급 예정",
+   "date": "2026-12-11",
+   "time": null,
+   "file": "EX-2026-004_notice.pdf",
+   "page": 1,
+   "status": "explicit",
+   "note": "신청 기간이 1학기(2026-03-03~2026-06-30)와 2학기(2026-08-03~2026-12-11)로 나뉘어 있어, 연간 최종 마감인 2학기 종료일을 넣음. 1학기 마감일은 2026-06-30. 신청처는 거주지 읍·면·동 행정복지센터이며, 원문상 재단 마감은 아님. 원문에 '예산 상황에 따라 일정이 변경될 수 있음'이라고 되어 있음."
+  },
+  {
+   "type": "school_deadline",
+   "raw_text": null,
+   "date": null,
+   "time": null,
+   "file": "EX-2026-004_notice.pdf",
+   "page": 1,
+   "status": "not_stated",
+   "note": "교내 마감 날짜가 원문에 없음. 신청은 거주지 읍·면·동 행정복지센터 방문으로 진행됨."
+  },
+  {
+   "type": "other",
+   "raw_text": "2학기: 2026. 8. 3.（월） ~ 2026. 12. 11.（금）",
+   "date": "2026-08-03",
+   "time": null,
+   "file": "EX-2026-004_notice.pdf",
+   "page": 1,
+   "status": "explicit",
+   "note": "2학기 신청 시작일."
+  },
+  {
+   "type": "payment",
+   "raw_text": "1학기: 2026. 3. 3.（화） ~ 2026. 6. 30.（화） / 7월 중 지급 예정",
+   "date": null,
+   "time": null,
+   "file": "EX-2026-004_notice.pdf",
+   "page": 1,
+   "status": "ambiguous",
+   "note": "1학기 지급 시기는 '7월 중'으로만 적혀 있어 정확한 날짜가 없음."
+  },
+  {
+   "type": "payment",
+   "raw_text": "2학기: 2026. 8. 3.（월） ~ 2026. 12. 11.（금） / 12월 말 지급 예정",
+   "date": null,
+   "time": null,
+   "file": "EX-2026-004_notice.pdf",
+   "page": 1,
+   "status": "ambiguous",
+   "note": "2학기 지급 시기는 '12월 말'로만 적혀 있어 정확한 날짜가 없음."
+  },
+  {
+   "type": "other",
+   "raw_text": "작성일 2026.02.27 조회수 7619",
+   "date": "2026-02-27",
+   "time": null,
+   "file": "EX-2026-004_notice.pdf",
+   "page": 1,
+   "status": "explicit",
+   "note": "게시판 작성일이므로 신청 일정이 아님."
+  }
+ ],
+ "_raw": "{\n  \"dates\": [\n    {\n      \"type\": \"recruit_start\",\n      \"raw_text\": \"1학기: 2026. 3. 3.（화） ~ 2026. 6. 30.（화） / 7월 중 지급 예정\",\n      \"date\": \"2026-03-03\",\n      \"time\": null,\n      \"file\": \"EX-2026-004_notice.pdf\",\n      \"page\": 1,\n      \"status\": \"explicit\",\n      \"note\": \"1학기 신청 시작일. 2학기 신청 시작일은 2026-08-03이며 other 항목에 별도로 기록함.\"\n    },\n    {\n      \"type\": \"foundation_deadline\",\n      \"raw_text\": \"2학기: 2026. 8. 3.（월） ~ 2026. 12. 11.（금） / 12월 말 지급 예정\",\n      \"date\": \"2026-12-11\",\n      \"time\": null,\n      \"file\": \"EX-2026-004_notice.pdf\",\n      \"page\": 1,\n      \"status\": \"explicit\",\n      \"note\": \"신청 기간이 1학기(2026-03-03~2026-06-30)와 2학기(2026-08-03~2026-12-11)로 나뉘어 있어, 연간 최종 마감인 2학기 종료일을 넣음. 1학기 마감일은 2026-06-30. 신청처는 거주지 읍·면·동 행정복지센터이며, 원문상 재단 마감은 아님. 원문에 '예산 상황에 따라 일정이 변경될 수 있음'이라고 되어 있음.\"\n    },\n    {\n      \"type\": \"school_deadline\",\n      \"raw_text\": null,\n      \"date\": null,\n      \"time\": null,\n      \"file\": \"EX-2026-004_notice.pdf\",\n      \"page\": 1,\n      \"status\": \"not_stated\",\n      \"note\": \"교내 마감 날짜가 원문에 없음. 신청은 거주지 읍·면·동 행정복지센터 방문으로 진행됨.\"\n    },\n    {\n      \"type\": \"other\",\n      \"raw_text\": \"2학기: 2026. 8. 3.（월） ~ 2026. 12. 11.（금）\",\n      \"date\": \"2026-08-03\",\n      \"time\": null,\n      \"file\": \"EX-2026-004_notice.pdf\",\n      \"page\": 1,\n      \"status\": \"explicit\",\n      \"note\": \"2학기 신청 시작일.\"\n    },\n    {\n      \"type\": \"payment\",\n      \"raw_text\": \"1학기: 2026. 3. 3.（화） ~ 2026. 6. 30.（화） / 7월 중 지급 예정\",\n      \"date\": null,\n      \"time\": null,\n      \"file\": \"EX-2026-004_notice.pdf\",\n      \"page\": 1,\n      \"status\": \"ambiguous\",\n      \"note\": \"1학기 지급 시기는 '7월 중'으로만 적혀 있어 정확한 날짜가 없음.\"\n    },\n    {\n      \"type\": \"payment\",\n      \"raw_text\": \"2학기: 2026. 8. 3.（월） ~ 2026. 12. 11.（금） / 12월 말 지급 예정\",\n      \"date\": null,\n      \"time\": null,\n      \"file\": \"EX-2026-004_notice.pdf\",\n      \"page\": 1,\n      \"status\": \"ambiguous\",\n      \"note\": \"2학기 지급 시기는 '12월 말'로만 적혀 있어 정확한 날짜가 없음.\"\n    },\n    {\n      \"type\": \"other\",\n      \"raw_text\": \"작성일 2026.02.27 조회수 7619\",\n      \"date\": \"2026-02-27\",\n      \"time\": null,\n      \"file\": \"EX-2026-004_notice.pdf\",\n      \"page\": 1,\n      \"status\": \"explicit\",\n      \"note\": \"게시판 작성일이므로 신청 일정이 아님.\"\n    }\n  ]\n}"
+}

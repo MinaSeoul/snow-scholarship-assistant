@@ -1,0 +1,96 @@
+{
+  "id": "EX-2026-021",
+  "extracted_at": "2026-12-02T02:30:54",
+  "model": "claude-haiku-5-5",
+  "usage": {
+    "completion_tokens": 2158,
+    "prompt_tokens": 6625,
+    "total_tokens": 8783,
+    "completion_tokens_details": null,
+    "prompt_tokens_details": {
+      "audio_tokens": null,
+      "cache_write_tokens": 0,
+      "cached_tokens": 1706,
+      "image_tokens": null,
+      "text_tokens": null
+    }
+  },
+  "usd": 0.0017,
+  "review_needed": true,
+  "validation": [],
+  "list_compare": [
+    "[교내 마감] 목록에 없음 / AI 2026-11-01 23:59 (원문: EX-2026-021_notice.pdf p.1)"
+  ],
+  "dates": [
+    {
+      "type": "recruit_start",
+      "raw_text": "지원서접수 2026.10.01 ~2026.11.4",
+      "date": "2026-10-01",
+      "time": null,
+      "file": "EX-2026-021_guide.pdf",
+      "page": 1,
+      "status": "explicit",
+      "note": "재단 모집요강 이미지의 지원서접수 시작일이다."
+    },
+    {
+      "type": "foundation_deadline",
+      "raw_text": "지원서접수 2026.10.01 ~2026.11.4",
+      "date": "2026-11-04",
+      "time": null,
+      "file": "EX-2026-021_guide.pdf",
+      "page": 1,
+      "status": "explicit",
+      "note": "재단 모집요강의 지원서접수 종료일이다. 학부 공지의 교내 제출기한(2026-11-01 23:59)은 이보다 앞서므로 school_deadline에 따로 적었다."
+    },
+    {
+      "type": "school_deadline",
+      "raw_text": "5. 제출기한 : 2026.11.01 23:59",
+      "date": "2026-11-01",
+      "time": "23:59",
+      "file": "EX-2026-021_notice.pdf",
+      "page": 1,
+      "status": "explicit",
+      "note": "학부 공지에 적힌 교내 제출기한이다. 제출방법은 이메일 제출이다."
+    },
+    {
+      "type": "other",
+      "raw_text": "서류심사 2026.11.12",
+      "date": "2026-11-12",
+      "time": null,
+      "file": "EX-2026-021_guide.pdf",
+      "page": 1,
+      "status": "explicit",
+      "note": "서류심사 날짜이다."
+    },
+    {
+      "type": "other",
+      "raw_text": "면접심사 2026.11.17 ~2026.11.18",
+      "date": "2026-11-17",
+      "time": null,
+      "file": "EX-2026-021_guide.pdf",
+      "page": 1,
+      "status": "explicit",
+      "note": "면접심사 기간의 시작일이며, 종료일은 2026-11-18이다."
+    },
+    {
+      "type": "announce",
+      "raw_text": "최종발표 2026.11.23",
+      "date": "2026-11-23",
+      "time": null,
+      "file": "EX-2026-021_guide.pdf",
+      "page": 1,
+      "status": "explicit",
+      "note": "최종 발표일이다."
+    },
+    {
+      "type": "other",
+      "raw_text": "증서수여식 2027.2.25",
+      "date": "2027-02-25",
+      "time": null,
+      "file": "EX-2026-021_guide.pdf",
+      "page": 1,
+      "status": "explicit",
+      "note": "증서수여식 날짜이며, 불참 시 합격이 취소된다."
+    }
+  ]
+}

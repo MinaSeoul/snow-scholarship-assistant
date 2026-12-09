@@ -1,0 +1,114 @@
+{
+  "id": "EX-2026-016",
+  "extracted_at": "2026-12-02T02:29:56",
+  "model": "claude-haiku-5-5",
+  "usage": {
+    "completion_tokens": 3110,
+    "prompt_tokens": 5847,
+    "total_tokens": 8957,
+    "completion_tokens_details": null,
+    "prompt_tokens_details": {
+      "audio_tokens": null,
+      "cache_write_tokens": 0,
+      "cached_tokens": 1706,
+      "image_tokens": null,
+      "text_tokens": null
+    }
+  },
+  "usd": 0.0021,
+  "review_needed": false,
+  "validation": [],
+  "list_compare": [],
+  "dates": [
+    {
+      "type": "recruit_start",
+      "raw_text": "접수기간: 2026년 10월 27일(화) ~ 2026년 11월 27일(금) 23:59까지",
+      "date": "2026-10-27",
+      "time": null,
+      "file": "EX-2026-016_notice.pdf",
+      "page": 2,
+      "status": "explicit",
+      "note": "가이드 p.3에도 같은 접수기간이 적혀 있음. 요일(화)과 연도가 맞음."
+    },
+    {
+      "type": "foundation_deadline",
+      "raw_text": "접수기간: 2026년 10월 27일(화) ~ 2026년 11월 27일(금) 23:59까지",
+      "date": "2026-11-27",
+      "time": "23:59",
+      "file": "EX-2026-016_notice.pdf",
+      "page": 2,
+      "status": "explicit",
+      "note": "이메일 접수 마감. 요일(금)과 연도가 맞음. 기준일(2026-12-02)은 이미 마감 이후임."
+    },
+    {
+      "type": "school_deadline",
+      "raw_text": null,
+      "date": null,
+      "time": null,
+      "file": "EX-2026-016_notice.pdf",
+      "page": 2,
+      "status": "not_stated",
+      "note": "교내 추천·제출 마감 언급 없이 재단 이메일 접수만 안내됨."
+    },
+    {
+      "type": "announce",
+      "raw_text": "선정발표: 일신문화재단, 일신홀 홈페이지 공지 및 선정자 개별 연락( 2026년 12월 중)",
+      "date": null,
+      "time": null,
+      "file": "EX-2026-016_notice.pdf",
+      "page": 2,
+      "status": "ambiguous",
+      "note": "'12월 중'으로 정확한 날짜가 없음. 가이드 p.3에도 같은 표현."
+    },
+    {
+      "type": "payment",
+      "raw_text": "선정자에게는 지원금 지급에 필요한 증빙자료 및 지급 일정이 별도 안내됩니다.",
+      "date": null,
+      "time": null,
+      "file": "EX-2026-016_guide.pdf",
+      "page": 1,
+      "status": "not_stated",
+      "note": "지급일은 별도 안내된다고만 되어 있음."
+    },
+    {
+      "type": "other",
+      "raw_text": "지원범위: 2025.01.01. ~ 2026.10.31 중 수행한 예술활동 중 아래 항목에 소요된 비용",
+      "date": "2025-01-01",
+      "time": null,
+      "file": "EX-2026-016_notice.pdf",
+      "page": 1,
+      "status": "explicit",
+      "note": "비용 인정 기간의 시작일. 종료일은 아래 다른 항목에 별도로 적음."
+    },
+    {
+      "type": "other",
+      "raw_text": "지원범위: 2025.01.01. ~ 2026.10.31 중 수행한 예술활동 중 아래 항목에 소요된 비용",
+      "date": "2026-10-31",
+      "time": null,
+      "file": "EX-2026-016_notice.pdf",
+      "page": 1,
+      "status": "explicit",
+      "note": "비용 인정 기간의 종료일."
+    },
+    {
+      "type": "other",
+      "raw_text": "영상 2: 2026년 1월1일 이후 퐐영한 연주영상, 총 연주시간 30분 이상 90분 미만",
+      "date": "2026-01-01",
+      "time": null,
+      "file": "EX-2026-016_notice.pdf",
+      "page": 2,
+      "status": "conflict",
+      "note": "가이드 p.2에는 '2025년 1월 1일 이후 촬영한 연주 영상'으로 적혀 있음. 나중에 게시된 공지(2026.11.03) 기준으로 2026-01-01을 넣음."
+    },
+    {
+      "type": "other",
+      "raw_text": "2026.11.03 09:57 (장학 음악대학 공지 게시일)",
+      "date": "2026-11-03",
+      "time": "09:57",
+      "file": "EX-2026-016_notice.pdf",
+      "page": 1,
+      "status": "explicit",
+      "note": "게시판 작성일로 신청 일정이 아님."
+    }
+  ]
+}

@@ -1,0 +1,77 @@
+{
+ "id": "EX-2026-021",
+ "model": "claude-haiku-5-5",
+ "dates": [
+  {
+   "type": "recruit_start",
+   "raw_text": "지원서접수 2026.10.01 ~2026.11.4",
+   "date": "2026-10-01",
+   "time": null,
+   "file": "EX-2026-021_guide.pdf",
+   "page": 1,
+   "status": "explicit",
+   "note": "이미지 속 선발절차 도식에 있는 날짜야. 시각은 적혀 있지 않아."
+  },
+  {
+   "type": "foundation_deadline",
+   "raw_text": "지원서접수 2026.10.01 ~2026.11.4",
+   "date": "2026-11-04",
+   "time": null,
+   "file": "EX-2026-021_guide.pdf",
+   "page": 1,
+   "status": "explicit",
+   "note": "재단 선발절차 도식의 지원서접수 종료일이야. 교내 제출기한(2026.11.01)과 다르지만 종류가 달라 충돌로 보지 않았어. 표기가 '11.4'로 되어 있어 오기일 가능성도 있어. 시각은 없음."
+  },
+  {
+   "type": "school_deadline",
+   "raw_text": "5. 제출기한 : 2026.11.01 23:59",
+   "date": "2026-11-01",
+   "time": "23:59",
+   "file": "EX-2026-021_notice.pdf",
+   "page": 1,
+   "status": "explicit",
+   "note": "학과 공지에 적힌 서류 제출(메일) 기한이야. 재단 접수 종료일(2026.11.04)과 다르지만 교내 마감이라 별도로 기록했어."
+  },
+  {
+   "type": "other",
+   "raw_text": "서류심사 2026.11.12",
+   "date": "2026-11-12",
+   "time": null,
+   "file": "EX-2026-021_guide.pdf",
+   "page": 1,
+   "status": "explicit",
+   "note": "서류심사 날짜야."
+  },
+  {
+   "type": "other",
+   "raw_text": "면접심사 2026.11.17 ~2026.11.18",
+   "date": "2026-11-17",
+   "time": null,
+   "file": "EX-2026-021_guide.pdf",
+   "page": 1,
+   "status": "explicit",
+   "note": "면접 기간은 11.17~11.18이야. 시작일을 date에 넣었고, 종료일은 raw_text에 있어."
+  },
+  {
+   "type": "announce",
+   "raw_text": "최종발표 2026.11.23",
+   "date": "2026-11-23",
+   "time": null,
+   "file": "EX-2026-021_guide.pdf",
+   "page": 1,
+   "status": "explicit",
+   "note": "최종 선발자 발표일이야."
+  },
+  {
+   "type": "other",
+   "raw_text": "증서수여식 2027.2.25",
+   "date": "2027-02-25",
+   "time": null,
+   "file": "EX-2026-021_guide.pdf",
+   "page": 1,
+   "status": "explicit",
+   "note": "증서수여식 날짜야. 장학금 지급일이 아니라서 payment로 넣지 않았어. 불참 시 합격이 취소돼."
+  }
+ ],
+ "_raw": "{\n  \"dates\": [\n    {\n      \"type\": \"recruit_start\",\n      \"raw_text\": \"지원서접수 2026.10.01 ~2026.11.4\",\n      \"date\": \"2026-10-01\",\n      \"time\": null,\n      \"file\": \"EX-2026-021_guide.pdf\",\n      \"page\": 1,\n      \"status\": \"explicit\",\n      \"note\": \"이미지 속 선발절차 도식에 있는 날짜야. 시각은 적혀 있지 않아.\"\n    },\n    {\n      \"type\": \"foundation_deadline\",\n      \"raw_text\": \"지원서접수 2026.10.01 ~2026.11.4\",\n      \"date\": \"2026-11-04\",\n      \"time\": null,\n      \"file\": \"EX-2026-021_guide.pdf\",\n      \"page\": 1,\n      \"status\": \"explicit\",\n      \"note\": \"재단 선발절차 도식의 지원서접수 종료일이야. 교내 제출기한(2026.11.01)과 다르지만 종류가 달라 충돌로 보지 않았어. 표기가 '11.4'로 되어 있어 오기일 가능성도 있어. 시각은 없음.\"\n    },\n    {\n      \"type\": \"school_deadline\",\n      \"raw_text\": \"5. 제출기한 : 2026.11.01 23:59\",\n      \"date\": \"2026-11-01\",\n      \"time\": \"23:59\",\n      \"file\": \"EX-2026-021_notice.pdf\",\n      \"page\": 1,\n      \"status\": \"explicit\",\n      \"note\": \"학과 공지에 적힌 서류 제출(메일) 기한이야. 재단 접수 종료일(2026.11.04)과 다르지만 교내 마감이라 별도로 기록했어.\"\n    },\n    {\n      \"type\": \"other\",\n      \"raw_text\": \"서류심사 2026.11.12\",\n      \"date\": \"2026-11-12\",\n      \"time\": null,\n      \"file\": \"EX-2026-021_guide.pdf\",\n      \"page\": 1,\n      \"status\": \"explicit\",\n      \"note\": \"서류심사 날짜야.\"\n    },\n    {\n      \"type\": \"other\",\n      \"raw_text\": \"면접심사 2026.11.17 ~2026.11.18\",\n      \"date\": \"2026-11-17\",\n      \"time\": null,\n      \"file\": \"EX-2026-021_guide.pdf\",\n      \"page\": 1,\n      \"status\": \"explicit\",\n      \"note\": \"면접 기간은 11.17~11.18이야. 시작일을 date에 넣었고, 종료일은 raw_text에 있어.\"\n    },\n    {\n      \"type\": \"announce\",\n      \"raw_text\": \"최종발표 2026.11.23\",\n      \"date\": \"2026-11-23\",\n      \"time\": null,\n      \"file\": \"EX-2026-021_guide.pdf\",\n      \"page\": 1,\n      \"status\": \"explicit\",\n      \"note\": \"최종 선발자 발표일이야.\"\n    },\n    {\n      \"type\": \"other\",\n      \"raw_text\": \"증서수여식 2027.2.25\",\n      \"date\": \"2027-02-25\",\n      \"time\": null,\n      \"file\": \"EX-2026-021_guide.pdf\",\n      \"page\": 1,\n      \"status\": \"explicit\",\n      \"note\": \"증서수여식 날짜야. 장학금 지급일이 아니라서 payment로 넣지 않았어. 불참 시 합격이 취소돼.\"\n    }\n  ]\n}"
+}

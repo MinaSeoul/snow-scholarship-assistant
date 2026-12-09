@@ -1,0 +1,37 @@
+{
+ "id": "SYN-013",
+ "model": "claude-haiku-5-5",
+ "dates": [
+  {
+   "type": "recruit_start",
+   "raw_text": "▶ 접수: '26.12.04.(금) ~ '26.12.17.(목)",
+   "date": "2026-12-04",
+   "time": null,
+   "file": "SYN-013_notice.pdf",
+   "page": 1,
+   "status": "explicit",
+   "note": "연도 '26은 2026년, 요일(금)과 일치 확인."
+  },
+  {
+   "type": "foundation_deadline",
+   "raw_text": "▶ 접수: '26.12.04.(금) ~ '26.12.17.(목)",
+   "date": "2026-12-17",
+   "time": null,
+   "file": "SYN-013_notice.pdf",
+   "page": 1,
+   "status": "explicit",
+   "note": "우편 접수이며 마감일 소인이 유효함(방법: 우편 접수, 마감일 소인 유효). 요일(목)과 일치 확인."
+  },
+  {
+   "type": "school_deadline",
+   "raw_text": null,
+   "date": null,
+   "time": null,
+   "file": "SYN-013_notice.pdf",
+   "page": 1,
+   "status": "not_stated",
+   "note": "교내 신청·추천 마감에 관한 내용이 원문에 없음."
+  }
+ ],
+ "validation": []
+}

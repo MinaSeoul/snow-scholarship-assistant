@@ -1,0 +1,47 @@
+{
+ "id": "EX-2026-002",
+ "model": "claude-haiku-5-5",
+ "dates": [
+  {
+   "type": "recruit_start",
+   "raw_text": null,
+   "date": null,
+   "time": null,
+   "file": "EX-2026-002_notice.pdf",
+   "page": 1,
+   "status": "not_stated",
+   "note": "신청 시작일이 원문에 없음. 신청기간은 '수시접수'로만 적혀 있음."
+  },
+  {
+   "type": "foundation_deadline",
+   "raw_text": "3. 신청기간 : 수시접수(수상기준일·국가대표 선발일로부터 1년 이내 신청)",
+   "date": null,
+   "time": null,
+   "file": "EX-2026-002_notice.pdf",
+   "page": 1,
+   "status": "rolling",
+   "note": "수시 접수이며 고정 마감일이 없음. 마감은 각 대상자의 수상기준일(또는 국가대표 선발일)로부터 1년 이내로, 개인별로 달라 날짜를 특정할 수 없음."
+  },
+  {
+   "type": "school_deadline",
+   "raw_text": null,
+   "date": null,
+   "time": null,
+   "file": "EX-2026-002_notice.pdf",
+   "page": 1,
+   "status": "not_stated",
+   "note": "교내 마감 또는 학교 제출 일정이 원문에 없음. 접수처는 남원시청 교육체육과임."
+  },
+  {
+   "type": "other",
+   "raw_text": "2026.01.25 23:11",
+   "date": "2026-01-25",
+   "time": "23:11",
+   "file": "EX-2026-002_notice.pdf",
+   "page": 1,
+   "status": "explicit",
+   "note": "게시글 작성 일시이며 신청 일정이 아님."
+  }
+ ],
+ "_raw": "{\n  \"dates\": [\n    {\n      \"type\": \"recruit_start\",\n      \"raw_text\": null,\n      \"date\": null,\n      \"time\": null,\n      \"file\": \"EX-2026-002_notice.pdf\",\n      \"page\": 1,\n      \"status\": \"not_stated\",\n      \"note\": \"신청 시작일이 원문에 없음. 신청기간은 '수시접수'로만 적혀 있음.\"\n    },\n    {\n      \"type\": \"foundation_deadline\",\n      \"raw_text\": \"3. 신청기간 : 수시접수(수상기준일·국가대표 선발일로부터 1년 이내 신청)\",\n      \"date\": null,\n      \"time\": null,\n      \"file\": \"EX-2026-002_notice.pdf\",\n      \"page\": 1,\n      \"status\": \"rolling\",\n      \"note\": \"수시 접수이며 고정 마감일이 없음. 마감은 각 대상자의 수상기준일(또는 국가대표 선발일)로부터 1년 이내로, 개인별로 달라 날짜를 특정할 수 없음.\"\n    },\n    {\n      \"type\": \"school_deadline\",\n      \"raw_text\": null,\n      \"date\": null,\n      \"time\": null,\n      \"file\": \"EX-2026-002_notice.pdf\",\n      \"page\": 1,\n      \"status\": \"not_stated\",\n      \"note\": \"교내 마감 또는 학교 제출 일정이 원문에 없음. 접수처는 남원시청 교육체육과임.\"\n    },\n    {\n      \"type\": \"other\",\n      \"raw_text\": \"2026.01.25 23:11\",\n      \"date\": \"2026-01-25\",\n      \"time\": \"23:11\",\n      \"file\": \"EX-2026-002_notice.pdf\",\n      \"page\": 1,\n      \"status\": \"explicit\",\n      \"note\": \"게시글 작성 일시이며 신청 일정이 아님.\"\n    }\n  ]\n}"
+}

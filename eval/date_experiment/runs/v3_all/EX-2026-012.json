@@ -1,0 +1,97 @@
+{
+ "id": "EX-2026-012",
+ "model": "claude-haiku-5-5",
+ "dates": [
+  {
+   "type": "recruit_start",
+   "raw_text": "모집기간: 2026년 11월 23일(월) ~ 12월 13일(일) 22:00까지 21일간",
+   "date": "2026-11-23",
+   "time": null,
+   "file": "EX-2026-012_notice.pdf",
+   "page": 1,
+   "status": "explicit",
+   "note": "가이드 공고(p.1)에도 같은 모집기간이 적혀 있음."
+  },
+  {
+   "type": "foundation_deadline",
+   "raw_text": "모집기간: 2026년 11월 23일(월) ~ 12월 13일(일) 22:00까지 21일간",
+   "date": "2026-12-13",
+   "time": "22:00",
+   "file": "EX-2026-012_notice.pdf",
+   "page": 1,
+   "status": "explicit",
+   "note": "교내 추천 절차 없이 신청서를 이메일로 직접 제출하는 공고라 재단(강남장학회) 마감으로 봄."
+  },
+  {
+   "type": "school_deadline",
+   "raw_text": null,
+   "date": null,
+   "time": null,
+   "file": "EX-2026-012_notice.pdf",
+   "page": 1,
+   "status": "not_stated",
+   "note": "학교 추천·교내 제출 마감은 원문에 없음."
+  },
+  {
+   "type": "announce",
+   "raw_text": "서류 합격 및 면접 대상자 발표 : 2026년 12월 14일(월) ~ 18일(금) / 개별 연락",
+   "date": "2026-12-14",
+   "time": null,
+   "file": "EX-2026-012_notice.pdf",
+   "page": 2,
+   "status": "explicit",
+   "note": "서류 합격 발표 기간의 시작일이며 종료일은 2026-12-18(금)."
+  },
+  {
+   "type": "other",
+   "raw_text": "면접 : 2026년 12월 21일(월) 18:00 ~ 22:00 / 원불교 강남교당",
+   "date": "2026-12-21",
+   "time": "18:00",
+   "file": "EX-2026-012_notice.pdf",
+   "page": 2,
+   "status": "explicit",
+   "note": "면접 종료는 22:00."
+  },
+  {
+   "type": "announce",
+   "raw_text": "최종 합격자 발표 : 2026년 12월 23일(수) ~ 25일(금) / 개별 연락",
+   "date": "2026-12-23",
+   "time": null,
+   "file": "EX-2026-012_notice.pdf",
+   "page": 2,
+   "status": "explicit",
+   "note": "최종 발표 기간의 시작일이며 종료일은 2026-12-25(금)."
+  },
+  {
+   "type": "other",
+   "raw_text": "2027 겨울청년마음훈련 : 2027년 1월 13일(수) ~ 1월 17일(일), 4박 5일",
+   "date": "2027-01-13",
+   "time": null,
+   "file": "EX-2026-012_notice.pdf",
+   "page": 1,
+   "status": "explicit",
+   "note": "활동 일정. 종료일은 2027-01-17."
+  },
+  {
+   "type": "other",
+   "raw_text": "2027 여름청년마음훈련 : 2027년 7월 14일(수) ~ 7월 18일(일), 4박 5일",
+   "date": "2027-07-14",
+   "time": null,
+   "file": "EX-2026-012_notice.pdf",
+   "page": 1,
+   "status": "explicit",
+   "note": "활동 일정. 종료일은 2027-07-18."
+  },
+  {
+   "type": "other",
+   "raw_text": "활동내용: 2027년 1월 1일 ~ 2027년 12월 31일",
+   "date": "2027-01-01",
+   "time": null,
+   "file": "EX-2026-012_notice.pdf",
+   "page": 1,
+   "status": "explicit",
+   "note": "장학생 활동 기간. 종료일은 2027-12-31."
+  }
+ ],
+ "validation": []
+}

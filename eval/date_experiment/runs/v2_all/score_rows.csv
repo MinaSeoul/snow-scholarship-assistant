@@ -1,0 +1,100 @@
+﻿id,type,gold_status,gold_date,gold_time,pred_status,pred_date,pred_time,date_ok,time_result,error,pred_raw_text,pred_file,pred_page,gold_evidence
+EX-2026-001,recruit_start,rule_filled,2026-01-01,,not_stated,,,O,,,신청기간 : 회계연도 연중 수시신청,EX-2026-001_notice.pdf,3,. (2026. 1. 1
+EX-2026-001,foundation_deadline,rolling,2026-12-31,,rolling,,,O,,,신청기간 : 회계연도 연중 수시신청 / 읍면동에서는 농업정책과 귀농귀촌팀에 예산 잔액 사전 확인 후 신청서 접수,EX-2026-001_notice.pdf,3,
+EX-2026-001,school_deadline,not_stated,,,not_stated,,,O,,,사업별 신청 양식에 의거 신청서와 관련 서류 첨부 → 읍·면·동 담당 부서에 신청 (읍·면·동 취합 후 농업정책과 귀농귀촌팀 송부),EX-2026-001_notice.pdf,3,
+EX-2026-002,recruit_start,rule_filled,2026-01-26,,not_stated,,,O,,,,EX-2026-002_notice.pdf,1,
+EX-2026-002,foundation_deadline,rolling,2026-12-31,,rolling,,,O,,,3. 신청기간 : 수시접수(수상기준일·국가대표 선발일로부터 1년 이내 신청),EX-2026-002_notice.pdf,1,
+EX-2026-002,school_deadline,not_stated,,,not_stated,,,O,,,,EX-2026-002_notice.pdf,1,
+EX-2026-003,recruit_start,rule_filled,2025-12-24,,not_stated,,,O,,,,EX-2026-003_notice.pdf,1,
+EX-2026-003,foundation_deadline,rolling,2026-12-31,,rolling,,,O,,,SOS 장학금 (수시신청),EX-2026-003_notice.pdf,1,
+EX-2026-003,school_deadline,not_stated,,,not_stated,,,O,,,,EX-2026-003_notice.pdf,1,
+EX-2026-004,recruit_start,explicit,2026-08-03,,explicit,2026-03-03,,X,,날짜 오류,1학기: 2026. 3. 3.（화） ~ 2026. 6. 30.（화）,EX-2026-004_notice.pdf,1,- 2학기: 2026. 8. 3.（월） ~ 2026. 12. 11.（금） / 12월 말 지급 예정
+EX-2026-004,foundation_deadline,explicit,2026-12-11,,explicit,2026-06-30,,X,,날짜 오류,1학기: 2026. 3. 3.（화） ~ 2026. 6. 30.（화）,EX-2026-004_notice.pdf,1,- 2학기: 2026. 8. 3.（월） ~ 2026. 12. 11.（금） / 12월 말 지급 예정
+EX-2026-004,school_deadline,not_stated,,,not_stated,,,O,,,,EX-2026-004_notice.pdf,1,
+EX-2026-005,recruit_start,explicit,2026-01-19,,explicit,2026-01-19,,O,둘 다 없음,,접수기간 : 2026. 1. 19. ~ 12. 4.(수시접수),EX-2026-005_notice.pdf,2,∘ 접수기간 : 2026. 1. 19. ~ 12. 4.(수시접수)
+EX-2026-005,foundation_deadline,rolling,2026-12-04,,rolling,2026-12-04,,O,,,접수기간 : 2026. 1. 19. ~ 12. 4.(수시접수),EX-2026-005_notice.pdf,2,∘ 접수기간 : 2026. 1. 19. ~ 12. 4.(수시접수)
+EX-2026-005,school_deadline,not_stated,,,not_stated,,,O,,,고등학생은 해당 고등학교에서 학교장 추천서와 함께 공문으로 일괄 신청함,EX-2026-005_notice.pdf,1,
+EX-2026-006,recruit_start,explicit,2026-01-19,,explicit,2026-01-19,,O,둘 다 없음,,접수기간 : 2026. 1. 19. ~ 12. 4.(수시접수),EX-2026-006_notice.pdf,2,∘ 접수기간 : 2026. 1. 19. ~ 12. 4.(수시접수)
+EX-2026-006,foundation_deadline,rolling,2026-12-04,,rolling,2026-12-04,,O,,,접수기간 : 2026. 1. 19. ~ 12. 4.(수시접수),EX-2026-006_notice.pdf,2,∘ 접수기간 : 2026. 1. 19. ~ 12. 4.(수시접수)
+EX-2026-006,school_deadline,not_stated,,,not_stated,,,O,,,,EX-2026-006_notice.pdf,2,
+EX-2026-007,recruit_start,rule_filled,2026-03-18,,not_stated,,,O,,,신청기간 : 당해연도 2학기 말까지,EX-2026-007_notice.pdf,1,2026-03-18
+EX-2026-007,foundation_deadline,non_date_text,,,ambiguous,,,O,,,신청기간 : 당해연도 2학기 말까지,EX-2026-007_notice.pdf,1,
+EX-2026-007,school_deadline,not_stated,,,not_stated,,,O,,,,EX-2026-007_notice.pdf,1,
+EX-2026-008,recruit_start,explicit,2026-11-02,,explicit,2026-11-02,,O,둘 다 없음,,11월 2일부터 30일까지 주소지 읍면동 행정복지센터에서 신청 접수,EX-2026-008_notice_2.pdf,1,제천시는 오는 11월 2일부터 30일까지 ‘2026년 2학기 다자녀가구 대학생 등록금
+EX-2026-008,foundation_deadline,explicit,2026-11-30,,explicit,2026-11-30,,O,둘 다 없음,,11월 2일부터 30일까지 주소지 읍면동 행정복지센터에서 신청 접수,EX-2026-008_notice_2.pdf,1,
+EX-2026-008,school_deadline,not_stated,,,not_stated,,,O,,,,EX-2026-008_notice_2.pdf,1,
+EX-2026-009,recruit_start,explicit,2026-11-02,,explicit,2026-11-02,,O,둘 다 없음,,접수기간 : 2026. 11. 2.(월) ～ 11. 27.(금) 18:00,EX-2026-009_notice_1.pdf,2,2026. 11. 2.
+EX-2026-009,foundation_deadline,explicit,2026-11-27,18:00,explicit,2026-11-27,18:00,O,맞음,,"접수기간 : 2026. 11. 2.(월) ～ 11. 27.(금) 18:00 / 우편 접수는 등기우편을 원칙으로 하며, 11. 27.(금) 소인분까지 인정",EX-2026-009_notice_1.pdf,2,~11. 27.
+EX-2026-009,school_deadline,not_stated,,,not_stated,,,O,,,,EX-2026-009_notice_1.pdf,2,
+EX-2026-010,recruit_start,explicit,2026-10-28,,explicit,2026-10-28,,O,둘 다 없음,,접수기간: 2026. 10. 28.(수) ~ 11. 27.(금) 18:00,EX-2026-010_notice.pdf,1,가. 접수기간: 2026. 10. 28.(수) ~ 11. 27.(금) 18:00  ※ 접수마감 이후 접수건 무효
+EX-2026-010,foundation_deadline,explicit,2026-11-27,18:00,explicit,2026-11-27,18:00,O,맞음,,접수기간: 2026. 10. 28.(수) ~ 11. 27.(금) 18:00 ※ 접수마감 이후 접수건 무효,EX-2026-010_notice.pdf,1,가. 접수기간: 2026. 10. 28.(수) ~ 11. 27.(금) 18:00  ※ 접수마감 이후 접수건 무효
+EX-2026-010,school_deadline,not_stated,,,not_stated,,,O,,,,EX-2026-010_notice.pdf,1,
+EX-2026-010,announce,explicit,2027-02-12,,explicit,2027-02-12,,O,둘 다 없음,,다. 최종 합격자 발표: 2027. 2. 12.(목) ▶ 개별통보 및 강북구 홈페이지 '새소식'란 게시,EX-2026-010_notice.pdf,2,다. 최종 합격자 발표: 2027. 2. 12.(목) ▶ 개별통보 및 강북구 홈페이지 '새소식'란 게시
+EX-2026-011,recruit_start,explicit,2026-11-02,,explicit,2026-11-02,,O,둘 다 없음,,가. 신청기간: 2026. 11. 2.(월)~11. 23.(월),EX-2026-011_notice.pdf,1,가. 신청기간: 2026. 11. 2.(월)~11. 23.(월)
+EX-2026-011,foundation_deadline,explicit,2026-11-23,18:00,explicit,2026-11-23,,O,맞음,,가. 신청기간: 2026. 11. 2.(월)~11. 23.(월),EX-2026-011_notice.pdf,1,가. 신청기간: 2026. 11. 2.(월)~11. 23.(월)
+EX-2026-011,school_deadline,not_stated,,,not_stated,,,O,,,,EX-2026-011_notice.pdf,1,
+EX-2026-012,recruit_start,explicit,2026-11-23,,explicit,2026-11-23,,O,둘 다 없음,,모집기간: 2026년 11월 23일(월) ~ 12월 13일(일) 22:00까지 21일간,EX-2026-012_notice.pdf,1,- 모집기간: 2026년 11월 23일(월) ~ 12월 13일(일) 22:00까지 21일간
+EX-2026-012,foundation_deadline,explicit,2026-12-13,22:00,explicit,2026-12-13,22:00,O,맞음,,모집기간: 2026년 11월 23일(월) ~ 12월 13일(일) 22:00까지 21일간,EX-2026-012_notice.pdf,1,- 모집기간: 2026년 11월 23일(월) ~ 12월 13일(일) 22:00까지 21일간
+EX-2026-012,school_deadline,not_stated,,,not_stated,,,O,,,,,,
+EX-2026-013,recruit_start,explicit,2026-11-02,10:00,explicit,2026-11-02,10:00,O,맞음,,접수기간 : 2026년 11월 2일(월) 오전 10시 ~ 11월 16일(월) 오후 5시까지,EX-2026-013_notice.pdf,1,□ 접수기간 : 2026년 11월 2일(월) 오전 10시 ~ 11월 16일(월) 오후 5시까지
+EX-2026-013,foundation_deadline,explicit,2026-11-16,17:00,explicit,2026-11-16,17:00,O,맞음,,접수기간 : 2026년 11월 2일(월) 오전 10시 ~ 11월 16일(월) 오후 5시까지,EX-2026-013_notice.pdf,1,□ 접수기간 : 2026년 11월 2일(월) 오전 10시 ~ 11월 16일(월) 오후 5시까지
+EX-2026-013,school_deadline,not_stated,,,not_stated,,,O,,,,EX-2026-013_notice.pdf,1,
+EX-2026-013,announce,explicit,2027-01-21,,explicit,2027-01-21,,O,둘 다 없음,,최종 합격자 발표 : 2027년 1월 21일(목)(홈페이지에서 조회가능),EX-2026-013_notice.pdf,1,□ 최종 합격자 발표 : 2027년 1월 21일(목)(홈페이지에서 조회가능)
+EX-2026-014,recruit_start,explicit,2026-11-02,09:00,explicit,2026-11-02,09:00,O,맞음,,접수기간 2026. 11. 2.(월) 9시 ~ 2026. 11. 13.(금) 18시,EX-2026-014_guide.pdf,2,2026. 11. 2.(월) 9시 ~ 2026. 11. 13.(금) 18시
+EX-2026-014,foundation_deadline,explicit,2026-11-13,18:00,explicit,2026-11-13,18:00,O,맞음,,접수기간: 2026.11.13(금)18시까지,EX-2026-014_notice.pdf,1,접수기간: 2026.11.13(금)18시까지
+EX-2026-014,school_deadline,not_stated,,,not_stated,,,O,,,,,,
+EX-2026-015,recruit_start,not_stated,,,not_stated,,,O,,,,EX-2026-015_notice.pdf,,
+EX-2026-015,foundation_deadline,explicit,2026-12-31,,explicit,2026-12-31,,O,둘 다 없음,,parkshinyangfun@gmail.com 으로 2026 년 12 월 31 일 수요일까지 신청 하시면 됩니다.,EX-2026-015_notice.pdf,1,parkshinyangfun@gmail.com 으로 2026 년 12 월 31 일 수요일까지 신청 하시면 됩니다.
+EX-2026-015,school_deadline,not_stated,,,not_stated,,,O,,,,EX-2026-015_notice.pdf,,
+EX-2026-016,recruit_start,explicit,2026-10-27,,explicit,2026-10-27,,O,둘 다 없음,,접수기간: 2026년 10월 27일(화) ~ 2026년 11월 27일(금) 23:59까지,EX-2026-016_notice.pdf,2,1. 접수기간: 2026년 10월 27일(화) ~ 2026년 11월 27일(금) 23:59까지
+EX-2026-016,foundation_deadline,explicit,2026-11-27,23:59,explicit,2026-11-27,23:59,O,맞음,,접수기간: 2026년 10월 27일(화) ~ 2026년 11월 27일(금) 23:59까지,EX-2026-016_notice.pdf,2,1. 접수기간: 2026년 10월 27일(화) ~ 2026년 11월 27일(금) 23:59까지
+EX-2026-016,school_deadline,not_stated,,,not_stated,,,O,,,,,,
+EX-2026-017,recruit_start,explicit,2026-10-19,,explicit,2026-10-19,,O,둘 다 없음,,선발 기간 2026년 10월 19일(월) ~ 2026년 11월 13일(금),EX-2026-017_notice.pdf,1,작성일: 2026.10.19
+EX-2026-017,foundation_deadline,explicit,2026-11-13,,explicit,2026-11-13,,O,둘 다 없음,,선발 기간 2026년 10월 19일(월) ~ 2026년 11월 13일(금),EX-2026-017_notice.pdf,1,
+EX-2026-017,school_deadline,not_stated,,,not_stated,,,O,,,,EX-2026-017_notice.pdf,1,
+EX-2026-018,recruit_start,explicit,2026-10-19,,explicit,2026-10-19,,O,둘 다 없음,,2026년10월 19일(월) ~ 11월 9일(월)(3주간),EX-2026-018_notice_2.pdf,1,2026년10월 19일(월) ~ 11월 9일(월)(3주간)
+EX-2026-018,foundation_deadline,explicit,2026-11-09,,explicit,2026-11-09,,O,둘 다 없음,,"2026년10월 19일(월) ~ 11월 9일(월)(3주간) ※ 마감일까지 도착기준이며, 접수기간 이후 도착분은 심사대상에서 제외함",EX-2026-018_notice_2.pdf,1,2026년10월 19일(월) ~ 11월 9일(월)(3주간)
+EX-2026-018,school_deadline,not_stated,,,not_stated,,,O,,,,,,
+EX-2026-019,recruit_start,explicit,2026-10-14,09:00,explicit,2026-10-14,09:00,O,맞음,,6. 접수 기간 : 2026년 10월 14 일(수) 09 시 ~ 11월 13일(금) 18 시(한국시간 기준),EX-2026-019_notice.pdf,2,6. 접수 기간 : 2026년 10월 14 일(수) 09 시 ~ 11월 13일(금) 18 시(한국시간 기준)
+EX-2026-019,foundation_deadline,explicit,2026-11-13,18:00,explicit,2026-11-13,18:00,O,맞음,,6. 접수 기간 : 2026년 10월 14 일(수) 09 시 ~ 11월 13일(금) 18 시(한국시간 기준),EX-2026-019_notice.pdf,2,가. 공고 및 서류 접수 : '26년 10월 14일(수) ~ 11월 13일(금) 18시까지(한국시간 기준)
+EX-2026-019,school_deadline,not_stated,,,not_stated,,,O,,,,EX-2026-019_notice.pdf,2,
+EX-2026-020,recruit_start,explicit,2026-10-12,,explicit,2026-10-12,,O,둘 다 없음,,1) 접수기간 : 2026년 10월 12일(월) ~ 2026년 11월 5일(목) 24:00시 까지,EX-2026-020_notice.pdf,3,1) 접수기간 : 2026년 10월 12일(월) ~ 2026년 11월 5일(목) 24:00시 까지
+EX-2026-020,foundation_deadline,explicit,2026-11-05,24:00,explicit,2026-11-05,24:00,O,맞음,,1) 접수기간 : 2026년 10월 12일(월) ~ 2026년 11월 5일(목) 24:00시 까지,EX-2026-020_notice.pdf,3,1) 접수기간 : 2026년 10월 12일(월) ~ 2026년 11월 5일(목) 24:00시 까지
+EX-2026-020,school_deadline,not_stated,,,not_stated,,,O,,,,EX-2026-020_notice.pdf,,
+EX-2026-020,announce,explicit,2026-12-17,,explicit,2026-12-17,,O,둘 다 없음,,최종 합격자 발표 2026년 12월 17일(목) – 아름다운재단 및 푸른고래리커버리센터 홈페이지 공지 / 개별연락,EX-2026-020_notice.pdf,4,2026년 12월 17일(목)
+EX-2026-021,recruit_start,explicit,2026-10-01,,explicit,2026-10-01,,O,둘 다 없음,,지원서접수 2026.10.01 ~2026.11.4,EX-2026-021_guide.pdf,1,2026.10.01
+EX-2026-021,foundation_deadline,explicit,2026-11-04,,explicit,2026-11-04,,O,둘 다 없음,,지원서접수 2026.10.01 ~2026.11.4,EX-2026-021_guide.pdf,1,~2026.11.4
+EX-2026-021,school_deadline,explicit,2026-11-01,23:59,explicit,2026-11-01,23:59,O,맞음,,5. 제출기한 : 2026.11.01 23:59,EX-2026-021_notice.pdf,1,5. 제출기한 : 2026.11.01 23:59
+EX-2026-021,announce,explicit,2026-11-23,,explicit,2026-11-23,,O,둘 다 없음,,최종발표 2026.11.23,EX-2026-021_guide.pdf,1,2026.11.23
+EX-2026-022,recruit_start,not_stated,,,not_stated,,,O,,,,,,
+EX-2026-022,foundation_deadline,explicit,2026-11-11,,explicit,2026-11-11,,O,둘 다 없음,,제출기한 2026. 11. 11.(수),EX-2026-022_guide.pdf,3,2026. 11. 11.(수)
+EX-2026-022,school_deadline,not_stated,,,not_stated,,,O,,,,,,
+EX-2026-023,recruit_start,explicit,2026-09-14,,explicit,2026-09-14,,O,둘 다 없음,,3. 신청 기간: 2026. 9. 14.(월) - 2026. 12. 11.(금),EX-2026-023_notice.pdf,2,3. 신청 기간: 2026. 9. 14.(월) - 2026. 12. 11.(금)
+EX-2026-023,foundation_deadline,explicit,2026-12-11,,explicit,2026-12-11,,O,둘 다 없음,,3. 신청 기간: 2026. 9. 14.(월) - 2026. 12. 11.(금),EX-2026-023_notice.pdf,2,3. 신청 기간: 2026. 9. 14.(월) - 2026. 12. 11.(금)
+EX-2026-023,school_deadline,not_stated,,,not_stated,,,O,,,,EX-2026-023_notice.pdf,3,
+EX-2026-024,recruit_start,explicit,2026-11-18,10:00,explicit,2026-11-18,10:00,O,맞음,,3. 접수 기간: 2026. 11. 18.(수) 10:00 ~ 11. 26.(목) 16:00,EX-2026-024_notice.pdf,1,3. 접수 기간: 2026. 11. 18.(수) 10:00 ~ 11. 26.(목) 16:00
+EX-2026-024,foundation_deadline,explicit,2026-11-26,16:00,explicit,2026-11-26,16:00,O,맞음,,3. 접수 기간: 2026. 11. 18.(수) 10:00 ~ 11. 26.(목) 16:00,EX-2026-024_notice.pdf,1,3. 접수 기간: 2026. 11. 18.(수) 10:00 ~ 11. 26.(목) 16:00
+EX-2026-024,school_deadline,not_stated,,,not_stated,,,O,,,,EX-2026-024_notice.pdf,1,
+EX-2026-025,recruit_start,explicit,2026-11-09,,explicit,2026-11-09,,O,둘 다 없음,,서류접수 (온라인) 2026. 11. 9.(월)~12. 11.(금),EX-2026-025_guide.pdf,4,○ (지원 기간) 2026 년 11 월 9 일(월)~12 월 11 일(금) 23 시 59 분까지
+EX-2026-025,foundation_deadline,explicit,2026-12-11,23:59,explicit,2026-12-11,23:59,O,맞음,,(지원 기간) 2026 년 11 월 9 일(월)~12 월 11 일(금) 23 시 59 분까지,EX-2026-025_guide.pdf,5,○ (마감 기간) 2026 년 12 월 11 일(금)
+EX-2026-025,school_deadline,not_stated,,,not_stated,,,O,,,,,,
+EX-2026-025,announce,explicit,2027-02-10,,explicit,2027-02-10,,O,둘 다 없음,,최종합격자 발표 2027. 2. 10.(수) 개별 이메일 안내,EX-2026-025_guide.pdf,4,2027. 2. 10.(수)
+EX-2026-026,recruit_start,explicit,2026-11-03,,explicit,2026-11-03,,O,둘 다 없음,,지원 기간 : 2026.11.03(화) ~ 2026.11.11(수) 오전 11시,EX-2026-026_notice.pdf,1,2026.11.03 14:08
+EX-2026-026,foundation_deadline,explicit,2026-12-16,,explicit,2026-12-16,,O,둘 다 없음,,1차 서류업로드(온라인) 2026.12.16(수) (예정) / 비고: 교내추천 선정자,EX-2026-026_notice.pdf,2,
+EX-2026-026,school_deadline,explicit,2026-11-11,11:00,explicit,2026-11-11,11:00,O,맞음,,지원 기간 : 2026.11.03(화) ~ 2026.11.11(수) 오전 11시 / 지원 방법: 구글폼을 통해 제출,EX-2026-026_notice.pdf,1,게시기간 : 2026.11.03 ~ 2026.11.11
+IN-2026-001,recruit_start,explicit,2026-11-17,,explicit,2026-11-17,,O,둘 다 없음,,신청기간: 2026. 11. 17.(화) ~ 11. 24.(화). 17시까지,IN-2026-001_notice.pdf,1,2. 신청기간: 2026. 11. 17.(화) ~ 11. 24.(화). 17시까지
+IN-2026-001,foundation_deadline,explicit,2026-11-27,12:00,explicit,2026-11-27,12:00,O,맞음,,소속대학 총장의 추천을 받은 신청학생은 한국장학재단 홈페이지(www.kosaf.go.kr)에서 전원 온라인 개별신청절차를 11.27(금) 낮 1200까지 완료,IN-2026-001_notice.pdf,1,온라인 신청 및 대학 추천(~11/27)
+IN-2026-001,school_deadline,explicit,2026-11-24,17:00,explicit,2026-11-24,17:00,O,맞음,,2. 신청기간: 2026. 11. 17.(화) ~ 11. 24.(화). 17시까지,IN-2026-001_notice.pdf,1,게시기간 : 2026.11.17 ~ 2026.11.24
+IN-2026-002,recruit_start,not_stated,,,not_stated,,,O,,,원문에 신청·접수 시작일 없음,IN-2026-002_notice.pdf,1,
+IN-2026-002,foundation_deadline,not_stated,,,not_stated,,,O,,,원문에 재단(외부 기관) 신청 마감 없음,IN-2026-002_notice.pdf,1,
+IN-2026-002,school_deadline,explicit,2026-11-20,12:00,explicit,2026-11-20,12:00,O,맞음,,제출 기한: 2026년 11월 20일(금) 12:00(정오)까지,IN-2026-002_notice.pdf,1,제출 기한: 2026년 11월 20일(금) 12:00(정오)까지
+IN-2026-003,recruit_start,not_stated,,,not_stated,,,O,,,,,,
+IN-2026-003,foundation_deadline,not_stated,,,not_stated,,,O,,,,,,
+IN-2026-003,school_deadline,explicit,2026-11-20,12:00,explicit,2026-11-20,12:00,O,맞음,,제출 기한: 2026년 11월 20일(금) 12:00(정오)까지,IN-2026-003_notice.pdf,1,제출 기한: 2026년 11월 20일(금) 12:00(정오)까지
+IN-2026-004,recruit_start,explicit,2026-11-09,,explicit,2026-11-09,,O,둘 다 없음,,(1) 신청서 접수 기간 : 26.11.09.(월)~11.17.(화),IN-2026-004_notice.pdf,1,2026.11.09 09:37:00
+IN-2026-004,foundation_deadline,not_stated,,,not_stated,,,O,,,,IN-2026-004_notice.pdf,1,
+IN-2026-004,school_deadline,explicit,2026-11-17,,explicit,2027-11-17,,X,,연도 오류,(1) 신청서 접수 기간 : 26.11.09.(월)~11.17.(화),IN-2026-004_notice.pdf,1,게시기간 : 2026.11.09 ~ 2026.11.17
+IN-2026-004,announce,explicit,2026-11-27,,explicit,2026-11-27,,O,둘 다 없음,,(2) 장학생 선발 및 지급 : 26.11.27.(금) 예정,IN-2026-004_notice.pdf,1,(2) 장학생 선발 및 지급 : 26.11.27.(금) 예정
+IN-2026-005,recruit_start,not_stated,,,not_stated,,,O,,,별도 신청절차 없음,IN-2026-005_notice.pdf,2,
+IN-2026-005,foundation_deadline,not_stated,,,not_stated,,,O,,,별도 신청절차 없음,IN-2026-005_notice.pdf,2,
+IN-2026-005,school_deadline,rule_filled,2026-12-21,,not_stated,,,O,,,별도 신청절차 없음,IN-2026-005_notice.pdf,2,)~12. 21.(

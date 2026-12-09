@@ -1,0 +1,94 @@
+{
+  "id": "EX-2026-023",
+  "extracted_at": "2026-12-02T02:31:16",
+  "model": "claude-haiku-5-5",
+  "usage": {
+    "completion_tokens": 2525,
+    "prompt_tokens": 7779,
+    "total_tokens": 10304,
+    "completion_tokens_details": null,
+    "prompt_tokens_details": {
+      "audio_tokens": null,
+      "cache_write_tokens": 0,
+      "cached_tokens": 1706,
+      "image_tokens": null,
+      "text_tokens": null
+    }
+  },
+  "usd": 0.002,
+  "review_needed": false,
+  "validation": [],
+  "list_compare": [],
+  "dates": [
+    {
+      "type": "recruit_start",
+      "raw_text": "3. 신청 기간: 2026. 9. 14.(월) - 2026. 12. 11.(금)",
+      "date": "2026-09-14",
+      "time": null,
+      "file": "EX-2026-023_notice.pdf",
+      "page": 2,
+      "status": "explicit",
+      "note": "요일(월)과 2026년 9월 14일이 일치함."
+    },
+    {
+      "type": "foundation_deadline",
+      "raw_text": "3. 신청 기간: 2026. 9. 14.(월) - 2026. 12. 11.(금)",
+      "date": "2026-12-11",
+      "time": null,
+      "file": "EX-2026-023_notice.pdf",
+      "page": 2,
+      "status": "explicit",
+      "note": "요일(금)과 2026년 12월 11일이 일치함. 시각은 원문에 없음. 제출처가 위원회이므로 교내 마감은 별도로 없음."
+    },
+    {
+      "type": "school_deadline",
+      "raw_text": null,
+      "date": null,
+      "time": null,
+      "file": "EX-2026-023_notice.pdf",
+      "page": 3,
+      "status": "not_stated",
+      "note": "교내 추천·제출 마감은 없고, 서류를 위원회(외부)에 직접 제출함."
+    },
+    {
+      "type": "announce",
+      "raw_text": "6. 선정 결과 통보: 2027년 1월 말에 주교회의 홈페이지에 게시, 당사자에게는 개별 통보",
+      "date": null,
+      "time": null,
+      "file": "EX-2026-023_notice.pdf",
+      "page": 3,
+      "status": "ambiguous",
+      "note": "'2027년 1월 말'은 정확한 날짜가 없음."
+    },
+    {
+      "type": "payment",
+      "raw_text": "③ 장학금의 지급 시기는 특별한 사유가 없는 한 매 학기 초로 한다.",
+      "date": null,
+      "time": null,
+      "file": "EX-2026-023_guide.pdf",
+      "page": 2,
+      "status": "ambiguous",
+      "note": "매 학기 초라는 시기만 있고 정확한 날짜는 없음."
+    },
+    {
+      "type": "other",
+      "raw_text": "제5조(장학생의 모집) 장학생은 연 1회 모집하며, 매년 10월 초에 공고한다.",
+      "date": null,
+      "time": null,
+      "file": "EX-2026-023_guide.pdf",
+      "page": 1,
+      "status": "ambiguous",
+      "note": "장학생 모집 공고 시기(매년 10월 초)이며 이번 신청 일정이 아님."
+    },
+    {
+      "type": "other",
+      "raw_text": "제12조(지원 대상자 모집) 학술 연구비 지원 대상자는 연 1회 모집하며, 매년 10월 초에 공고한다.",
+      "date": null,
+      "time": null,
+      "file": "EX-2026-023_guide.pdf",
+      "page": 3,
+      "status": "ambiguous",
+      "note": "학술 연구비 모집 공고 시기(매년 10월 초)이며 이번 신청 일정이 아님."
+    }
+  ]
+}

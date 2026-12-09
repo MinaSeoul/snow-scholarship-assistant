@@ -1,0 +1,37 @@
+{
+ "id": "SYN-011",
+ "model": "claude-haiku-5-5",
+ "dates": [
+  {
+   "type": "recruit_start",
+   "raw_text": "접수 2026.12.07(월) ~ 12.20(일) 23:59",
+   "date": "2026-12-07",
+   "time": null,
+   "file": "SYN-011_notice.pdf",
+   "page": 1,
+   "status": "explicit",
+   "note": "이미지 속 글자 기준. 시작일 2026.12.07(월)은 요일과 연도가 맞음."
+  },
+  {
+   "type": "foundation_deadline",
+   "raw_text": "접수 2026.12.07(월) ~ 12.20(일) 23:59",
+   "date": "2026-12-20",
+   "time": "23:59",
+   "file": "SYN-011_notice.pdf",
+   "page": 1,
+   "status": "explicit",
+   "note": "이미지 속 글자 기준. 12.20(일)은 2026년과 요일이 맞음. 교내 추천 절차는 원문에 없음."
+  },
+  {
+   "type": "school_deadline",
+   "raw_text": null,
+   "date": null,
+   "time": null,
+   "file": "SYN-011_notice.pdf",
+   "page": 1,
+   "status": "not_stated",
+   "note": "교내 신청·추천 마감은 원문에 없음."
+  }
+ ],
+ "validation": []
+}
