@@ -271,6 +271,17 @@ def _load(scholarship_id: str, essay_index: int | None, default_first: bool = Tr
     return scholarship, essays, essay_index
 
 
+def get_draft_client(default: SnowchatClient = Depends(get_snowchat_client)) -> SnowchatClient:
+    """초안 챗봇용 클라이언트. SNOWCHAT_DRAFT_API_KEY가 있으면 그 키로, 없으면 다른 챗봇과 같은 키로 부른다.
+
+    초안 챗봇이 SNOWCHAT_API_KEY 계정과 다른 계정에 있으면 그 키로는 챗봇이 보이지 않아 404가 난다.
+    """
+    settings = get_settings()
+    if not settings.snowchat_draft_api_key:
+        return default
+    return SnowchatClient(settings.snowchat_draft_api_key, settings.snowchat_base_url, settings.snowchat_timeout_seconds)
+
+
 def _call(client: SnowchatClient, bot_id: str | None, feature: str, scholarship_id: str, messages: list[dict[str, str]]):
     if not bot_id:
         raise HTTPException(status_code=NOT_CONFIGURED[0], detail=NOT_CONFIGURED[1])
@@ -711,7 +722,7 @@ def coach(body: CoachRequest, client: SnowchatClient = Depends(get_snowchat_clie
 
 
 @router.post("/draft", response_model=EssayDraftResponse)
-def draft(body: EssayDraftRequest, client: SnowchatClient = Depends(get_snowchat_client)) -> EssayDraftResponse:
+def draft(body: EssayDraftRequest, client: SnowchatClient = Depends(get_draft_client)) -> EssayDraftResponse:
     """마스터 자소서와 경험 목록을 재료로 문항 하나의 초안을 쓴다. 학생이 읽고 고쳐 쓰는 글이다.
 
     - AI 활용 규정이 있는 공고는 챗봇을 부르지 않고 blocked로 돌려준다.
