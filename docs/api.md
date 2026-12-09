@@ -477,6 +477,35 @@
 - 동의했는데 `record`가 없으면 422
 - **검증**: 가상 학생 13명 모두 "프로필 → 포털 항목 → 가져오기"를 거쳐 포털 항목에 해당하는 필드가 원래와 같아요 (학기 경계 4개 날짜에서 확인)
 
+## /profile/master-essay · /profile/experience-files · 프로필에 올려 두는 마스터 자소서·이력 자료
+
+학생이 **프로필**에서 마스터 자소서와 이력 자료를 미리 써 두고 올려 두면, **공고의 지원서 작성 화면이 불러와 써요.** 공고에서 어떤 항목·자료·줄을 뺄지는 화면이 정해서 AI 요청에 실어 보내는 것으로 끝나고, 서버에 따로 저장하지 않아요. DB가 필요해서(`DATABASE_URL`) 없으면 모든 호출이 503이에요. 테이블(`master_essays`, `experience_files`)은 시드가 지우지 않아서 서버를 다시 시작해도 남아요. 학생은 다른 API와 같이 `student_id` 쿼리로 구분해요(인증 토큰이 없는 가상 포털이라 학번을 아는 사람은 읽을 수 있어요). 글 내용은 로그에 남기지 않아요. `models.py`는 바꾸지 않았어요.
+
+### 마스터 자소서 (`data/master_essay_template.json`의 5개 항목, **모두 선택**)
+
+| 항목 id | 제목 | 민감 |
+| --- | --- | --- |
+| `growth` | 성장 과정과 나의 강점·약점 | |
+| `experience` | 학업 및 활동 경험 | |
+| `economic` | 경제적 상황 | ✔ (화면에서 선택 작성임을 분명히) |
+| `study_plan` | 학업 계획 | |
+| `career` | 장래 목표와 진로 계획 | |
+
+지원 동기·장학금 활용 방안은 공고마다 다시 써야 해서 마스터에 넣지 않아요(초안을 만들 때 마스터의 경험을 소재로 AI가 만들어요).
+
+- `GET /profile/master-essay?student_id=` → `{student_id, common_guide, max_chars_per_item(2000), items:[{id, title, guide, sensitive, required(항상 false), used_for, text, updated_at}]}`. 틀의 항목 순서대로, 안 쓴 항목은 `text: ""`·`updated_at: null`
+- `PUT /profile/master-essay/{item_id}?student_id=` 본문 `{"text": "..."}` (최대 2,000자). 저장하고 항목을 돌려줘요. **비우거나 공백뿐이면 그 항목이 지워져요.** 틀에 없는 id는 404
+
+### 이력 자료 (파일을 저장하지 않고 정리된 텍스트만 저장, 학생당 5개까지, 하나당 4,000자)
+
+- `GET /profile/experience-files?student_id=` → `{student_id, max_files(5), max_chars_per_file(4000), count, files:[{id, name, kind, text, chars, updated_at}]}` (올린 순서)
+- `POST /profile/experience-files?student_id=` (`multipart/form-data`의 `file`) → 201, 항목 하나. 엑셀·CSV·마크다운·텍스트·워드·PDF를 `/feedback/experiences/convert`와 같은 규칙으로 `칸 | 칸` 줄로 바꿔 저장해요. 읽지 못하는 파일은 422(학생에게 보일 문장), 5개를 넘으면 409
+- `POST /profile/experience-files/text?student_id=` 본문 `{"text": "...", "name": "선택"}` → 201. 직접 입력·붙여넣기를 같은 표 정리 규칙(마크다운 구분선·`<br>`·엑셀 셀 줄바꿈·빈 칸 `-`)으로 정리해 4,000자까지 저장해요. 붙여넣기 입력은 20,000자까지 받아요
+- `PUT /profile/experience-files/{id}?student_id=` 본문 `{"name": "선택", "text": "선택"}` → 학생이 이름이나 글(개인정보 줄 지우기 등)을 고쳐요. 글은 비울 수 없어요(422), 자료를 없애려면 삭제. 본인 것이 아니면 404
+- `DELETE /profile/experience-files/{id}?student_id=` → 204. 이미 없어도 같은 결과예요
+
+**공고 화면이 쓰는 방법**: 작성 화면을 열 때 두 목록을 불러와 기본으로 모두 포함하고, 학생이 파일 단위·줄 단위로 뺄 수 있게 해요. 남은 이력 텍스트를 `/feedback/coach`의 `experiences`(최대 4,000자)로 보내요. 합쳐서 4,000자를 넘으면 화면이 알려 줘서 덜 중요한 자료를 빼게 해요. 마스터 자소서는 초안 작성(`/feedback/draft`, 구현 예정)이 쓰는 재료예요.
+
 ## /mock-portal
 
 > 코드: `backend/app/routers/mock_portal.py`, `backend/app/services/mock_portal.py` · 데이터: `data/students/VS-0001~0013.json`
@@ -759,13 +788,13 @@ VS-0007 두 번째 질문 때 SNOWCHAT에 보내는 `messages`
 
 `scope`가 `all`이면 지원서 전체 범위예요. 맥락 블록에 모든 문항이 `- 문항 n | 제목 | "원문"`으로 들어가고, 코치는 정리 단계에서 「소재 배분」(문항 번호별 소재, 같은 소재를 두 문항에 나누지 않음)을 만들어요. 작성 화면이 배분표를 문항별로 잘라 각 문항의 `carry_over`(최대 2,000자)로 보내면, 문항 범위 코치가 맥락 블록 끝 `[이전 정리]`로 받아 이어서 좁히기부터 시작해요. 맥락 블록에는 `[범위] 지원서 전체 (문항 n개)` 또는 `[범위] 문항 하나`가 붙어요.
 
-`experiences`는 학생이 붙여 넣은 경험 목록이에요(엑셀·시트 복사 또는 텍스트 나열, 최대 4,000자, 저장하지 않음). 서버는 대화를 저장하지 않으니 화면이 **매 요청에 같이** 보내요. 서버가 탭을 ` | `로 바꾸고 빈 줄을 지워 맥락 블록 끝에 `[경험 목록]`으로 붙여요(없으면 `[경험 목록] 없음`). 목록이 있으면 코치가 첫 답에서 목록 줄을 그대로 인용해 2~3개를 추천해요. 정리 단계에서는 소재 메모 뒤에 「글의 구성 제안」(단계 이름: 쓸 소재 → 보여 줄 것)을 붙여요.
+`experiences`는 학생이 붙여 넣은 경험 목록이에요(엑셀·시트 복사 또는 텍스트 나열, 최대 4,000자, 저장하지 않음). 서버는 대화를 저장하지 않으니 화면이 **매 요청에 같이** 보내요. 서버가 표를 `칸 | 칸 | 칸` 한 줄로 정리하고(엑셀·시트 복사 탭 표, 마크다운 표의 구분선 줄·바깥 `|`·`<br>` 제거, 엑셀 셀 안 줄바꿈 합침, 빈 칸은 `-`로 남겨 열 위치 유지) 빈 줄을 지워 맥락 블록 끝에 `[경험 목록]`으로 붙여요(없으면 `[경험 목록] 없음`). 목록이 있으면 코치가 첫 답에서 목록 줄을 그대로 인용해 2~3개를 추천해요. 정리 단계에서는 소재 메모 뒤에 「글의 구성 제안」(단계 이름: 쓸 소재 → 보여 줄 것)을 붙여요.
 
 응답 `{request_id, answer, credits, elapsed_ms}`
 
 ### POST /feedback/experiences/convert (경험 목록 파일 → 텍스트)
 
-`multipart/form-data`의 `file` 하나. AI를 부르지 않고, 파일은 메모리에서만 읽고 저장하지 않아요. 결과는 화면의 경험 목록 입력칸에 채워지고, 학생이 개인정보 줄을 지운 뒤 `/feedback/coach`의 `experiences`로 보내요.
+`multipart/form-data`의 `file` 하나. AI를 부르지 않고, 파일은 메모리에서만 읽고 저장하지 않아요. 표는 붙여넣기와 같은 규칙으로 `칸 | 칸` 줄이 되고(`.md`의 마크다운 표 포함), 결과는 화면의 경험 목록 입력칸에 채워지고, 학생이 개인정보 줄을 지운 뒤 `/feedback/coach`의 `experiences`로 보내요.
 
 | 형식 | 변환 |
 | --- | --- |

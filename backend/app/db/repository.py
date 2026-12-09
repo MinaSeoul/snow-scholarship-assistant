@@ -13,8 +13,8 @@ from sqlalchemy.orm import Session
 
 from app.db.migrate import ensure_columns
 from app.db.tables import (
-    Base, DeadlineAlertRow, HistoryTableRow, IssuerRow, NotificationJobRow, NotificationRow, ScholarshipChangeRow,
-    ScholarshipEditRow, ScholarshipRow, ScrapRow, VirtualStudentRow,
+    Base, DeadlineAlertRow, ExperienceFileRow, HistoryTableRow, IssuerRow, MasterEssayRow, NotificationJobRow,
+    NotificationRow, ScholarshipChangeRow, ScholarshipEditRow, ScholarshipRow, ScrapRow, VirtualStudentRow,
 )
 from app.models import HistoryRow, Issuer, Scholarship, VirtualStudent
 
@@ -150,6 +150,74 @@ def add_scrap(
 def remove_scrap(engine: Engine, student_id: str, scholarship_id: str) -> None:
     with Session(engine) as db, db.begin():
         db.execute(delete(ScrapRow).where(ScrapRow.student_id == student_id, ScrapRow.scholarship_id == scholarship_id))
+
+
+# ---------- 프로필 자료: 마스터 자소서·이력 자료 (시드가 건드리지 않는 테이블) ----------
+
+def read_master_essays(engine: Engine, student_id: str) -> dict[str, tuple[str, str]]:
+    """항목 id → (글, 수정 시각)."""
+    with Session(engine) as db:
+        rows = db.scalars(select(MasterEssayRow).where(MasterEssayRow.student_id == student_id)).all()
+        return {r.item_id: (r.text, r.updated_at) for r in rows}
+
+
+def save_master_essay(engine: Engine, student_id: str, item_id: str, text: str, now: str) -> str | None:
+    """항목 하나를 저장하고 수정 시각을 돌려준다. 빈 글이면 지우고 None."""
+    with Session(engine) as db, db.begin():
+        row = db.get(MasterEssayRow, (student_id, item_id))
+        if not text:
+            if row:
+                db.delete(row)
+            return None
+        if row:
+            row.text, row.updated_at = text, now
+        else:
+            db.add(MasterEssayRow(student_id=student_id, item_id=item_id, text=text, updated_at=now))
+        return now
+
+
+def read_experience_files(engine: Engine, student_id: str) -> list[dict]:
+    """올린 순서(오래된 것부터)."""
+    with Session(engine) as db:
+        rows = db.scalars(
+            select(ExperienceFileRow).where(ExperienceFileRow.student_id == student_id).order_by(ExperienceFileRow.id)
+        ).all()
+        return [_experience_dict(r) for r in rows]
+
+
+def _experience_dict(row: ExperienceFileRow) -> dict:
+    return {"id": row.id, "name": row.name, "kind": row.kind, "text": row.text, "updated_at": row.updated_at}
+
+
+def add_experience_file(engine: Engine, student_id: str, name: str, kind: str, text: str, now: str, max_files: int) -> dict | None:
+    """저장하고 항목을 돌려준다. 이미 max_files개면 None (같은 트랜잭션에서 세어서 동시에 올려도 넘지 않는다)."""
+    with Session(engine) as db, db.begin():
+        count = db.scalar(select(func.count()).select_from(ExperienceFileRow).where(ExperienceFileRow.student_id == student_id))
+        if (count or 0) >= max_files:
+            return None
+        row = ExperienceFileRow(student_id=student_id, name=name, kind=kind, text=text, created_at=now, updated_at=now)
+        db.add(row)
+        db.flush()
+        return _experience_dict(row)
+
+
+def update_experience_file(engine: Engine, student_id: str, file_id: int, name: str | None, text: str | None, now: str) -> dict | None:
+    """이름·글을 바꾼다 (None은 그대로). 본인 것이 아니거나 없으면 None."""
+    with Session(engine) as db, db.begin():
+        row = db.get(ExperienceFileRow, file_id)
+        if row is None or row.student_id != student_id:
+            return None
+        if name is not None:
+            row.name = name
+        if text is not None:
+            row.text = text
+        row.updated_at = now
+        return _experience_dict(row)
+
+
+def remove_experience_file(engine: Engine, student_id: str, file_id: int) -> None:
+    with Session(engine) as db, db.begin():
+        db.execute(delete(ExperienceFileRow).where(ExperienceFileRow.id == file_id, ExperienceFileRow.student_id == student_id))
 
 
 # ---------- 관리자 검수·수정 (시드가 건드리지 않는 테이블) ----------

@@ -73,6 +73,8 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
     throw new ApiError(detail, response.status, Number.isNaN(retryAfter) ? undefined : retryAfter);
   }
 
+  if (response.status === 204) return undefined as T; // 본문이 없는 성공 응답 (예: 삭제)
+
   try {
     return (await response.json()) as T;
   } catch {
@@ -343,4 +345,34 @@ export const feedbackApi = {
     form.append("file", file);
     return request<ExperienceFileResponse>("/feedback/experiences/convert", { method: "POST", body: form });
   },
+};
+
+/** 프로필에 올려 두는 마스터 자소서·이력 자료 (서버 app/routers/profile_materials.py). 공고의 지원서 작성 화면이 불러와 쓴다. */
+export type MasterEssayResponse = components["schemas"]["MasterEssayResponse"];
+export type MasterItem = components["schemas"]["MasterItem"];
+export type ExperienceEntry = components["schemas"]["ExperienceEntry"];
+export type ExperienceListResponse = components["schemas"]["ExperienceListResponse"];
+
+const studentQuery = (studentId: string) => `student_id=${encodeURIComponent(studentId)}`;
+const json = (method: string, body: unknown): RequestInit => ({ method, headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+
+export const profileMaterialsApi = {
+  master: (studentId: string) => request<MasterEssayResponse>(`/profile/master-essay?${studentQuery(studentId)}`),
+  /** 항목 저장. 비우면 그 항목이 지워진다 (모든 항목은 선택) */
+  saveMaster: (studentId: string, itemId: string, text: string) =>
+    request<MasterItem>(`/profile/master-essay/${encodeURIComponent(itemId)}?${studentQuery(studentId)}`, json("PUT", { text })),
+  files: (studentId: string) => request<ExperienceListResponse>(`/profile/experience-files?${studentQuery(studentId)}`),
+  /** 이력 파일 올리기. 서버가 텍스트로 바꿔 저장하고 파일은 저장하지 않는다 */
+  uploadFile: (studentId: string, file: File) => {
+    const form = new FormData();
+    form.append("file", file);
+    return request<ExperienceEntry>(`/profile/experience-files?${studentQuery(studentId)}`, { method: "POST", body: form });
+  },
+  /** 직접 입력·붙여넣기 (표는 서버가 한 줄씩 정리) */
+  addText: (studentId: string, text: string, name?: string) =>
+    request<ExperienceEntry>(`/profile/experience-files/text?${studentQuery(studentId)}`, json("POST", { text, name: name ?? null })),
+  updateFile: (studentId: string, fileId: number, patch: { name?: string; text?: string }) =>
+    request<ExperienceEntry>(`/profile/experience-files/${fileId}?${studentQuery(studentId)}`, json("PUT", patch)),
+  removeFile: (studentId: string, fileId: number) =>
+    request<void>(`/profile/experience-files/${fileId}?${studentQuery(studentId)}`, { method: "DELETE" }),
 };

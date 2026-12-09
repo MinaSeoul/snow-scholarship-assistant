@@ -637,6 +637,114 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/profile/master-essay": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Read Master Essay
+         * @description 마스터 자소서: 틀의 5개 항목과 학생이 쓴 글. 한 번 호출로 화면을 그릴 수 있다.
+         */
+        get: operations["read_master_essay_profile_master_essay_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/profile/master-essay/{item_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Put Master Essay
+         * @description 항목 하나를 저장한다. 모든 항목은 선택이라 비워서 보내면 그 항목이 지워진다.
+         */
+        put: operations["put_master_essay_profile_master_essay__item_id__put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/profile/experience-files": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Read Experience Files
+         * @description 프로필에 올려 둔 이력 자료 목록 (올린 순서).
+         */
+        get: operations["read_experience_files_profile_experience_files_get"];
+        put?: never;
+        /**
+         * Upload Experience File
+         * @description 이력 파일을 올린다. 서버가 텍스트로 바꿔 저장하고 파일 자체는 저장하지 않는다 (규칙은 /feedback/experiences/convert와 같다).
+         */
+        post: operations["upload_experience_file_profile_experience_files_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/profile/experience-files/text": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Add Experience Text
+         * @description 직접 입력하거나 붙여 넣은 이력을 저장한다 (엑셀·마크다운 표는 파일과 같은 규칙으로 한 줄씩 정리).
+         */
+        post: operations["add_experience_text_profile_experience_files_text_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/profile/experience-files/{file_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Put Experience File
+         * @description 이름이나 글을 고친다. 개인정보 줄을 지우는 용도이고, 글은 비울 수 없다 (자료를 없애려면 삭제).
+         */
+        put: operations["put_experience_file_profile_experience_files__file_id__put"];
+        post?: never;
+        /**
+         * Delete Experience File
+         * @description 이력 자료를 지운다. 이미 없어도 같은 결과다.
+         */
+        delete: operations["delete_experience_file_profile_experience_files__file_id__delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/internal/deadline-alerts/run": {
         parameters: {
             query?: never;
@@ -824,6 +932,11 @@ export interface components {
         };
         /** Body_convert_experiences_feedback_experiences_convert_post */
         Body_convert_experiences_feedback_experiences_convert_post: {
+            /** File */
+            file: string;
+        };
+        /** Body_upload_experience_file_profile_experience_files_post */
+        Body_upload_experience_file_profile_experience_files_post: {
             /** File */
             file: string;
         };
@@ -1280,6 +1393,27 @@ export interface components {
             /** Advice */
             advice: string;
         };
+        /** ExperienceEntry */
+        ExperienceEntry: {
+            /** Id */
+            id: number;
+            /** Name */
+            name: string;
+            /**
+             * Kind
+             * @description xlsx, csv, md, txt, docx, pdf, text(직접 입력)
+             */
+            kind: string;
+            /**
+             * Text
+             * @description `칸 | 칸` 한 줄씩 정리된 텍스트. 학생이 고칠 수 있다
+             */
+            text: string;
+            /** Chars */
+            chars: number;
+            /** Updated At */
+            updated_at: string;
+        };
         /** ExperienceFileResponse */
         ExperienceFileResponse: {
             /**
@@ -1297,6 +1431,45 @@ export interface components {
              * @description 읽은 형식 (xlsx, csv, md, txt, docx, pdf 등)
              */
             kind: string;
+        };
+        /** ExperienceListResponse */
+        ExperienceListResponse: {
+            /** Student Id */
+            student_id: string;
+            /** Max Files */
+            max_files: number;
+            /** Max Chars Per File */
+            max_chars_per_file: number;
+            /** Count */
+            count: number;
+            /**
+             * Files
+             * @description 올린 순서
+             */
+            files: components["schemas"]["ExperienceEntry"][];
+        };
+        /** ExperienceTextBody */
+        ExperienceTextBody: {
+            /**
+             * Name
+             * @description 비우면 '직접 입력한 이력'
+             */
+            name?: string | null;
+            /**
+             * Text
+             * @description 붙여 넣은 경험 목록. 표 정리 규칙을 적용하고 4,000자까지만 저장
+             */
+            text: string;
+        };
+        /** ExperienceUpdateBody */
+        ExperienceUpdateBody: {
+            /** Name */
+            name?: string | null;
+            /**
+             * Text
+             * @description 학생이 개인정보 줄 등을 지운 글. 비어 있을 수 없다
+             */
+            text?: string | null;
         };
         /** ExportResponse */
         ExportResponse: {
@@ -1745,6 +1918,65 @@ export interface components {
             api_key_set: boolean;
             /** From Set */
             from_set: boolean;
+        };
+        /** MasterEssayResponse */
+        MasterEssayResponse: {
+            /** Student Id */
+            student_id: string;
+            /** Common Guide */
+            common_guide: string;
+            /** Max Chars Per Item */
+            max_chars_per_item: number;
+            /**
+             * Items
+             * @description 틀의 항목 순서대로. 안 쓴 항목도 포함
+             */
+            items: components["schemas"]["MasterItem"][];
+        };
+        /** MasterItem */
+        MasterItem: {
+            /** Id */
+            id: string;
+            /** Title */
+            title: string;
+            /**
+             * Guide
+             * @description 항목별 작성 안내
+             */
+            guide: string;
+            /**
+             * Sensitive
+             * @description 경제적 상황처럼 민감한 항목. 화면에서 선택 작성임을 분명히 보여 주세요
+             */
+            sensitive: boolean;
+            /**
+             * Required
+             * @description 항상 false (모든 항목은 선택)
+             */
+            required: boolean;
+            /**
+             * Used For
+             * @description 이 항목이 쓰이는 공고 문항 종류
+             */
+            used_for: string[];
+            /**
+             * Text
+             * @description 저장한 글. 안 썼으면 빈 문자열
+             */
+            text: string;
+            /**
+             * Updated At
+             * @description 마지막으로 저장한 시각 (ISO, +09:00). 안 썼으면 null
+             */
+            updated_at?: string | null;
+        };
+        /** MasterSaveBody */
+        MasterSaveBody: {
+            /**
+             * Text
+             * @description 항목 글. 공백뿐이거나 비어 있으면 그 항목을 지운다
+             */
+            text: string;
         };
         /** MockPortalLoginRequest */
         MockPortalLoginRequest: {
@@ -3675,6 +3907,244 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["ImportResponse"];
                 };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    read_master_essay_profile_master_essay_get: {
+        parameters: {
+            query: {
+                student_id: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MasterEssayResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    put_master_essay_profile_master_essay__item_id__put: {
+        parameters: {
+            query: {
+                student_id: string;
+            };
+            header?: never;
+            path: {
+                /** @description 마스터 자소서 항목 id */
+                item_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["MasterSaveBody"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MasterItem"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    read_experience_files_profile_experience_files_get: {
+        parameters: {
+            query: {
+                student_id: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ExperienceListResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    upload_experience_file_profile_experience_files_post: {
+        parameters: {
+            query: {
+                student_id: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "multipart/form-data": components["schemas"]["Body_upload_experience_file_profile_experience_files_post"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ExperienceEntry"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    add_experience_text_profile_experience_files_text_post: {
+        parameters: {
+            query: {
+                student_id: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ExperienceTextBody"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ExperienceEntry"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    put_experience_file_profile_experience_files__file_id__put: {
+        parameters: {
+            query: {
+                student_id: string;
+            };
+            header?: never;
+            path: {
+                file_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ExperienceUpdateBody"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ExperienceEntry"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    delete_experience_file_profile_experience_files__file_id__delete: {
+        parameters: {
+            query: {
+                student_id: string;
+            };
+            header?: never;
+            path: {
+                file_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
             /** @description Validation Error */
             422: {
