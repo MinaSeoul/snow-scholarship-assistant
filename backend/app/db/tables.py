@@ -79,6 +79,34 @@ class ScrapRow(Base):
     alert_enabled: Mapped[bool] = mapped_column(Boolean, default=False, server_default="0")
 
 
+class MasterEssayRow(Base):
+    """학생이 프로필에 미리 써 둔 마스터 자소서. 항목(item_id)마다 한 줄이고, 시드가 지우지 않는다.
+
+    항목 목록은 data/master_essay_template.json이 정한다 (여기서는 id만 저장). 빈 글은 저장하지 않는다.
+    """
+
+    __tablename__ = "master_essays"
+
+    student_id: Mapped[str] = mapped_column(String, primary_key=True)
+    item_id: Mapped[str] = mapped_column(String, primary_key=True)
+    text: Mapped[str] = mapped_column(String)
+    updated_at: Mapped[str] = mapped_column(String)  # ISO 시각 문자열(+09:00)
+
+
+class ExperienceFileRow(Base):
+    """학생이 프로필에 올려 둔 이력 자료. 파일 자체는 저장하지 않고 정리된 텍스트만 둔다. 시드가 지우지 않는다."""
+
+    __tablename__ = "experience_files"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
+    student_id: Mapped[str] = mapped_column(String, index=True)
+    name: Mapped[str] = mapped_column(String)  # 올린 파일 이름 또는 학생이 붙인 이름
+    kind: Mapped[str] = mapped_column(String)  # xlsx, csv, md, txt, docx, pdf, text(직접 입력)
+    text: Mapped[str] = mapped_column(String)
+    created_at: Mapped[str] = mapped_column(String)
+    updated_at: Mapped[str] = mapped_column(String)
+
+
 class ScholarshipEditRow(Base):
     """관리자 검수·수정 상태. 시드가 지우지 않는다 (공고 테이블과 외래키 없음).
 

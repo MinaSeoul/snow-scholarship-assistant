@@ -15,6 +15,8 @@ from __future__ import annotations
 import re
 from typing import TYPE_CHECKING, Any, Iterable, Literal, Protocol
 
+from app.services.experience_file import normalize_experience_text
+
 if TYPE_CHECKING:
     from app.models import ConditionReason, JudgeResult
 
@@ -320,16 +322,40 @@ MAX_EXPERIENCES_CHARS = 4000
 
 
 def format_experiences(text: str | None) -> str | None:
-    """붙여 넣은 경험 목록을 맥락 블록용으로. 엑셀·시트에서 복사한 탭 구분 표는 ' | '로 바꾸고 빈 줄은 지운다."""
+    """붙여 넣은 경험 목록을 맥락 블록용으로. 엑셀·시트 복사 표와 마크다운 표를 "칸 | 칸"으로 정리한다
+    (services/experience_file.py normalize_experience_text: 구분선·바깥 |·<br> 정리, 셀 안 줄바꿈 합침, 빈 칸 '-')."""
     if not text:
         return None
-    lines = []
-    for line in text.replace("\r\n", "\n").replace("\r", "\n").split("\n"):
-        cells = [c.strip() for c in line.split("\t")]
-        row = " | ".join(c for c in cells if c) if "\t" in line else line.strip()
-        if row:
-            lines.append(row)
-    return "\n".join(lines) or None
+    return "\n".join(normalize_experience_text(text)) or None
+
+
+def build_draft_messages(
+    context: str,
+    masters: Iterable[tuple[str, str, str]],
+    experiences: str | None,
+    memo: str | None = None,
+    limit: str | None = None,
+    adjust: str | None = None,
+) -> list[dict[str, str]]:
+    """초안 작성은 한 번 호출로 끝난다 (분량 재시도는 [분량 조정]을 붙인 새 호출). 같은 입력이면 항상 같은 출력.
+
+    - masters: (항목 id, 항목 제목, 학생 글). 학생이 쓴 항목만, 틀의 순서대로. 없으면 [마스터 자소서] 없음.
+    - experiences: 화면이 합친 경험 목록 (format_experiences로 정리). 없으면 없음.
+    - limit: "공백 포함 1,000자 이내"처럼 단위가 있는 분량 (코드가 정함). adjust: 지난 초안 글자 수(코드가 센 값).
+    - 챗봇 프롬프트의 「받는 정보」 블록 이름과 같아야 한다 (studio/feedback/draft_agent.md).
+    """
+    master_blocks = [f"## {item_id} | {title}\n{text}" for item_id, title, text in masters]
+    formatted = format_experiences(experiences)
+    lines = [
+        context,
+        "[기타 확인 사항] 없음",
+        "[분량] " + (limit or "없음"),
+        "[분량 조정] " + (adjust or "없음"),
+        "[마스터 자소서]" + (("\n" + "\n\n".join(master_blocks)) if master_blocks else " 없음"),
+        "[경험 목록]" + (("\n" + formatted) if formatted else " 없음"),
+        "[학생 메모] " + ((memo or "").strip() or "없음"),
+    ]
+    return [{"role": "user", "content": "\n".join(lines)}]
 
 
 def build_coach_messages(

@@ -1,0 +1,351 @@
+"""POST /feedback/draft 테스트 (실제 SNOWCHAT은 부르지 않음)
+
+마스터 자소서는 프로필 DB(SQLite 파일 DB)에서 읽는다.
+담당: ③ SNOWCHAT (D 묶음)
+"""
+import json
+import logging
+
+import pytest
+from fastapi.testclient import TestClient
+
+from app.db import session
+from app.db.seed import seed_from_files
+from app.main import app
+from app.routers import feedback as feedback_router
+from app.routers.feedback import parse_draft
+from app.services import mock_portal
+from app.services import profile_materials as materials
+from app.snowchat.client import ChatCompletion, SnowchatError, SnowchatSettings, get_snowchat_client
+
+client = TestClient(app)
+SID = "EX-2026-023"  # 문항 3개, AI 활용 규정 없음, 분량 없음
+STUDENT = mock_portal.list_students_from_files()[0].student_id
+EXP = "기간 | 활동 | 역할 | 한 일\n2025.03~12 | 본당 청년회 | 총무 | 수련회 2회 기획\n2025.09 | 학과 학술제 | 발표자 | 팀 프로젝트 결과 발표"
+GROWTH = "저는 성당 청년회에서 자라며 사람들 사이를 조율하는 일을 좋아하게 되었습니다."
+Q1 = "2025.03~12 | 본당 청년회 | 총무 | 수련회 2회 기획"
+
+
+def draft_json(paragraphs=None, unfilled=None, **extra) -> str:
+    body = {
+        "paragraphs": paragraphs
+        if paragraphs is not None
+        else [
+            {
+                "text": "저는 본당 청년회 총무로 수련회 2회를 기획했습니다.",
+                "shows": "문항",
+                "sources": [{"from": "list", "quote": Q1}],
+            }
+        ],
+        "unfilled": unfilled if unfilled is not None else [{"topic": "장학금 활용 계획", "ask": "쓰고 싶은 계획 적어 보기"}],
+    }
+    body.update(extra)
+    return json.dumps(body, ensure_ascii=False)
+
+
+class SeqClient:
+    """호출할 때마다 contents를 차례로 돌려준다. 마지막 것은 반복."""
+
+    def __init__(self, *contents: str, credits: float | None = 4.0, error: SnowchatError | None = None) -> None:
+        self.contents = list(contents)
+        self.credits = credits
+        self.error = error
+        self.calls: list[tuple[str, list[dict[str, str]]]] = []
+
+    def chat(self, bot_id, messages):
+        self.calls.append((bot_id, messages))
+        if self.error:
+            raise self.error
+        content = self.contents[min(len(self.calls), len(self.contents)) - 1]
+        return ChatCompletion(content=content, credits=self.credits, elapsed_ms=800, http_status=200)
+
+    @property
+    def last(self) -> str:
+        return self.calls[-1][1][0]["content"]
+
+
+@pytest.fixture
+def configured(monkeypatch):
+    settings = SnowchatSettings(snowchat_api_key="k", snowchat_draft_chatbot_id="333")
+    monkeypatch.setattr(feedback_router, "get_settings", lambda: settings)
+
+
+@pytest.fixture
+def db(tmp_path, monkeypatch):
+    monkeypatch.setenv("DATABASE_URL", f"sqlite:///{tmp_path / 'ssa.db'}")
+    session._engine_for.cache_clear()
+    session.mark_ready(False)
+    seed_from_files()
+    yield
+    session.mark_ready(False)
+    session._engine_for.cache_clear()
+
+
+@pytest.fixture(autouse=True)
+def _clear():
+    yield
+    app.dependency_overrides.clear()
+
+
+def use(fake):
+    app.dependency_overrides[get_snowchat_client] = lambda: fake
+    return fake
+
+
+def post(**body):
+    return client.post("/feedback/draft", json={"scholarship_id": SID, "essay_index": 0, **body})
+
+
+# ---------- 막기·재료 확인 ----------
+
+def test_ai_policy_notice_is_blocked_without_calling(configured):
+    fake = use(SeqClient(draft_json()))
+    r = client.post("/feedback/draft", json={"scholarship_id": "EX-2026-026", "essay_index": 0, "experiences": EXP})
+    assert r.status_code == 200
+    body = r.json()
+    assert body["blocked"] is True and "AI 활용 규정" in body["reason"]
+    assert body["paragraphs"] == [] and body["text"] == ""
+    assert fake.calls == []
+
+
+def test_no_materials_is_422_without_calling(configured):
+    fake = use(SeqClient(draft_json()))
+    assert post().status_code == 422
+    assert post(experiences="  \n ").status_code == 422
+    assert fake.calls == []
+
+
+def test_notice_without_essays_is_422(configured):
+    use(SeqClient(draft_json()))
+    r = client.post("/feedback/draft", json={"scholarship_id": "EX-2026-005", "experiences": EXP})
+    assert r.status_code == 422
+
+
+def test_unknown_notice_essay_and_student(configured):
+    use(SeqClient(draft_json()))
+    assert client.post("/feedback/draft", json={"scholarship_id": "NOPE", "experiences": EXP}).status_code == 404
+    assert post(essay_index=9, experiences=EXP).status_code == 422
+    assert post(student_id="NOPE-STUDENT", experiences=EXP).status_code == 404
+
+
+def test_not_configured_is_503(monkeypatch):
+    monkeypatch.setattr(feedback_router, "get_settings", lambda: SnowchatSettings(snowchat_api_key="k"))
+    use(SeqClient(draft_json()))
+    assert post(experiences=EXP).status_code == 503
+
+
+# ---------- 정상 흐름 ----------
+
+def test_draft_with_experiences_only(configured):
+    fake = use(SeqClient(draft_json()))
+    r = post(experiences=EXP, memo="수련회를 강조해 주세요")
+    assert r.status_code == 200
+    body = r.json()
+    assert body["blocked"] is False and body["retried"] is False and len(fake.calls) == 1
+    assert fake.calls[0][0] == "333"
+    para = body["paragraphs"][0]
+    assert para["status"] == "ok" and para["sources"] == [{"source": "list", "label": "경험 목록", "quote": Q1}]
+    assert body["text"] == para["text"]
+    assert body["unfilled"][0]["topic"] == "장학금 활용 계획"
+    assert body["count"]["chars_with_spaces"] == len(para["text"]) and body["count"]["limit_status"] is None
+    assert "AI가 쓴 초안" in body["notice"]
+    assert body["credits"] == 4.0
+    msg = fake.last
+    assert "[마스터 자소서] 없음" in msg and "[경험 목록]\n" + EXP in msg
+    assert "[학생 메모] 수련회를 강조해 주세요" in msg and "[분량] 없음" in msg and "[분량 조정] 없음" in msg
+    assert "[AI 활용 규정] 없음" in msg and "[문항]" in msg
+
+
+def test_master_items_are_sent_in_template_order_and_excluded_items_are_left_out(configured, db):
+    materials.save_master(STUDENT, "career", "교회사 연구자가 되고 싶습니다.")
+    materials.save_master(STUDENT, "growth", GROWTH)
+    materials.save_master(STUDENT, "economic", "집안 사정이 어려워 학비를 직접 벌었습니다.")
+    fake = use(SeqClient(draft_json(paragraphs=[{"text": "저는 사람 사이를 조율하는 일을 좋아합니다.", "shows": "문항", "sources": [{"from": "growth", "quote": "사람들 사이를 조율하는 일을 좋아하게 되었습니다"}]}])))
+    r = post(student_id=STUDENT, exclude_items=["economic"])
+    assert r.status_code == 200
+    msg = fake.last
+    assert msg.index("## growth |") < msg.index("## career |")
+    assert GROWTH in msg and "교회사 연구자" in msg
+    assert "economic" not in msg and "집안 사정" not in msg  # 이 공고에서 뺀 항목은 AI에 보내지 않는다
+    assert "[경험 목록] 없음" in msg
+    assert r.json()["paragraphs"][0]["sources"][0]["label"] == "성장 과정과 나의 강점·약점"
+
+
+def test_master_unavailable_falls_back_to_experiences(configured, monkeypatch):
+    monkeypatch.delenv("DATABASE_URL", raising=False)
+    session._engine_for.cache_clear()
+    session.mark_ready(False)
+    fake = use(SeqClient(draft_json()))
+    r = post(student_id=STUDENT, experiences=EXP)
+    assert r.status_code == 200 and "[마스터 자소서] 없음" in fake.last
+
+
+def test_only_excluded_master_and_no_experiences_is_422(configured, db):
+    materials.save_master(STUDENT, "growth", GROWTH)
+    fake = use(SeqClient(draft_json()))
+    assert post(student_id=STUDENT, exclude_items=["growth"]).status_code == 422
+    assert fake.calls == []
+
+
+def test_chatbot_blocked_reply_is_shown(configured):
+    use(SeqClient(json.dumps({"blocked": True, "reason": "이 공고는 AI 활용 규정이 있어서 지원서를 직접 써야 해요."}, ensure_ascii=False)))
+    body = post(experiences=EXP).json()
+    assert body["blocked"] is True and "직접 써야" in body["reason"]
+
+
+def test_bad_json_and_guardrail_fail_are_502(configured):
+    for content in ("초안을 쓰지 못했어요", "개인정보로 보이는 내용이 있어요. 이름·연락처·주소는 빼고 다시 시도해 주세요.", "{}"):
+        use(SeqClient(content))
+        r = post(experiences=EXP)
+        assert r.status_code == 502 and "AI 초안을 읽지 못했어요" in r.json()["detail"]
+
+
+def test_snowchat_errors_are_mapped(configured):
+    from app.routers.chat import ERROR_RESPONSES
+
+    for kind in ("no_credits", "timeout", "rate_limited"):
+        use(SeqClient(error=SnowchatError(kind, "x", http_status=402)))
+        r = post(experiences=EXP)
+        assert (r.status_code, r.json()["detail"]) == ERROR_RESPONSES[kind]
+
+
+def test_draft_text_is_not_logged(configured, caplog):
+    use(SeqClient(draft_json()))
+    with caplog.at_level(logging.INFO):
+        post(experiences=EXP, memo="비밀 메모 문장")
+    logged = "\n".join(r.getMessage() for r in caplog.records)
+    assert "비밀 메모 문장" not in logged and "본당 청년회" not in logged and "수련회 2회를 기획" not in logged
+
+
+# ---------- 근거 검증 ----------
+
+def test_invented_quote_is_dropped_and_paragraph_marked(configured):
+    paragraphs = [
+        {"text": "저는 전국 대회에서 대상을 받았습니다.", "shows": "문항", "sources": [{"from": "list", "quote": "전국 대회 대상 수상 경력이 있습니다"}]},
+        {"text": "저는 학술제에서 발표했습니다.", "shows": "문항", "sources": [{"from": "list", "quote": "학과 학술제 | 발표자"}, {"from": "list", "quote": "지어낸 근거 문장입니다"}]},
+    ]
+    use(SeqClient(draft_json(paragraphs=paragraphs)))
+    body = post(experiences=EXP).json()
+    first, second = body["paragraphs"]
+    assert first["status"] == "no_source" and first["sources"] == []
+    assert second["status"] == "ok" and [s["quote"] for s in second["sources"]] == ["학과 학술제 | 발표자"]
+
+
+def test_numbers_missing_from_sources_are_flagged(configured):
+    paragraphs = [{"text": "저는 수련회를 5회 기획했고 참가자 120명을 이끌었습니다.", "shows": "문항", "sources": [{"from": "list", "quote": Q1}]}]
+    use(SeqClient(draft_json(paragraphs=paragraphs)))
+    para = post(experiences=EXP).json()["paragraphs"][0]
+    assert para["status"] == "check_numbers" and para["unverified_numbers"] == ["5", "120"]
+
+
+def test_numbers_in_quote_are_fine_and_whitespace_is_ignored():
+    sources = {"list": EXP}
+    data = json.dumps({"paragraphs": [{"text": "2025년에 총무로 수련회 2회를 기획했습니다.", "sources": [{"from": "list", "quote": "본당   청년회 | 총무 |\n수련회 2회 기획"}]}], "unfilled": []}, ensure_ascii=False)
+    para = parse_draft(data, sources, {"list": "경험 목록"})["paragraphs"][0]
+    assert para["status"] == "check_numbers" and para["unverified_numbers"] == ["2025"]  # 2025는 quote에 없다 (2025.03~12는 다른 줄 구간)
+    data2 = json.dumps({"paragraphs": [{"text": "수련회 2회를 기획했습니다.", "sources": [{"from": "list", "quote": "본당   청년회 | 총무 |\n수련회 2회 기획"}]}], "unfilled": []}, ensure_ascii=False)
+    assert parse_draft(data2, sources, {"list": "경험 목록"})["paragraphs"][0]["status"] == "ok"
+
+
+def test_dates_and_amounts_match_across_formats():
+    sources = {"list": "2025.03~12 | 본당 청년회 | 총무 | 수련회 2회 기획 | 모금 1,500,000원\n2025.09 | 학과 학술제"}
+    def status(text, quote):
+        data = json.dumps({"paragraphs": [{"text": text, "sources": [{"from": "list", "quote": quote}]}], "unfilled": []}, ensure_ascii=False)
+        return parse_draft(data, sources, {})["paragraphs"][0]
+    ok = status("2025년 3월부터 12월까지 총무로 수련회를 2회 기획했습니다.", "2025.03~12 | 본당 청년회 | 총무 | 수련회 2회 기획")
+    assert ok["status"] == "ok"  # 3월=03, 12월=12
+    assert status("2025년 9월에 학술제에 참여했습니다.", "2025.09 | 학과 학술제")["status"] == "ok"
+    assert status("150만 원이 아니라 1500000원을 모금했습니다.", "모금 1,500,000원")["unverified_numbers"] == ["150"]  # 1,500,000=1500000, 150은 지어낸 수
+    assert status("2025년 5월에 참여했습니다.", "2025.09 | 학과 학술제")["unverified_numbers"] == ["5"]  # 5는 2025에 들어 있어도 통과 못 함
+
+
+def test_wrong_from_is_searched_in_all_sources_and_too_short_quote_is_dropped():
+    sources = {"growth": GROWTH, "list": EXP}
+    labels = {"growth": "성장 과정", "list": "경험 목록"}
+    data = json.dumps({"paragraphs": [{"text": "저는 조율을 좋아합니다.", "sources": [
+        {"from": "list", "quote": "사람들 사이를 조율하는 일"},  # from이 틀려도 재료 어디에 있으면 맞는 곳으로 고친다
+        {"from": "growth", "quote": "저는"},  # 너무 짧은 인용은 근거로 안 친다
+    ]}], "unfilled": []}, ensure_ascii=False)
+    sources_out = parse_draft(data, sources, labels)["paragraphs"][0]["sources"]
+    assert sources_out == [{"source": "growth", "label": "성장 과정", "quote": "사람들 사이를 조율하는 일"}]
+
+
+def test_parse_draft_reads_fenced_and_wrapped_json_and_rejects_empty():
+    sources = {"list": EXP}
+    plain = draft_json()
+    assert parse_draft("```json\n" + plain + "\n```", sources, {})["paragraphs"][0]["text"].startswith("저는 본당")
+    wrapped = json.dumps({"result": plain}, ensure_ascii=False)
+    assert parse_draft(wrapped, sources, {})["paragraphs"]
+    with pytest.raises(ValueError):
+        parse_draft(json.dumps({"paragraphs": [], "unfilled": []}), sources, {})
+    only_unfilled = parse_draft(draft_json(paragraphs=[], unfilled=[{"topic": "지원 동기", "ask": "계기 적어 보기"}]), sources, {})
+    assert only_unfilled["paragraphs"] == [] and only_unfilled["unfilled"][0]["topic"] == "지원 동기"
+
+
+def test_paragraph_newlines_are_collapsed_and_counts_are_capped():
+    sources = {"list": EXP}
+    paras = [{"text": f"문단 {i}\n줄바꿈", "sources": [{"from": "list", "quote": Q1}]} for i in range(8)]
+    out = parse_draft(json.dumps({"paragraphs": paras, "unfilled": [{"topic": f"t{i}", "ask": "a"} for i in range(7)]}, ensure_ascii=False), sources, {})
+    assert len(out["paragraphs"]) == 6 and "\n" not in out["paragraphs"][0]["text"] and len(out["unfilled"]) == 4
+
+
+# ---------- 분량 ----------
+
+def long_draft(chars: int) -> str:
+    text = ("가" * (chars - 1)) + "."
+    return draft_json(paragraphs=[{"text": text, "shows": "문항", "sources": [{"from": "list", "quote": Q1}]}])
+
+
+def test_over_limit_retries_once_with_code_counted_adjust_line(configured):
+    fake = use(SeqClient(long_draft(130), long_draft(95)))
+    body = post(experiences=EXP, limit_override="100자 이내").json()
+    assert len(fake.calls) == 2 and body["retried"] is True
+    first, second = (c[1][0]["content"] for c in fake.calls)
+    assert "[분량] 공백 포함 글자 100자 이내" in first and "[분량 조정] 없음" in first
+    assert "[분량 조정] 지난 초안 130자: 30자 넘침" in second  # 글자 수는 코드가 센다
+    assert body["count"]["chars_with_spaces"] == 95 and body["count"]["limit_status"] == "ok"
+    assert body["length_note"] is None
+    assert body["credits"] == 8.0 and body["elapsed_ms"] == 1600
+
+
+def test_still_over_limit_tells_student_the_numbers(configured):
+    fake = use(SeqClient(long_draft(130), long_draft(112)))
+    body = post(experiences=EXP, limit_override="100자 이내").json()
+    assert len(fake.calls) == 2  # 재시도는 한 번뿐
+    assert body["count"]["chars_with_spaces"] == 112 and body["count"]["limit_status"] == "over"
+    assert "12자" in body["length_note"] and "넘었어요" in body["length_note"]
+
+
+def test_retry_that_gets_worse_keeps_first_draft(configured):
+    use(SeqClient(long_draft(110), long_draft(160)))
+    body = post(experiences=EXP, limit_override="100자 이내").json()
+    assert body["count"]["chars_with_spaces"] == 110 and "10자" in body["length_note"]
+
+
+def test_retry_failure_keeps_first_draft(configured):
+    use(SeqClient(long_draft(130), "읽을 수 없는 응답"))
+    body = post(experiences=EXP, limit_override="100자 이내").json()
+    assert body["count"]["chars_with_spaces"] == 130 and "30자" in body["length_note"]
+
+
+def test_under_limit_asks_to_expand_and_ok_needs_no_retry(configured):
+    fake = use(SeqClient(long_draft(40), long_draft(45)))
+    body = post(experiences=EXP, limit_override="100자 이상").json()
+    assert "[분량 조정] 지난 초안 40자: 60자 모자람" in fake.calls[1][1][0]["content"]
+    assert "못 채웠어요" in body["length_note"]
+    ok = use(SeqClient(long_draft(150)))
+    assert post(experiences=EXP, limit_override="100자 이상").json()["retried"] is False and len(ok.calls) == 1
+
+
+def test_no_retry_without_limit_or_when_only_unfilled(configured):
+    fake = use(SeqClient(draft_json(paragraphs=[], unfilled=[{"topic": "지원 동기", "ask": "계기 적어 보기"}])))
+    body = post(experiences=EXP, limit_override="100자 이내").json()
+    assert len(fake.calls) == 1 and body["paragraphs"] == [] and body["text"] == ""
+    assert body["unfilled"][0]["topic"] == "지원 동기" and body["length_note"] is None
+
+
+def test_bytes_limit_uses_cp949_bytes(configured):
+    fake = use(SeqClient(long_draft(60)))
+    body = post(experiences=EXP, limit_override="100byte").json()
+    assert "[분량] CP949 바이트 100바이트 이내" in fake.calls[0][1][0]["content"]
+    assert body["count"]["limit_unit"] == "bytes" and body["count"]["limit_status"] == "over"
