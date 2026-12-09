@@ -1,7 +1,7 @@
 import { ArrowLeft, Cloud, CloudOff } from "lucide-react";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
-import { ApiError, feedbackApi, scholarshipApi, type ChatTurn, type DdayResult, type ScholarshipDetail } from "@/api/client";
+import { ApiError, feedbackApi, profileMaterialsApi, scholarshipApi, type ChatTurn, type DdayResult, type ScholarshipDetail } from "@/api/client";
 import { EmptyState } from "@/components/common/EmptyState";
 import { Layout } from "@/components/common/Layout";
 import { PageTitle } from "@/components/common/PageTitle";
@@ -12,6 +12,7 @@ import { cn } from "@/lib/utils";
 import {
   EMPTY_ESSAY,
   REVIEW_MIN,
+  composeExperiences,
   countChars,
   emptyDoc,
   errorText,
@@ -24,6 +25,7 @@ import {
   shortEssayTitle,
   totalLimitLabel,
   totalProgressNote,
+  type ProfileFile,
   type WritingDoc,
   type WritingEssay,
   type WritingStorage,
@@ -187,10 +189,50 @@ function Writer({
     window.addEventListener("beforeunload", warn);
     return () => window.removeEventListener("beforeunload", warn);
   }, [hasChat]);
+  // 이 공고에서만 더한 경험 (doc에 저장)
   const experiences = doc.experiences ?? "";
   const setExperiences = (value: string, file?: string | null) =>
     updateDoc(file !== undefined ? { experiences: value, experiencesFile: file } : value.trim() ? { experiences: value } : { experiences: value, experiencesFile: null });
-  const experiencesBox = <ExperiencesBox value={experiences} fileName={doc.experiencesFile ?? null} onChange={setExperiences} />;
+
+  // 프로필에 올려 둔 이력 자료: 기본으로 모두 쓰고, 이 공고에서 뺀 자료·줄만 doc에 저장한다 (프로필 원본은 그대로)
+  const [profileFiles, setProfileFiles] = useState<ProfileFile[]>([]);
+  useEffect(() => {
+    let alive = true;
+    profileMaterialsApi
+      .files(studentId)
+      .then((res) => alive && setProfileFiles(res.files.map((f) => ({ id: f.id, name: f.name, text: f.text }))))
+      .catch(() => {}); // 못 불러와도 직접 입력은 그대로 쓸 수 있다
+    return () => {
+      alive = false;
+    };
+  }, [studentId]);
+  const profileOff = doc.profileOff ?? [];
+  const profileLinesOff = doc.profileLinesOff ?? {};
+  const toggleProfileFile = (id: number) => updateDoc({ profileOff: profileOff.includes(id) ? profileOff.filter((x) => x !== id) : [...profileOff, id] });
+  const toggleProfileLine = (id: number, line: string) => {
+    const current = profileLinesOff[String(id)] ?? [];
+    updateDoc({ profileLinesOff: { ...profileLinesOff, [String(id)]: current.includes(line) ? current.filter((l) => l !== line) : [...current, line] } });
+  };
+  // 소재 찾기(코치)에 보내는 경험 목록 = 프로필 이력(뺀 것 제외) + 이 공고에서 더한 경험
+  const composed = composeExperiences(profileFiles, profileOff, profileLinesOff, experiences);
+
+  // 소재 찾기 시작 버튼은 경험 목록 섹션 안에 두고, 누르면 오른쪽 코치 패널에 시작 신호를 보낸다
+  const [startToken, setStartToken] = useState(0);
+  const experiencesBox = (
+    <ExperiencesBox
+      value={experiences}
+      fileName={doc.experiencesFile ?? null}
+      onChange={setExperiences}
+      profileFiles={profileFiles}
+      profileOff={profileOff}
+      profileLinesOff={profileLinesOff}
+      onToggleProfileFile={toggleProfileFile}
+      onToggleProfileLine={toggleProfileLine}
+      composedChars={composed.text.length}
+      truncated={composed.truncated}
+      onStart={() => setStartToken((n) => n + 1)}
+    />
+  );
   const [usePlan, setUsePlan] = useState(true);
   const [reviewing, setReviewing] = useState<Record<number, boolean>>({});
   const [reviewErrors, setReviewErrors] = useState<Record<number, string | null>>({});
@@ -276,10 +318,12 @@ function Writer({
         setTurns((prev) => ({ ...prev, [essayKey]: t }));
         if (t.length === 0) setInserted((prev) => ({ ...prev, [essayKey]: [] }));
       }}
-      experiences={experiences}
+      experiences={composed.text}
       carryOver={active === "all" ? null : essayOf(active).carryOver}
       onAnswer={onAnswer(active)}
       intro={!multi ? experiencesBox : undefined}
+      startToken={startToken}
+      startInExperiences={!multi || active === "all"}
       onInsertDraft={
         active === "all"
           ? undefined
