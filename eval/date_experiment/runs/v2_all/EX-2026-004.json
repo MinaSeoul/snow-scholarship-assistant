@@ -1,0 +1,87 @@
+{
+ "id": "EX-2026-004",
+ "model": "claude-haiku-5-5",
+ "dates": [
+  {
+   "type": "recruit_start",
+   "raw_text": "1학기: 2026. 3. 3.（화） ~ 2026. 6. 30.（화）",
+   "date": "2026-03-03",
+   "time": null,
+   "file": "EX-2026-004_notice.pdf",
+   "page": 1,
+   "status": "explicit",
+   "note": "공고 작성일(2026.02.27) 시점에 아직 끝나지 않은 1학기 회차를 선택함."
+  },
+  {
+   "type": "foundation_deadline",
+   "raw_text": "1학기: 2026. 3. 3.（화） ~ 2026. 6. 30.（화）",
+   "date": "2026-06-30",
+   "time": null,
+   "file": "EX-2026-004_notice.pdf",
+   "page": 1,
+   "status": "explicit",
+   "note": "재단이 아니라 원주시 행정복지센터 방문 신청의 1학기 마감일임. 예산 상황에 따라 일정이 변경될 수 있다고 적혀 있음."
+  },
+  {
+   "type": "school_deadline",
+   "raw_text": null,
+   "date": null,
+   "time": null,
+   "file": "EX-2026-004_notice.pdf",
+   "page": 1,
+   "status": "not_stated",
+   "note": "교내 추천·제출 절차가 없고 거주지 행정복지센터에 직접 신청함."
+  },
+  {
+   "type": "payment",
+   "raw_text": "1학기: ... / 7월 중 지급 예정",
+   "date": null,
+   "time": null,
+   "file": "EX-2026-004_notice.pdf",
+   "page": 1,
+   "status": "ambiguous",
+   "note": "지급 시기가 '7월 중'으로만 적혀 정확한 날짜가 없음."
+  },
+  {
+   "type": "other",
+   "raw_text": "2학기: 2026. 8. 3.（월） ~ 2026. 12. 11.（금）",
+   "date": "2026-08-03",
+   "time": null,
+   "file": "EX-2026-004_notice.pdf",
+   "page": 1,
+   "status": "explicit",
+   "note": "2학기 신청 시작일. 공고 시점에는 아직 시작 전인 다음 회차임."
+  },
+  {
+   "type": "other",
+   "raw_text": "2학기: 2026. 8. 3.（월） ~ 2026. 12. 11.（금）",
+   "date": "2026-12-11",
+   "time": null,
+   "file": "EX-2026-004_notice.pdf",
+   "page": 1,
+   "status": "explicit",
+   "note": "2학기 신청 마감일. 다음 회차라 other로 기록함."
+  },
+  {
+   "type": "payment",
+   "raw_text": "2학기: ... / 12월 말 지급 예정",
+   "date": null,
+   "time": null,
+   "file": "EX-2026-004_notice.pdf",
+   "page": 1,
+   "status": "ambiguous",
+   "note": "지급 시기가 '12월 말'로만 적혀 정확한 날짜가 없음."
+  },
+  {
+   "type": "other",
+   "raw_text": "작성일 2026.02.27",
+   "date": "2026-02-27",
+   "time": null,
+   "file": "EX-2026-004_notice.pdf",
+   "page": 1,
+   "status": "explicit",
+   "note": "게시판 작성일이라 신청 일정이 아님."
+  }
+ ],
+ "validation": []
+}

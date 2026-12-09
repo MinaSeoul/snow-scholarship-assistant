@@ -1,0 +1,77 @@
+{
+ "id": "EX-2026-018",
+ "model": "claude-haiku-5-5",
+ "dates": [
+  {
+   "type": "recruit_start",
+   "raw_text": "2026년10월 19일(월) ~ 11월 9일(월)(3주간)",
+   "date": "2026-10-19",
+   "time": null,
+   "file": "EX-2026-018_notice_2.pdf",
+   "page": 1,
+   "status": "explicit",
+   "note": "접수 기한 6번 항목의 시작일. 시각은 원문에 없음."
+  },
+  {
+   "type": "foundation_deadline",
+   "raw_text": "2026년10월 19일(월) ~ 11월 9일(월)(3주간) ※ 마감일까지 도착기준이며, 접수기간 이후 도착분은 심사대상에서 제외함",
+   "date": "2026-11-09",
+   "time": null,
+   "file": "EX-2026-018_notice_2.pdf",
+   "page": 1,
+   "status": "explicit",
+   "note": "서류를 우편으로 옥한흠장학회 사무국에 제출하는 방식이며, 마감일 도착 기준. 교내 추천 마감은 없고 추천서는 교수·학장이 직접 이메일 발송."
+  },
+  {
+   "type": "school_deadline",
+   "raw_text": null,
+   "date": null,
+   "time": null,
+   "file": null,
+   "page": null,
+   "status": "not_stated",
+   "note": "교내 신청·추천 마감일이 원문에 없음."
+  },
+  {
+   "type": "announce",
+   "raw_text": "장학금 지급 대상자에게 이메일로 개별 통보 및 홈페이지 공지 (12월 말)",
+   "date": null,
+   "time": null,
+   "file": "EX-2026-018_notice_2.pdf",
+   "page": 2,
+   "status": "ambiguous",
+   "note": "선정 발표는 12월 말로만 적혀 있어 일자가 없음. 접수 마감(2026-11-09) 뒤이므로 2026년 12월 말로 추정."
+  },
+  {
+   "type": "payment",
+   "raw_text": "2월 말 해당 학기분 장학금을 지급하게 됩니다.",
+   "date": null,
+   "time": null,
+   "file": "EX-2026-018_notice_2.pdf",
+   "page": 2,
+   "status": "ambiguous",
+   "note": "지급 시기는 이듬해 2월 말로만 적혀 있음. 2027년 2월 말로 추정하며 일자는 없음."
+  },
+  {
+   "type": "other",
+   "raw_text": "이듬해 1월 장학증서 수여식을 진행하고",
+   "date": null,
+   "time": null,
+   "file": "EX-2026-018_notice_2.pdf",
+   "page": 2,
+   "status": "ambiguous",
+   "note": "장학증서 수여식 시기. 2027년 1월로 추정하며 일자는 없음."
+  },
+  {
+   "type": "other",
+   "raw_text": "26. 11. 21. 오후 3:49",
+   "date": "2026-11-21",
+   "time": "15:49",
+   "file": "EX-2026-018_notice_1.pdf",
+   "page": 1,
+   "status": "explicit",
+   "note": "웹페이지 출력일로 신청 일정이 아님."
+  }
+ ],
+ "validation": []
+}

@@ -1,0 +1,77 @@
+{
+ "id": "EX-2026-004",
+ "model": "claude-haiku-5-5",
+ "dates": [
+  {
+   "type": "recruit_start",
+   "raw_text": "2학기: 2026. 8. 3.（월） ~ 2026. 12. 11.（금） / 12월 말 지급 예정",
+   "date": "2026-08-03",
+   "time": null,
+   "file": "EX-2026-004_notice.pdf",
+   "page": 1,
+   "status": "explicit",
+   "note": "기준일(2026-12-02) 시점에 1학기는 마감됐고 2학기는 아직 마감 전이므로 2학기 회차를 선택함."
+  },
+  {
+   "type": "foundation_deadline",
+   "raw_text": "2학기: 2026. 8. 3.（월） ~ 2026. 12. 11.（금） / 12월 말 지급 예정",
+   "date": "2026-12-11",
+   "time": null,
+   "file": "EX-2026-004_notice.pdf",
+   "page": 1,
+   "status": "explicit",
+   "note": "2학기 신청 마감일. 요일(금)과 2026년 달력이 일치함. 원문에 시각 없음."
+  },
+  {
+   "type": "school_deadline",
+   "raw_text": null,
+   "date": null,
+   "time": null,
+   "file": "EX-2026-004_notice.pdf",
+   "page": 2,
+   "status": "not_stated",
+   "note": "교내 추천·제출 절차 없이 거주지 읍·면·동 행정복지센터에 직접 신청하는 방식이라 학교 마감일이 없음."
+  },
+  {
+   "type": "other",
+   "raw_text": "1학기: 2026. 3. 3.（화） ~ 2026. 6. 30.（화） / 7월 중 지급 예정",
+   "date": "2026-03-03",
+   "time": null,
+   "file": "EX-2026-004_notice.pdf",
+   "page": 1,
+   "status": "explicit",
+   "note": "1학기 회차 시작일. 기준일 이전에 마감되어 선택하지 않음. 1학기 마감일은 2026-06-30."
+  },
+  {
+   "type": "other",
+   "raw_text": "1학기: 2026. 3. 3.（화） ~ 2026. 6. 30.（화） / 7월 중 지급 예정",
+   "date": "2026-06-30",
+   "time": null,
+   "file": "EX-2026-004_notice.pdf",
+   "page": 1,
+   "status": "explicit",
+   "note": "1학기 회차 마감일. 기준일 이전에 끝났으므로 선택하지 않음."
+  },
+  {
+   "type": "payment",
+   "raw_text": "2학기: 2026. 8. 3.（월） ~ 2026. 12. 11.（금） / 12월 말 지급 예정",
+   "date": null,
+   "time": null,
+   "file": "EX-2026-004_notice.pdf",
+   "page": 1,
+   "status": "ambiguous",
+   "note": "2학기 지급 시기는 '12월 말 지급 예정'으로 정확한 날짜가 없음."
+  },
+  {
+   "type": "payment",
+   "raw_text": "1학기: 2026. 3. 3.（화） ~ 2026. 6. 30.（화） / 7월 중 지급 예정",
+   "date": null,
+   "time": null,
+   "file": "EX-2026-004_notice.pdf",
+   "page": 1,
+   "status": "ambiguous",
+   "note": "1학기 지급 시기는 '7월 중 지급 예정'으로 정확한 날짜가 없음."
+  }
+ ],
+ "validation": []
+}

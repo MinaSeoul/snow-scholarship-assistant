@@ -1,0 +1,107 @@
+{
+ "id": "EX-2026-012",
+ "model": "claude-haiku-5-5",
+ "dates": [
+  {
+   "type": "recruit_start",
+   "raw_text": "모집기간: 2026년 11월 23일(월) ~ 12월 13일(일) 22:00까지 21일간",
+   "date": "2026-11-23",
+   "time": null,
+   "file": "EX-2026-012_notice.pdf",
+   "page": 1,
+   "status": "explicit",
+   "note": null
+  },
+  {
+   "type": "foundation_deadline",
+   "raw_text": "모집기간: 2026년 11월 23일(월) ~ 12월 13일(일) 22:00까지 21일간",
+   "date": "2026-12-13",
+   "time": "22:00",
+   "file": "EX-2026-012_notice.pdf",
+   "page": 1,
+   "status": "explicit",
+   "note": "신청서는 꿈밭작은도서관 이메일(won204-19@naver.com)로 제출하며, 교내 추천 절차는 원문에 없어 재단(강남장학회) 마감으로 분류함."
+  },
+  {
+   "type": "school_deadline",
+   "raw_text": null,
+   "date": null,
+   "time": null,
+   "file": null,
+   "page": null,
+   "status": "not_stated",
+   "note": "원문에 교내 추천·제출 마감이 따로 적혀 있지 않음."
+  },
+  {
+   "type": "announce",
+   "raw_text": "서류 합격 및 면접 대상자 발표 : 2026년 12월 14일(월) ~ 18일(금) / 개별 연락",
+   "date": "2026-12-14",
+   "time": null,
+   "file": "EX-2026-012_notice.pdf",
+   "page": 2,
+   "status": "explicit",
+   "note": "서류 합격 발표 기간이 12월 14일~18일이며, 시작일을 date에 넣음."
+  },
+  {
+   "type": "other",
+   "raw_text": "면접 : 2026년 12월 21일(월) 18:00 ~ 22:00 / 원불교 강남교당 (서울시 강남구 자곡로 204-19)",
+   "date": "2026-12-21",
+   "time": "18:00",
+   "file": "EX-2026-012_notice.pdf",
+   "page": 2,
+   "status": "explicit",
+   "note": "면접 종료 시각은 22:00."
+  },
+  {
+   "type": "announce",
+   "raw_text": "최종 합격자 발표 : 2026년 12월 23일(수) ~ 25일(금) / 개별 연락",
+   "date": "2026-12-23",
+   "time": null,
+   "file": "EX-2026-012_notice.pdf",
+   "page": 2,
+   "status": "explicit",
+   "note": "최종 발표 기간이 12월 23일~25일이며, 시작일을 date에 넣음."
+  },
+  {
+   "type": "other",
+   "raw_text": "활동내용 | 2027년 1월 1일 – 2027년 12월 31일",
+   "date": "2027-01-01",
+   "time": null,
+   "file": "EX-2026-012_guide.pdf",
+   "page": 1,
+   "status": "explicit",
+   "note": "장학생 활동 기간 시작일이며, 끝일은 2027-12-31."
+  },
+  {
+   "type": "other",
+   "raw_text": "2027 겨울청년마음훈련 : 2027년 1월 13일(수) ~ 1월 17일(일), 4박 5일, 훈련비 일부지원.",
+   "date": "2027-01-13",
+   "time": null,
+   "file": "EX-2026-012_notice.pdf",
+   "page": 1,
+   "status": "explicit",
+   "note": "겨울 청년마음훈련 기간(1월 13일~17일)이며, 최종 합격자가 가장 먼저 참여하는 활동임."
+  },
+  {
+   "type": "other",
+   "raw_text": "2027 여름청년마음훈련 : 2027년 7월 14일(수) ~ 7월 18일(일), 4박 5일, 훈련비 일부지원.",
+   "date": "2027-07-14",
+   "time": null,
+   "file": "EX-2026-012_notice.pdf",
+   "page": 1,
+   "status": "explicit",
+   "note": "여름 청년마음훈련 기간(7월 14일~18일)이며, 시작일을 date에 넣음."
+  },
+  {
+   "type": "payment",
+   "raw_text": null,
+   "date": null,
+   "time": null,
+   "file": null,
+   "page": null,
+   "status": "not_stated",
+   "note": "장학금 지급일·지급 시기가 원문에 없음."
+  }
+ ],
+ "validation": []
+}

@@ -1,0 +1,77 @@
+{
+ "id": "EX-2026-013",
+ "model": "claude-haiku-5-5",
+ "dates": [
+  {
+   "type": "recruit_start",
+   "raw_text": "접수기간 : 2026년 11월 2일(월) 오전 10시 ~ 11월 16일(월) 오후 5시까지",
+   "date": "2026-11-02",
+   "time": "10:00",
+   "file": "EX-2026-013_notice.pdf",
+   "page": 1,
+   "status": "explicit",
+   "note": "온라인 접수 시작 시각. 같은 내용이 guide.pdf p.1·p.2에도 있으며 동일함."
+  },
+  {
+   "type": "foundation_deadline",
+   "raw_text": "접수기간 : 2026년 11월 2일(월) 오전 10시 ~ 11월 16일(월) 오후 5시까지 (온라인 접수에 한하며, 접수기간 내에만 지원서양식 확인가능)",
+   "date": "2026-11-16",
+   "time": "17:00",
+   "file": "EX-2026-013_notice.pdf",
+   "page": 1,
+   "status": "explicit",
+   "note": "재단 홈페이지 온라인 접수 마감. 같은 내용이 guide.pdf p.1에도 있으며 동일함."
+  },
+  {
+   "type": "school_deadline",
+   "raw_text": null,
+   "date": null,
+   "time": null,
+   "file": "EX-2026-013_notice.pdf",
+   "page": 1,
+   "status": "not_stated",
+   "note": "교내 마감 날짜는 없음. 문서 끝에 '성균관대학교 장학담당'이 연락처로만 적혀 있음."
+  },
+  {
+   "type": "announce",
+   "raw_text": "1차, 서류심사 합격자 발표: 12월 10일(목)부터 홈페이지에서 조회가능",
+   "date": "2026-12-10",
+   "time": null,
+   "file": "EX-2026-013_notice.pdf",
+   "page": 1,
+   "status": "explicit",
+   "note": "연도 생략. 같은 문서의 접수기간(2026년)에 맞춰 2026년으로 채움. 서류심사 합격자 발표일."
+  },
+  {
+   "type": "other",
+   "raw_text": "2차, 면접심사: 2027년 1월 7일(목) 예정",
+   "date": "2027-01-07",
+   "time": null,
+   "file": "EX-2026-013_notice.pdf",
+   "page": 1,
+   "status": "explicit",
+   "note": "면접일 '예정'으로 표기됨. 면접 시간은 서류심사 합격자 발표 후 개별 공지."
+  },
+  {
+   "type": "announce",
+   "raw_text": "최종 합격자 발표 : 2027년 1월 21일(목)(홈페이지에서 조회가능)",
+   "date": "2027-01-21",
+   "time": null,
+   "file": "EX-2026-013_notice.pdf",
+   "page": 1,
+   "status": "explicit",
+   "note": "최종 합격자 발표일."
+  },
+  {
+   "type": "other",
+   "raw_text": "장학증서 수여식 : 2027년 2월 20일(토) ※ 장소는 추후공지",
+   "date": "2027-02-20",
+   "time": null,
+   "file": "EX-2026-013_notice.pdf",
+   "page": 1,
+   "status": "explicit",
+   "note": "장학증서 수여식 날짜. 장소는 추후 공지이며, 선발학기 장학생은 불참 시 선발 취소됨."
+  }
+ ],
+ "_raw": "{\n  \"dates\": [\n    {\n      \"type\": \"recruit_start\",\n      \"raw_text\": \"접수기간 : 2026년 11월 2일(월) 오전 10시 ~ 11월 16일(월) 오후 5시까지\",\n      \"date\": \"2026-11-02\",\n      \"time\": \"10:00\",\n      \"file\": \"EX-2026-013_notice.pdf\",\n      \"page\": 1,\n      \"status\": \"explicit\",\n      \"note\": \"온라인 접수 시작 시각. 같은 내용이 guide.pdf p.1·p.2에도 있으며 동일함.\"\n    },\n    {\n      \"type\": \"foundation_deadline\",\n      \"raw_text\": \"접수기간 : 2026년 11월 2일(월) 오전 10시 ~ 11월 16일(월) 오후 5시까지 (온라인 접수에 한하며, 접수기간 내에만 지원서양식 확인가능)\",\n      \"date\": \"2026-11-16\",\n      \"time\": \"17:00\",\n      \"file\": \"EX-2026-013_notice.pdf\",\n      \"page\": 1,\n      \"status\": \"explicit\",\n      \"note\": \"재단 홈페이지 온라인 접수 마감. 같은 내용이 guide.pdf p.1에도 있으며 동일함.\"\n    },\n    {\n      \"type\": \"school_deadline\",\n      \"raw_text\": null,\n      \"date\": null,\n      \"time\": null,\n      \"file\": \"EX-2026-013_notice.pdf\",\n      \"page\": 1,\n      \"status\": \"not_stated\",\n      \"note\": \"교내 마감 날짜는 없음. 문서 끝에 '성균관대학교 장학담당'이 연락처로만 적혀 있음.\"\n    },\n    {\n      \"type\": \"announce\",\n      \"raw_text\": \"1차, 서류심사 합격자 발표: 12월 10일(목)부터 홈페이지에서 조회가능\",\n      \"date\": \"2026-12-10\",\n      \"time\": null,\n      \"file\": \"EX-2026-013_notice.pdf\",\n      \"page\": 1,\n      \"status\": \"explicit\",\n      \"note\": \"연도 생략. 같은 문서의 접수기간(2026년)에 맞춰 2026년으로 채움. 서류심사 합격자 발표일.\"\n    },\n    {\n      \"type\": \"other\",\n      \"raw_text\": \"2차, 면접심사: 2027년 1월 7일(목) 예정\",\n      \"date\": \"2027-01-07\",\n      \"time\": null,\n      \"file\": \"EX-2026-013_notice.pdf\",\n      \"page\": 1,\n      \"status\": \"explicit\",\n      \"note\": \"면접일 '예정'으로 표기됨. 면접 시간은 서류심사 합격자 발표 후 개별 공지.\"\n    },\n    {\n      \"type\": \"announce\",\n      \"raw_text\": \"최종 합격자 발표 : 2027년 1월 21일(목)(홈페이지에서 조회가능)\",\n      \"date\": \"2027-01-21\",\n      \"time\": null,\n      \"file\": \"EX-2026-013_notice.pdf\",\n      \"page\": 1,\n      \"status\": \"explicit\",\n      \"note\": \"최종 합격자 발표일.\"\n    },\n    {\n      \"type\": \"other\",\n      \"raw_text\": \"장학증서 수여식 : 2027년 2월 20일(토) ※ 장소는 추후공지\",\n      \"date\": \"2027-02-20\",\n      \"time\": null,\n      \"file\": \"EX-2026-013_notice.pdf\",\n      \"page\": 1,\n      \"status\": \"explicit\",\n      \"note\": \"장학증서 수여식 날짜. 장소는 추후 공지이며, 선발학기 장학생은 불참 시 선발 취소됨.\"\n    }\n  ]\n}"
+}

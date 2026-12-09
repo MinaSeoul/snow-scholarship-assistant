@@ -1,0 +1,84 @@
+{
+  "id": "IN-2026-004",
+  "extracted_at": "2026-12-02T02:32:33",
+  "model": "claude-haiku-5-5",
+  "usage": {
+    "completion_tokens": 1970,
+    "prompt_tokens": 3035,
+    "total_tokens": 5005,
+    "completion_tokens_details": null,
+    "prompt_tokens_details": {
+      "audio_tokens": null,
+      "cache_write_tokens": 0,
+      "cached_tokens": 1706,
+      "image_tokens": null,
+      "text_tokens": null
+    }
+  },
+  "usd": 0.0013,
+  "review_needed": false,
+  "validation": [],
+  "list_compare": [],
+  "dates": [
+    {
+      "type": "recruit_start",
+      "raw_text": "(1) 신청서 접수 기간 : 26.11.09.(월)~11.17.(화)",
+      "date": "2026-11-09",
+      "time": null,
+      "file": "IN-2026-004_notice.pdf",
+      "page": 1,
+      "status": "explicit",
+      "note": "접수 시작일. 원문에 시각이 없음."
+    },
+    {
+      "type": "foundation_deadline",
+      "raw_text": "(1) 신청서 접수 기간 : 26.11.09.(월)~11.17.(화)",
+      "date": null,
+      "time": null,
+      "file": "IN-2026-004_notice.pdf",
+      "page": 1,
+      "status": "not_stated",
+      "note": "외부 재단 신청이 아니라 학교 이메일 접수 공고이므로 재단 마감은 없음."
+    },
+    {
+      "type": "school_deadline",
+      "raw_text": "(1) 신청서 접수 기간 : 26.11.09.(월)~11.17.(화)",
+      "date": "2026-11-17",
+      "time": null,
+      "file": "IN-2026-004_notice.pdf",
+      "page": 1,
+      "status": "explicit",
+      "note": "교내 이메일(scholarship@sookmyung.ac.kr) 접수 마감. 연도는 같은 기간 표기의 2026년으로 채움. 요일(화)과 2026-11-17이 일치함."
+    },
+    {
+      "type": "announce",
+      "raw_text": "(2) 장학생 선발 및 지급 : 26.11.27.(금) 예정",
+      "date": "2026-11-27",
+      "time": null,
+      "file": "IN-2026-004_notice.pdf",
+      "page": 1,
+      "status": "explicit",
+      "note": "'예정'으로 적혀 있음. 최종 선발자에게 개별 통보하며 미선발자에게는 별도 안내가 없음."
+    },
+    {
+      "type": "payment",
+      "raw_text": "(2) 장학생 선발 및 지급 : 26.11.27.(금) 예정",
+      "date": "2026-11-27",
+      "time": null,
+      "file": "IN-2026-004_notice.pdf",
+      "page": 1,
+      "status": "explicit",
+      "note": "선발과 지급이 같은 날짜로 함께 적혀 있음. '예정'이라 확정되지 않을 수 있음."
+    },
+    {
+      "type": "other",
+      "raw_text": "장학금규정 제10조 장학금 지급제한에 의거하여 2026학년도 2학기(~2027.02.28)까지 휴학, 제적시 장학금 지급대상에서 제외",
+      "date": "2027-02-28",
+      "time": null,
+      "file": "IN-2026-004_notice.pdf",
+      "page": 1,
+      "status": "explicit",
+      "note": "장학금 지급제한 기간의 끝 날짜. 신청 일정이 아님."
+    }
+  ]
+}

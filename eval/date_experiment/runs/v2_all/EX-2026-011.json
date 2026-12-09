@@ -1,0 +1,67 @@
+{
+ "id": "EX-2026-011",
+ "model": "claude-haiku-5-5",
+ "dates": [
+  {
+   "type": "recruit_start",
+   "raw_text": "가. 신청기간: 2026. 11. 2.(월)~11. 23.(월)",
+   "date": "2026-11-02",
+   "time": null,
+   "file": "EX-2026-011_notice.pdf",
+   "page": 1,
+   "status": "explicit",
+   "note": null
+  },
+  {
+   "type": "foundation_deadline",
+   "raw_text": "가. 신청기간: 2026. 11. 2.(월)~11. 23.(월)",
+   "date": "2026-11-23",
+   "time": null,
+   "file": "EX-2026-011_notice.pdf",
+   "page": 1,
+   "status": "explicit",
+   "note": "교내 추천 절차 없이 통영시 평생학습팀에 직접 제출하는 공고라 시청 마감일을 최종 마감으로 씀. 방문은 업무시간(09:00~18:00) 내만 가능하고 우편은 마감일 소인 분까지 인정하나, 마감 시각은 원문에 없어 null."
+  },
+  {
+   "type": "school_deadline",
+   "raw_text": null,
+   "date": null,
+   "time": null,
+   "file": "EX-2026-011_notice.pdf",
+   "page": 1,
+   "status": "not_stated",
+   "note": "학교를 거치는 교내 추천·제출 절차가 원문에 없음."
+  },
+  {
+   "type": "other",
+   "raw_text": "공고일\n2026년   10월    28일\n통   영   시   장",
+   "date": "2026-10-28",
+   "time": null,
+   "file": "EX-2026-011_notice.pdf",
+   "page": 1,
+   "status": "explicit",
+   "note": "공고일로, 신청 일정이 아님."
+  },
+  {
+   "type": "other",
+   "raw_text": "※ 모든 서류는 공고일 이후 발급분 제출",
+   "date": "2026-10-28",
+   "time": null,
+   "file": "EX-2026-011_notice.pdf",
+   "page": 1,
+   "status": "explicit",
+   "note": "서류 발급 기준일 조건이며 별도 제출 마감일은 아님. 기준이 되는 공고일 날짜를 적음."
+  },
+  {
+   "type": "payment",
+   "raw_text": "가. 지급시기: 2026년 12월 일괄 지급",
+   "date": null,
+   "time": null,
+   "file": "EX-2026-011_notice.pdf",
+   "page": 1,
+   "status": "ambiguous",
+   "note": "지급 연월만 있고 일자가 없음."
+  }
+ ],
+ "validation": []
+}

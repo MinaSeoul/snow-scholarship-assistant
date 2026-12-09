@@ -1,0 +1,87 @@
+{
+ "id": "EX-2026-025",
+ "model": "claude-haiku-5-5",
+ "dates": [
+  {
+   "type": "recruit_start",
+   "raw_text": "서류접수 (온라인) 2026. 11. 9.(월)~12. 11.(금)",
+   "date": "2026-11-09",
+   "time": null,
+   "file": "EX-2026-025_guide.pdf",
+   "page": 4,
+   "status": "explicit",
+   "note": "접수 시작일. 공고 포스터(notice p.1)의 모집기간 2026.11.09(월)과 일치."
+  },
+  {
+   "type": "foundation_deadline",
+   "raw_text": "(지원 기간) 2026 년 11 월 9 일(월)~12 월 11 일(금) 23 시 59 분까지",
+   "date": "2026-12-11",
+   "time": "23:59",
+   "file": "EX-2026-025_guide.pdf",
+   "page": 5,
+   "status": "explicit",
+   "note": "재단 온라인 지원서 제출 마감. 2026-12-11은 금요일로 요일과 맞음."
+  },
+  {
+   "type": "school_deadline",
+   "raw_text": null,
+   "date": null,
+   "time": null,
+   "file": null,
+   "page": null,
+   "status": "not_stated",
+   "note": "교내 추천·제출 마감은 원문에 없음. 제출처는 재단 사이트(apply.kfas.or.kr)."
+  },
+  {
+   "type": "document_deadline",
+   "raw_text": "(마감 기간) 2026 년 12 월 11 일(금)",
+   "date": "2026-12-11",
+   "time": "23:59",
+   "file": "EX-2026-025_guide.pdf",
+   "page": 6,
+   "status": "explicit",
+   "note": "추천서 제출 마감. 온라인 지원서 마감과 같은 날이며 시각은 원문에 명시되지 않아 23:59는 지원서 마감 시각을 따른 것임."
+  },
+  {
+   "type": "announce",
+   "raw_text": "서류심사 결과발표 2027. 1. 18.(월) 개별 이메일 안내",
+   "date": "2027-01-18",
+   "time": null,
+   "file": "EX-2026-025_guide.pdf",
+   "page": 4,
+   "status": "explicit",
+   "note": "서류 심사 결과 발표일."
+  },
+  {
+   "type": "other",
+   "raw_text": "면접심사 (대면) 2027. 2. 1.(월) - 세부 시간 및 장소 별도 공지",
+   "date": "2027-02-01",
+   "time": null,
+   "file": "EX-2026-025_guide.pdf",
+   "page": 4,
+   "status": "explicit",
+   "note": "대면 면접일. 세부 시간은 별도 공지."
+  },
+  {
+   "type": "announce",
+   "raw_text": "최종합격자 발표 2027. 2. 10.(수) 개별 이메일 안내",
+   "date": "2027-02-10",
+   "time": null,
+   "file": "EX-2026-025_guide.pdf",
+   "page": 4,
+   "status": "explicit",
+   "note": "최종 합격자 발표일."
+  },
+  {
+   "type": "other",
+   "raw_text": "제6기 오리엔테이션 2027. 2. 26.(금)~2. 27.(토) 장소 별도 공지, 필수 참석",
+   "date": "2027-02-26",
+   "time": null,
+   "file": "EX-2026-025_guide.pdf",
+   "page": 4,
+   "status": "explicit",
+   "note": "오리엔테이션은 2027-02-26부터 2027-02-27까지 이틀간. 시작일을 기록함."
+  }
+ ],
+ "validation": []
+}

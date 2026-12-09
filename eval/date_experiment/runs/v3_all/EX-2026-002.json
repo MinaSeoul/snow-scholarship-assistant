@@ -1,0 +1,37 @@
+{
+ "id": "EX-2026-002",
+ "model": "claude-haiku-5-5",
+ "dates": [
+  {
+   "type": "recruit_start",
+   "raw_text": null,
+   "date": null,
+   "time": null,
+   "file": "EX-2026-002_notice.pdf",
+   "page": 1,
+   "status": "not_stated",
+   "note": "신청 시작일은 원문에 없고, 수시접수로만 안내되어 있음."
+  },
+  {
+   "type": "foundation_deadline",
+   "raw_text": "3. 신청기간 : 수시접수(수상기준일·국가대표 선발일로부터 1년 이내 신청)",
+   "date": null,
+   "time": null,
+   "file": "EX-2026-002_notice.pdf",
+   "page": 1,
+   "status": "rolling",
+   "note": "수시접수이며 마감은 수상기준일(국가대표 선발일)로부터 1년 이내라서 고정 날짜가 없음."
+  },
+  {
+   "type": "school_deadline",
+   "raw_text": null,
+   "date": null,
+   "time": null,
+   "file": "EX-2026-002_notice.pdf",
+   "page": 1,
+   "status": "not_stated",
+   "note": "교내 추천·제출 마감은 없고, 접수처는 남원시청 교육체육과로 안내되어 있음."
+  }
+ ],
+ "validation": []
+}

@@ -1,0 +1,84 @@
+{
+  "id": "EX-2026-018",
+  "extracted_at": "2026-12-02T02:30:12",
+  "model": "claude-haiku-5-5",
+  "usage": {
+    "completion_tokens": 1860,
+    "prompt_tokens": 4467,
+    "total_tokens": 6327,
+    "completion_tokens_details": null,
+    "prompt_tokens_details": {
+      "audio_tokens": null,
+      "cache_write_tokens": 0,
+      "cached_tokens": 1706,
+      "image_tokens": null,
+      "text_tokens": null
+    }
+  },
+  "usd": 0.0014,
+  "review_needed": false,
+  "validation": [],
+  "list_compare": [],
+  "dates": [
+    {
+      "type": "recruit_start",
+      "raw_text": "2026년10월 19일(월) ~ 11월 9일(월)(3주간)",
+      "date": "2026-10-19",
+      "time": null,
+      "file": "EX-2026-018_notice_2.pdf",
+      "page": 1,
+      "status": "explicit",
+      "note": "접수 기한 시작일이며, 괄호 속 요일(월)과 2026년 달력이 일치함."
+    },
+    {
+      "type": "foundation_deadline",
+      "raw_text": "2026년10월 19일(월) ~ 11월 9일(월)(3주간)",
+      "date": "2026-11-09",
+      "time": null,
+      "file": "EX-2026-018_notice_2.pdf",
+      "page": 1,
+      "status": "explicit",
+      "note": "마감일까지 도착 기준이며 시각은 원문에 없음. 기준일(2026-12-02) 이전에 이미 마감됨."
+    },
+    {
+      "type": "school_deadline",
+      "raw_text": null,
+      "date": null,
+      "time": null,
+      "file": null,
+      "page": null,
+      "status": "not_stated",
+      "note": "교내 추천 마감일은 원문에 없음. 추천서는 지도교수 또는 학장이 작성해 직접 메일 발송하는 방식임."
+    },
+    {
+      "type": "announce",
+      "raw_text": "장학금 지급 대상자에게 이메일로 개별 통보 및 홈페이지 공지 (12월 말)",
+      "date": null,
+      "time": null,
+      "file": "EX-2026-018_notice_2.pdf",
+      "page": 2,
+      "status": "ambiguous",
+      "note": "선정 발표 시기가 '12월 말'로만 적혀 있어 정확한 날짜를 알 수 없음."
+    },
+    {
+      "type": "other",
+      "raw_text": "이듬해 1월 장학증서 수여식을 진행하고",
+      "date": null,
+      "time": null,
+      "file": "EX-2026-018_notice_2.pdf",
+      "page": 2,
+      "status": "ambiguous",
+      "note": "'이듬해 1월'로만 적혀 있어 정확한 날짜가 없음. 연도는 2027년으로 추정되나 날짜는 null 처리."
+    },
+    {
+      "type": "payment",
+      "raw_text": "2월 말 해당 학기분 장학금을 지급하게 됩니다.",
+      "date": null,
+      "time": null,
+      "file": "EX-2026-018_notice_2.pdf",
+      "page": 2,
+      "status": "ambiguous",
+      "note": "'2월 말'로만 적혀 있어 정확한 날짜가 없음. 지급 연도는 2027년으로 추정됨."
+    }
+  ]
+}

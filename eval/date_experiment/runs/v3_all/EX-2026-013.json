@@ -1,0 +1,77 @@
+{
+ "id": "EX-2026-013",
+ "model": "claude-haiku-5-5",
+ "dates": [
+  {
+   "type": "recruit_start",
+   "raw_text": "접수기간 : 2026년 11월 2일(월) 오전 10시 ~ 11월 16일(월) 오후 5시까지",
+   "date": "2026-11-02",
+   "time": "10:00",
+   "file": "EX-2026-013_notice.pdf",
+   "page": 1,
+   "status": "explicit",
+   "note": "온라인 접수 시작 시각도 같은 날 오전 10시로 적혀 있음."
+  },
+  {
+   "type": "foundation_deadline",
+   "raw_text": "접수기간 : 2026년 11월 2일(월) 오전 10시 ~ 11월 16일(월) 오후 5시까지",
+   "date": "2026-11-16",
+   "time": "17:00",
+   "file": "EX-2026-013_notice.pdf",
+   "page": 1,
+   "status": "explicit",
+   "note": "온라인 접수만 가능하며, 기준일(2026-12-02) 이전에 마감됨."
+  },
+  {
+   "type": "school_deadline",
+   "raw_text": null,
+   "date": null,
+   "time": null,
+   "file": null,
+   "page": null,
+   "status": "not_stated",
+   "note": "교내 추천·제출 마감 날짜는 원문에 없음."
+  },
+  {
+   "type": "announce",
+   "raw_text": "1차, 서류심사 합격자 발표: 12월 10일(목)부터 홈페이지에서 조회가능",
+   "date": "2026-12-10",
+   "time": null,
+   "file": "EX-2026-013_notice.pdf",
+   "page": 1,
+   "status": "explicit",
+   "note": "1차 서류심사 합격자 발표일이며, 연도는 접수기간과 같은 2026년으로 판단함."
+  },
+  {
+   "type": "other",
+   "raw_text": "2차, 면접심사: 2027년 1월 7일(목) 예정",
+   "date": "2027-01-07",
+   "time": null,
+   "file": "EX-2026-013_notice.pdf",
+   "page": 1,
+   "status": "explicit",
+   "note": "화상면접(ZOOM) 2차 면접일이며, 면접 시간은 서류 합격 발표 후 개별 공지."
+  },
+  {
+   "type": "announce",
+   "raw_text": "최종 합격자 발표 : 2027년 1월 21일(목)(홈페이지에서 조회가능)",
+   "date": "2027-01-21",
+   "time": null,
+   "file": "EX-2026-013_notice.pdf",
+   "page": 1,
+   "status": "explicit",
+   "note": "최종 합격자 발표일."
+  },
+  {
+   "type": "other",
+   "raw_text": "장학증서 수여식 : 2027년 2월 20일(토)",
+   "date": "2027-02-20",
+   "time": null,
+   "file": "EX-2026-013_notice.pdf",
+   "page": 1,
+   "status": "explicit",
+   "note": "장소는 추후 공지이며, 선발학기 장학생은 불참 시 선발이 취소됨."
+  }
+ ],
+ "validation": []
+}

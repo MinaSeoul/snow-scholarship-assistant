@@ -1,0 +1,9 @@
+id,type,date,time,status,time_optional,reason
+EX-2026-001,recruit_start,2026-01-01,,rule_filled,,원문은 연중 수시. 시작일은 팀 규칙으로 채운 값이라 미기재도 정답
+EX-2026-002,recruit_start,2026-01-26,,rule_filled,,원문은 수시접수. 시작일은 팀 규칙(게시일 등)으로 채운 값이라 미기재도 정답
+EX-2026-003,recruit_start,2025-12-24,,rule_filled,,원문은 수시신청. 시작일은 팀 규칙으로 채운 값이라 미기재도 정답
+EX-2026-007,recruit_start,2026-03-18,,rule_filled,,게시판 등록일로 채운 값이라 미기재도 정답
+IN-2026-005,school_deadline,2026-12-21,,rule_filled,,상담 기간 종료일로 채운 값(별도 신청절차 없음)이라 미기재도 정답
+EX-2026-020,foundation_deadline,2026-11-05,24:00,explicit,,원문 '11월 5일(목) 24:00시 까지' 시각 추가
+EX-2026-011,foundation_deadline,2026-11-23,18:00,explicit,TRUE,신청기간에 시각 없음. 방문 업무시간 18:00 기준이라 시각 있어도 없어도 정답
+EX-2026-021,school_deadline,2026-11-01,23:59,explicit,,숙대 교내 공지 이미지가 사라져 같은 장학금의 학과 공지(제출기한 2026.11.01 23:59)로 대체한 교내 마감

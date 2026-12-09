@@ -1,0 +1,37 @@
+{
+ "id": "SYN-004",
+ "model": "claude-haiku-5-5",
+ "dates": [
+  {
+   "type": "recruit_start",
+   "raw_text": "■ 접수기간: 12. 21.(월) ~ 1. 8.(금) 17:00",
+   "date": "2026-12-21",
+   "time": null,
+   "file": "SYN-004_notice.pdf",
+   "page": 1,
+   "status": "explicit",
+   "note": "접수기간 시작일. 연도는 공고일 2026년과 요일(월)로 확인했다."
+  },
+  {
+   "type": "foundation_deadline",
+   "raw_text": "■ 접수기간: 12. 21.(월) ~ 1. 8.(금) 17:00",
+   "date": "2027-01-08",
+   "time": "17:00",
+   "file": "SYN-004_notice.pdf",
+   "page": 1,
+   "status": "explicit",
+   "note": "끝 달(1월)이 시작 달(12월)보다 작아 다음 해로 채웠고, 요일(금)과 2027년이 맞는다."
+  },
+  {
+   "type": "school_deadline",
+   "raw_text": null,
+   "date": null,
+   "time": null,
+   "file": null,
+   "page": null,
+   "status": "not_stated",
+   "note": "원문에 교내 신청·추천 마감 일정이 없다."
+  }
+ ],
+ "validation": []
+}

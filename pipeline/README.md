@@ -61,5 +61,17 @@ python pipeline/extract_internal.py --approve EX-2026-024 --reviewer 이름
 - 형식 오류가 있으면 승인되지 않아요.
 - 그다음 PR을 올려요. 초안(`data/staging/`)도 Git에 올려서 교차 검수 때 함께 봐요.
 
+## 날짜 따로 읽기 (12/2 추가)
+조건 추출과 별도로, 모델이 **원문에서만** 날짜를 읽어 `data/extracted_dates/<ID>.json`에 저장해요. 공고 목록 CSV의 날짜는 모델에 주지 않아요.
+- 추출(`extract_internal.py <ID>`)할 때 같이 돌고, 체크리스트 `<ID>.check.md`에 **날짜** 칸이 생겨요.
+- 이미 승인된 공고도 날짜만 다시 읽으려면: `python pipeline/extract_internal.py --dates --all` (조건표·승인본은 안 건드림)
+- 코드 검증: 달력에 없는 날짜, 시각 형식, 모집 시작 ≤ 마감, 교내 ≤ 재단 마감, 요일, 연도 → **확인 필요로만 표시하고 고치지 않아요**
+- 목록 대조: CSV 값과 다르면 확인 필요 (`review_needed: true`). 어느 쪽이 맞는지는 사람이 원문으로 판단
+- 프롬프트: `pipeline/prompts/extract_dates.md`, 코드: `pipeline/dates.py`
+- 서버는 이 폴더를 읽지 않아요(공고 모델과 별도). 관리자 검수 화면에서 이 파일을 읽어 쓰면 돼요
+- 정확도 측정은 `eval/date_experiment/` (같은 코드를 불러 채점)
+
+원문 판독도 바뀌었어요: 글자 정보가 조각난 쪽(2글자 이하 짧은 줄이 45% 이상, HWP 변환 PDF 등)은 이미지도 같이 보내요. 31건 중 13쪽이 해당돼요.
+
 ## 실행 기록
 토큰·비용·시간은 `pipeline/out/extract_log.jsonl`에 쌓여요(Git에 안 올림). 공유할 수치는 노션 개발 일지에 적어요.

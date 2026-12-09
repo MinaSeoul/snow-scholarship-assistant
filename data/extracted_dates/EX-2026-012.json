@@ -1,0 +1,114 @@
+{
+  "id": "EX-2026-012",
+  "extracted_at": "2026-12-02T02:29:11",
+  "model": "claude-haiku-5-5",
+  "usage": {
+    "completion_tokens": 2386,
+    "prompt_tokens": 4679,
+    "total_tokens": 7065,
+    "completion_tokens_details": null,
+    "prompt_tokens_details": {
+      "audio_tokens": null,
+      "cache_write_tokens": 0,
+      "cached_tokens": 1706,
+      "image_tokens": null,
+      "text_tokens": null
+    }
+  },
+  "usd": 0.0017,
+  "review_needed": false,
+  "validation": [],
+  "list_compare": [],
+  "dates": [
+    {
+      "type": "recruit_start",
+      "raw_text": "모집기간: 2026년 11월 23일(월) ~ 12월 13일(일) 22:00까지 21일간",
+      "date": "2026-11-23",
+      "time": null,
+      "file": "EX-2026-012_notice.pdf",
+      "page": 1,
+      "status": "explicit",
+      "note": "모집기간 시작일이며 요일(월)과 2026년 달력이 일치함"
+    },
+    {
+      "type": "foundation_deadline",
+      "raw_text": "모집기간: 2026년 11월 23일(월) ~ 12월 13일(일) 22:00까지 21일간",
+      "date": "2026-12-13",
+      "time": "22:00",
+      "file": "EX-2026-012_notice.pdf",
+      "page": 1,
+      "status": "explicit",
+      "note": "접수는 재단이 아닌 장학회(꿈밭작은도서관)로 직접 이메일 제출이며 교내 추천 절차는 없음. 요일(일)과 일치함"
+    },
+    {
+      "type": "school_deadline",
+      "raw_text": null,
+      "date": null,
+      "time": null,
+      "file": null,
+      "page": null,
+      "status": "not_stated",
+      "note": "교내 추천·제출 마감에 대한 언급이 없음"
+    },
+    {
+      "type": "announce",
+      "raw_text": "서류 합격 및 면접 대상자 발표 : 2026년 12월 14일(월) ~ 18일(금) / 개별 연락",
+      "date": "2026-12-14",
+      "time": null,
+      "file": "EX-2026-012_notice.pdf",
+      "page": 2,
+      "status": "explicit",
+      "note": "서류 합격 발표 기간의 시작일이며 12월 18일까지 발표됨"
+    },
+    {
+      "type": "other",
+      "raw_text": "면접 : 2026년 12월 21일(월) 18:00 ~ 22:00 / 원불교 강남교당 (서울시 강남구 자곡로 204-19)",
+      "date": "2026-12-21",
+      "time": "18:00",
+      "file": "EX-2026-012_notice.pdf",
+      "page": 2,
+      "status": "explicit",
+      "note": "면접 시작 시각이며 종료는 22:00"
+    },
+    {
+      "type": "announce",
+      "raw_text": "최종 합격자 발표 : 2026년 12월 23일(수) ~ 25일(금) / 개별 연락",
+      "date": "2026-12-23",
+      "time": null,
+      "file": "EX-2026-012_notice.pdf",
+      "page": 2,
+      "status": "explicit",
+      "note": "최종 합격 발표 기간의 시작일이며 12월 25일까지 발표됨"
+    },
+    {
+      "type": "other",
+      "raw_text": "2027 겨울청년마음훈련 : 2027년 1월 13일(수) ~ 1월 17일(일), 4박 5일, 훈련비 일부지원.",
+      "date": "2027-01-13",
+      "time": null,
+      "file": "EX-2026-012_notice.pdf",
+      "page": 1,
+      "status": "explicit",
+      "note": "장학생 활동 일정이며 신청 일정이 아님"
+    },
+    {
+      "type": "other",
+      "raw_text": "2027 여름청년마음훈련 : 2027년 7월 14일(수) ~ 7월 18일(일), 4박 5일, 훈련비 일부지원.",
+      "date": "2027-07-14",
+      "time": null,
+      "file": "EX-2026-012_notice.pdf",
+      "page": 1,
+      "status": "explicit",
+      "note": "장학생 활동 일정이며 신청 일정이 아님"
+    },
+    {
+      "type": "payment",
+      "raw_text": null,
+      "date": null,
+      "time": null,
+      "file": null,
+      "page": null,
+      "status": "not_stated",
+      "note": "장학금 지급일·지급 시기에 대한 언급이 없음"
+    }
+  ]
+}

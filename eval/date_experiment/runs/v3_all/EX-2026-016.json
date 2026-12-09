@@ -1,0 +1,69 @@
+{
+ "id": "EX-2026-016",
+ "model": "claude-haiku-5-5",
+ "dates": [
+  {
+   "type": "recruit_start",
+   "raw_text": "접수기간: 2026년 10월 27일(화) ~ 2026년 11월 27일(금) 23:59까지",
+   "date": "2026-10-27",
+   "time": null,
+   "file": "EX-2026-016_guide.pdf",
+   "page": 2,
+   "status": "explicit",
+   "note": "시작 시각은 원문에 없어 null로 둠."
+  },
+  {
+   "type": "foundation_deadline",
+   "raw_text": "접수기간: 2026년 10월 27일(화) ~ 2026년 11월 27일(금) 23:59까지",
+   "date": "2026-11-27",
+   "time": "23:59",
+   "file": "EX-2026-016_guide.pdf",
+   "page": 2,
+   "status": "explicit",
+   "note": "재단에 이메일로 직접 접수하는 공고라 교내 추천 단계는 없음. 기준일(2026-12-02) 기준으로 이미 마감됨."
+  },
+  {
+   "type": "school_deadline",
+   "raw_text": null,
+   "date": null,
+   "time": null,
+   "file": null,
+   "page": null,
+   "status": "not_stated",
+   "note": "교내 신청·추천 마감 날짜는 원문에 없음."
+  },
+  {
+   "type": "announce",
+   "raw_text": "선정발표: 일신문화재단, 일신홀 홈페이지 공지 및 선정자 개별 연락 (2026년 12월 중)",
+   "date": null,
+   "time": null,
+   "file": "EX-2026-016_guide.pdf",
+   "page": 2,
+   "status": "ambiguous",
+   "note": "'12월 중'으로만 적혀 있어 정확한 날짜는 알 수 없음."
+  },
+  {
+   "type": "payment",
+   "raw_text": "선정자에게는 지원금 지급에 필요한 증빙자료 및 지급 일정이 별도 안내됩니다.",
+   "date": null,
+   "time": null,
+   "file": "EX-2026-016_guide.pdf",
+   "page": 1,
+   "status": "not_stated",
+   "note": "지급일은 선정자에게 별도 안내된다고만 되어 있음."
+  },
+  {
+   "type": "other",
+   "raw_text": "마. 지원범위: 2025.01.01. ~ 2026.10.31 중 수행한 예술활동 중 아래 항목에 소요된 비용",
+   "date": null,
+   "time": null,
+   "file": "EX-2026-016_notice.pdf",
+   "page": 1,
+   "status": "explicit",
+   "note": "신청 일정이 아니라 지원 대상 비용의 발생 기간임. 시작일 2025-01-01, 종료일 2026-10-31이며 단일 date 칸에는 넣지 않음."
+  }
+ ],
+ "validation": [
+  "[상태 불일치] other: explicit인데 날짜 없음"
+ ]
+}

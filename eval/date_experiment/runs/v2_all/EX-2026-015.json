@@ -1,0 +1,59 @@
+{
+ "id": "EX-2026-015",
+ "model": "claude-haiku-5-5",
+ "dates": [
+  {
+   "type": "recruit_start",
+   "raw_text": null,
+   "date": null,
+   "time": null,
+   "file": "EX-2026-015_notice.pdf",
+   "page": null,
+   "status": "not_stated",
+   "note": "원문에 신청 시작일이 없음."
+  },
+  {
+   "type": "foundation_deadline",
+   "raw_text": "parkshinyangfun@gmail.com 으로 2026 년 12 월 31 일 수요일까지 신청 하시면 됩니다.",
+   "date": "2026-12-31",
+   "time": null,
+   "file": "EX-2026-015_notice.pdf",
+   "page": 1,
+   "status": "explicit",
+   "note": "2026-12-31은 실제로 목요일이므로 원문의 '수요일' 표기와 어긋남. 날짜는 숫자 기준으로 채움. 시각 없음."
+  },
+  {
+   "type": "school_deadline",
+   "raw_text": null,
+   "date": null,
+   "time": null,
+   "file": "EX-2026-015_notice.pdf",
+   "page": null,
+   "status": "not_stated",
+   "note": "교내 추천 절차 없이 장학회 이메일로 직접 접수하므로 학교 마감이 없음."
+  },
+  {
+   "type": "other",
+   "raw_text": "2 차 동영상 오디션 ... 일정 : 2027 년 1 월경",
+   "date": null,
+   "time": null,
+   "file": "EX-2026-015_notice.pdf",
+   "page": 3,
+   "status": "ambiguous",
+   "note": "2027년 1월 '경'으로 정확한 날짜가 없음. 접수 마감 후 1차 심사 통과자 대상."
+  },
+  {
+   "type": "other",
+   "raw_text": "3 차 오디션 ... 일정 : 2027 년  2 월경",
+   "date": null,
+   "time": null,
+   "file": "EX-2026-015_notice.pdf",
+   "page": 3,
+   "status": "ambiguous",
+   "note": "2027년 2월 '경'으로 정확한 날짜가 없음. 상황에 따라 4차 오디션이 있을 수 있음."
+  }
+ ],
+ "validation": [
+  "[요일 불일치] 재단 마감 2026-12-31: 원문 '수', 실제 '목' — 날짜나 요일 중 하나가 원문 오기일 수 있음"
+ ]
+}

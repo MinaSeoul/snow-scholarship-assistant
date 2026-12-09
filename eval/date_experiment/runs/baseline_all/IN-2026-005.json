@@ -1,0 +1,87 @@
+{
+ "id": "IN-2026-005",
+ "model": "claude-haiku-5-5",
+ "dates": [
+  {
+   "type": "recruit_start",
+   "raw_text": "별도 신청절차 없음. 학사팀에서 선발하여 개별 통지",
+   "date": null,
+   "time": null,
+   "file": "IN-2026-005_guide.pdf",
+   "page": 1,
+   "status": "not_stated",
+   "note": "별도 신청·접수 기간이 없음. 학사팀이 선발하여 개별 통지함"
+  },
+  {
+   "type": "foundation_deadline",
+   "raw_text": "원문에 재단 신청·접수 마감 표기 없음",
+   "date": null,
+   "time": null,
+   "file": "IN-2026-005_notice.pdf",
+   "page": 2,
+   "status": "not_stated",
+   "note": "외부 재단 신청 공고가 아니라 교내 자동 선발 방식임"
+  },
+  {
+   "type": "school_deadline",
+   "raw_text": "원문에 교내 신청·제출 마감 표기 없음",
+   "date": null,
+   "time": null,
+   "file": "IN-2026-005_guide.pdf",
+   "page": 3,
+   "status": "not_stated",
+   "note": "상담 기간(2026.10.1.~12.21.)은 신청 마감이 아니라 상담 기간이므로 other로 따로 기록함"
+  },
+  {
+   "type": "other",
+   "raw_text": "학사팀 상담 및 지도교수 상담 기간: 2026. 10. 1.(목)~12. 21.(월)",
+   "date": "2026-10-01",
+   "time": null,
+   "file": "IN-2026-005_guide.pdf",
+   "page": 3,
+   "status": "explicit",
+   "note": "상담 기간 시작일. 상담 기간은 학기 개강 주차부터 최종 종강일까지임"
+  },
+  {
+   "type": "other",
+   "raw_text": "학사팀 상담 및 지도교수 상담 기간: 2026. 10. 1.(목)~12. 21.(월)",
+   "date": "2026-12-21",
+   "time": null,
+   "file": "IN-2026-005_guide.pdf",
+   "page": 3,
+   "status": "explicit",
+   "note": "상담 기간 종료일. 상담 요건 충족 마감으로 볼 수 있으나 제출 마감은 아님"
+  },
+  {
+   "type": "announce",
+   "raw_text": "선발시기 2027년 1월 중",
+   "date": null,
+   "time": null,
+   "file": "IN-2026-005_notice.pdf",
+   "page": 2,
+   "status": "ambiguous",
+   "note": "발표일이 '2027년 1월 중'으로만 적혀 있어 정확한 날짜를 알 수 없음"
+  },
+  {
+   "type": "other",
+   "raw_text": "성적확정일 기준 (2027. 1. 5.)",
+   "date": "2027-01-05",
+   "time": null,
+   "file": "IN-2026-005_guide.pdf",
+   "page": 4,
+   "status": "explicit",
+   "note": "성적 요건 판단 기준일이며 발표일이나 신청일이 아님"
+  },
+  {
+   "type": "other",
+   "raw_text": "2026-09-16",
+   "date": "2026-09-16",
+   "time": null,
+   "file": "IN-2026-005_notice.pdf",
+   "page": 1,
+   "status": "explicit",
+   "note": "게시판 작성일이므로 신청 일정이 아님"
+  }
+ ],
+ "_raw": "{\n  \"dates\": [\n    {\n      \"type\": \"recruit_start\",\n      \"raw_text\": \"별도 신청절차 없음. 학사팀에서 선발하여 개별 통지\",\n      \"date\": null,\n      \"time\": null,\n      \"file\": \"IN-2026-005_guide.pdf\",\n      \"page\": 1,\n      \"status\": \"not_stated\",\n      \"note\": \"별도 신청·접수 기간이 없음. 학사팀이 선발하여 개별 통지함\"\n    },\n    {\n      \"type\": \"foundation_deadline\",\n      \"raw_text\": \"원문에 재단 신청·접수 마감 표기 없음\",\n      \"date\": null,\n      \"time\": null,\n      \"file\": \"IN-2026-005_notice.pdf\",\n      \"page\": 2,\n      \"status\": \"not_stated\",\n      \"note\": \"외부 재단 신청 공고가 아니라 교내 자동 선발 방식임\"\n    },\n    {\n      \"type\": \"school_deadline\",\n      \"raw_text\": \"원문에 교내 신청·제출 마감 표기 없음\",\n      \"date\": null,\n      \"time\": null,\n      \"file\": \"IN-2026-005_guide.pdf\",\n      \"page\": 3,\n      \"status\": \"not_stated\",\n      \"note\": \"상담 기간(2026.10.1.~12.21.)은 신청 마감이 아니라 상담 기간이므로 other로 따로 기록함\"\n    },\n    {\n      \"type\": \"other\",\n      \"raw_text\": \"학사팀 상담 및 지도교수 상담 기간: 2026. 10. 1.(목)~12. 21.(월)\",\n      \"date\": \"2026-10-01\",\n      \"time\": null,\n      \"file\": \"IN-2026-005_guide.pdf\",\n      \"page\": 3,\n      \"status\": \"explicit\",\n      \"note\": \"상담 기간 시작일. 상담 기간은 학기 개강 주차부터 최종 종강일까지임\"\n    },\n    {\n      \"type\": \"other\",\n      \"raw_text\": \"학사팀 상담 및 지도교수 상담 기간: 2026. 10. 1.(목)~12. 21.(월)\",\n      \"date\": \"2026-12-21\",\n      \"time\": null,\n      \"file\": \"IN-2026-005_guide.pdf\",\n      \"page\": 3,\n      \"status\": \"explicit\",\n      \"note\": \"상담 기간 종료일. 상담 요건 충족 마감으로 볼 수 있으나 제출 마감은 아님\"\n    },\n    {\n      \"type\": \"announce\",\n      \"raw_text\": \"선발시기 2027년 1월 중\",\n      \"date\": null,\n      \"time\": null,\n      \"file\": \"IN-2026-005_notice.pdf\",\n      \"page\": 2,\n      \"status\": \"ambiguous\",\n      \"note\": \"발표일이 '2027년 1월 중'으로만 적혀 있어 정확한 날짜를 알 수 없음\"\n    },\n    {\n      \"type\": \"other\",\n      \"raw_text\": \"성적확정일 기준 (2027. 1. 5.)\",\n      \"date\": \"2027-01-05\",\n      \"time\": null,\n      \"file\": \"IN-2026-005_guide.pdf\",\n      \"page\": 4,\n      \"status\": \"explicit\",\n      \"note\": \"성적 요건 판단 기준일이며 발표일이나 신청일이 아님\"\n    },\n    {\n      \"type\": \"other\",\n      \"raw_text\": \"2026-09-16\",\n      \"date\": \"2026-09-16\",\n      \"time\": null,\n      \"file\": \"IN-2026-005_notice.pdf\",\n      \"page\": 1,\n      \"status\": \"explicit\",\n      \"note\": \"게시판 작성일이므로 신청 일정이 아님\"\n    }\n  ]\n}"
+}

@@ -1,0 +1,69 @@
+{
+ "id": "IN-2026-004",
+ "model": "claude-haiku-5-5",
+ "dates": [
+  {
+   "type": "recruit_start",
+   "raw_text": "(1) 신청서 접수 기간 : 26.11.09.(월)~11.17.(화)",
+   "date": "2026-11-09",
+   "time": null,
+   "file": "IN-2026-004_notice.pdf",
+   "page": 1,
+   "status": "explicit",
+   "note": "신청서 접수 기간의 시작일이며, 연도는 원문의 26.11.09에서 2026으로 확인."
+  },
+  {
+   "type": "foundation_deadline",
+   "raw_text": null,
+   "date": null,
+   "time": null,
+   "file": "IN-2026-004_notice.pdf",
+   "page": 1,
+   "status": "not_stated",
+   "note": "외부 재단에 내는 마감이 없고, 접수 방식이 학교 이메일(scholarship@sookmyung.ac.kr) 제출이므로 해당 없음."
+  },
+  {
+   "type": "school_deadline",
+   "raw_text": "(1) 신청서 접수 기간 : 26.11.09.(월)~11.17.(화)",
+   "date": "2027-11-17",
+   "time": null,
+   "file": "IN-2026-004_notice.pdf",
+   "page": 1,
+   "status": "explicit",
+   "note": "접수 마감일 11.17은 2026년 11월 17일이므로 date는 2026-11-17이어야 함. 원문 게시판 표기 '~11/17'과 일치."
+  },
+  {
+   "type": "announce",
+   "raw_text": "(2) 장학생 선발 및 지급 : 26.11.27.(금) 예정",
+   "date": "2026-11-27",
+   "time": null,
+   "file": "IN-2026-004_notice.pdf",
+   "page": 1,
+   "status": "explicit",
+   "note": "'예정'으로 적힌 선발일이며, 최종 선발자에게만 개별 통보하고 미선발자에게는 별도 안내가 없음."
+  },
+  {
+   "type": "payment",
+   "raw_text": "(2) 장학생 선발 및 지급 : 26.11.27.(금) 예정",
+   "date": "2026-11-27",
+   "time": null,
+   "file": "IN-2026-004_notice.pdf",
+   "page": 1,
+   "status": "explicit",
+   "note": "선발과 지급이 같은 날(예정)로 표기됨."
+  },
+  {
+   "type": "other",
+   "raw_text": "2026학년도 2학기(~2027.02.28)까지 휴학, 제적시 장학금 지급대상에서 제외",
+   "date": "2027-02-28",
+   "time": null,
+   "file": "IN-2026-004_notice.pdf",
+   "page": 1,
+   "status": "explicit",
+   "note": "장학금 지급 제한 기간의 끝 날짜로, 신청·선발 일정이 아님. 문장이 p.1과 p.2에 걸쳐 있음."
+  }
+ ],
+ "validation": [
+  "[요일 불일치] 교내 마감 2027-11-17: 원문 '화', 실제 '수' — 날짜나 요일 중 하나가 원문 오기일 수 있음"
+ ]
+}

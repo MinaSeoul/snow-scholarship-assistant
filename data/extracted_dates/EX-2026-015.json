@@ -1,0 +1,76 @@
+{
+  "id": "EX-2026-015",
+  "extracted_at": "2026-12-02T02:29:42",
+  "model": "claude-haiku-5-5",
+  "usage": {
+    "completion_tokens": 1985,
+    "prompt_tokens": 5118,
+    "total_tokens": 7103,
+    "completion_tokens_details": null,
+    "prompt_tokens_details": {
+      "audio_tokens": null,
+      "cache_write_tokens": 0,
+      "cached_tokens": 1706,
+      "image_tokens": null,
+      "text_tokens": null
+    }
+  },
+  "usd": 0.0015,
+  "review_needed": true,
+  "validation": [
+    "[요일 불일치] 재단 마감 2026-12-31: 원문 '수', 실제 '목' — 날짜나 요일 중 하나가 원문 오기일 수 있음"
+  ],
+  "list_compare": [],
+  "dates": [
+    {
+      "type": "recruit_start",
+      "raw_text": null,
+      "date": null,
+      "time": null,
+      "file": null,
+      "page": null,
+      "status": "not_stated",
+      "note": "원문에 신청 시작일이 없음."
+    },
+    {
+      "type": "foundation_deadline",
+      "raw_text": "parkshinyangfun@gmail.com 으로 2026 년 12 월 31 일 수요일까지 신청 하시면 됩니다.",
+      "date": "2026-12-31",
+      "time": null,
+      "file": "EX-2026-015_notice.pdf",
+      "page": 1,
+      "status": "ambiguous",
+      "note": "2026-12-31은 목요일이고 원문의 '수요일'은 2025년 12월 31일과 맞아 요일과 연도가 어긋남. 연도는 공고 맥락에 따라 2026으로 채웠으나 확인이 필요함."
+    },
+    {
+      "type": "school_deadline",
+      "raw_text": null,
+      "date": null,
+      "time": null,
+      "file": null,
+      "page": null,
+      "status": "not_stated",
+      "note": "교내 추천 절차 없이 장학회 이메일로 직접 신청하는 공고임."
+    },
+    {
+      "type": "other",
+      "raw_text": "다. 일정 : 2027 년 1 월경",
+      "date": null,
+      "time": null,
+      "file": "EX-2026-015_notice.pdf",
+      "page": 3,
+      "status": "ambiguous",
+      "note": "2차 동영상 오디션 일정. '1월경'으로 정확한 날짜가 없음."
+    },
+    {
+      "type": "other",
+      "raw_text": "다. 일정 : 2027 년  2 월경",
+      "date": null,
+      "time": null,
+      "file": "EX-2026-015_notice.pdf",
+      "page": 3,
+      "status": "ambiguous",
+      "note": "3차 오디션 일정. '2월경'으로 정확한 날짜가 없음."
+    }
+  ]
+}

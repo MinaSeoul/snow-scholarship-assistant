@@ -9,6 +9,7 @@
   python pipeline/extract_internal.py EX-2026-024 IN-2026-001    추출 → data/staging/<ID>.json + <ID>.check.md
   python pipeline/extract_internal.py --all                      목록 전체 추출 (이미 staging/scholarships에 있으면 건너뜀)
   python pipeline/extract_internal.py --check EX-2026-024        검수하며 고친 초안을 다시 검사
+  python pipeline/extract_internal.py --dates --all              날짜만 원문에서 다시 읽기 → data/extracted_dates/<ID>.json
   python pipeline/extract_internal.py --approve EX-2026-024 --reviewer 유은서
                                                                  승인 → data/scholarships/<source>/<ID>.json
 
@@ -32,6 +33,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "backend"))
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
+import dates  # noqa: E402
 import llm  # noqa: E402
 
 LIST_CSV = ROOT / "data" / "raw" / "notice_list_20261101.csv"
@@ -44,6 +46,8 @@ PROMPT = (Path(__file__).resolve().parent / "prompts" / "extract_scholarship.md"
 IMAGE_PAGE_MIN_CHARS = 50   # 공백 뺀 글자가 이보다 적으면 이미지 쪽으로 보고 그림을 보냄
 IMAGE_AREA_RATIO = 0.3      # 글자가 있어도 쪽 면적의 30% 넘게 이미지(포스터·카드뉴스 등)면 그림도 같이 보냄
 IMAGE_DPI = 150
+BROKEN_LINE_RATIO = 0.45    # 2글자 이하 짧은 줄이 이 비율 넘게 많으면 글자 정보가 조각난 쪽(HWP 변환 등)으로 보고 그림도 같이 보냄
+BROKEN_MIN_LINES = 20
 FORM_KINDS = {"application_form": ("신청서", False), "essay_form": ("자기소개서 양식", True),
               "recommendation_form": ("추천서 양식", False)}
 SPECIAL = {"다자녀", "국가보훈", "장애", "다문화", "한부모가족", "기초생활수급", "차상위"}
@@ -71,6 +75,14 @@ def kind_of(fname: str) -> str:
     return stem  # notice / notice_internal / guide / application_form / essay_form / recommendation_form
 
 
+def is_broken_text(text: str) -> bool:
+    """글자 정보가 조각난 쪽인지. 예: EX-2026-009 p.2는 화면엔 '11. 27.(금) 18:00'이 보이지만 글자 추출에선 시각이 사라짐."""
+    lines = [ln for ln in (x.replace(" ", "") for x in text.splitlines()) if ln]
+    if len(lines) < BROKEN_MIN_LINES:
+        return False
+    return sum(len(ln) <= 2 for ln in lines) / len(lines) >= BROKEN_LINE_RATIO
+
+
 def read_pages(fname: str) -> list[dict]:
     """[{page, text, image(b64 or None)}]"""
     try:
@@ -84,9 +96,10 @@ def read_pages(fname: str) -> list[dict]:
             area = pg.rect.width * pg.rect.height or 1
             img_area = sum(max(0, b[2] - b[0]) * max(0, b[3] - b[1]) for b in (i["bbox"] for i in pg.get_image_info()))
             img = None
-            if len("".join(text.split())) < IMAGE_PAGE_MIN_CHARS or img_area / area > IMAGE_AREA_RATIO:
+            broken = is_broken_text(text)
+            if len("".join(text.split())) < IMAGE_PAGE_MIN_CHARS or img_area / area > IMAGE_AREA_RATIO or broken:
                 img = base64.b64encode(pg.get_pixmap(dpi=IMAGE_DPI).tobytes("png")).decode()
-            pages.append({"page": i, "text": text, "image": img})
+            pages.append({"page": i, "text": text, "image": img, "broken": broken})
     return pages
 
 
@@ -99,7 +112,12 @@ def build_content(row: dict, sources: dict[str, list[dict]]) -> list[dict]:
             tag = f"[{fname} p.{p['page']}]"
             text = p["text"].strip()
             if p["image"]:
-                note = "글자와 이미지가 함께 있는 쪽. 이미지 속 글자도 원문이야" if len("".join(text.split())) >= IMAGE_PAGE_MIN_CHARS else "이미지로 된 쪽"
+                if p.get("broken"):
+                    note = "글자 정보가 조각나 순서·숫자가 깨졌을 수 있는 쪽. 숫자·날짜·시각은 이미지를 기준으로 읽어"
+                elif len("".join(text.split())) >= IMAGE_PAGE_MIN_CHARS:
+                    note = "글자와 이미지가 함께 있는 쪽. 이미지 속 글자도 원문이야"
+                else:
+                    note = "이미지로 된 쪽"
                 parts.append({"type": "text", "text": f"\n{tag} ({note})" + (f"\n{text}" if text else "")})
                 parts.append({"type": "image_url", "image_url": {"url": f"data:image/png;base64,{p['image']}"}})
             else:
@@ -236,7 +254,7 @@ def validate(doc: dict) -> str | None:
 
 
 def write_check(sid: str, doc: dict, issues: list[str], ev_notes: list[str], model_notes: list[str],
-                err: str | None, meta: dict) -> Path:
+                err: str | None, meta: dict, date_lines: list[str] | None = None) -> Path:
     manual = [c for c in doc.get("conditions", []) if not c.get("judgeable")]
     lines = [f"# {sid} 검수 체크리스트", "", f"- 공고명: {doc.get('name')}",
              f"- 조건 {len(doc.get('conditions', []))}개 (코드 판정 {len(doc.get('conditions', [])) - len(manual)}, 직접 확인 {len(manual)})",
@@ -245,7 +263,9 @@ def write_check(sid: str, doc: dict, issues: list[str], ev_notes: list[str], mod
              "", "## 근거 대조", *(f"- {n}" for n in ev_notes or ["모든 근거 문구가 원문 그 쪽에 있음"]),
              "", "## 모델이 남긴 확인 사항", *(f"- {n}" for n in model_notes or ["없음"]),
              "", "## 합치면서 생긴 사항", *(f"- {n}" for n in issues or ["없음"]),
+             *(date_lines or []),
              "", "## 사람이 볼 것", "- 빠진 조건이 없는지 (지원 자격·제외·우대 문단 전체)",
+             "- 날짜: 코드 검증·목록 대조에서 나온 항목을 원문과 비교",
              "- 숫자 기준(값, 이상·이하, 만점 기준)과 직접 확인으로 둔 조건이 맞는지",
              "- 제출서류·신청 방법·면접·추천서", "- 끝나면: python pipeline/extract_internal.py --approve " + sid + " --reviewer 이름"]
     path = STAGING / f"{sid}.check.md"
@@ -277,6 +297,25 @@ def estimate(ids: list[str], rows: dict[str, dict]) -> None:
     print("※ 출력 토큰은 공고당 4,000으로 어림잡은 값이에요. 실제 사용량은 추출 후 extract_log.jsonl에 기록돼요.")
 
 
+def run_dates(sid: str, row: dict, sources: dict[str, list[dict]], price: dict | None) -> dict | None:
+    """원문에서 날짜만 따로 읽어 data/extracted_dates/<ID>.json에 저장. 실패해도 조건 추출은 계속."""
+    try:
+        data, reply = dates.extract(row, build_content(row, sources))
+    except Exception as e:
+        print(f"{sid}: 날짜 추출 실패 — {type(e).__name__}: {str(e)[:200]}")
+        return None
+    rec = dates.save(sid, row, data, reply, llm.usd(reply.usage, price))
+    LOG.parent.mkdir(parents=True, exist_ok=True)
+    with LOG.open("a", encoding="utf-8") as f:
+        f.write(json.dumps({"at": rec["extracted_at"], "id": sid, "step": "dates", "model": reply.model,
+                            "in": reply.usage.get("prompt_tokens"), "out": reply.usage.get("completion_tokens"),
+                            "usd": rec["usd"], "seconds": reply.seconds, "review_needed": rec["review_needed"]},
+                           ensure_ascii=False) + "\n")
+    print(f"{sid}: 날짜 {len(rec.get('dates') or [])}개 · 확인 필요 {len(rec['validation']) + len(rec['list_compare'])}건"
+          f" · 약 ${rec['usd']} · {reply.seconds}초")
+    return rec
+
+
 def extract(sid: str, row: dict, price: dict | None) -> None:
     files, sources = gather(row)
     reply = llm.chat(build_content(row, sources), PROMPT)
@@ -295,7 +334,8 @@ def extract(sid: str, row: dict, price: dict | None) -> None:
     meta = {"model": reply.model, "in": reply.usage.get("prompt_tokens"), "out": reply.usage.get("completion_tokens"),
             "usd": round(cost, 4) if cost is not None else None, "seconds": reply.seconds}
     (STAGING / f"{sid}.json").write_text(json.dumps(doc, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
-    write_check(sid, doc, issues, ev_notes, out.get("notes") or [], err, meta)
+    drec = run_dates(sid, row, sources, price)
+    write_check(sid, doc, issues, ev_notes, out.get("notes") or [], err, meta, dates.check_lines(drec))
     LOG.parent.mkdir(parents=True, exist_ok=True)
     with LOG.open("a", encoding="utf-8") as f:
         f.write(json.dumps({"at": datetime.now().isoformat(timespec="seconds"), "id": sid, **meta,
@@ -343,6 +383,8 @@ def main() -> None:
     ap.add_argument("--check", action="store_true", help="staging 초안 다시 검사")
     ap.add_argument("--approve", action="store_true", help="staging 초안 승인")
     ap.add_argument("--reviewer", help="--approve 할 때 검수자 이름")
+    ap.add_argument("--dates", action="store_true",
+                    help="날짜만 원문에서 다시 읽기 → data/extracted_dates/<ID>.json (승인된 공고도 포함, 조건표는 안 건드림)")
     a = ap.parse_args()
 
     rows = load_list()
@@ -360,6 +402,14 @@ def main() -> None:
             raise SystemExit("--reviewer 이름을 주세요")
         for i in ids:
             approve(i, a.reviewer)
+        return
+    if a.dates:
+        price = llm.pricing(llm.model_name())
+        for i in ids:
+            try:
+                run_dates(i, rows[i], gather(rows[i])[1], price)
+            except Exception as e:
+                print(f"{i}: 실패 — {type(e).__name__}: {str(e)[:300]}")
         return
     if a.all:
         done = {p.stem for p in APPROVED.glob("*/*.json")} | {p.stem for p in STAGING.glob("*.json")}

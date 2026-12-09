@@ -1,0 +1,57 @@
+{
+ "id": "IN-2026-002",
+ "model": "claude-haiku-5-5",
+ "dates": [
+  {
+   "type": "recruit_start",
+   "raw_text": null,
+   "date": null,
+   "time": null,
+   "file": "IN-2026-002_notice.pdf",
+   "page": 1,
+   "status": "not_stated",
+   "note": "원문에 신청·접수 시작일이 없음. 게시기간(2026.11.18 ~ 2026.11.20)은 게시판 기간이므로 신청 시작일로 쓰지 않음."
+  },
+  {
+   "type": "foundation_deadline",
+   "raw_text": null,
+   "date": null,
+   "time": null,
+   "file": "IN-2026-002_notice.pdf",
+   "page": 1,
+   "status": "not_stated",
+   "note": "외부 재단 신청 절차 없음. 신청서를 소속 학부사무실에 제출하는 교내 공고임."
+  },
+  {
+   "type": "school_deadline",
+   "raw_text": "제출 기한: 2026년 11월 20일(금) 12:00(정오)까지",
+   "date": "2026-11-20",
+   "time": "12:00",
+   "file": "IN-2026-002_notice.pdf",
+   "page": 1,
+   "status": "explicit",
+   "note": "제출 장소는 소속 학부사무실. 신청서와 증빙서류 제출 기한."
+  },
+  {
+   "type": "payment",
+   "raw_text": "지급 시기/방법: 2027년 3월부터 6개월간 매월 30만 원씩 균등 지급함",
+   "date": null,
+   "time": null,
+   "file": "IN-2026-002_notice.pdf",
+   "page": 1,
+   "status": "ambiguous",
+   "note": "지급 시작 월은 2027년 3월이나 지급일(일자)은 없음. 매월 30만 원씩 6개월간 지급."
+  },
+  {
+   "type": "other",
+   "raw_text": "게시기간 : 2026.11.18 ~ 2026.11.20",
+   "date": "2026-11-18",
+   "time": null,
+   "file": "IN-2026-002_notice.pdf",
+   "page": 1,
+   "status": "explicit",
+   "note": "게시판 게시기간 시작일이며 신청 일정이 아님. 종료일은 2026-11-20."
+  }
+ ],
+ "_raw": "{\n  \"dates\": [\n    {\n      \"type\": \"recruit_start\",\n      \"raw_text\": null,\n      \"date\": null,\n      \"time\": null,\n      \"file\": \"IN-2026-002_notice.pdf\",\n      \"page\": 1,\n      \"status\": \"not_stated\",\n      \"note\": \"원문에 신청·접수 시작일이 없음. 게시기간(2026.11.18 ~ 2026.11.20)은 게시판 기간이므로 신청 시작일로 쓰지 않음.\"\n    },\n    {\n      \"type\": \"foundation_deadline\",\n      \"raw_text\": null,\n      \"date\": null,\n      \"time\": null,\n      \"file\": \"IN-2026-002_notice.pdf\",\n      \"page\": 1,\n      \"status\": \"not_stated\",\n      \"note\": \"외부 재단 신청 절차 없음. 신청서를 소속 학부사무실에 제출하는 교내 공고임.\"\n    },\n    {\n      \"type\": \"school_deadline\",\n      \"raw_text\": \"제출 기한: 2026년 11월 20일(금) 12:00(정오)까지\",\n      \"date\": \"2026-11-20\",\n      \"time\": \"12:00\",\n      \"file\": \"IN-2026-002_notice.pdf\",\n      \"page\": 1,\n      \"status\": \"explicit\",\n      \"note\": \"제출 장소는 소속 학부사무실. 신청서와 증빙서류 제출 기한.\"\n    },\n    {\n      \"type\": \"payment\",\n      \"raw_text\": \"지급 시기/방법: 2027년 3월부터 6개월간 매월 30만 원씩 균등 지급함\",\n      \"date\": null,\n      \"time\": null,\n      \"file\": \"IN-2026-002_notice.pdf\",\n      \"page\": 1,\n      \"status\": \"ambiguous\",\n      \"note\": \"지급 시작 월은 2027년 3월이나 지급일(일자)은 없음. 매월 30만 원씩 6개월간 지급.\"\n    },\n    {\n      \"type\": \"other\",\n      \"raw_text\": \"게시기간 : 2026.11.18 ~ 2026.11.20\",\n      \"date\": \"2026-11-18\",\n      \"time\": null,\n      \"file\": \"IN-2026-002_notice.pdf\",\n      \"page\": 1,\n      \"status\": \"explicit\",\n      \"note\": \"게시판 게시기간 시작일이며 신청 일정이 아님. 종료일은 2026-11-20.\"\n    }\n  ]\n}"
+}

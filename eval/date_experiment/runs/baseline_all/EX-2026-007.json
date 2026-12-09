@@ -1,0 +1,57 @@
+{
+ "id": "EX-2026-007",
+ "model": "claude-haiku-5-5",
+ "dates": [
+  {
+   "type": "recruit_start",
+   "raw_text": null,
+   "date": null,
+   "time": null,
+   "file": "EX-2026-007_notice.pdf",
+   "page": 1,
+   "status": "not_stated",
+   "note": "원문에 신청·접수 시작일이 없음"
+  },
+  {
+   "type": "foundation_deadline",
+   "raw_text": "신청기간 : 당해연도 2학기 말까지",
+   "date": null,
+   "time": null,
+   "file": "EX-2026-007_notice.pdf",
+   "page": 1,
+   "status": "ambiguous",
+   "note": "마감 연도는 당해연도(2026년)로 보이나 2학기 말의 정확한 날짜가 적혀 있지 않음. 신청 장소는 거주지 읍면 행정복지센터이므로 군 측 접수 마감으로 분류"
+  },
+  {
+   "type": "school_deadline",
+   "raw_text": null,
+   "date": null,
+   "time": null,
+   "file": "EX-2026-007_notice.pdf",
+   "page": 1,
+   "status": "not_stated",
+   "note": "교내 마감 관련 내용 없음"
+  },
+  {
+   "type": "payment",
+   "raw_text": "지급시기 : 연중",
+   "date": null,
+   "time": null,
+   "file": "EX-2026-007_notice.pdf",
+   "page": 1,
+   "status": "rolling",
+   "note": "지급 시기가 '연중'으로만 적혀 있고 구체적인 지급일은 없음"
+  },
+  {
+   "type": "other",
+   "raw_text": "2026-03-18 (등록일)",
+   "date": "2026-03-18",
+   "time": null,
+   "file": "EX-2026-007_notice.pdf",
+   "page": 1,
+   "status": "explicit",
+   "note": "게시판 등록일로 신청 일정이 아님"
+  }
+ ],
+ "_raw": "{\n  \"dates\": [\n    {\n      \"type\": \"recruit_start\",\n      \"raw_text\": null,\n      \"date\": null,\n      \"time\": null,\n      \"file\": \"EX-2026-007_notice.pdf\",\n      \"page\": 1,\n      \"status\": \"not_stated\",\n      \"note\": \"원문에 신청·접수 시작일이 없음\"\n    },\n    {\n      \"type\": \"foundation_deadline\",\n      \"raw_text\": \"신청기간 : 당해연도 2학기 말까지\",\n      \"date\": null,\n      \"time\": null,\n      \"file\": \"EX-2026-007_notice.pdf\",\n      \"page\": 1,\n      \"status\": \"ambiguous\",\n      \"note\": \"마감 연도는 당해연도(2026년)로 보이나 2학기 말의 정확한 날짜가 적혀 있지 않음. 신청 장소는 거주지 읍면 행정복지센터이므로 군 측 접수 마감으로 분류\"\n    },\n    {\n      \"type\": \"school_deadline\",\n      \"raw_text\": null,\n      \"date\": null,\n      \"time\": null,\n      \"file\": \"EX-2026-007_notice.pdf\",\n      \"page\": 1,\n      \"status\": \"not_stated\",\n      \"note\": \"교내 마감 관련 내용 없음\"\n    },\n    {\n      \"type\": \"payment\",\n      \"raw_text\": \"지급시기 : 연중\",\n      \"date\": null,\n      \"time\": null,\n      \"file\": \"EX-2026-007_notice.pdf\",\n      \"page\": 1,\n      \"status\": \"rolling\",\n      \"note\": \"지급 시기가 '연중'으로만 적혀 있고 구체적인 지급일은 없음\"\n    },\n    {\n      \"type\": \"other\",\n      \"raw_text\": \"2026-03-18 (등록일)\",\n      \"date\": \"2026-03-18\",\n      \"time\": null,\n      \"file\": \"EX-2026-007_notice.pdf\",\n      \"page\": 1,\n      \"status\": \"explicit\",\n      \"note\": \"게시판 등록일로 신청 일정이 아님\"\n    }\n  ]\n}"
+}

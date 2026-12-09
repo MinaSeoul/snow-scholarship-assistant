@@ -1,0 +1,47 @@
+{
+ "id": "SYN-012",
+ "model": "claude-haiku-5-5",
+ "dates": [
+  {
+   "type": "recruit_start",
+   "raw_text": "1. 신청기간: 12. 1.(화) ~ 12. 8.(화) 16:00",
+   "date": "2026-12-01",
+   "time": null,
+   "file": "SYN-012_notice.pdf",
+   "page": 1,
+   "status": "explicit",
+   "note": "연도는 게시기간 2026년에서 채웠고, 요일 화요일과 2026-12-01이 일치함."
+  },
+  {
+   "type": "foundation_deadline",
+   "raw_text": "",
+   "date": null,
+   "time": null,
+   "file": "SYN-012_notice.pdf",
+   "page": 1,
+   "status": "not_stated",
+   "note": "외부 재단 신청 일정은 없고, 신청 대상이 교내 학생지원센터임."
+  },
+  {
+   "type": "school_deadline",
+   "raw_text": "1. 신청기간: 12. 1.(화) ~ 12. 8.(화) 16:00",
+   "date": "2026-12-08",
+   "time": "16:00",
+   "file": "SYN-012_notice.pdf",
+   "page": 1,
+   "status": "explicit",
+   "note": "교내 근로 장학생 신청이 학교에 접수되므로 교내 신청 마감으로 봄. 요일 화요일과 일치함."
+  },
+  {
+   "type": "other",
+   "raw_text": "2. 제출서류: 재학증명서 (2026. 11. 1. 이후 발급분)",
+   "date": "2026-11-01",
+   "time": null,
+   "file": "SYN-012_notice.pdf",
+   "page": 1,
+   "status": "explicit",
+   "note": "서류 발급 기준일이며 신청 일정이 아님. 이 날짜 이후에 발급된 재학증명서를 제출해야 함."
+  }
+ ],
+ "validation": []
+}

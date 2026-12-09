@@ -122,6 +122,9 @@ function listQueryString(studentId: string, query: ScholarshipListQuery = {}): s
   }
   return params.toString();
 }
+/** 맞춤 목록 위 추천 공고 (판정 결과로 고름, AI 호출 없음) */
+export type RecommendedScholarship = components["schemas"]["RecommendedItem"];
+export type RecommendedResponse = components["schemas"]["RecommendedResponse"];
 
 export type JudgeResult = components["schemas"]["JudgeResult"];
 export type ConditionReason = components["schemas"]["ConditionReason"];
@@ -141,6 +144,9 @@ export const scholarshipApi = {
     request<DocumentsResult>(`/documents?scholarship_id=${encodeURIComponent(scholarshipId)}`),
   list: (studentId: string, query?: ScholarshipListQuery) =>
     request<ScholarshipListResponse>(`/list?${listQueryString(studentId, query)}`),
+  /** 맞춤 목록 위에 보여 줄 추천 공고. 추천할 것이 없으면 items가 빈 배열 */
+  recommended: (studentId: string, limit = 3) =>
+    request<RecommendedResponse>(`/list/recommended?student_id=${encodeURIComponent(studentId)}&limit=${limit}`),
   get: (scholarshipId: string) =>
     request<ScholarshipDetail>(`/scholarships/${encodeURIComponent(scholarshipId)}`),
   /** 후보 장학금과 준비 서류 Markdown (기본: 미충족·마감 제외, AI 호출 없음) */

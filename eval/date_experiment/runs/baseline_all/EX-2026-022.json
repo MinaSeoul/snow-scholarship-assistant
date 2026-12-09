@@ -1,0 +1,57 @@
+{
+ "id": "EX-2026-022",
+ "model": "claude-haiku-5-5",
+ "dates": [
+  {
+   "type": "recruit_start",
+   "raw_text": null,
+   "date": null,
+   "time": null,
+   "file": null,
+   "page": null,
+   "status": "not_stated",
+   "note": "원문에 신청·접수 시작일이 없음. 게시일(2026-10-02)은 신청 시작일로 볼 수 없어 넣지 않음."
+  },
+  {
+   "type": "foundation_deadline",
+   "raw_text": "제출기한 2026. 11. 11.(수) / 제출방법: 이메일, 제출처: dsa@dsa.or.kr",
+   "date": "2026-11-11",
+   "time": null,
+   "file": "EX-2026-022_guide.pdf",
+   "page": 3,
+   "status": "explicit",
+   "note": "재단(대산농촌재단)에 이메일로 내는 마감. 원문 시각 없음. 공고 본문 모집기한(notice p.2 이미지)도 2026.11.11.(수)로 같음. 가이드 p.1 제목 이미지에 '2023년도'로 표기되어 있으나 날짜 판단과는 무관함. 서류 제출 마감이 신청 마감과 같아 document_deadline은 따로 만들지 않음. 2차 서류는 면접 시 제출이라 별도 날짜 없음."
+  },
+  {
+   "type": "school_deadline",
+   "raw_text": null,
+   "date": null,
+   "time": null,
+   "file": null,
+   "page": null,
+   "status": "not_stated",
+   "note": "원문에 숙명여대 등 교내 추천·제출 마감이 없음. 게시기관은 동서대학교지만 교내 마감 날짜는 확인되지 않음."
+  },
+  {
+   "type": "other",
+   "raw_text": "2026.10.02 09:05 (게시 작성일)",
+   "date": "2026-10-02",
+   "time": "09:05",
+   "file": "EX-2026-022_notice.pdf",
+   "page": 1,
+   "status": "explicit",
+   "note": "게시판 작성일로 신청 일정이 아님."
+  },
+  {
+   "type": "other",
+   "raw_text": "선발일정 · 2단계: 면접심사 ※ 11.27.(금) 예정. 서류심사 통과자에 한해 일정 개별통보",
+   "date": "2026-11-27",
+   "time": null,
+   "file": "EX-2026-022_guide.pdf",
+   "page": 3,
+   "status": "explicit",
+   "note": "면접일 예정일. '예정'이며 서류 통과자에게만 개별 통보됨. 연도는 같은 공고의 2026년으로 채움."
+  }
+ ],
+ "_raw": "{\n  \"dates\": [\n    {\n      \"type\": \"recruit_start\",\n      \"raw_text\": null,\n      \"date\": null,\n      \"time\": null,\n      \"file\": null,\n      \"page\": null,\n      \"status\": \"not_stated\",\n      \"note\": \"원문에 신청·접수 시작일이 없음. 게시일(2026-10-02)은 신청 시작일로 볼 수 없어 넣지 않음.\"\n    },\n    {\n      \"type\": \"foundation_deadline\",\n      \"raw_text\": \"제출기한 2026. 11. 11.(수) / 제출방법: 이메일, 제출처: dsa@dsa.or.kr\",\n      \"date\": \"2026-11-11\",\n      \"time\": null,\n      \"file\": \"EX-2026-022_guide.pdf\",\n      \"page\": 3,\n      \"status\": \"explicit\",\n      \"note\": \"재단(대산농촌재단)에 이메일로 내는 마감. 원문 시각 없음. 공고 본문 모집기한(notice p.2 이미지)도 2026.11.11.(수)로 같음. 가이드 p.1 제목 이미지에 '2023년도'로 표기되어 있으나 날짜 판단과는 무관함. 서류 제출 마감이 신청 마감과 같아 document_deadline은 따로 만들지 않음. 2차 서류는 면접 시 제출이라 별도 날짜 없음.\"\n    },\n    {\n      \"type\": \"school_deadline\",\n      \"raw_text\": null,\n      \"date\": null,\n      \"time\": null,\n      \"file\": null,\n      \"page\": null,\n      \"status\": \"not_stated\",\n      \"note\": \"원문에 숙명여대 등 교내 추천·제출 마감이 없음. 게시기관은 동서대학교지만 교내 마감 날짜는 확인되지 않음.\"\n    },\n    {\n      \"type\": \"other\",\n      \"raw_text\": \"2026.10.02 09:05 (게시 작성일)\",\n      \"date\": \"2026-10-02\",\n      \"time\": \"09:05\",\n      \"file\": \"EX-2026-022_notice.pdf\",\n      \"page\": 1,\n      \"status\": \"explicit\",\n      \"note\": \"게시판 작성일로 신청 일정이 아님.\"\n    },\n    {\n      \"type\": \"other\",\n      \"raw_text\": \"선발일정 · 2단계: 면접심사 ※ 11.27.(금) 예정. 서류심사 통과자에 한해 일정 개별통보\",\n      \"date\": \"2026-11-27\",\n      \"time\": null,\n      \"file\": \"EX-2026-022_guide.pdf\",\n      \"page\": 3,\n      \"status\": \"explicit\",\n      \"note\": \"면접일 예정일. '예정'이며 서류 통과자에게만 개별 통보됨. 연도는 같은 공고의 2026년으로 채움.\"\n    }\n  ]\n}"
+}

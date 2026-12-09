@@ -1,0 +1,57 @@
+{
+ "id": "EX-2026-022",
+ "model": "claude-haiku-5-5",
+ "dates": [
+  {
+   "type": "recruit_start",
+   "raw_text": "원문에 신청·접수 시작일이 없음",
+   "date": null,
+   "time": null,
+   "file": "EX-2026-022_guide.pdf",
+   "page": 3,
+   "status": "not_stated",
+   "note": "접수 시작일이 적힌 문장이 없음."
+  },
+  {
+   "type": "foundation_deadline",
+   "raw_text": "제출기한 2026. 11. 11.(수)",
+   "date": "2026-11-11",
+   "time": null,
+   "file": "EX-2026-022_guide.pdf",
+   "page": 3,
+   "status": "explicit",
+   "note": "제출처가 재단 이메일(dsa@dsa.or.kr)이라 재단 직접 접수 마감으로 봄. 요일 수요일이 2026년 11월 11일과 맞음. 시각은 없음."
+  },
+  {
+   "type": "school_deadline",
+   "raw_text": "교내 추천·제출 마감에 대한 문장이 없음",
+   "date": null,
+   "time": null,
+   "file": "EX-2026-022_notice.pdf",
+   "page": 1,
+   "status": "not_stated",
+   "note": "교내 추천 절차가 원문에 없어 학교 마감도 없음."
+  },
+  {
+   "type": "other",
+   "raw_text": "※ 11.27.(금) 예정. 서류심사 통과자에 한해 일정 개별통보",
+   "date": "2026-11-27",
+   "time": null,
+   "file": "EX-2026-022_guide.pdf",
+   "page": 3,
+   "status": "explicit",
+   "note": "2단계 면접심사 예정일이며 서류 통과자에게만 개별 통보됨. 요일 금요일이 2026년 11월 27일과 맞음."
+  },
+  {
+   "type": "other",
+   "raw_text": "26. 11. 22. 오전 4:31 / 2026-10-02 09:05 (게시판 작성일)",
+   "date": "2026-10-02",
+   "time": "09:05",
+   "file": "EX-2026-022_notice.pdf",
+   "page": 1,
+   "status": "explicit",
+   "note": "게시판 작성일로 신청 일정이 아님."
+  }
+ ],
+ "validation": []
+}

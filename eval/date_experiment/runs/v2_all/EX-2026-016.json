@@ -1,0 +1,117 @@
+{
+ "id": "EX-2026-016",
+ "model": "claude-haiku-5-5",
+ "dates": [
+  {
+   "type": "recruit_start",
+   "raw_text": "접수기간: 2026년 10월 27일(화) ~ 2026년 11월 27일(금) 23:59까지",
+   "date": "2026-10-27",
+   "time": null,
+   "file": "EX-2026-016_notice.pdf",
+   "page": 2,
+   "status": "explicit",
+   "note": "가이드 p.3에도 같은 접수기간이 적혀 있음"
+  },
+  {
+   "type": "foundation_deadline",
+   "raw_text": "접수기간: 2026년 10월 27일(화) ~ 2026년 11월 27일(금) 23:59까지",
+   "date": "2026-11-27",
+   "time": "23:59",
+   "file": "EX-2026-016_notice.pdf",
+   "page": 2,
+   "status": "explicit",
+   "note": "이메일 접수 마감이며 재단에 직접 제출하므로 재단 마감으로 분류함"
+  },
+  {
+   "type": "school_deadline",
+   "raw_text": null,
+   "date": null,
+   "time": null,
+   "file": null,
+   "page": null,
+   "status": "not_stated",
+   "note": "교내 추천·제출 절차 없이 재단 이메일로 직접 접수함"
+  },
+  {
+   "type": "other",
+   "raw_text": "지원범위: 2025.01.01. ~ 2026.10.31 중 수행한 예술활동 중 아래 항목에 소요된 비용",
+   "date": "2025-01-01",
+   "time": null,
+   "file": "EX-2026-016_notice.pdf",
+   "page": 1,
+   "status": "explicit",
+   "note": "지원 대상 활동 기간의 시작일이며, 종료일은 2026-10-31임"
+  },
+  {
+   "type": "other",
+   "raw_text": "지원범위: 2025.01.01. ~ 2026.10.31 중 수행한 예술활동 중 아래 항목에 소요된 비용",
+   "date": "2026-10-31",
+   "time": null,
+   "file": "EX-2026-016_notice.pdf",
+   "page": 1,
+   "status": "explicit",
+   "note": "지원 대상 활동 기간의 종료일임"
+  },
+  {
+   "type": "other",
+   "raw_text": "(1995년 10월 27일 ~ 2008년 10월 27일 출생자)",
+   "date": "1995-10-27",
+   "time": null,
+   "file": "EX-2026-016_notice.pdf",
+   "page": 1,
+   "status": "explicit",
+   "note": "지원 자격 출생일 범위의 시작일임"
+  },
+  {
+   "type": "other",
+   "raw_text": "(1995년 10월 27일 ~ 2008년 10월 27일 출생자)",
+   "date": "2008-10-27",
+   "time": null,
+   "file": "EX-2026-016_notice.pdf",
+   "page": 1,
+   "status": "explicit",
+   "note": "지원 자격 출생일 범위의 종료일임"
+  },
+  {
+   "type": "other",
+   "raw_text": "영상 2: 2026년 1월1일 이후 퐐영한 연주영상, 총 연주시간 30분 이상 90분 미만",
+   "date": "2026-01-01",
+   "time": null,
+   "file": "EX-2026-016_notice.pdf",
+   "page": 2,
+   "status": "conflict",
+   "note": "가이드 p.1에는 '2025년 1월 1일 이후 촬영한 연주 영상'으로 적혀 있음. 더 나중에 게시된 공고 본문(2026-11-03 게시)의 2026-01-01을 채택함"
+  },
+  {
+   "type": "other",
+   "raw_text": "영상-2 : 2025년 1월 1일 이후 촬영한 연주 영상으로, 총 연주시간 30분 이상 90분 미만",
+   "date": "2025-01-01",
+   "time": null,
+   "file": "EX-2026-016_guide.pdf",
+   "page": 1,
+   "status": "conflict",
+   "note": "공고 본문 p.2의 2026-01-01과 다름"
+  },
+  {
+   "type": "announce",
+   "raw_text": "선정발표: 일신문화재단, 일신홀 홈페이지 공지 및 선정자 개별 연락( 2026년 12월 중)",
+   "date": null,
+   "time": null,
+   "file": "EX-2026-016_notice.pdf",
+   "page": 2,
+   "status": "ambiguous",
+   "note": "2026년 12월 중으로만 적혀 있어 정확한 날짜를 알 수 없음"
+  },
+  {
+   "type": "payment",
+   "raw_text": "선정자에게는 지원금 지급에 필요한 증빙자료 및 지급 일정이 별도 안내됩니다.",
+   "date": null,
+   "time": null,
+   "file": "EX-2026-016_guide.pdf",
+   "page": 1,
+   "status": "not_stated",
+   "note": "지급 일정은 선정자에게 별도 안내된다고만 적혀 있음"
+  }
+ ],
+ "validation": []
+}

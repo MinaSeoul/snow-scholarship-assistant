@@ -1,0 +1,57 @@
+{
+ "id": "IN-2026-003",
+ "model": "claude-haiku-5-5",
+ "dates": [
+  {
+   "type": "recruit_start",
+   "raw_text": null,
+   "date": null,
+   "time": null,
+   "file": null,
+   "page": null,
+   "status": "not_stated",
+   "note": "원문에 신청 시작일이 없고, 게시기간(2026.11.11~)은 신청 일정이 아닌 게시판 게시기간이라 여기에 넣지 않음."
+  },
+  {
+   "type": "foundation_deadline",
+   "raw_text": null,
+   "date": null,
+   "time": null,
+   "file": null,
+   "page": null,
+   "status": "not_stated",
+   "note": "재단 등 외부 기관에 내는 신청 마감은 없고, 학부사무실 제출 마감만 있음."
+  },
+  {
+   "type": "school_deadline",
+   "raw_text": "제출 기한: 2026년 11월 20일(금) 12:00(정오)까지",
+   "date": "2026-11-20",
+   "time": "12:00",
+   "file": "IN-2026-003_notice.pdf",
+   "page": 1,
+   "status": "explicit",
+   "note": "제출 장소는 소속 학부사무실이므로 교내 제출 마감에 해당함."
+  },
+  {
+   "type": "payment",
+   "raw_text": "지급 시기/방법: 2027년 3월부터 6개월간 매월 30만 원씩 균등 지급함",
+   "date": null,
+   "time": null,
+   "file": "IN-2026-003_notice.pdf",
+   "page": 1,
+   "status": "ambiguous",
+   "note": "지급 시작 연월(2027년 3월)만 있고 일자가 없어 date는 null로 둠. 6개월간 매월 30만 원씩 지급."
+  },
+  {
+   "type": "other",
+   "raw_text": "게시기간 : 2026.11.11 ~ 2026.11.20",
+   "date": "2026-11-11",
+   "time": null,
+   "file": "IN-2026-003_notice.pdf",
+   "page": 1,
+   "status": "explicit",
+   "note": "게시판 게시기간으로 신청 일정이 아님. 종료일 2026-11-20은 신청 마감과 같은 날."
+  }
+ ],
+ "validation": []
+}
