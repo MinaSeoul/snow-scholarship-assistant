@@ -2,9 +2,9 @@
 
 ## 결론
 
-현재 체크아웃 `b7d9778` 기준으로 v1의 PDF → 조건표 초안 → 검수 → 승인 흐름과 승인 공고 31건은 존재한다. 저장소에서 별도로 명시된 v2 완료 기준이나 v2 구현 완료 기록은 찾지 못했다. 따라서 아래는 현재 코드·데이터를 직접 확인한 결과와, 대화에서 확인한 Notion 추가 기능 요구를 대조한 잔여 목록이다. v2 전체가 완료됐다는 의미가 아니다.
+현재 체크아웃 `b7d9778` 기준으로 v1의 PDF → 조건표 초안 → 검수 → 승인 흐름과 승인 공고 31건은 존재한다. 저장소에서 별도로 명시된 v2 완료 기준이나 v2 구현 완료 기록은 찾지 못했다. 아래는 현재 코드·데이터 확인 결과와 노션 추가 기능 요구(12/1 기준)를 대조한 잔여 목록이다. v2 전체가 완료됐다는 의미가 아니다.
 
-점검에서는 서비스 코드·승인 공고·기존 평가 보고서를 변경하지 않았다. LLM 재추출, 유료 API 호출, 공고 승인, 실제 포털·SNOWE 연동은 실행하지 않았다. 과거 공고 수집은 사용자 지시에 따라 담당 범위에서 제외한다.
+범위 밖: 서비스 코드·승인 공고·기존 평가 보고서 수정, LLM 재추출, 유료 API 호출, 공고 승인, 실제 포털·SNOWE 연동, 과거 공고 수집(다른 담당자로 변경).
 
 ## 확인 완료
 
@@ -27,7 +27,7 @@ $env:PYTHONPATH = "$PWD/pipeline/out/audit-deps;$PWD/backend"
 python -X utf8 -m pytest backend/tests/test_real_notices.py backend/tests/test_judge_rule_validation.py backend/tests/test_virtual_student_schema.py -q
 ```
 
-검증용 pytest·PyMuPDF는 Git에서 제외되는 `pipeline/out/audit-deps`에 설치했다. 전체 백엔드 테스트와 웹 UI·다운로드·DB 반영 테스트는 이번 점검에 포함하지 않았다.
+검증용 pytest·PyMuPDF는 Git에서 제외되는 `pipeline/out/audit-deps`에 설치했다. 범위 밖: 전체 백엔드 테스트, 웹 UI·다운로드·DB 반영 테스트.
 
 ## 재추출 전에 우선 처리할 잔여
 
@@ -36,7 +36,7 @@ python -X utf8 -m pytest backend/tests/test_real_notices.py backend/tests/test_j
 - `pipeline/prompts/extract_scholarship.md`는 날짜·마감을 출력하지 않아도 된다고 지시한다.
 - `pipeline/extract_internal.py:merge()`는 모집 시작·교내 마감·재단 마감을 기존 CSV에서 가져온다. 모델 응답에 다른 마감이 있어도 사용하지 않는다.
 - 따라서 기존 마감일 정확도 100%는 CSV 기반 결과와 승인본의 일치율이며, AI가 원문 날짜를 정확히 읽었다는 증거로 사용할 수 없다.
-- 재현: 모델 응답에 foundation 마감 `2099-01-01`을 넣어도 EX-2026-025 결과는 CSV의 `2026-12-11T23:59:00+09:00`이다. 실제 파일은 바꾸지 않은 메모리 내 실험이다.
+- 재현: 모델 응답의 foundation 마감을 `2099-01-01`로 바꿔도 EX-2026-025 결과는 CSV의 `2026-12-11T23:59:00+09:00`이다.
 - 완료 기준: 원문 기준 정답표와 독립 추출값을 비교하고 신청 시작·신청 마감·서류 마감·지급 시기·연도를 구분한다. 필드별·형식별 정확도, 누락, 오류 유형 및 개선 전후를 남긴다. 현재 모델에는 별도 서류 마감·지급 시기 필드가 없으므로 공유 모델 변경과 실험용 데이터 구조를 구분해 합의한다.
 
 ### 2. 날짜 변환의 오류·추정값 처리 — P0
@@ -48,12 +48,12 @@ python -X utf8 -m pytest backend/tests/test_real_notices.py backend/tests/test_j
 ### 3. 추출 프롬프트와 현재 공유 모델 맞추기 — P0
 
 - 현재 ConditionField에는 있지만 추출 프롬프트의 허용 필드 설명에는 없는 값: `college`, `majors`, `academic_fields`, `program_length_years`, `nationality`.
-- 현재 승인본은 모델 검증을 통과하지만, 새 공고를 추출하면 새 필드 대신 other/manual로 남거나 조건을 누락할 가능성이 있다. 실제 LLM 재실행으로 이 가능성을 측정한 것은 아니다.
+- 현재 승인본은 모델 검증을 통과하지만, 새 공고를 추출하면 새 필드 대신 other/manual로 남거나 조건을 누락할 가능성이 있다. LLM 재실행 측정값은 아직 없다.
 - 완료 기준: 허용 필드와 의미를 맞추고, 관련 공고에서 추출 → 모델 검증 → 판정까지 확인한다. 근거 없는 값 변환은 하지 않는다.
 
 ### 4. 원문 근거 23항목 재확인 — P0 검수
 
-31건 승인본을 메모리에 복사한 후 기존 `check_evidence()`로 다시 대조했다. 결과는 **근거 문자열 자동 대조 실패 5개, 이미지 때문에 자동 대조할 수 없는 항목 18개**다. 오류 확정 또는 사람이 검수하지 않았다는 뜻은 아니다. 원문 확인과 검수 이력 기록이 필요한 목록이다.
+31건 승인본을 기존 `check_evidence()`로 다시 대조한 결과는 **근거 문자열 자동 대조 실패 5개, 이미지 때문에 자동 대조할 수 없는 항목 18개**다. 자동 대조 결과이며 오류 확정이나 검수 여부와는 별개다. 원문 확인과 검수 이력 기록이 필요한 목록이다.
 
 | 공고 | 문자열 대조 실패 | 이미지 직접 대조 | 확인 파일·쪽 |
 | --- | --- | --- | --- |
@@ -80,7 +80,7 @@ python -X utf8 -m pytest backend/tests/test_real_notices.py backend/tests/test_j
 - `eval/eval_extraction.py:load_from_git()`는 subprocess 출력 인코딩을 지정하지 않는다. 현재 Windows 기본 CP949에서는 한글 JSON을 읽다가 UnicodeDecodeError가 발생했다. `python -X utf8`로 실행하면 재현 평가에 성공했다.
 - 정식 개선은 subprocess에 UTF-8을 명시하는 것이다. 평가 입력 커밋·승인본 버전·프롬프트·모델·실험 시각도 함께 고정해야 한다.
 - 현재 승인본과 v1 초안(`c3d1c6a:data/staging`) 재비교 결과: 조건 Precision 96.20%, Recall 94.65%, F1 95.42%, 서류 Precision 96.72%, Recall 93.16%, 기본 필드 정확도 98.39%, 마감 일치율 100%.
-- 저장된 기존 보고서의 서류 100%·기본 필드 100%와는 다르다. 승인본의 서류 분리·수정 등 후속 변경이 있으므로 동일 실험 결과라고 섞어 쓰지 않는다. 기존 보고서를 이번 점검으로 덮어쓰지 않았다.
+- 저장된 기존 보고서의 서류 100%·기본 필드 100%와는 다르다. 승인본의 서류 분리·수정 등 후속 변경이 있으므로 동일 실험 결과라고 섞어 쓰지 않는다.
 
 ## 별도 일정으로 처리할 확장
 
@@ -94,7 +94,7 @@ python -X utf8 -m pytest backend/tests/test_real_notices.py backend/tests/test_j
 | ③ 캘린더 / I 수혜 신고 | 후순위 데이터 지원 | P0·P1 완료 후 진행 |
 | ⑤ 수혜 후 조건 | 백로그 | 별도 고도화 후보로 유지 |
 
-`pipeline/build_views.py`, `pipeline/convert_kosaf.py`는 설명 문자열만 있는 뼈대다. 현재 31건 처리에는 쓰이지 않으므로, 명시된 이번 요구 없이 이를 v2 필수 잔여로 추가하지 않는다.
+`pipeline/build_views.py`, `pipeline/convert_kosaf.py`는 설명 문자열만 있는 뼈대다. 현재 31건 처리에는 쓰이지 않으므로 v2 필수 잔여에서 제외한다.
 
 ## 권장 진행 순서
 
@@ -105,4 +105,4 @@ python -X utf8 -m pytest backend/tests/test_real_notices.py backend/tests/test_j
 5. 12/5–6: 변경 데이터 정리·공식 양식 시연 데이터·전달받은 과거 자료의 주기 규칙 마무리.
 6. 12/7: 12/7 동결안을 팀이 채택한다는 전제에서 통합 검증·누락 수정 여유일로 사용한다.
 
-이 문서는 잔여 확인 결과다. 위 코드 수정·원문 수동 검수·신규 날짜 실험·HWP 구현 자체를 완료한 것으로 표시하지 않는다.
+위 코드 수정·원문 수동 검수·신규 날짜 실험·HWP 구현은 12/1 기준 남은 작업이다.
