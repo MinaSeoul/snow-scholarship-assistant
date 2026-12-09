@@ -327,6 +327,10 @@ export type CoachResponse = components["schemas"]["CoachResponse"];
 export type EssayDraftRequest = components["schemas"]["EssayDraftRequest"];
 export type EssayDraftResponse = components["schemas"]["EssayDraftResponse"];
 export type EssayDraftParagraph = components["schemas"]["EssayDraftParagraph"];
+/** 평가 요소별 적합성 분석 (글을 쓰지 않음). 서버가 근거 quote를 원문과 대조한다 */
+export type FitRequest = components["schemas"]["FitRequest"];
+export type FitResponse = components["schemas"]["FitResponse"];
+export type FitCriterion = components["schemas"]["FitCriterion"];
 export type ExperienceFileResponse = components["schemas"]["ExperienceFileResponse"];
 
 /** 지원서 초안 점검·소재 찾기. 초안과 대화는 서버에 저장하지 않아요. */
@@ -346,6 +350,13 @@ export const feedbackApi = {
   /** 마스터 자소서·경험 목록으로 문항 하나의 초안을 쓴다. 호출 1~2회(분량 재시도), 약 5~12초. 화면에는 notice를 항상 함께 보여 줄 것 */
   draft: (body: EssayDraftRequest) =>
     request<EssayDraftResponse>("/feedback/draft", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(body),
+    }),
+  /** 내 자료가 공고의 평가 요소마다 얼마나 받쳐 주는지. 호출 1회, 약 5~10초. 점수·합격 가능성은 말하지 않음 */
+  fit: (body: FitRequest) =>
+    request<FitResponse>("/feedback/fit", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(body),

@@ -32,6 +32,7 @@ import {
 } from "@/pages/Prepare/writing";
 import { CoachPanel } from "./CoachPanel";
 import { DraftPanel, toDraftResult, type DraftResult, type MasterChoice } from "./DraftPanel";
+import { FitCard, toFitResult, type FitResult } from "./FitCard";
 import { EssayEditor } from "./EssayEditor";
 import { EssayTabs, type TabKey } from "./EssayTabs";
 import { ExperiencesBox } from "./ExperiencesBox";
@@ -259,6 +260,10 @@ function Writer({
   const [draftBusy, setDraftBusy] = useState<Record<number, boolean>>({});
   const [draftErrors, setDraftErrors] = useState<Record<number, string | null>>({});
   const [draftMemos, setDraftMemos] = useState<Record<number, string>>({});
+  // 적합성 분석은 공고 전체에 대한 것이라 문항 탭과 상관없이 하나만 둔다 (저장하지 않음)
+  const [fitResult, setFitResult] = useState<FitResult | null>(null);
+  const [fitBusy, setFitBusy] = useState(false);
+  const [fitError, setFitError] = useState<string | null>(null);
   const hasDraftResult = Object.values(draftResults).some((r) => r && !r.blocked && r.paragraphs.length > 0);
   useEffect(() => {
     if (!hasDraftResult) return;
@@ -303,6 +308,24 @@ function Writer({
       setDraftErrors((er) => ({ ...er, [index]: errorText(e, "초안을 받지 못했어요. 잠시 후 다시 시도해 주세요.") }));
     } finally {
       setDraftBusy((b) => ({ ...b, [index]: false }));
+    }
+  };
+
+  const runFit = async () => {
+    setFitBusy(true);
+    setFitError(null);
+    try {
+      const res = await feedbackApi.fit({
+        scholarship_id: scholarship.id,
+        student_id: studentId,
+        exclude_items: masterOff,
+        experiences: composed.text || null,
+      });
+      setFitResult(toFitResult(res));
+    } catch (e) {
+      setFitError(errorText(e, "분석 결과를 받지 못했어요. 잠시 후 다시 시도해 주세요."));
+    } finally {
+      setFitBusy(false);
     }
   };
 
@@ -463,6 +486,16 @@ function Writer({
             otherTitles={rows.filter((r) => r.index !== active && r.draft.trim()).map((r) => r.title)}
             essayTitle={titleOf}
             draftPanel={
+              <div className="flex flex-col gap-4">
+              <FitCard
+                aiPolicy={app?.ai_policy ?? null}
+                noMaterials={masterItems.every((m) => masterOff.includes(m.id)) && composed.text.length === 0}
+                busy={fitBusy}
+                error={fitError}
+                result={fitResult}
+                onRun={() => void runFit()}
+                onClose={() => setFitResult(null)}
+              />
               <DraftPanel
                 essayTitle={titleOf(active)}
                 aiPolicy={app?.ai_policy ?? null}
@@ -490,6 +523,7 @@ ${text.trim()}` : text.trim() });
                 }}
                 onClose={() => setDraftResults((r) => ({ ...r, [active]: null }))}
               />
+              </div>
             }
           />
         )}

@@ -284,6 +284,30 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/feedback/fit": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Fit
+         * @description 내 자료가 공고의 평가 요소에 얼마나 맞는지 요소별로 본다. 글을 쓰지 않고, 학생을 평가·점수화하지도 않는다.
+         *
+         *     - 초안 챗봇의 분석 모드를 쓴다. AI 활용 규정이 있는 공고는 초안과 같이 챗봇을 부르지 않는다.
+         *     - 평가 요소 이름·순서는 공고 데이터가 정한다. 근거 문장은 재료에 실제로 있는지 서버가 다시 확인한다.
+         *     - 재료는 저장하지 않고, 로그에는 글자 수와 크레딧만 남긴다.
+         */
+        post: operations["fit_feedback_fit_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/feedback/experiences/convert": {
         parameters: {
             query?: never;
@@ -1656,6 +1680,104 @@ export interface components {
              * @description 노션 등에 붙여넣을 Markdown. 후보 표와 공고별 준비 서류 체크리스트
              */
             markdown: string;
+        };
+        /** FitCriterion */
+        FitCriterion: {
+            /**
+             * Name
+             * @description 공고의 평가 요소 이름 그대로
+             */
+            name: string;
+            /**
+             * Level
+             * @description enough(충분) | partial(부분) | lacking(부족) | unverified(근거를 확인하지 못함)
+             */
+            level: string;
+            /**
+             * Why
+             * @default
+             */
+            why: string;
+            /**
+             * Evidence
+             * @default []
+             */
+            evidence: components["schemas"]["FitEvidence"][];
+            /**
+             * Ask
+             * @description 보강하려면 학생에게 물을 한 가지
+             * @default
+             */
+            ask: string;
+        };
+        /** FitEvidence */
+        FitEvidence: {
+            /**
+             * Source
+             * @description 근거가 있는 재료: 마스터 자소서 항목 id 또는 list(경험 목록)
+             */
+            source: string;
+            /** Label */
+            label: string;
+            /**
+             * Quote
+             * @description 재료에 실제로 있는 문장 그대로 (서버가 확인함)
+             */
+            quote: string;
+        };
+        /**
+         * FitRequest
+         * @description 내 자료가 이 공고의 평가 요소에 얼마나 맞는지 본다. 글을 쓰지 않는다.
+         */
+        FitRequest: {
+            /** Scholarship Id */
+            scholarship_id: string;
+            /**
+             * Student Id
+             * @description 프로필 마스터 자소서를 재료로 쓸 학생 (없으면 경험 목록만)
+             */
+            student_id?: string | null;
+            /**
+             * Exclude Items
+             * @description 재료에서 뺄 마스터 자소서 항목 id
+             */
+            exclude_items?: string[];
+            /**
+             * Experiences
+             * @description 경험 목록 (화면이 합친 텍스트)
+             */
+            experiences?: string | null;
+        };
+        /** FitResponse */
+        FitResponse: {
+            /** Request Id */
+            request_id?: string | null;
+            /** Scholarship Id */
+            scholarship_id: string;
+            /**
+             * Blocked
+             * @default false
+             */
+            blocked: boolean;
+            /** Reason */
+            reason?: string | null;
+            /**
+             * Criteria
+             * @default []
+             */
+            criteria: components["schemas"]["FitCriterion"][];
+            /**
+             * Overall
+             * @default
+             */
+            overall: string;
+            /** Credits */
+            credits?: number | null;
+            /**
+             * Elapsed Ms
+             * @default 0
+             */
+            elapsed_ms: number;
         };
         /** Form */
         Form: {
@@ -3430,6 +3552,39 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["EssayDraftResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    fit_feedback_fit_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["FitRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FitResponse"];
                 };
             };
             /** @description Validation Error */

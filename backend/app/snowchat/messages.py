@@ -358,6 +358,27 @@ def build_draft_messages(
     return [{"role": "user", "content": "\n".join(lines)}]
 
 
+def build_fit_messages(
+    context: str,
+    masters: Iterable[tuple[str, str, str]],
+    experiences: str | None,
+) -> list[dict[str, str]]:
+    """적합성 분석은 한 번 호출로 끝난다. 초안 챗봇의 [모드] 블록으로 분석 모드를 켠다 (블록이 없으면 초안 작성).
+
+    - 블록 이름은 초안 작성과 같고(마스터 자소서·경험 목록), 분량·학생 메모는 없다. 같은 입력이면 항상 같은 출력.
+    """
+    master_blocks = [f"## {item_id} | {title}\n{text}" for item_id, title, text in masters]
+    formatted = format_experiences(experiences)
+    lines = [
+        context,
+        "[모드] 적합성 분석",
+        "[기타 확인 사항] 없음",
+        "[마스터 자소서]" + (("\n" + "\n\n".join(master_blocks)) if master_blocks else " 없음"),
+        "[경험 목록]" + (("\n" + formatted) if formatted else " 없음"),
+    ]
+    return [{"role": "user", "content": "\n".join(lines)}]
+
+
 def build_coach_messages(
     context: str,
     message: str,

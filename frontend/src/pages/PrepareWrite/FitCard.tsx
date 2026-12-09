@@ -1,0 +1,107 @@
+import { AlertTriangle, LoaderCircle, Search, X } from "lucide-react";
+import { feedbackApi, type FitCriterion, type FitResponse } from "@/api/client";
+import { Button } from "@/components/ui/button";
+import { cn } from "@/lib/utils";
+
+type Level = "enough" | "partial" | "lacking" | "unverified";
+
+/** 서버 응답에서 기본값이 있는 필드(배열 등)를 항상 채운 모양. 생성된 타입은 이 필드들을 선택 사항으로 표시한다. */
+export type FitResult = Omit<FitResponse, "criteria"> & {
+  criteria: (Omit<FitCriterion, "evidence"> & { evidence: NonNullable<FitCriterion["evidence"]> })[];
+};
+
+export function toFitResult(res: FitResponse): FitResult {
+  return { ...res, criteria: (res.criteria ?? []).map((c) => ({ ...c, evidence: c.evidence ?? [] })) };
+}
+
+// 「부족」은 능력이 없다는 뜻이 아니라 내 자료에 아직 없다는 뜻이라 빨간색 대신 중립 색을 쓴다
+const LEVEL: Record<Level, { label: string; style: string }> = {
+  enough: { label: "잘 받쳐 줘요", style: "bg-eligible-soft text-eligible" },
+  partial: { label: "조금 더 구체적으로", style: "bg-check-soft text-check" },
+  lacking: { label: "내 자료에 아직 없어요", style: "bg-slate-100 text-ink-sub" },
+  unverified: { label: "근거를 확인하지 못했어요", style: "bg-slate-100 text-ink-sub" },
+};
+
+function levelOf(value: string): Level {
+  return value in LEVEL ? (value as Level) : "unverified";
+}
+
+type Props = {
+  /** 공고 원문의 AI 활용 규정. 있으면 분석을 쓰지 않는다 (초안 만들기와 같은 이유) */
+  aiPolicy: string | null;
+  noMaterials: boolean;
+  busy: boolean;
+  error: string | null;
+  result: FitResult | null;
+  onRun: () => void;
+  onClose: () => void;
+};
+
+/** 「내 자료가 이 공고에 얼마나 맞는지 보기」: 공고의 평가 요소마다 내 마스터 자소서·경험이 받쳐 주는지 보여 준다.
+ *  글을 쓰지 않고, 점수나 합격 가능성을 말하지 않는다. 결과는 저장하지 않는다. */
+export function FitCard(props: Props) {
+  const { result } = props;
+  if (props.aiPolicy) return null; // 초안 만들기 카드가 같은 이유를 안내한다
+
+  return (
+    <section aria-label="내 자료가 이 공고에 맞는지 보기" className="flex flex-col gap-3 rounded-2xl border border-line bg-white p-4">
+      <div className="flex flex-col gap-1">
+        <p className="flex items-center gap-1.5 text-sm font-extrabold text-ink"><Search className="h-4 w-4 text-brand" />내 자료가 이 공고에 얼마나 맞는지 보기 <span className="text-xs font-normal text-ink-muted">(선택)</span></p>
+        <p className="text-wrap-ko text-xs leading-5 text-ink-sub">
+          공고의 평가 요소마다 내 마스터 자소서·경험이 얼마나 받쳐 주는지 보여 줘요. 글은 쓰지 않고, 점수나 합격 가능성은 말하지 않아요. 비어 있는 곳을 먼저 보고 쓰고 싶을 때 써 보세요.
+        </p>
+      </div>
+
+      <div className="flex flex-wrap items-center gap-2">
+        <Button size="sm" variant="outline" onClick={props.onRun} disabled={props.busy || props.noMaterials}>
+          {props.busy ? <LoaderCircle className="h-3.5 w-3.5 animate-spin" /> : <Search className="h-3.5 w-3.5" />}
+          {props.busy ? "살펴보는 중 (10초 안팎)" : result ? "다시 보기" : "자료 살펴보기"}
+        </Button>
+        {props.noMaterials && <span className="text-xs text-ink-muted">쓸 재료가 없어요. 마스터 자소서나 경험을 먼저 채워 주세요.</span>}
+        {result && !props.busy && (
+          <button type="button" onClick={props.onClose} className="ml-auto inline-flex items-center gap-1 text-xs font-semibold text-ink-sub hover:text-ink"><X className="h-3.5 w-3.5" />결과 닫기</button>
+        )}
+      </div>
+      {props.error && <p className="text-wrap-ko text-[13px] text-ineligible" role="alert">{props.error}</p>}
+
+      {result && (
+        <div className="flex flex-col gap-2.5" aria-live="polite">
+          {result.blocked ? (
+            <p className="text-wrap-ko text-[13px] text-ink">{result.reason}</p>
+          ) : (
+            <>
+              <p className="text-wrap-ko flex items-start gap-1.5 rounded-lg bg-check-soft px-3 py-2 text-xs leading-5 text-check">
+                <AlertTriangle className="mt-0.5 h-3.5 w-3.5 shrink-0" />
+                AI가 내 자료만 보고 읽은 결과예요. 합격 가능성이 아니고, 「없어요」는 능력이 없다는 뜻이 아니라 쓴 자료에 아직 없다는 뜻이에요.
+              </p>
+              {result.overall && <p className="text-wrap-ko text-[13px] leading-6 text-ink">{result.overall}</p>}
+              <ul className="flex flex-col gap-2">
+                {result.criteria.map((c) => {
+                  const level = LEVEL[levelOf(c.level)];
+                  return (
+                    <li key={c.name} className="rounded-xl border border-line bg-slate-50/60 px-3.5 py-3">
+                      <div className="flex flex-wrap items-center gap-2">
+                        <span className="text-[13px] font-bold text-ink">{c.name}</span>
+                        <span className={cn("rounded-full px-2 py-0.5 text-xs font-bold", level.style)}>{level.label}</span>
+                      </div>
+                      {c.why && <p className="text-wrap-ko mt-1 text-xs leading-5 text-ink-sub">{c.why}</p>}
+                      {c.evidence.length > 0 && (
+                        <ul className="mt-1.5 flex flex-col gap-1">
+                          {c.evidence.map((e, j) => (
+                            <li key={j} className="text-wrap-ko border-l-2 border-brand-line pl-2.5 text-xs leading-5 text-ink-sub"><b className="text-ink">{e.label}</b> · “{e.quote}”</li>
+                          ))}
+                        </ul>
+                      )}
+                      {c.ask && <p className="text-wrap-ko mt-1.5 text-xs leading-5 text-ink"><b>더하면 좋은 내용</b> · {c.ask}</p>}
+                    </li>
+                  );
+                })}
+              </ul>
+              <p className="text-xs text-ink-muted">자료를 바꿨다면 「다시 보기」를 눌러 주세요. 분석 결과는 저장되지 않아요.</p>
+            </>
+          )}
+        </div>
+      )}
+    </section>
+  );
+}
