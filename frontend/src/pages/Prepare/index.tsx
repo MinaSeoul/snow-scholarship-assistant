@@ -9,9 +9,10 @@ import {
   type DocumentItem,
   type DocumentsResult,
   type ScholarshipDetail,
-  type ScholarshipListItem,
+  type ScholarshipListResponse,
 } from "@/api/client";
 import { ListItemCard } from "@/components/common/ListItemCard";
+import { Pagination } from "@/components/common/Pagination";
 import { nextDeadline } from "@/lib/deadline";
 import { EmptyState } from "@/components/common/EmptyState";
 import { Layout } from "@/components/common/Layout";
@@ -333,23 +334,53 @@ function WritingSummary({ scholarship, studentId }: { scholarship: ScholarshipDe
 
 /* ---------- 공고를 고르지 않았을 때 ---------- */
 
+/** 공고 고르기 한 페이지에 보여 줄 공고 수 */
+const PICKER_PAGE_SIZE = 10;
+
 function ScholarshipPicker({ studentId }: { studentId: string }) {
-  const [items, setItems] = useState<ScholarshipListItem[] | null>(null);
+  // 마감 전 공고만, 서버 추천순(지원 가능 → 확인 필요 → 미충족)으로 페이지를 나눠 받는다
+  // 지금 페이지는 주소(?page=)에 둬서 공고를 골랐다가 뒤로 와도 같은 페이지
+  const [searchParams, setSearchParams] = useSearchParams();
+  const requested = Number(searchParams.get("page"));
+  const page = Number.isInteger(requested) && requested >= 1 ? requested : 1;
+  const [data, setData] = useState<ScholarshipListResponse | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [loading, setLoading] = useState(true);
   useEffect(() => {
-    scholarshipApi.list(studentId).then(
-      (res) => setItems(res.items.filter((item) => !item.closed)),
-      (e) => setError(e instanceof ApiError ? e.message : "장학 리스트를 불러오지 못했어요."),
+    let alive = true;
+    setLoading(true);
+    setError(null);
+    scholarshipApi.list(studentId, { exclude_closed: true, page, size: PICKER_PAGE_SIZE }).then(
+      (res) => {
+        if (!alive) return;
+        setData(res);
+        setLoading(false);
+        // 마지막 페이지보다 큰 번호로 들어오면 서버가 마지막 페이지를 보내 준다 → 주소도 맞춘다
+        if (res.page && res.page !== page) setSearchParams(res.page > 1 ? { page: String(res.page) } : {}, { replace: true });
+      },
+      (e) => {
+        if (!alive) return;
+        setError(e instanceof ApiError ? e.message : "장학 리스트를 불러오지 못했어요.");
+        setLoading(false);
+      },
     );
-  }, [studentId]);
+    return () => {
+      alive = false;
+    };
+  }, [studentId, page, setSearchParams]);
+
+  function goToPage(next: number) {
+    setSearchParams(next > 1 ? { page: String(next) } : {});
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }
 
   if (error) return <EmptyState title="리스트를 불러오지 못했어요" description={error} />;
-  if (!items) return <Loading label="준비할 장학금을 불러오고 있어요." />;
-  if (items.length === 0) return <EmptyState title="준비할 장학금이 없어요" description="마감 전인 공고가 없어요." />;
+  if (!data) return <Loading label="준비할 장학금을 불러오고 있어요." />;
+  if (data.total === 0) return <EmptyState title="준비할 장학금이 없어요" description="마감 전인 공고가 없어요." />;
   return (
-    <div>
+    <div aria-busy={loading} className={cn("transition-opacity", loading && "pointer-events-none opacity-60")}>
       <div className="grid gap-3 lg:grid-cols-2 lg:gap-4">
-        {[...items].sort((a, b) => Number(a.status === "ineligible") - Number(b.status === "ineligible")).map((item) => (
+        {data.items.map((item) => (
           <ListItemCard
             key={item.scholarship_id}
             item={item}
@@ -359,6 +390,7 @@ function ScholarshipPicker({ studentId }: { studentId: string }) {
           />
         ))}
       </div>
+      <Pagination page={data.page ?? page} totalPages={data.total_pages ?? 1} onChange={goToPage} className="mt-6" />
     </div>
   );
 }

@@ -268,6 +268,32 @@ export interface AdminListResponse {
   /** 알림 작업: pending(다시 시도 중), failed(5번 실패) */
   notification_jobs: Record<string, number>;
   items: AdminListItem[];
+  /** 교내·교외·검색어 적용 후, 상태 필터 적용 전 상태별 개수 (상태 탭 숫자) */
+  filtered_counts: Record<ReviewState, number>;
+  /** 모든 조건 적용 후 공고 수 (페이지로 나누기 전) */
+  total: number;
+  /** page를 주지 않았으면 null */
+  page: number | null;
+  size: number | null;
+  total_pages: number | null;
+}
+
+/** 검수 대기열 조건 (page를 빼면 전체를 한 번에 받는다) */
+export interface AdminListQuery {
+  state?: ReviewState;
+  source?: ScholarshipDetail["source"];
+  q?: string;
+  page?: number;
+  size?: number;
+}
+
+function adminListPath(query: AdminListQuery = {}): string {
+  const params = new URLSearchParams();
+  for (const [key, value] of Object.entries(query)) {
+    if (value !== undefined && value !== null && value !== "") params.set(key, String(value));
+  }
+  const text = params.toString();
+  return text ? `/scholarships?${text}` : "/scholarships";
 }
 
 export interface AdminDetailResponse {
@@ -307,7 +333,7 @@ export const adminApi = {
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ admin_id: adminId, password }),
     }),
-  list: () => adminRequest<AdminListResponse>("/scholarships"),
+  list: (query?: AdminListQuery) => adminRequest<AdminListResponse>(adminListPath(query)),
   get: (id: string) => adminRequest<AdminDetailResponse>(adminPath(id)),
   saveDraft: (id: string, fields: EditableFields) =>
     adminRequest<AdminDetailResponse & { changed: boolean }>(`${adminPath(id)}/draft`, {
