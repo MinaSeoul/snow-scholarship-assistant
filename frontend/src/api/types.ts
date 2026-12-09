@@ -111,6 +111,8 @@ export interface paths {
         /**
          * Read List
          * @description 학생 맞춤 장학 리스트: 판정 상태별·마감 임박순 (코드 판정, AI 호출 없음).
+         *
+         *     판정과 정렬은 전체 공고로 먼저 하고, 필터를 적용한 뒤 page·size로 자른다.
          */
         get: operations["read_list_list_get"];
         put?: never;
@@ -2177,6 +2179,29 @@ export interface components {
              * @default []
              */
             warnings: string[];
+            /**
+             * Filtered Counts
+             * @default {}
+             */
+            filtered_counts: {
+                [key: string]: number;
+            };
+            /**
+             * Categories
+             * @default []
+             */
+            categories: string[];
+            /**
+             * Total
+             * @default 0
+             */
+            total: number;
+            /** Page */
+            page?: number | null;
+            /** Size */
+            size?: number | null;
+            /** Total Pages */
+            total_pages?: number | null;
         };
         /** LoginRequest */
         LoginRequest: {
@@ -3349,6 +3374,18 @@ export interface operations {
             query: {
                 student_id: string;
                 status?: ("eligible" | "needs_check" | "ineligible") | null;
+                /** @description 교내·교외 장학 */
+                source?: ("internal" | "external") | null;
+                /** @description 장학 유형 */
+                category?: ("성적" | "생활" | "유학" | "근로" | "활동" | "기타") | null;
+                /** @description 마감된 공고 빼기 */
+                exclude_closed?: boolean;
+                /** @description recommended: 추천순 / deadline: 마감 임박순 */
+                sort?: "recommended" | "deadline";
+                /** @description 페이지 (1부터). 주지 않으면 전체를 한 번에 보낸다 */
+                page?: number | null;
+                /** @description 페이지당 공고 수 (page를 줄 때만 씀) */
+                size?: number;
             };
             header?: never;
             path?: never;

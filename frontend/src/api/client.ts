@@ -1,4 +1,4 @@
-import type { components } from "./types";
+import type { components, operations } from "./types";
 import { FIELD_LABELS } from "@/lib/constants";
 import { getAdminToken, saveAdminSession } from "@/lib/admin/session";
 import type { AdminRecord, EditableFields, ReviewState } from "@/lib/admin/store";
@@ -112,6 +112,16 @@ export const mockPortalApi = {
 
 export type ScholarshipListResponse = components["schemas"]["ListResponse"];
 export type ScholarshipListItem = components["schemas"]["ListItem"];
+/** /list 필터·페이지 (page를 빼면 전체를 한 번에 받는다) */
+export type ScholarshipListQuery = Omit<NonNullable<operations["read_list_list_get"]["parameters"]["query"]>, "student_id">;
+
+function listQueryString(studentId: string, query: ScholarshipListQuery = {}): string {
+  const params = new URLSearchParams({ student_id: studentId });
+  for (const [key, value] of Object.entries(query)) {
+    if (value !== undefined && value !== null) params.set(key, String(value));
+  }
+  return params.toString();
+}
 /** 맞춤 목록 위 추천 공고 (판정 결과로 고름, AI 호출 없음) */
 export type RecommendedScholarship = components["schemas"]["RecommendedItem"];
 export type RecommendedResponse = components["schemas"]["RecommendedResponse"];
@@ -132,8 +142,8 @@ export const scholarshipApi = {
     request<DdayResult>(`/dday?scholarship_id=${encodeURIComponent(scholarshipId)}`),
   documents: (scholarshipId: string) =>
     request<DocumentsResult>(`/documents?scholarship_id=${encodeURIComponent(scholarshipId)}`),
-  list: (studentId: string) =>
-    request<ScholarshipListResponse>(`/list?student_id=${encodeURIComponent(studentId)}`),
+  list: (studentId: string, query?: ScholarshipListQuery) =>
+    request<ScholarshipListResponse>(`/list?${listQueryString(studentId, query)}`),
   /** 맞춤 목록 위에 보여 줄 추천 공고. 추천할 것이 없으면 items가 빈 배열 */
   recommended: (studentId: string, limit = 3) =>
     request<RecommendedResponse>(`/list/recommended?student_id=${encodeURIComponent(studentId)}&limit=${limit}`),

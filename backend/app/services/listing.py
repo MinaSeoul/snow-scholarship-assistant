@@ -5,14 +5,19 @@
 그다음 확인할 항목(사람 확인 + 정보 부족 필수·제외 조건) 수가 적은 순, 같으면 마감 임박순.
 마감이 지난 공고는 상태 안에서 맨 뒤, 마감일 정보가 없는 공고는 마감일 있는 공고 뒤.
 
-담당: ① 백엔드·판정
+목록 화면용 필터·페이지(filter_and_page): build_list 결과를 교내·교외·유형·마감 제외·상태로 거르고,
+마감 임박순이면 다시 정렬한 뒤 page·size로 자른다. 판정과 정렬은 전체 공고로 먼저 하고 자르므로
+페이지가 달라도 순서가 이어진다. page를 주지 않으면 전체를 그대로 보낸다 (알림·스크랩·준비 화면은 전체가 필요).
+
+담당: ① 백엔드·판정 / 목록 필터·페이지: B 학생 목록
 """
+import math
 from datetime import date, datetime
 from typing import Any, get_args
 
-from app.judge_models import DdayInfo, ListItem, ListResponse
-from app.models import JudgeStatus, Scholarship
-from app.services.dates import Dday, dday_pair, now_kst
+from app.judge_models import DdayInfo, ListItem, ListResponse, ListSort
+from app.models import Category, JudgeStatus, Scholarship
+from app.services.dates import KST, Dday, dday_pair, now_kst
 from app.services.judge import judge
 from app.services.verification import read_verifications
 
@@ -86,3 +91,69 @@ def build_list(
     rows.sort(key=lambda r: r[0])
     items = [item for _, item in rows if status is None or item.status == status]
     return ListResponse(student_id=student_id, counts=counts, items=items, warnings=warnings or [])
+
+
+# 유형 필터 버튼 순서 (프론트 CATEGORIES와 같음)
+_CATEGORY_ORDER: tuple[str, ...] = get_args(Category)
+
+
+def _deadline_moment(raw: str) -> datetime:
+    """원본 표기 → 비교용 시각. 날짜만 있으면 그날 끝으로 본다 (프론트 deadlineTime과 같음)."""
+    if len(raw) == 10:
+        return datetime.fromisoformat(f"{raw}T23:59:59.999").replace(tzinfo=KST)
+    moment = datetime.fromisoformat(raw)
+    return moment if moment.tzinfo else moment.replace(tzinfo=KST)
+
+
+def _deadline_rank(item: ListItem) -> tuple[int, datetime]:
+    """마감 임박순 키: 남은 마감 → 상시·마감일 없음 → 마감 지남 (프론트 deadlineRank와 같음)."""
+    if item.closed:
+        return (2, datetime.max.replace(tzinfo=KST))
+    open_ = [d for d in (item.dday_school, item.dday_foundation) if d and not d.closed]
+    if item.rolling or not open_:
+        return (1, datetime.max.replace(tzinfo=KST))
+    return (0, min(_deadline_moment(d.deadline) for d in open_))
+
+
+def filter_and_page(
+    listing: ListResponse,
+    *,
+    status: JudgeStatus | None = None,
+    source: str | None = None,
+    category: str | None = None,
+    exclude_closed: bool = False,
+    sort: ListSort = "recommended",
+    page: int | None = None,
+    size: int = 10,
+) -> ListResponse:
+    """build_list 결과(전체, 추천순)를 목록 화면 조건으로 거르고 자른다.
+
+    - filtered_counts: 상태를 뺀 나머지 필터를 적용한 상태별 개수 (상태 탭 숫자)
+    - total: 상태까지 적용한 개수. page가 total_pages보다 크면 마지막 페이지를 보낸다
+    """
+    base = [
+        item for item in listing.items
+        if (source is None or item.source == source)
+        and (category is None or item.category == category)
+        and (not exclude_closed or not item.closed)
+    ]
+    filtered_counts = {s: 0 for s in get_args(JudgeStatus)}
+    for item in base:
+        filtered_counts[item.status] += 1
+    items = [item for item in base if status is None or item.status == status]
+    if sort == "deadline":
+        items = sorted(items, key=_deadline_rank)  # 같은 마감이면 추천순 유지 (안정 정렬)
+    present = {item.category for item in listing.items}
+    total = len(items)
+    update: dict[str, Any] = {
+        "filtered_counts": filtered_counts,
+        "categories": [c for c in _CATEGORY_ORDER if c in present],
+        "total": total,
+        "items": items,
+    }
+    if page is not None:
+        total_pages = max(1, math.ceil(total / size))
+        page = min(page, total_pages)
+        start = (page - 1) * size
+        update |= {"items": items[start:start + size], "page": page, "size": size, "total_pages": total_pages}
+    return listing.model_copy(update=update)
