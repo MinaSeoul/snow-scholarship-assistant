@@ -504,7 +504,7 @@
 - `PUT /profile/experience-files/{id}?student_id=` 본문 `{"name": "선택", "text": "선택"}` → 학생이 이름이나 글(개인정보 줄 지우기 등)을 고쳐요. 글은 비울 수 없어요(422), 자료를 없애려면 삭제. 본인 것이 아니면 404
 - `DELETE /profile/experience-files/{id}?student_id=` → 204. 이미 없어도 같은 결과예요
 
-**공고 화면이 쓰는 방법**: 작성 화면을 열 때 두 목록을 불러와 기본으로 모두 포함하고, 학생이 파일 단위·줄 단위로 뺄 수 있게 해요. 남은 이력 텍스트를 `/feedback/coach`의 `experiences`(최대 4,000자)로 보내요. 합쳐서 4,000자를 넘으면 화면이 알려 줘서 덜 중요한 자료를 빼게 해요. 마스터 자소서는 초안 작성(`/feedback/draft`, 구현 예정)이 쓰는 재료예요.
+**공고 화면이 쓰는 방법**: 작성 화면을 열 때 두 목록을 불러와 기본으로 모두 포함하고, 학생이 파일 단위·줄 단위로 뺄 수 있게 해요. 남은 이력 텍스트를 `/feedback/coach`의 `experiences`(최대 4,000자)로 보내요. 합쳐서 4,000자를 넘으면 화면이 알려 줘서 덜 중요한 자료를 빼게 해요. 마스터 자소서는 초안 작성(`/feedback/draft`)과 적합성 분석(`/feedback/fit`)이 쓰는 재료예요.
 
 ## /mock-portal
 
@@ -817,6 +817,25 @@ VS-0007 두 번째 질문 때 SNOWCHAT에 보내는 `messages`
 - `text`는 문단을 빈 줄로 이은 초안, `unfilled`는 재료에 없어서 쓰지 못한 부분(학생이 채울 방향). `notice`("AI가 쓴 초안이에요. 직접 읽고 고쳐서 쓰세요…")는 화면에 항상 함께 보여 주세요.
 - 화면은 `status`가 `no_source`·`check_numbers`인 문단에 "근거를 확인해 주세요" 표시를 붙이는 것을 권해요.
 - 오류: 404 없는 공고/학생, 422 문항 없음·없는 문항 번호·재료 없음, 503 챗봇 ID 미설정(`SNOWCHAT_DRAFT_CHATBOT_ID`)·크레딧 소진·점검 중, 502 응답을 읽지 못함(가드레일 Fail 고정 응답 포함), 400·429·504는 `/chat/counsel`과 같아요.
+
+### POST /feedback/fit (평가 요소별 적합성 분석)
+
+> 챗봇: 「SSA 지원서 초안」(`SNOWCHAT_DRAFT_CHATBOT_ID`, 초안과 같은 챗봇의 분석 모드). 프롬프트는 `studio/feedback/draft_agent.md` v1.1 이상이어야 해요(Studio에 v1.1을 게시하기 전에는 분석 대신 초안을 돌려줘 502가 나요).
+
+내 자료(마스터 자소서·경험 목록)가 공고의 **평가 요소**마다 얼마나 받쳐 주는지 보여 줘요. 글을 쓰지 않고, 점수를 매기지도 않고, 합격 가능성을 말하지도 않아요. 초안을 쓰기 전에 어느 부분이 비었는지 볼 때 써요.
+
+요청 `{scholarship_id, student_id?, exclude_items?, experiences?}` (`/feedback/draft`와 같은 재료 규칙. 문항 번호·메모·분량은 없어요)
+
+서버가 하는 일:
+- AI 활용 규정이 있는 공고는 챗봇을 부르지 않고 `blocked: true`(200). 재료가 모두 비면 422. 공고에 평가 요소가 없으면 422.
+- **평가 요소의 이름·순서는 공고 데이터가 정해요.** 챗봇이 만든 요소는 버리고, 빠진 요소는 `unverified`("AI가 이 요소를 분석하지 않았어요")로 채워요. 챗봇이 쓴 이름이 조금 달라도(공백·괄호) 공고의 요소에 맞춰 줘요.
+- 근거 `quote`가 재료에 그대로 있는지 확인해요(초안과 같은 규칙). 없는 근거는 지우고, **`enough`·`partial`인데 남은 근거가 없으면 `unverified`로 낮춰요.** 모르는 level 값도 `unverified`예요.
+- 재료는 저장하지 않고, 로그에는 글자 수와 크레딧만 남겨요(`feature: feedback_fit`).
+
+응답 `{request_id, scholarship_id, blocked, reason, criteria[{name, level, why, evidence[{source, label, quote}], ask}], overall, credits, elapsed_ms}`
+- `level`: `enough`(충분) · `partial`(부분) · `lacking`(재료에서 확인되지 않음) · `unverified`(근거를 확인하지 못함). `lacking`은 능력이 없다는 뜻이 아니라 **적은 재료에 없다**는 뜻이니 화면 문구도 그렇게 써 주세요.
+- `ask`는 보강하려면 학생에게 물을 질문 하나예요.
+- 오류는 `/feedback/draft`와 같아요(404 없는 공고/학생, 422, 503, 502 …).
 
 ### POST /feedback/experiences/convert (경험 목록 파일 → 텍스트)
 
