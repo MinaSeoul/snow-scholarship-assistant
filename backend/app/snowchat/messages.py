@@ -329,6 +329,35 @@ def format_experiences(text: str | None) -> str | None:
     return "\n".join(normalize_experience_text(text)) or None
 
 
+def build_draft_messages(
+    context: str,
+    masters: Iterable[tuple[str, str, str]],
+    experiences: str | None,
+    memo: str | None = None,
+    limit: str | None = None,
+    adjust: str | None = None,
+) -> list[dict[str, str]]:
+    """초안 작성은 한 번 호출로 끝난다 (분량 재시도는 [분량 조정]을 붙인 새 호출). 같은 입력이면 항상 같은 출력.
+
+    - masters: (항목 id, 항목 제목, 학생 글). 학생이 쓴 항목만, 틀의 순서대로. 없으면 [마스터 자소서] 없음.
+    - experiences: 화면이 합친 경험 목록 (format_experiences로 정리). 없으면 없음.
+    - limit: "공백 포함 1,000자 이내"처럼 단위가 있는 분량 (코드가 정함). adjust: 지난 초안 글자 수(코드가 센 값).
+    - 챗봇 프롬프트의 「받는 정보」 블록 이름과 같아야 한다 (studio/feedback/draft_agent.md).
+    """
+    master_blocks = [f"## {item_id} | {title}\n{text}" for item_id, title, text in masters]
+    formatted = format_experiences(experiences)
+    lines = [
+        context,
+        "[기타 확인 사항] 없음",
+        "[분량] " + (limit or "없음"),
+        "[분량 조정] " + (adjust or "없음"),
+        "[마스터 자소서]" + (("\n" + "\n\n".join(master_blocks)) if master_blocks else " 없음"),
+        "[경험 목록]" + (("\n" + formatted) if formatted else " 없음"),
+        "[학생 메모] " + ((memo or "").strip() or "없음"),
+    ]
+    return [{"role": "user", "content": "\n".join(lines)}]
+
+
 def build_coach_messages(
     context: str,
     message: str,

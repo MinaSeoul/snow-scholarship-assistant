@@ -21,6 +21,7 @@
 - SNOWCHAT_COUNSEL_CHATBOT_ID 기본 58345
 - SNOWCHAT_FEEDBACK_CHATBOT_ID 지원서 초안 점검 챗봇 (없으면 /feedback/review가 503)
 - SNOWCHAT_COACH_CHATBOT_ID   지원서 소재 찾기 챗봇 (없으면 /feedback/coach가 503)
+- SNOWCHAT_DRAFT_CHATBOT_ID   지원서 초안 작성 챗봇 (없으면 /feedback/draft가 503)
 - SNOWCHAT_TIMEOUT_SECONDS    기본 30
 
 담당: ③ SNOWCHAT
@@ -55,6 +56,7 @@ class SnowchatSettings(BaseSettings):
     snowchat_counsel_chatbot_id: str = "58345"
     snowchat_feedback_chatbot_id: str | None = None  # 지원서 초안 점검 챗봇 (Agent 출력 텍스트, 프롬프트가 JSON 형식 지시)
     snowchat_coach_chatbot_id: str | None = None  # 지원서 소재 찾기 챗봇 (Agent 출력 텍스트, 멀티턴)
+    snowchat_draft_chatbot_id: str | None = None  # 지원서 초안 작성 챗봇 (Agent 출력 텍스트, 프롬프트가 JSON 형식 지시)
     snowchat_timeout_seconds: float = 30.0
 
 

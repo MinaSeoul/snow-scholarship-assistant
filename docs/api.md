@@ -792,6 +792,32 @@ VS-0007 두 번째 질문 때 SNOWCHAT에 보내는 `messages`
 
 응답 `{request_id, answer, credits, elapsed_ms}`
 
+### POST /feedback/draft (지원서 초안 작성)
+
+> 챗봇: 별도의 「SSA 지원서 초안」(`SNOWCHAT_DRAFT_CHATBOT_ID`, 프롬프트 `studio/feedback/draft_agent.md`). 점검·코치 챗봇의 "대필 금지"는 그대로예요.
+
+마스터 자소서와 경험 목록을 재료로 **문항 하나**의 초안을 써서, 학생이 읽고 고쳐 쓰게 해요.
+
+요청 `{scholarship_id, essay_index?, student_id?, exclude_items?, experiences?, memo?, limit_override?}`
+- `essay_index`: 비우면 첫 문항. 문항을 찾지 못한 공고는 422.
+- `student_id`: 주면 프로필의 마스터 자소서를 서버가 DB에서 읽어요(쓴 항목만 틀 순서대로). 안 주거나 DB가 꺼진 환경이면 경험 목록만 써요.
+- `exclude_items`: 이 공고에서 뺄 마스터 항목 id(`growth`, `experience`, `economic`, `study_plan`, `career`). 뺀 항목은 AI에 보내지 않아요.
+- `experiences`: 화면이 합친 경험 목록(프로필 이력 중 뺀 것 제외 + 이 공고에서 더한 경험, 최대 4,000자). `/feedback/coach`와 같은 정리 규칙.
+- `memo`(최대 300자): 강조할 점. `limit_override`: 공고에 분량이 없을 때 학생이 넣은 분량(공고 분량이 먼저).
+
+서버가 하는 일:
+- **AI 활용 규정(`application.ai_policy`)이 있는 공고는 챗봇을 부르지 않고** `blocked: true`와 `reason`을 돌려줘요(200). 챗봇이 `blocked`를 돌려줘도 같아요.
+- 마스터 자소서와 경험 목록이 모두 비면(뺀 뒤 포함) 422. 학생이 쓴 내용만 재료로 쓰기 때문에 챗봇을 부르지 않아요.
+- 챗봇이 문단마다 돌려준 근거 `quote`가 재료에 **한 글자도 안 바뀐 채 있는지** 다시 확인해요(공백·줄바꿈 차이는 무시, 4자 미만은 근거로 안 침). 없는 근거는 지우고, 출처(`from`)가 틀려도 다른 재료에 있으면 맞는 출처로 고쳐요.
+- 문단 `status`: `ok` / `no_source`(확인된 근거가 하나도 없음) / `check_numbers`(글 속 숫자가 근거에 없음, `unverified_numbers`에 숫자). 숫자는 통째로 비교해요(지어낸 5가 근거의 2025 안에 있다고 통과시키지 않음).
+- **글자 수는 코드가 세요.** 분량(공고 또는 `limit_override`)을 벗어나면 `[분량 조정] 지난 초안 n자: m자 넘침/모자람`을 붙여 **한 번만** 다시 쓰게 해요. 다시 쓴 것이 더 나빠지거나 읽을 수 없으면 처음 초안을 쓰고, 그래도 안 맞으면 `length_note`에 숫자와 함께 안내해요. 크레딧·시간은 두 호출을 합쳐요.
+- 초안과 재료는 저장하지 않고, 로그에는 글자 수와 크레딧만 남겨요.
+
+응답 `{request_id, scholarship_id, essay_index, blocked, reason, text, paragraphs[{text, shows, sources[{source, label, quote}], status, unverified_numbers}], unfilled[{topic, ask}], count{...}, length_note, retried, notice, credits, elapsed_ms}`
+- `text`는 문단을 빈 줄로 이은 초안, `unfilled`는 재료에 없어서 쓰지 못한 부분(학생이 채울 방향). `notice`("AI가 쓴 초안이에요. 직접 읽고 고쳐서 쓰세요…")는 화면에 항상 함께 보여 주세요.
+- 화면은 `status`가 `no_source`·`check_numbers`인 문단에 "근거를 확인해 주세요" 표시를 붙이는 것을 권해요.
+- 오류: 404 없는 공고/학생, 422 문항 없음·없는 문항 번호·재료 없음, 503 챗봇 ID 미설정(`SNOWCHAT_DRAFT_CHATBOT_ID`)·크레딧 소진·점검 중, 502 응답을 읽지 못함(가드레일 Fail 고정 응답 포함), 400·429·504는 `/chat/counsel`과 같아요.
+
 ### POST /feedback/experiences/convert (경험 목록 파일 → 텍스트)
 
 `multipart/form-data`의 `file` 하나. AI를 부르지 않고, 파일은 메모리에서만 읽고 저장하지 않아요. 표는 붙여넣기와 같은 규칙으로 `칸 | 칸` 줄이 되고(`.md`의 마크다운 표 포함), 결과는 화면의 경험 목록 입력칸에 채워지고, 학생이 개인정보 줄을 지운 뒤 `/feedback/coach`의 `experiences`로 보내요.
@@ -812,5 +838,5 @@ VS-0007 두 번째 질문 때 SNOWCHAT에 보내는 `messages`
 | --- | --- |
 | 404 | 없는 공고 |
 | 422 | 초안 30자 미만, 없는 문항 번호 |
-| 503 | 챗봇 ID 미설정(`SNOWCHAT_FEEDBACK_CHATBOT_ID`, `SNOWCHAT_COACH_CHATBOT_ID`), 크레딧 소진, 점검 중 |
+| 503 | 챗봇 ID 미설정(`SNOWCHAT_FEEDBACK_CHATBOT_ID`, `SNOWCHAT_COACH_CHATBOT_ID`, `SNOWCHAT_DRAFT_CHATBOT_ID`), 크레딧 소진, 점검 중 |
 | 400·429·502·504 | `/chat/counsel`과 같음 |
