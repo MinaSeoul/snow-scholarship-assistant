@@ -31,6 +31,7 @@ import {
   type WritingStorage,
 } from "@/pages/Prepare/writing";
 import { CoachPanel } from "./CoachPanel";
+import { DraftPanel, toDraftResult, type DraftResult, type MasterChoice } from "./DraftPanel";
 import { EssayEditor } from "./EssayEditor";
 import { EssayTabs, type TabKey } from "./EssayTabs";
 import { ExperiencesBox } from "./ExperiencesBox";
@@ -206,6 +207,21 @@ function Writer({
       alive = false;
     };
   }, [studentId]);
+  // 프로필에 쓴 마스터 자소서 항목(쓴 것만). 이 공고의 초안 만들기에서 항목 단위로 뺄 수 있다
+  const [masterItems, setMasterItems] = useState<MasterChoice[]>([]);
+  useEffect(() => {
+    let alive = true;
+    profileMaterialsApi
+      .master(studentId)
+      .then((res) => alive && setMasterItems(res.items.filter((i) => i.text).map((i) => ({ id: i.id, title: i.title }))))
+      .catch(() => {}); // 못 불러오면 경험 목록만으로 초안을 만든다
+    return () => {
+      alive = false;
+    };
+  }, [studentId]);
+  const masterOff = doc.masterOff ?? [];
+  const toggleMaster = (id: string) => updateDoc({ masterOff: masterOff.includes(id) ? masterOff.filter((x) => x !== id) : [...masterOff, id] });
+
   const profileOff = doc.profileOff ?? [];
   const profileLinesOff = doc.profileLinesOff ?? {};
   const toggleProfileFile = (id: number) => updateDoc({ profileOff: profileOff.includes(id) ? profileOff.filter((x) => x !== id) : [...profileOff, id] });
@@ -238,6 +254,22 @@ function Writer({
   const [reviewErrors, setReviewErrors] = useState<Record<number, string | null>>({});
   const [reviewingAll, setReviewingAll] = useState<{ done: number; total: number } | null>(null);
 
+  // 내 자료로 초안 만들기: 결과는 서버에도 이 브라우저에도 저장하지 않는다 (초안에 넣은 문단만 저장됨)
+  const [draftResults, setDraftResults] = useState<Record<number, DraftResult | null>>({});
+  const [draftBusy, setDraftBusy] = useState<Record<number, boolean>>({});
+  const [draftErrors, setDraftErrors] = useState<Record<number, string | null>>({});
+  const [draftMemos, setDraftMemos] = useState<Record<number, string>>({});
+  const hasDraftResult = Object.values(draftResults).some((r) => r && !r.blocked && r.paragraphs.length > 0);
+  useEffect(() => {
+    if (!hasDraftResult) return;
+    const warn = (e: BeforeUnloadEvent) => {
+      e.preventDefault();
+      e.returnValue = "";
+    };
+    window.addEventListener("beforeunload", warn);
+    return () => window.removeEventListener("beforeunload", warn);
+  }, [hasDraftResult]);
+
   const essayCount = Math.max(essays.length, 1); // 문항이 없는 공고도 초안 하나는 쓸 수 있다
   const essayOf = (i: number) => doc.essays[i] ?? EMPTY_ESSAY;
   const limitTextOf = (i: number) => essays[i]?.limit ?? (essayOf(i).limitOverride.trim() || null);
@@ -249,6 +281,28 @@ function Writer({
       Object.entries(allocation).forEach(([i, lines]) => updateEssay(Number(i), { carryOver: lines }));
     } else if (answer.includes("글의 구성 제안") || answer.includes("소재 메모")) {
       updateEssay(key, { plan: answer }); // 편집기 위 정리 카드와 초안 점검의 구성 점검에 쓴다
+    }
+  };
+
+  const generateDraft = async (index: number) => {
+    const essay = essayOf(index);
+    setDraftBusy((b) => ({ ...b, [index]: true }));
+    setDraftErrors((e) => ({ ...e, [index]: null }));
+    try {
+      const res = await feedbackApi.draft({
+        scholarship_id: scholarship.id,
+        essay_index: essays.length ? index : null,
+        student_id: studentId,
+        exclude_items: masterOff,
+        experiences: composed.text || null,
+        memo: draftMemos[index]?.trim() || null,
+        limit_override: !essays[index]?.limit && essay.limitOverride.trim() ? essay.limitOverride.trim() : null,
+      });
+      setDraftResults((r) => ({ ...r, [index]: toDraftResult(res) }));
+    } catch (e) {
+      setDraftErrors((er) => ({ ...er, [index]: errorText(e, "초안을 받지 못했어요. 잠시 후 다시 시도해 주세요.") }));
+    } finally {
+      setDraftBusy((b) => ({ ...b, [index]: false }));
     }
   };
 
@@ -408,13 +462,37 @@ function Writer({
             onUsePlan={setUsePlan}
             otherTitles={rows.filter((r) => r.index !== active && r.draft.trim()).map((r) => r.title)}
             essayTitle={titleOf}
+            draftPanel={
+              <DraftPanel
+                essayTitle={titleOf(active)}
+                aiPolicy={app?.ai_policy ?? null}
+                hasEssay={essays.length > 0}
+                masters={masterItems}
+                masterOff={masterOff}
+                onToggleMaster={toggleMaster}
+                hasExperiences={composed.text.length > 0}
+                memo={draftMemos[active] ?? ""}
+                onMemo={(memo) => setDraftMemos((m) => ({ ...m, [active]: memo }))}
+                generating={!!draftBusy[active]}
+                error={draftErrors[active] ?? null}
+                result={draftResults[active] ?? null}
+                onGenerate={() => void generateDraft(active)}
+                onInsert={(text) => {
+                  const current = essayOf(active).draft.trimEnd();
+                  updateEssay(active, { draft: current ? `${current}
+
+${text.trim()}` : text.trim() });
+                }}
+                onClose={() => setDraftResults((r) => ({ ...r, [active]: null }))}
+              />
+            }
           />
         )}
         <aside className="lg:sticky lg:top-4">{coach}</aside>
       </div>
 
       <p className="mt-6 text-xs text-ink-muted">
-        SSA는 지원서를 대신 써 드리지 않아요. 소재를 함께 찾고, 직접 쓴 초안이 평가 요소를 보여 주는지만 알려 드려요. 초안은 서버에 저장하지 않고 이 브라우저에만 남아요.
+        소재 찾기와 점검은 지원서를 대신 써 드리지 않아요. 「내 자료로 초안 만들기」는 내가 쓴 마스터 자소서·경험만 재료로 한 초안이라, 직접 읽고 고쳐 쓴 글만 제출하세요. 초안은 서버에 저장하지 않고 이 브라우저에만 남아요.
         {app?.ai_policy && <span className="mt-1 block font-semibold text-check">AI 활용 규정(공고 원문): {app.ai_policy}</span>}
       </p>
     </>

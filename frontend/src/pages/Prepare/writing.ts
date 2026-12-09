@@ -170,6 +170,7 @@ export type WritingDoc = {
   experiencesFile?: string | null; // 경험 목록을 불러온 파일 이름 (화면 표시용)
   profileOff?: number[]; // 프로필 이력 자료 중 이 공고에서 뺀 자료 id (비어 있으면 전부 포함)
   profileLinesOff?: Record<string, string[]>; // 자료 id → 이 공고에서 뺀 줄. 프로필의 원본은 그대로
+  masterOff?: string[]; // 프로필 마스터 자소서 중 이 공고의 초안 만들기에서 뺀 항목 id (비어 있으면 쓴 항목 전부 사용)
 };
 
 /** 프로필에 올려 둔 이력 자료 한 건 (서버 /profile/experience-files의 필요한 값만) */
