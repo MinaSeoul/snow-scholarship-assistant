@@ -66,7 +66,7 @@ class SeqClient:
 
 @pytest.fixture
 def configured(monkeypatch):
-    settings = SnowchatSettings(snowchat_api_key="k", snowchat_draft_chatbot_id="333")
+    settings = SnowchatSettings(snowchat_api_key="k", snowchat_draft_chatbot_id="333", snowchat_draft_api_key=None)
     monkeypatch.setattr(feedback_router, "get_settings", lambda: settings)
 
 
@@ -129,9 +129,40 @@ def test_unknown_notice_essay_and_student(configured):
 
 
 def test_not_configured_is_503(monkeypatch):
-    monkeypatch.setattr(feedback_router, "get_settings", lambda: SnowchatSettings(snowchat_api_key="k"))
+    monkeypatch.setattr(feedback_router, "get_settings", lambda: SnowchatSettings(snowchat_api_key="k", snowchat_draft_api_key=None))
     use(SeqClient(draft_json()))
     assert post(experiences=EXP).status_code == 503
+
+
+# ---------- 초안 챗봇 전용 키 ----------
+
+def test_draft_client_uses_dedicated_key_only_when_set(monkeypatch):
+    default = SeqClient(draft_json())
+    monkeypatch.setattr(feedback_router, "get_settings", lambda: SnowchatSettings(snowchat_api_key="team", snowchat_draft_api_key=None))
+    assert feedback_router.get_draft_client(default) is default  # 전용 키가 없으면 다른 챗봇과 같은 클라이언트
+
+    settings = SnowchatSettings(snowchat_api_key="team", snowchat_draft_api_key="mine", snowchat_base_url="https://example.test/v1/gateway", snowchat_timeout_seconds=12)
+    monkeypatch.setattr(feedback_router, "get_settings", lambda: settings)
+    own = feedback_router.get_draft_client(default)
+    assert own is not default and own._api_key == "mine" and own._base_url == "https://example.test/v1/gateway" and own._timeout == 12
+
+
+def test_dedicated_key_is_used_for_the_call_and_other_bots_keep_the_team_key(monkeypatch):
+    """초안 호출은 전용 키로, 같은 서버의 다른 챗봇(코치 등)은 기존 키로 부른다."""
+    sent = []
+
+    def fake_chat(self, bot_id, messages):
+        sent.append((self._api_key, bot_id))
+        return ChatCompletion(content=draft_json(), credits=1.0, elapsed_ms=10, http_status=200)
+
+    settings = SnowchatSettings(snowchat_api_key="team", snowchat_draft_api_key="mine", snowchat_draft_chatbot_id="333", snowchat_coach_chatbot_id="222")
+    monkeypatch.setattr(feedback_router, "get_settings", lambda: settings)
+    monkeypatch.setattr(feedback_router.SnowchatClient, "chat", fake_chat)
+    app.dependency_overrides[get_snowchat_client] = lambda: feedback_router.SnowchatClient("team")
+    assert post(experiences=EXP).status_code == 200
+    r = client.post("/feedback/coach", json={"scholarship_id": SID, "essay_index": 0, "message": "시작"})
+    assert r.status_code == 200  # 코치는 답을 글 그대로 돌려준다
+    assert sent[0] == ("mine", "333") and sent[1] == ("team", "222")
 
 
 # ---------- 정상 흐름 ----------

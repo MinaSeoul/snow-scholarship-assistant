@@ -22,6 +22,7 @@
 - SNOWCHAT_FEEDBACK_CHATBOT_ID 지원서 초안 점검 챗봇 (없으면 /feedback/review가 503)
 - SNOWCHAT_COACH_CHATBOT_ID   지원서 소재 찾기 챗봇 (없으면 /feedback/coach가 503)
 - SNOWCHAT_DRAFT_CHATBOT_ID   지원서 초안 작성 챗봇 (없으면 /feedback/draft가 503)
+- SNOWCHAT_DRAFT_API_KEY      선택. 초안 챗봇만 다른 계정의 키로 부를 때 (비우면 SNOWCHAT_API_KEY)
 - SNOWCHAT_TIMEOUT_SECONDS    기본 30
 
 담당: ③ SNOWCHAT
@@ -57,6 +58,7 @@ class SnowchatSettings(BaseSettings):
     snowchat_feedback_chatbot_id: str | None = None  # 지원서 초안 점검 챗봇 (Agent 출력 텍스트, 프롬프트가 JSON 형식 지시)
     snowchat_coach_chatbot_id: str | None = None  # 지원서 소재 찾기 챗봇 (Agent 출력 텍스트, 멀티턴)
     snowchat_draft_chatbot_id: str | None = None  # 지원서 초안 작성 챗봇 (Agent 출력 텍스트, 프롬프트가 JSON 형식 지시)
+    snowchat_draft_api_key: str | None = None  # 초안 챗봇이 SNOWCHAT_API_KEY 계정과 다른 계정에 있을 때만 (없으면 SNOWCHAT_API_KEY 사용)
     snowchat_timeout_seconds: float = 30.0
 
 
