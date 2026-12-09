@@ -260,3 +260,11 @@ pipeline/out/
 
 # 설문 EDA: SVG는 쓰지 않음(노트북이 만들어도 커밋하지 않음). PNG만 커밋
 analysis/survey/**/*.svg
+
+# 공고 목록 원본 (드라이브로 공유)
+data/raw/snowe_notices_*.csv
+# 로컬 작업 규칙
+AGENTS.md
+
+# 가상 공고 원문 PDF(13개, 48MB)는 용량이 커서 커밋하지 않음
+eval/date_experiment/synthetic/originals/
