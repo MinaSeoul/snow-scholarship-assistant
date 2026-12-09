@@ -470,7 +470,12 @@ function Writer({
                 masters={masterItems}
                 masterOff={masterOff}
                 onToggleMaster={toggleMaster}
-                hasExperiences={composed.text.length > 0}
+                composedChars={composed.text.length}
+                truncated={composed.truncated}
+                profileFilesUsed={profileFiles.filter((f) => !profileOff.includes(f.id)).length}
+                extraText={experiences}
+                extraFileName={doc.experiencesFile ?? null}
+                onExtraChange={setExperiences}
                 memo={draftMemos[active] ?? ""}
                 onMemo={(memo) => setDraftMemos((m) => ({ ...m, [active]: memo }))}
                 generating={!!draftBusy[active]}

@@ -1,9 +1,10 @@
-import { AlertTriangle, Check, FilePlus2, LoaderCircle, Sparkles, X } from "lucide-react";
-import { useState } from "react";
+import { AlertTriangle, Check, FilePlus2, FileText, LoaderCircle, Sparkles, Upload, X } from "lucide-react";
+import { useRef, useState } from "react";
 import { Link } from "react-router-dom";
-import type { EssayDraftParagraph, EssayDraftResponse } from "@/api/client";
+import { feedbackApi, type EssayDraftParagraph, type EssayDraftResponse } from "@/api/client";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
+import { EXPERIENCES_MAX, errorText, tidyExperiences } from "@/pages/Prepare/writing";
 
 export type MasterChoice = { id: string; title: string };
 
@@ -31,8 +32,15 @@ type Props = {
   masters: MasterChoice[];
   masterOff: string[];
   onToggleMaster: (id: string) => void;
-  /** 소재 찾기에 쓰는 경험 목록(프로필 이력 + 이 공고에서 더한 경험)이 있는지 */
-  hasExperiences: boolean;
+  /** 소재 찾기에 쓰는 경험 목록(프로필 이력 + 이 공고에서 더한 경험)의 글자 수와, 4,000자를 넘어 잘렸는지 */
+  composedChars: number;
+  truncated: boolean;
+  /** 프로필에 올려 둔 이력 자료 중 이 공고에서 쓰는 개수 */
+  profileFilesUsed: number;
+  /** 이 공고에서만 더한 경험 (파일 불러오기·붙여넣기). 마스터 자소서 없이 이 파일만으로도 초안을 만들 수 있다 */
+  extraText: string;
+  extraFileName: string | null;
+  onExtraChange: (value: string, fileName?: string | null) => void;
   memo: string;
   onMemo: (memo: string) => void;
   generating: boolean;
@@ -55,7 +63,28 @@ export function DraftPanel(props: Props) {
   const [inserted, setInserted] = useState<Record<string, number[]>>({});
   const { result } = props;
   const used = props.masters.filter((m) => !props.masterOff.includes(m.id));
-  const noMaterials = used.length === 0 && !props.hasExperiences;
+  const hasExperiences = props.composedChars > 0;
+  const noMaterials = used.length === 0 && !hasExperiences;
+  const fileOnly = used.length === 0 && props.profileFilesUsed === 0;
+  const fileRef = useRef<HTMLInputElement>(null);
+  const [converting, setConverting] = useState(false);
+  const [fileNote, setFileNote] = useState<string | null>(null);
+
+  const loadFile = async (file: File | undefined) => {
+    if (!file) return;
+    setConverting(true);
+    setFileNote(null);
+    try {
+      const res = await feedbackApi.convertExperiences(file);
+      props.onExtraChange(tidyExperiences(res.text), file.name);
+      setFileNote(`${res.truncated ? `${EXPERIENCES_MAX.toLocaleString()}자를 넘어 뒷부분은 잘렸어요. ` : ""}불러온 내용을 아래에서 확인하고, 이름·학번·연락처가 있으면 지워 주세요.`);
+    } catch (e) {
+      setFileNote(errorText(e, "파일을 읽지 못했어요. 표를 복사해 아래 칸에 붙여 넣어 주세요."));
+    } finally {
+      setConverting(false);
+      if (fileRef.current) fileRef.current.value = "";
+    }
+  };
   const key = result?.request_id ?? "";
   const done = inserted[key] ?? [];
 
@@ -103,8 +132,42 @@ export function DraftPanel(props: Props) {
           </>
         )}
         <p className="text-xs text-ink-sub">
-          경험 목록: {props.hasExperiences ? "프로필의 이력과 이 공고에서 더한 경험을 함께 써요." : "없음 (프로필에 이력 자료를 올리거나 경험 목록을 입력하면 써요.)"}
+          경험 목록: {hasExperiences ? `프로필 이력 ${props.profileFilesUsed}개${props.extraText.trim() ? "와 이 공고에서 더한 경험" : ""}을 써요. (${props.composedChars.toLocaleString()}자)` : "아직 없어요."}
         </p>
+        {fileOnly && (
+          <p className="text-wrap-ko rounded-lg bg-brand-soft/50 px-3 py-2 text-xs leading-5 text-ink-sub">
+            <b className="text-ink">마스터 자소서 없이 이력 파일만으로도 초안을 만들 수 있어요.</b> 아래에서 활동·경험을 정리한 파일(엑셀·CSV·마크다운·텍스트·워드·PDF)을 불러오거나 표를 붙여 넣으세요. 이 공고에서만 쓰고 프로필에는 저장되지 않아요.
+          </p>
+        )}
+        <div className="flex flex-wrap items-center gap-2">
+          <input ref={fileRef} type="file" accept=".xlsx,.xls,.csv,.tsv,.md,.txt,.docx,.pdf,.hwp,.hwpx" className="hidden" onChange={(e) => void loadFile(e.target.files?.[0])} />
+          <Button type="button" size="sm" variant="outline" disabled={converting} onClick={() => fileRef.current?.click()}>
+            {converting ? <LoaderCircle className="h-3.5 w-3.5 animate-spin" /> : <Upload className="h-3.5 w-3.5" />}
+            {converting ? "정리하는 중" : "이력 파일 불러오기"}
+          </Button>
+          {props.extraFileName && props.extraText.trim() && (
+            <span className="inline-flex max-w-full items-center gap-1.5 rounded-lg border border-brand-line bg-brand-soft/50 px-2.5 py-1 text-xs font-semibold text-brand">
+              <FileText className="h-3.5 w-3.5 shrink-0" /><span className="truncate">{props.extraFileName}</span>
+              <button type="button" aria-label="불러온 파일 내용 지우기" onClick={() => { props.onExtraChange("", null); setFileNote(null); }} className="shrink-0 text-ink-muted hover:text-ineligible"><X className="h-3.5 w-3.5" /></button>
+            </span>
+          )}
+        </div>
+        {fileNote && <p className="text-wrap-ko text-xs leading-5 text-check" role="status">{fileNote}</p>}
+        <details className="rounded-lg border border-line px-3 py-2" open={!!props.extraText.trim() && !!props.extraFileName}>
+          <summary className="cursor-pointer text-xs font-semibold text-brand">이 공고에서만 쓸 경험 직접 입력·확인{props.extraText.trim() ? ` (${props.extraText.length.toLocaleString()}자)` : ""}</summary>
+          <textarea
+            value={props.extraText}
+            onChange={(e) => props.onExtraChange(tidyExperiences(e.target.value))}
+            rows={7}
+            aria-label="이 공고에서만 쓸 경험"
+            placeholder={"표를 복사해 붙여 넣거나, 한 줄에 경험 하나씩 적어 주세요.\n예) 2025.03~12 | 본당 청년회 | 총무 | 수련회 2회 기획"}
+            className="text-wrap-ko mt-2 max-h-[300px] min-h-[140px] w-full resize-y rounded-lg border border-slate-300 bg-white px-3 py-2 text-[13px] leading-6 text-ink outline-none focus:border-brand"
+          />
+          <p className="mt-1 text-xs text-ink-muted">이름·학번·연락처는 지우고 쓰세요. 파일 자체는 저장하지 않고, 이 내용은 이 브라우저에만 저장돼요.</p>
+        </details>
+        {props.truncated && (
+          <p className="text-wrap-ko text-xs leading-5 text-check">합친 경험이 {EXPERIENCES_MAX.toLocaleString()}자를 넘어서 뒷부분은 초안에 쓰이지 않아요. 덜 중요한 자료나 줄을 빼 주세요.</p>
+        )}
         <label className="flex flex-col gap-1 text-xs text-ink-sub">
           이번 초안에서 강조하고 싶은 점 (선택, 300자)
           <input
