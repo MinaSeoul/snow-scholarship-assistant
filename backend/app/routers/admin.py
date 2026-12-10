@@ -20,6 +20,7 @@ from app.services.admin_edits import EditableFields, EditError
 from app.services.notifications import process_pending
 from app.services import deadline_alerts, mail, mail_templates
 from app.services.dates import dday_pair, now_kst
+from app.services.listing import matches_scholarship, matches_text, normalize_query, organization_names
 from app.services.scholarships import get_base_scholarship, load_base_scholarships
 
 router = APIRouter(prefix="/admin", tags=["admin"])
@@ -76,19 +77,24 @@ def filter_admin_list(
     state: str | None = None,
     source: str | None = None,
     q: str | None = None,
+    organizations: dict[str, list[str]] | None = None,
     page: int | None = None,
     size: int = 20,
 ) -> AdminListResponse:
     """대기열을 상태 순서 → 공고 id로 정렬하고, 교내·교외·검색어·상태로 거른 뒤 page·size로 자른다.
 
-    검색어는 공고 id와 공고명에서 대소문자 없이 찾는다. page가 total_pages보다 크면 마지막 페이지를 보낸다.
+    검색어는 공고 id·공고명·기관명에서 찾는다. 공고명·기관명은 학생 목록(/list)과 같은 규칙(services/listing.py).
+    organizations는 공고 id → 기관명으로 찾을 이름들. page가 total_pages보다 크면 마지막 페이지를 보낸다.
     """
-    needle = (q or "").strip().lower()
+    folded = normalize_query(q)
     base = sorted(
         (
             item for item in listing.items
             if (source is None or item.source == source)
-            and (not needle or needle in f"{item.scholarship_id} {item.name}".lower())
+            and (
+                matches_text(item.scholarship_id, folded)
+                or matches_scholarship(folded, item.name, (organizations or {}).get(item.scholarship_id, ()))
+            )
         ),
         key=lambda item: (_STATE_ORDER.index(item.state) if item.state in _STATE_ORDER else len(_STATE_ORDER), item.scholarship_id),
     )
@@ -168,7 +174,7 @@ def login(request: LoginRequest) -> LoginResponse:
 def list_scholarships(
     state: ReviewStateName | None = Query(None, description="검수 상태"),
     source: Literal["internal", "external"] | None = Query(None, description="교내·교외 장학"),
-    q: str | None = Query(None, max_length=100, description="공고 id·공고명 검색어"),
+    q: str | None = Query(None, max_length=100, description="공고 id·공고명·기관명 검색어"),
     page: int | None = Query(None, ge=1, description="페이지 (1부터). 주지 않으면 전체를 한 번에 보낸다"),
     size: int = Query(20, ge=1, le=100, description="페이지당 공고 수 (page를 줄 때만 씀)"),
 ) -> AdminListResponse:
@@ -183,8 +189,10 @@ def list_scholarships(
         process_pending()  # 지난번에 만들지 못한 알림이 있으면 이때 다시 시도한다
         edits = repository.read_edits(get_engine())
         items: list[AdminListItem] = []
+        organizations: dict[str, list[str]] = {}
         counts = {"pending": 0, "approved": 0, "changed": 0, "needs_check": 0}
         for base in load_base_scholarships():
+            organizations[base.id] = organization_names(base.source, base.organization)
             stored = edits.get(base.id)
             state = stored["state"] if stored else ("approved" if base.review.status == "approved" else "pending")
             counts[state] += 1
@@ -200,7 +208,7 @@ def list_scholarships(
         listing = AdminListResponse(
             count=len(items), counts=counts, notification_jobs=repository.count_jobs(get_engine()), items=items
         )
-        return filter_admin_list(listing, state=state, source=source, q=q, page=page, size=size)
+        return filter_admin_list(listing, state=state, source=source, q=q, organizations=organizations, page=page, size=size)
 
     return _guard(build)
 

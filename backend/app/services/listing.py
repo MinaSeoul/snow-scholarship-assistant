@@ -5,13 +5,14 @@
 그다음 확인할 항목(사람 확인 + 정보 부족 필수·제외 조건) 수가 적은 순, 같으면 마감 임박순.
 마감이 지난 공고는 상태 안에서 맨 뒤, 마감일 정보가 없는 공고는 마감일 있는 공고 뒤.
 
-목록 화면용 필터·페이지(filter_and_page): build_list 결과를 교내·교외·유형·마감 제외·상태로 거르고,
+목록 화면용 필터·페이지(filter_and_page): build_list 결과를 검색어(공고명·기관명)·교내·교외·유형·마감 제외·상태로 거르고,
 마감 임박순이면 다시 정렬한 뒤 page·size로 자른다. 판정과 정렬은 전체 공고로 먼저 하고 자르므로
 페이지가 달라도 순서가 이어진다. page를 주지 않으면 전체를 그대로 보낸다 (알림·스크랩·준비 화면은 전체가 필요).
 
 담당: ① 백엔드·판정 / 목록 필터·페이지: B 학생 목록
 """
 import math
+from collections.abc import Iterable, Mapping
 from datetime import date, datetime
 from typing import Any, get_args
 
@@ -115,9 +116,54 @@ def _deadline_rank(item: ListItem) -> tuple[int, datetime]:
     return (0, min(_deadline_moment(d.deadline) for d in open_))
 
 
+# ---------- 검색 (학생 목록·관리자 대기열 공통) ----------
+# 공고명이나 주관 기관명에 검색어가 들어 있으면(부분 일치) 보여 준다.
+# 비교할 때만 아래처럼 맞춘다 (공고 데이터와 화면 표시는 그대로).
+# - 띄어쓰기·대소문자 무시: "숙명 장학" = "숙명장학"
+# - "(재)"는 "재단"으로 본다: "재단"으로 검색해도 "(재)인제군장학회"가 걸린다
+# - 교내 공고의 기관명은 부서(예: 학생지원센터)라서 학교 이름으로도 찾는다
+
+SCHOOL_NAME = "숙명여자대학교"
+_FOUNDATION_ABBREVIATIONS = ("(재)", "（재）")
+
+
+def _fold(text: str) -> str:
+    for abbreviation in _FOUNDATION_ABBREVIATIONS:
+        text = text.replace(abbreviation, "재단")
+    return "".join(text.split()).casefold()
+
+
+def normalize_query(q: str | None) -> str | None:
+    """검색어 비교용으로 맞춘다 (위 규칙). 비면 None."""
+    return _fold(q or "") or None
+
+
+def matches_text(text: str | None, folded_query: str | None) -> bool:
+    """부분 일치 (normalize_query를 거친 검색어). 검색어가 없으면 항상 True."""
+    return folded_query is None or (text is not None and folded_query in _fold(text))
+
+
+def organization_names(source: str, organization: str | None) -> list[str]:
+    """기관명으로 찾을 이름들. 교내 공고는 학교 이름도 더한다."""
+    names = [organization] if organization else []
+    return names + [SCHOOL_NAME] if source == "internal" else names
+
+
+def organization_index(scholarships: Iterable[Scholarship]) -> dict[str, list[str]]:
+    """공고 id → 기관명으로 찾을 이름들 (filter_and_page·관리자 대기열 검색용)."""
+    return {s.id: organization_names(s.source, s.organization) for s in scholarships}
+
+
+def matches_scholarship(folded_query: str | None, name: str, organizations: Iterable[str] = ()) -> bool:
+    """공고명 또는 기관명에 검색어가 들어 있는가."""
+    return matches_text(name, folded_query) or any(matches_text(org, folded_query) for org in organizations)
+
+
 def filter_and_page(
     listing: ListResponse,
     *,
+    q: str | None = None,
+    organizations: Mapping[str, list[str]] | None = None,
     status: JudgeStatus | None = None,
     source: str | None = None,
     category: str | None = None,
@@ -128,12 +174,16 @@ def filter_and_page(
 ) -> ListResponse:
     """build_list 결과(전체, 추천순)를 목록 화면 조건으로 거르고 자른다.
 
-    - filtered_counts: 상태를 뺀 나머지 필터를 적용한 상태별 개수 (상태 탭 숫자)
+    - q: 공고명 또는 기관명 부분 일치 (위 검색 규칙). 다른 필터와 함께 적용한다
+    - organizations: 공고 id → 기관명으로 찾을 이름들 (organization_index). 없으면 공고명만 찾는다
+    - filtered_counts: 상태를 뺀 나머지 필터(검색어 포함)를 적용한 상태별 개수 (상태 탭 숫자)
     - total: 상태까지 적용한 개수. page가 total_pages보다 크면 마지막 페이지를 보낸다
     """
+    folded = normalize_query(q)
     base = [
         item for item in listing.items
-        if (source is None or item.source == source)
+        if matches_scholarship(folded, item.name, (organizations or {}).get(item.scholarship_id, ()))
+        and (source is None or item.source == source)
         and (category is None or item.category == category)
         and (not exclude_closed or not item.closed)
     ]
