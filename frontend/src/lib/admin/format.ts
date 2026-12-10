@@ -11,6 +11,10 @@ export function formatStamp(value: string | null | undefined): string {
   return `${get("year")}.${get("month")}.${get("day")} ${get("hour")}:${get("minute")}`;
 }
 
+export function changeLabel(label: string): string {
+  return label.replace(/^C\d+ /, "");
+}
+
 export function formatFieldValue(value: string): string {
   if (!value.trim()) return "(비어 있음)";
   if (/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(value)) return value.replace("T", " ");

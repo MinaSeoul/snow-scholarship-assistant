@@ -1,4 +1,4 @@
-import { BookmarkCheck, ChevronDown, ChevronUp, ClipboardList, FileText, LoaderCircle, MessageCircleQuestion, PencilLine, Upload, X } from "lucide-react";
+import { BookmarkCheck, ClipboardList, FileText, LoaderCircle, MessageCircleQuestion, PencilLine, Upload, X } from "lucide-react";
 import { useRef, useState, type ClipboardEvent } from "react";
 import { Link } from "react-router-dom";
 import { feedbackApi } from "@/api/client";
@@ -138,7 +138,7 @@ export function ExperiencesBox({ value, fileName, onChange, profileFiles, profil
                         {off ? "빠짐" : skipped.size > 0 ? `${lines.length - skipped.size}/${lines.length}줄` : `${lines.length}줄`}
                       </span>
                       <button type="button" onClick={() => setOpenFile(open ? null : file.id)} className="inline-flex items-center gap-0.5 text-xs font-semibold text-brand hover:underline" aria-expanded={open}>
-                        {open ? <ChevronUp className="h-3.5 w-3.5" /> : <ChevronDown className="h-3.5 w-3.5" />}줄 보기
+                        줄 보기<span aria-hidden className="toggle-icon ml-1" />
                       </button>
                     </div>
                     {open && (

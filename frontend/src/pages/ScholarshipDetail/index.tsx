@@ -3,7 +3,7 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import {
   ApiError,
-  scholarshipFileUrl,
+  attachmentUrl,
   scholarshipApi,
   type ConditionReason,
   type DdayResult,
@@ -18,6 +18,7 @@ import { CheckItemsBadge } from "@/components/common/CheckItemsBadge";
 import { AutoClearedBadge } from "@/components/common/AutoClearedBadge";
 import { SelfConfirmedBadge } from "@/components/common/SelfConfirmedBadge";
 import { EvidenceQuote } from "@/components/common/EvidenceQuote";
+import { AttachmentLinks, ContactLinks, ExtraNotesSection } from "@/components/common/NoticeExtras";
 import { Layout } from "@/components/common/Layout";
 import { PageTitle } from "@/components/common/PageTitle";
 import { Loading } from "@/components/common/Loading";
@@ -87,7 +88,7 @@ interface SelfCheck {
   onToggle: (checked: boolean) => void;
 }
 
-function ConditionRow({ condition, scholarshipId, selfCheck }: { condition: ConditionReason; scholarshipId: string; selfCheck?: SelfCheck }) {
+function ConditionRow({ condition, scholarship, selfCheck }: { condition: ConditionReason; scholarship: ScholarshipDetail; selfCheck?: SelfCheck }) {
   const style = condition.waived ? WAIVED_STYLE : selfCheck?.checked ? SELF_CHECKED_STYLE : RESULT_STYLES[condition.result];
   const Icon = style.icon;
   return (
@@ -124,7 +125,7 @@ function ConditionRow({ condition, scholarshipId, selfCheck }: { condition: Cond
       )}
       {condition.evidence && (
         <div className="mt-3">
-          <EvidenceQuote quote={condition.evidence.quote} source={isPrerequisite(condition) ? null : condition.evidence.source_id} title={isPrerequisite(condition) ? "규정 근거" : undefined} file={condition.evidence.file} page={condition.evidence.page} href={condition.evidence.file ? scholarshipFileUrl(scholarshipId, condition.evidence.file, condition.evidence.page) : null} />
+          <EvidenceQuote quote={condition.evidence.quote} source={isPrerequisite(condition) ? null : condition.evidence.source_id} title={isPrerequisite(condition) ? "규정 근거" : undefined} file={condition.evidence.file} page={condition.evidence.page} href={attachmentUrl(scholarship, condition.evidence.file, condition.evidence.page)} />
         </div>
       )}
       {selfCheck && (
@@ -403,19 +404,26 @@ export default function ScholarshipDetailPage() {
           <div><dt className="text-xs font-bold text-slate-500">기관 · 유형</dt><dd className="mt-1 font-semibold">{scholarship.organization} · {scholarship.category}</dd></div>
           <div><dt className="text-xs font-bold text-slate-500">지원 금액</dt><dd className="mt-1 font-semibold">{scholarship.amount || "공고 확인 필요"}</dd></div>
           <div><dt className="text-xs font-bold text-slate-500">선발 규모</dt><dd className="mt-1 font-semibold">{scholarship.quota || "공고 확인 필요"}</dd></div>
-          <div><dt className="text-xs font-bold text-slate-500">추천서</dt><dd className="mt-1 font-semibold">{scholarship.application?.recommendation?.required ? `필요${scholarship.application.recommendation.from ? ` · ${scholarship.application.recommendation.from}` : ""}` : "필요 없음"}</dd></div>
+          <div><dt className="text-xs font-bold text-slate-500">추천서</dt><dd className="mt-1 font-semibold">{scholarship.application?.recommendation?.required ? `필요${scholarship.application.recommendation.from ? ` · ${scholarship.application.recommendation.from}` : ""}` : scholarship.application?.recommendation?.required === false ? "필요 없음" : "공고 확인 필요"}</dd></div>
+          <ContactLinks scholarship={scholarship} />
         </dl>
         <div className="mt-3 flex flex-wrap items-center gap-3 text-sm">
           {firstSourceUrl(scholarship.source_url) ? (
             <a href={firstSourceUrl(scholarship.source_url) ?? undefined} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 font-bold text-primary hover:underline">공고 원문 보기 <ExternalLink className="h-4 w-4" /></a>
-          ) : scholarship.raw_files?.[0] ? (
-            <a href={scholarshipFileUrl(scholarship.id, scholarship.raw_files[0])} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 font-bold text-primary hover:underline">공고 원문 PDF 보기 <ExternalLink className="h-4 w-4" /></a>
-          ) : (
+          ) : !scholarship.notice_text && (scholarship.attachments ?? []).length === 0 && (
             <span className="rounded-full bg-slate-100 px-3 py-1 text-xs font-bold text-slate-600">원문 없음, CSV 기준</span>
           )}
         </div>
+        <AttachmentLinks scholarship={scholarship} className="mt-3" />
         <div className="mt-2"><LastVerifiedNote scholarship={scholarship} /></div>
       </section>
+
+      {scholarship.notice_text && (
+        <section className="mb-8">
+          <h2 className="mb-3 text-lg font-extrabold">공고 내용</h2>
+          <p className="surface text-wrap-ko whitespace-pre-line break-words p-4 text-sm leading-7 text-slate-700">{scholarship.notice_text}</p>
+        </section>
+      )}
 
       {(dday.school || dday.foundation) && (
         <section className="mb-8">
@@ -451,7 +459,7 @@ export default function ScholarshipDetailPage() {
               <ConditionRow
                 key={`${condition.field}-${condition.label}-${index}`}
                 condition={condition}
-                scholarshipId={scholarship.id}
+                scholarship={scholarship}
                 selfCheck={key ? { checked: checked.has(key), onToggle: (value) => toggleCheck(key, value) } : undefined}
               />
             );
@@ -463,6 +471,8 @@ export default function ScholarshipDetailPage() {
           </p>
         )}
       </section>
+
+      <ExtraNotesSection notes={scholarship.extra_notes} className="mb-8" />
 
       <PostAwardSection scholarship={scholarship} className="mb-8" />
 
@@ -476,7 +486,7 @@ export default function ScholarshipDetailPage() {
           <h2 className="mb-3 text-lg font-extrabold">지원 양식</h2>
           <ul className="grid gap-3">
             {scholarship.application.forms.map((form, index) => {
-              const href = safeUrl(form.download_url) ?? (form.raw_file ? scholarshipFileUrl(scholarship.id, form.raw_file, null, true) : null);
+              const href = safeUrl(form.download_url) ?? attachmentUrl(scholarship, form.raw_file, null, true);
               return (
                 <li key={`${form.name}-${index}`} className="surface flex flex-wrap items-center justify-between gap-3 p-4">
                   <div className="min-w-0"><p className="text-wrap-ko font-bold text-slate-900">{form.name}</p><p className="mt-1 text-xs text-slate-500">{form.required ? "필수 양식" : "선택 양식"}</p></div>

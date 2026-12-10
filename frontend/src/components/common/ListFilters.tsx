@@ -1,4 +1,4 @@
-import { Check, ChevronDown, Info } from "lucide-react";
+import { Check, Info } from "lucide-react";
 import type { ReactNode } from "react";
 import { SOURCE_LABELS } from "@/lib/constants";
 import { cn } from "@/lib/utils";
@@ -74,7 +74,6 @@ function SelectBox({ label, value, active, onChange, children }: {
       >
         {children}
       </select>
-      <ChevronDown aria-hidden className="pointer-events-none absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-500" />
     </div>
   );
 }

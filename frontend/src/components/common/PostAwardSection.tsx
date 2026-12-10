@@ -1,5 +1,5 @@
 import { CalendarCheck, FileCheck2, GraduationCap, Layers, ListChecks, TriangleAlert } from "lucide-react";
-import { scholarshipFileUrl, type ScholarshipDetail } from "@/api/client";
+import { attachmentUrl, type ScholarshipDetail } from "@/api/client";
 import { EvidenceQuote } from "./EvidenceQuote";
 import { cn } from "@/lib/utils";
 import { POST_AWARD_KIND_LABELS, postAwardItems, type PostAwardKind } from "@/lib/postAward";
@@ -44,7 +44,7 @@ export function PostAwardSection({ scholarship, className, variant = "plain" }: 
                     quote={item.evidence}
                     file={item.file}
                     page={item.page}
-                    href={item.file ? scholarshipFileUrl(scholarship.id, item.file, item.page) : null}
+                    href={attachmentUrl(scholarship, item.file, item.page)}
                   />
                 </div>
               )}
