@@ -1,4 +1,4 @@
-"""3상태 판정: 지원 가능(확인된 조건 기준) / 확인 필요 / 미충족
+"""3상태 판정: 조건 충족(확인된 조건 기준) / 확인 필요 / 미충족
 
 판정은 코드가 한다(AI 호출 없음). 같은 입력이면 항상 같은 결과.
 공고는 공유 모델 Scholarship, 조건은 Condition(type · field · op · value · judgeable)을 그대로 읽는다.
@@ -13,7 +13,9 @@
 - preferred: 조건에 해당하면 met(우대 해당), 아니면 unmet. 최종 상태에는 영향을 주지 않는다
 
 최종 상태: 필수·제외 조건 중 unmet이 있으면 미충족 → 아니면 missing·manual이 있으면
-확인 필요 → 아니면 지원 가능.
+확인 필요 → 아니면 조건 충족.
+화면 이름(label)은 STATUS_LABELS. 공고마다 사람 확인 조건이 있어 조건 충족은 사실상 0건이고,
+프런트는 0건이면 탭·필터에서 숨긴다. 상담 챗봇 프롬프트도 이 이름을 그대로 쓴다.
 
 담당: ① 백엔드·판정
 """
@@ -49,7 +51,7 @@ ASSUMPTIONS = (
 EXCEPTION_DOWNGRADES_UNMET = True
 
 STATUS_LABELS: dict[str, str] = {
-    "eligible": "지원 가능",
+    "eligible": "조건 충족",
     "needs_check": "확인 필요",
     "ineligible": "미충족",
 }
@@ -259,9 +261,19 @@ def _is_uncertain(cond: Condition, out: _Outcome, values: list[Any]) -> bool:
     return True
 
 
+def _manual_text(cond: Condition) -> str:
+    """사람이 확인할 조건(field other·op manual)을 학생에게 보일 문구.
+
+    value가 설명 문장이면 그대로, 숫자 등이면(예: other <= 24 세) 숫자만 보이지 않게 원문 문구(evidence)를 쓴다.
+    """
+    if isinstance(cond.value, str) and cond.value.strip():
+        return cond.value
+    return " ".join(cond.evidence.split())
+
+
 def _label(cond: Condition) -> str:
     if cond.field == "other" or cond.op == "manual":
-        return str(cond.value) if cond.value is not None else FIELD_LABELS["other"]
+        return _manual_text(cond)
     return FIELD_LABELS.get(cond.field, cond.field)
 
 
@@ -298,7 +310,7 @@ def _check_item(cond: Condition, out: _Outcome) -> str:
     if out.result == "missing":
         return f"{label} 정보 없음"
     if cond.field == "other" or cond.op == "manual":
-        text = str(cond.value) if cond.value not in (None, "") else " ".join(cond.evidence.split())
+        text = _manual_text(cond)
     else:
         text = " ".join(cond.evidence.split())
     return f"제외 대상: {text}" if cond.type == "exclude" else text

@@ -11,7 +11,7 @@ export function SelfConfirmedBadge({ className }: { className?: string }) {
       )}
     >
       <UserCheck className="h-3.5 w-3.5 shrink-0" />
-      본인 확인 기준 지원 가능
+      본인 확인 완료
     </span>
   );
 }

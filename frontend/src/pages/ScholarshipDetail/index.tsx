@@ -449,7 +449,7 @@ export default function ScholarshipDetailPage() {
         {selfCheck && (
           <p className="mb-3 rounded-lg bg-check-soft px-3 py-2 text-xs text-check">
             확인할 정보 {selfCheck.progress.total}개 중 {selfCheck.progress.done}개를 본인이 확인했어요. 공고 원문을 보고 해당하는 항목을 체크해 주세요.
-            모두 체크하면 "본인 확인 기준 지원 가능"으로 표시돼요. 체크는 이 브라우저에 저장되고, 다시 눌러 풀 수 있어요.
+            모두 체크하면 "본인 확인 완료"로 표시돼요. 체크는 이 브라우저에 저장되고, 다시 눌러 풀 수 있어요.
           </p>
         )}
         <ul className="grid gap-3">

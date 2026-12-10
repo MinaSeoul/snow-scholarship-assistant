@@ -159,19 +159,13 @@ def test_consent_starts_empty_and_lists_purposes():
         assert purpose in joined
 
 
-def test_terms_need_no_student():
-    body = client.get("/profile/consent/terms").json()
-    assert body["terms_version"] == consent_service.TERMS_VERSION
-    assert body["purposes"] == consent_service.PURPOSES and body["items"] == consent_service.ITEMS
-
-
 def test_consent_once_then_skip():
     first = agree(S1).json()
     assert first["consented"] is True and first["consented_at"]
     assert read_consent(S1)["consented"] is True
     again = agree(S1).json()
     assert again["consented_at"] == first["consented_at"]  # 처음 동의한 시각을 그대로 둔다
-    assert read_consent(S2)["consented"] is False
+    assert read_consent(S2)["consented"] is False  # 같은 기기라도 계정마다 따로 받는다
 
 
 def test_disagree_is_not_saved():

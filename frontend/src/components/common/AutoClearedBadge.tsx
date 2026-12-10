@@ -11,7 +11,7 @@ export function AutoClearedBadge({ className }: { className?: string }) {
       )}
     >
       <BadgeCheck className="h-3.5 w-3.5 shrink-0" />
-      자동 판정 조건 모두 충족
+      내 조건 충족
     </span>
   );
 }

@@ -69,12 +69,12 @@ export function ScholarshipCard({ id, name, sourceLabel, category, amount, quota
               <>
                 <span className="inline-flex items-center gap-1 text-eligible">
                   <BadgeCheck className="h-3.5 w-3.5 shrink-0" />
-                  자동 판정 조건 모두 충족
+                  내 조건 충족
                 </span>
                 <span className="text-slate-300">·</span>
               </>
             )}
-            <span className="text-check">확인할 정보 {checkCount}개</span>
+            <span className="text-check">확인 {checkCount}개</span>
           </p>
         ) : (
           <ul className="text-wrap-ko flex flex-wrap gap-x-4 gap-y-1 text-xs text-slate-500">{conditions.map((condition) => <li key={condition}>• {condition}</li>)}</ul>

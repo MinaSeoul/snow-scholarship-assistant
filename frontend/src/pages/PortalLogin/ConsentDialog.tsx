@@ -1,8 +1,8 @@
 /**
- * 로그인 전 개인정보 활용 동의 팝업.
+ * 개인정보 활용 동의 팝업 (계정마다 최초 1회).
  *
- * 내용을 끝까지 내려야 동의 체크를 할 수 있고, 동의해야 로그인 창을 쓸 수 있다.
- * 동의한 약관 버전은 이 브라우저에 남겨서 다음부터는 팝업을 띄우지 않는다 (약관 버전이 바뀌면 다시 띄움).
+ * 로그인을 누르면 아이디·비밀번호를 확인한 뒤, 그 계정의 동의 기록이 없거나 약관 버전이 바뀌었을 때 띄운다.
+ * 내용을 끝까지 내려야 동의 체크를 할 수 있고, 동의해야 들어간다. 동의 기록은 서버에 계정별로 남는다.
  */
 import { ShieldCheck, X } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
@@ -10,12 +10,17 @@ import type { ConsentTerms } from "@/api/client";
 import { Button } from "@/components/ui/button";
 
 interface ConsentDialogProps {
+  studentId: string;
   terms: ConsentTerms;
+  /** 이전 약관 버전에 동의했던 계정 (약관이 바뀌어 다시 받는 경우) */
+  renewal?: boolean;
+  /** 동의를 저장하고 학생 정보를 불러오는 중 */
+  busy?: boolean;
   onAgree: () => void;
   onDecline: () => void;
 }
 
-export function ConsentDialog({ terms, onAgree, onDecline }: ConsentDialogProps) {
+export function ConsentDialog({ studentId, terms, renewal = false, busy = false, onAgree, onDecline }: ConsentDialogProps) {
   const bodyRef = useRef<HTMLDivElement>(null);
   const dialogRef = useRef<HTMLDivElement>(null);
   const [readToEnd, setReadToEnd] = useState(false);
@@ -45,16 +50,19 @@ export function ConsentDialog({ terms, onAgree, onDecline }: ConsentDialogProps)
         aria-labelledby="consent-dialog-title"
         aria-describedby="consent-dialog-desc"
         tabIndex={-1}
-        onKeyDown={(event) => { if (event.key === "Escape") onDecline(); }}
+        onKeyDown={(event) => { if (event.key === "Escape" && !busy) onDecline(); }}
         className="flex max-h-[calc(100vh-2rem)] w-full max-w-lg flex-col overflow-hidden rounded-2xl bg-white shadow-2xl outline-none"
       >
         <div className="flex items-start gap-3 border-b px-6 py-5">
           <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-brand-soft text-primary"><ShieldCheck className="h-5 w-5" /></span>
           <div className="flex-1">
+            <p className="text-xs font-bold text-primary">{studentId}</p>
             <h2 id="consent-dialog-title" className="text-lg font-extrabold text-slate-800">개인정보 활용 동의</h2>
-            <p id="consent-dialog-desc" className="mt-1 text-sm text-slate-500">처음 한 번만 받아요. 동의해야 로그인할 수 있어요.</p>
+            <p id="consent-dialog-desc" className="mt-1 text-sm text-slate-500">
+              {renewal ? "동의 내용이 바뀌어서 한 번 더 확인할게요." : "이 계정으로 처음 로그인할 때 한 번만 받아요."} 동의해야 로그인할 수 있어요.
+            </p>
           </div>
-          <button type="button" onClick={onDecline} aria-label="닫기 (동의하지 않음)" className="grid h-8 w-8 place-items-center rounded-lg text-slate-400 hover:bg-slate-100 hover:text-slate-600">
+          <button type="button" onClick={onDecline} disabled={busy} aria-label="닫기 (동의하지 않음)" className="grid h-8 w-8 place-items-center rounded-lg text-slate-400 hover:bg-slate-100 hover:text-slate-600 disabled:opacity-40">
             <X className="h-4 w-4" />
           </button>
         </div>
@@ -74,8 +82,8 @@ export function ConsentDialog({ terms, onAgree, onDecline }: ConsentDialogProps)
           <p className="mt-1">{terms.items.join(" · ")}</p>
           <h3 className="mt-4 font-bold text-slate-800">3. 동의 기록</h3>
           <p className="mt-1">
-            동의한 약관 버전은 이 브라우저에 남겨 다음부터는 이 창을 띄우지 않아요. 로그인하면 학생별 동의 시각과 약관 버전도 서버에 기록해요.
-            약관 내용이 바뀌면 다시 동의를 받아요.
+            동의 시각과 약관 버전을 이 계정에 기록해요. 다음 로그인부터는 이 창을 띄우지 않고, 약관 내용이 바뀌면 다시 동의를 받아요.
+            같은 기기라도 다른 계정으로 로그인하면 그 계정의 동의를 따로 받아요.
           </p>
           <h3 className="mt-4 font-bold text-slate-800">4. 동의하지 않을 권리</h3>
           <p className="mt-1">동의하지 않을 수 있어요. 다만 동의하지 않으면 학생 정보를 쓰는 맞춤 장학금 추천을 이용할 수 없어요.</p>
@@ -88,9 +96,9 @@ export function ConsentDialog({ terms, onAgree, onDecline }: ConsentDialogProps)
             <span>위 내용을 읽었고, 학적·성적·경제·자격·장학 정보를 활용하는 데 동의합니다.{!readToEnd && " (내용을 끝까지 내려 주세요)"}</span>
           </label>
           <div className="grid gap-2 sm:grid-cols-[1fr_2fr]">
-            <Button type="button" variant="outline" onClick={onDecline}>동의하지 않음</Button>
-            <Button type="button" className="bg-[var(--sm-royal-blue)] hover:bg-[var(--sm-royal-blue-deep)]" disabled={!checked} onClick={onAgree}>
-              동의하고 로그인하기
+            <Button type="button" variant="outline" onClick={onDecline} disabled={busy}>동의하지 않음</Button>
+            <Button type="button" className="bg-[var(--sm-royal-blue)] hover:bg-[var(--sm-royal-blue-deep)]" disabled={!checked || busy} onClick={onAgree}>
+              {busy ? "학생 정보 연동 중..." : "동의하고 로그인하기"}
             </Button>
           </div>
         </div>

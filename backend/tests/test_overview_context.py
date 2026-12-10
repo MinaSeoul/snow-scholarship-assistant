@@ -1,0 +1,148 @@
+"""목록 상담 맥락 블록(build_overview_context) 테스트. 형식은 studio/counsel/overview_agent.md 「받는 정보」와 같다."""
+from types import SimpleNamespace
+
+from app.services.listing import build_list
+from app.services.mock_portal import get_student
+from app.services.scholarships import get_scholarship, load_scholarships
+from app.snowchat.messages import (
+    build_counsel_messages,
+    build_overview_context,
+    overview_ask,
+    overview_imminent,
+    overview_prep,
+)
+
+
+def dday(deadline: str, label: str, closed: bool = False):
+    return SimpleNamespace(deadline=deadline, label=label, closed=closed)
+
+
+def item(sid: str, status: str, label: str, *, checks=(), auto=False, unmet=0, school=None, foundation=None,
+         rolling=False, closed=False, amount="100만원", name=None):
+    return SimpleNamespace(
+        scholarship_id=sid, name=name or f"장학금 {sid}", status=status, label=label,
+        summary=SimpleNamespace(auto_cleared=auto, unmet=unmet), rolling=rolling, closed=closed, amount=amount,
+        dday_school=school, dday_foundation=foundation, check_items=list(checks),
+    )
+
+
+def test_block_lines_follow_prompt_format():
+    items = [
+        item("A", "needs_check", "확인 필요", checks=["지도교수 추천"], auto=True,
+             school=dday("2026-12-15", "D-5"), foundation=dday("2026-12-20", "D-10")),
+        item("B", "needs_check", "확인 필요", checks=["전체 평점 정보 없음", "대면 연수 참여"],
+             foundation=dday("2026-12-11", "D-1")),
+        item("C", "ineligible", "미충족", unmet=2, rolling=True, amount=None),
+    ]
+    block = build_overview_context(items, today="2026-12-10", prep={"A": "자소서·계획서 없음 · 추천서 필수 · 학적 재학생만"})
+    assert block.splitlines() == [
+        "[상담 범위] 맞춤 목록",
+        "[기준일] 2026-12-10",
+        "[내 판정 요약] 확인 필요 2 · 미충족 1",
+        "[마감 임박] 7일 안, 마감 빠른 순",
+        "- 장학금 B | B | 확인 필요 | 재단 D-1 (2026-12-11)",
+        "- 장학금 A | A | 확인 필요 · 내 조건 충족 | 교내 D-5 (2026-12-15)",
+        "[장학금 목록]",
+        "- 장학금 A | A | 확인 필요 · 내 조건 충족 | 교내 D-5 (2026-12-15) | 100만원 | "
+        "자소서·계획서 없음 · 추천서 필수 · 학적 재학생만 | 확인할 것 1개: 직접 확인: 지도교수 추천",
+        "- 장학금 B | B | 확인 필요 | 재단 D-1 (2026-12-11) | 100만원 | - | "
+        "확인할 것 2개: 정보 없음: 전체 평점, 직접 확인: 대면 연수 참여",
+        "- 장학금 C | C | 미충족 | 상시 | - | - | 미충족 조건 2개",
+        "[되물을 정보] 전체 평점 (확인 필요 1건)",
+        "[학생이 알려 준 값] 없음",
+        "[알려 준 값으로 바뀐 장학금] 없음",
+    ]
+
+
+def test_closed_items_and_closed_deadlines_are_left_out():
+    items = [
+        item("OLD", "needs_check", "확인 필요", closed=True),
+        item("A", "needs_check", "확인 필요", school=dday("2026-12-01", "마감", closed=True),
+             foundation=dday("2026-12-20", "D-10")),
+    ]
+    block = build_overview_context(items, today="2026-12-10")
+    assert "OLD" not in block
+    assert "[내 판정 요약] 확인 필요 1" in block
+    assert "재단 D-10 (2026-12-20)" in block and "교내" not in block
+
+
+def test_long_check_lists_are_shortened():
+    checks = [f"직접 확인 조건 {n} " + "가" * 60 for n in range(5)]
+    block = build_overview_context([item("A", "needs_check", "확인 필요", checks=checks)], today="2026-12-10")
+    line = next(x for x in block.splitlines() if x.startswith("- "))
+    assert "확인할 것 5개:" in line and line.endswith(" 외 2개")
+    assert line.count("…") == 3
+
+
+def test_ask_picks_the_most_common_missing_field_among_needs_check_only():
+    items = [
+        item("A", "needs_check", "확인 필요", checks=["학적 정보 없음", "전체 평점 정보 없음"]),
+        item("B", "needs_check", "확인 필요", checks=["전체 평점 정보 없음"]),
+        item("C", "ineligible", "미충족", checks=["학적 정보 없음", "학적 정보 없음"]),
+    ]
+    assert overview_ask(items) == ("전체 평점", 2)
+    assert overview_ask([item("A", "needs_check", "확인 필요", checks=["추천서"])]) is None
+
+
+def test_supplied_values_and_changes_are_listed():
+    block = build_overview_context(
+        [item("A", "needs_check", "확인 필요")], today="2026-12-10", scope="캘린더",
+        supplied=["전체 평점 3.8 (4.5 만점, 포털 미확인)"],
+        changed=["장학금 A | A | 확인 필요 → 확인 필요 · 내 조건 충족"],
+    )
+    assert "[상담 범위] 캘린더" in block
+    assert "[학생이 알려 준 값] 전체 평점 3.8 (4.5 만점, 포털 미확인)" in block
+    assert block.endswith("[알려 준 값으로 바뀐 장학금]\n- 장학금 A | A | 확인 필요 → 확인 필요 · 내 조건 충족")
+
+
+def test_imminent_keeps_only_the_next_seven_days_in_deadline_order():
+    items = [
+        item("FAR", "needs_check", "확인 필요", foundation=dday("2026-12-31T18:00:00+09:00", "D-21")),
+        item("D3", "eligible", "조건 충족", school=dday("2026-12-13T18:00:00+09:00", "D-3")),
+        item("D7", "ineligible", "미충족", school=dday("2026-12-17T09:00:00+09:00", "D-7")),
+        item("D1", "needs_check", "확인 필요", school=dday("2026-12-11T18:00:00+09:00", "D-1"),
+             foundation=dday("2026-12-30T18:00:00+09:00", "D-20")),
+        item("PAST", "needs_check", "확인 필요", school=dday("2026-12-09T18:00:00+09:00", "마감", closed=True)),
+        item("ROLL", "needs_check", "확인 필요", rolling=True, school=dday("2026-12-12T18:00:00+09:00", "D-2")),
+    ]
+    assert [i.scholarship_id for i in overview_imminent(items, "2026-12-10")] == ["D1", "D3", "D7"]
+    block = build_overview_context(items[:1], today="2026-12-10")
+    assert "[마감 임박] 없음" in block
+
+
+def prep_of(sid: str) -> str:
+    return overview_prep(get_scholarship(sid))
+
+
+def test_prep_reads_documents_forms_and_enrollment_conditions():
+    # essay라는 말만 있는 온라인 지원서 · 선택 추천서
+    assert prep_of("EX-2026-025") == "자소서·계획서 필요 · 추천서 선택 · 학적 공고에 조건 없음"
+    # 재학·휴학 모두 받는 공고
+    assert prep_of("EX-2026-018") == "자소서·계획서 필요 · 추천서 필수 · 학적 휴학생도 가능"
+    # 휴학예정자 지원 불가
+    assert prep_of("EX-2026-026").endswith("학적 휴학생 제외")
+    # 서류 목록이 "원문 확인"뿐이면 없음이라고 하지 않는다
+    assert prep_of("EX-2026-002").startswith("자소서·계획서 알 수 없음 · 추천서 알 수 없음")
+    # 별도 신청 절차 없음
+    assert prep_of("IN-2026-005") == "자소서·계획서 없음 · 추천서 없음 · 학적 재학생만"
+    # 학적 조건은 기타 조건(사람 확인)에만 있음
+    assert prep_of("EX-2026-019").endswith("학적 직접 확인")
+
+
+def test_real_list_builds_a_block_with_only_known_names():
+    loaded = load_scholarships()
+    listing = build_list(get_student("VS-0008"), "VS-0008", loaded.items, warnings=loaded.warnings)
+    open_items = [i for i in listing.items if not i.closed]
+    prep = {s.id: overview_prep(s) for s in loaded.items}
+    block = build_overview_context(listing.items, today="2026-12-10", prep=prep)
+    lines = block.splitlines()
+    rows = lines[lines.index("[장학금 목록]") + 1:]
+    rows = [x for x in rows if x.startswith("- ")]
+    assert len(rows) == len(open_items)
+    assert all(x.split(" | ")[1] in {i.scholarship_id for i in open_items} for x in rows)
+    assert all(x.split(" | ")[5].startswith("자소서·계획서 ") for x in rows)
+    # 판정 칸에는 "지원 가능"이 없다 (확인할 것에는 공고 원문 문구로 나올 수 있음: EX-2026-004 "…부터 지원 가능")
+    assert all("지원 가능" not in x.split(" | ")[2] for x in rows)
+    assert "지원 가능" not in block.split("[장학금 목록]")[0]
+    messages = build_counsel_messages(block, "뭐부터 준비해요?")
+    assert messages[0]["content"].endswith("\n\n[학생 질문] 뭐부터 준비해요?")

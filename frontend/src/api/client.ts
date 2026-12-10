@@ -97,7 +97,8 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
 export type PortalRecord = components["schemas"]["PortalRecord"];
 export type ProfileImportResponse = components["schemas"]["ImportResponse"];
 export type ConsentStatus = components["schemas"]["ConsentResponse"];
-export type ConsentTerms = components["schemas"]["ConsentTerms"];
+/** 동의 팝업에 보여 줄 약관 부분 (ConsentStatus도 같은 필드를 가진다) */
+export type ConsentTerms = Pick<ConsentStatus, "terms_version" | "purposes" | "items">;
 export type ProfileEdits = components["schemas"]["ProfileEditsResponse"];
 
 export const profileApi = {
@@ -108,8 +109,6 @@ export const profileApi = {
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(consent ? { consent, record } : { consent }),
     }),
-  /** 로그인 전 동의 팝업에 보여 줄 약관 (학생 정보 없이 부른다) */
-  terms: () => request<ConsentTerms>("/profile/consent/terms"),
   /** 개인정보 활용 동의 여부 (지금 약관 버전에 동의했으면 consented: true) */
   consent: (studentId: string) =>
     request<ConsentStatus>(`/profile/consent?student_id=${encodeURIComponent(studentId)}`),
