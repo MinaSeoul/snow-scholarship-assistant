@@ -17,6 +17,23 @@
 - **`closed`**: 가진 마감이 모두 지났을 때만 `true`.
 - **`warnings`**: 읽지 못해 건너뛴 공고 목록. 공고 형식(`models.Scholarship`)과 다르거나 검수 전(`draft`)이면 여기에 이유가 나와요. 비어 있어야 정상이에요.
 
+#### 목록 화면용 필터·페이지
+
+`GET /list?student_id=VS-0001&source=external&category=생활&exclude_closed=true&sort=deadline&page=2&size=10`
+
+판정·정렬은 전체 공고로 먼저 하고, 조건을 적용한 뒤 `page`·`size`로 잘라요. 그래서 페이지가 달라도 순서가 이어져요. **`page`를 주지 않으면 지금처럼 전체를 한 번에 보내요** (알림·스크랩·캘린더처럼 전체가 필요한 화면은 그대로 써요).
+
+| 조건 | 값 | 설명 |
+| --- | --- | --- |
+| `source` | `internal` / `external` | 교내·교외 |
+| `category` | `성적`·`생활`·`유학`·`근로`·`활동`·`기타` | 장학 유형 |
+| `exclude_closed` | `true` / `false`(기본) | 마감된 공고 빼기 |
+| `sort` | `recommended`(기본) / `deadline` | 추천순(위 정렬) / 마감 임박순(남은 마감 → 상시·마감일 없음 → 마감 지남) |
+| `page` | 1 이상 | 마지막 페이지보다 크면 마지막 페이지를 보내요. 0·음수는 422 |
+| `size` | 1~50, 기본 10 | `page`를 줄 때만 써요 |
+
+응답에 더해지는 값: `total`(조건 적용 후 공고 수), `page`·`size`·`total_pages`(`page`를 안 주면 `null`), `filtered_counts`(교내·교외·유형·마감 제외를 적용하고 `status`는 적용하기 전 상태별 개수 → 상태 탭 숫자), `categories`(전체 공고에 있는 유형, 유형 필터 버튼 순서).
+
 예시: `GET /list?student_id=VS-0001` (2026-11-24 기준, 첫 항목만)
 
 ```json
@@ -352,6 +369,7 @@
 ### 승인과 알림
 - **승인할 때 학생에게 이미 보이던 공고(승인·변경됨)의 내용이 바뀌었으면**, 그 공고를 **스크랩한 학생**에게 알림이 만들어져요(`/notifications`). 바뀐 항목이 없는 승인, 확인 필요로 숨기는 것, 숨겨졌다가 다시 보이게 되는 승인에는 알림이 없어요
 - 알림은 승인과 **같은 트랜잭션에 "알림 작업"을 저장**한 뒤 만들어요. 알림 만들기가 실패해도 **승인은 그대로**이고, 작업이 남아 서버가 시작할 때·학생이 알림함을 열 때·관리자가 목록을 볼 때 다시 시도해요. 5번 실패하면 `failed`가 돼요
+- `GET /admin/scholarships` 조건 (대기열 화면용, 모두 선택): `state`(`pending`·`approved`·`changed`·`needs_check`), `source`(`internal`·`external`), `q`(공고 id·공고명 검색어, 대소문자 무시), `page`(1 이상)·`size`(1~100, 기본 20). 정렬은 미검수 → 변경됨 → 확인 필요 → 승인, 같으면 공고 id 순. 응답에 `total`·`page`·`size`·`total_pages`, `filtered_counts`(교내·교외·검색어 적용 후 상태별 개수)가 더해져요. **`page`를 주지 않으면 전체를 보내요** (관리자 프로필·미리보기 화면은 그대로 써요).
 - `GET /admin/scholarships` 응답의 `notification_jobs`: `pending`(다시 시도 중)·`failed`(5번 실패). `failed`가 있으면 `POST /admin/notifications/retry`로 다시 시도해요 → `{ reset, done, failed, notifications, notification_jobs }`
 
 ### 마감 알림 관리 (메일 상태·테스트 발송)

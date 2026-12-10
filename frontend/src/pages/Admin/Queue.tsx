@@ -1,14 +1,15 @@
 import { ChevronDown, ChevronRight, RotateCcw, Search } from "lucide-react";
-import { useState } from "react";
-import { Link } from "react-router-dom";
-import { adminApi } from "@/api/client";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { Link, useSearchParams } from "react-router-dom";
+import { adminApi, type AdminListQuery, type AdminListResponse } from "@/api/client";
 import { AdminLayout } from "@/components/admin/AdminLayout";
 import { ReviewStateBadge } from "@/components/admin/ReviewStateBadge";
 import { PageHeader } from "@/components/admin/PageParts";
 import { EmptyState } from "@/components/common/EmptyState";
 import { Loading } from "@/components/common/Loading";
+import { Pagination } from "@/components/common/Pagination";
 import { formatStamp } from "@/lib/admin/format";
-import { errorMessage, REVIEW_STATE_HINTS, REVIEW_STATE_LABELS, useAdminList, type ReviewState } from "@/lib/admin/store";
+import { errorMessage, REVIEW_STATE_HINTS, REVIEW_STATE_LABELS, type ReviewState } from "@/lib/admin/store";
 import { SOURCE_LABELS } from "@/lib/constants";
 import { formatDeadline } from "@/lib/format";
 import { cn } from "@/lib/utils";
@@ -16,25 +17,108 @@ import { cn } from "@/lib/utils";
 type Tab = "all" | ReviewState;
 // 처리할 일이 많은 순서: 미검수 → 변경됨 → 확인 필요 → 승인
 const STATE_ORDER: ReviewState[] = ["pending", "changed", "needs_check", "approved"];
+/** 한 페이지에 보여 줄 공고 수 */
+const PAGE_SIZE = 20;
+type SourceFilter = "all" | keyof typeof SOURCE_LABELS;
+
+/** 대기열 조건은 주소(?state=&source=&q=&page=)에 둔다 → 공고를 고쳤다가 뒤로 와도 그대로 */
+function readParams(params: URLSearchParams) {
+  const state = params.get("state");
+  const source = params.get("source");
+  const page = Number(params.get("page"));
+  return {
+    tab: (STATE_ORDER.includes(state as ReviewState) ? state : "all") as Tab,
+    source: (source === "internal" || source === "external" ? source : "all") as SourceFilter,
+    q: params.get("q") ?? "",
+    page: Number.isInteger(page) && page >= 1 ? page : 1,
+  };
+}
+type QueueParams = ReturnType<typeof readParams>;
+
+function writeParams(list: QueueParams): URLSearchParams {
+  const params = new URLSearchParams();
+  if (list.tab !== "all") params.set("state", list.tab);
+  if (list.source !== "all") params.set("source", list.source);
+  if (list.q.trim()) params.set("q", list.q.trim());
+  if (list.page > 1) params.set("page", String(list.page));
+  return params;
+}
+
+function toQuery(list: QueueParams): AdminListQuery {
+  return {
+    state: list.tab === "all" ? undefined : list.tab,
+    source: list.source === "all" ? undefined : list.source,
+    q: list.q.trim() || undefined,
+    page: list.page,
+    size: PAGE_SIZE,
+  };
+}
 
 export default function AdminQueuePage() {
-  const { data, error, reload } = useAdminList();
-  const [tab, setTab] = useState<Tab>("all");
-  const [query, setQuery] = useState("");
-  const [source, setSource] = useState<"all" | keyof typeof SOURCE_LABELS>("all");
+  const [searchParams, setSearchParams] = useSearchParams();
+  const queryKey = searchParams.toString();
+  const params = useMemo(() => readParams(new URLSearchParams(queryKey)), [queryKey]);
+  const { tab, source, page } = params;
+  const [data, setData] = useState<AdminListResponse | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const [loading, setLoading] = useState(true);
   const [retryNotice, setRetryNotice] = useState<string | null>(null);
 
-  const items = data?.items ?? null;
-  const q = query.trim().toLowerCase();
-  const bySource = (items ?? []).filter((s) => source === "all" || s.source === source);
-  const shown = bySource
-    .filter((s) => tab === "all" || s.state === tab)
-    .filter((s) => !q || `${s.scholarship_id} ${s.name}`.toLowerCase().includes(q))
-    .sort((a, b) => STATE_ORDER.indexOf(a.state) - STATE_ORDER.indexOf(b.state) || a.scholarship_id.localeCompare(b.scholarship_id));
+  /** 조건을 바꾸면 1페이지부터, 페이지만 바꾸면 기록을 남겨 뒤로 가기로 돌아올 수 있게 */
+  const update = useCallback(
+    (change: Partial<QueueParams>) => {
+      const pageOnly = Object.keys(change).every((key) => key === "page");
+      setSearchParams(writeParams({ ...params, page: 1, ...change }), { replace: !pageOnly });
+    },
+    [params, setSearchParams],
+  );
+  const setTab = (value: Tab) => update({ tab: value });
+  const setSource = (value: SourceFilter) => update({ source: value });
+  function goToPage(next: number) {
+    update({ page: next });
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }
 
+  // 검색어는 입력이 멈춘 뒤 0.3초 후에 서버로 보낸다
+  const [query, setQuery] = useState(params.q);
+  useEffect(() => setQuery((current) => (current.trim() === params.q ? current : params.q)), [params.q]);
+  useEffect(() => {
+    if (query.trim() === params.q.trim()) return;
+    const timer = window.setTimeout(() => update({ q: query }), 300);
+    return () => window.clearTimeout(timer);
+  }, [query, params.q, update]);
+
+  // 빠르게 페이지를 넘길 때 늦게 온 이전 응답이 화면을 덮지 않도록 마지막 요청만 반영한다
+  const requestId = useRef(0);
+  const reload = useCallback(async () => {
+    const id = ++requestId.current;
+    setLoading(true);
+    setError(null);
+    try {
+      const next = await adminApi.list(toQuery(params));
+      if (id !== requestId.current) return;
+      setData(next);
+      // 마지막 페이지보다 큰 번호로 들어오면 서버가 마지막 페이지를 보내 준다 → 주소도 맞춘다
+      if (next.page && next.page !== params.page) {
+        setSearchParams(writeParams({ ...params, page: next.page }), { replace: true });
+      }
+    } catch (e) {
+      if (id !== requestId.current) return;
+      setError(errorMessage(e, "공고 목록을 불러오지 못했어요."));
+    } finally {
+      if (id === requestId.current) setLoading(false);
+    }
+  }, [params, setSearchParams]);
+  useEffect(() => {
+    void reload();
+  }, [reload]);
+
+  const items = data?.items ?? null;
+  const shown = items ?? [];
+  const counts = data?.filtered_counts;
   const tabs: { key: Tab; label: string; n: number }[] = [
-    { key: "all", label: "전체", n: bySource.length },
-    ...STATE_ORDER.map((state) => ({ key: state, label: REVIEW_STATE_LABELS[state], n: bySource.filter((s) => s.state === state).length })),
+    { key: "all", label: "전체", n: STATE_ORDER.reduce((sum, state) => sum + (counts?.[state] ?? 0), 0) },
+    ...STATE_ORDER.map((state) => ({ key: state, label: REVIEW_STATE_LABELS[state], n: counts?.[state] ?? 0 })),
   ];
   const failedJobs = data?.notification_jobs.failed ?? 0;
 
@@ -69,11 +153,11 @@ export default function AdminQueuePage() {
       />
       {retryNotice && <p role="status" className="mb-3 text-xs font-semibold text-brand">{retryNotice}</p>}
 
-      {!items && !error && <Loading label="공고 목록을 불러오고 있어요." />}
+      {!items && !error && loading && <Loading label="공고 목록을 불러오고 있어요." />}
       {error && <EmptyState title="공고 목록을 불러오지 못했어요" description={error} actionLabel="다시 불러오기" onAction={() => void reload()} />}
 
-      {items && (
-        <>
+      {items && !error && (
+        <div aria-busy={loading} className={cn("transition-opacity", loading && "opacity-60")}>
           <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
             <div className="flex flex-wrap gap-2" role="group" aria-label="검수 상태 필터">
               {tabs.map((t) => (
@@ -96,7 +180,7 @@ export default function AdminQueuePage() {
             <div className="relative">
               <select
                 value={source}
-                onChange={(e) => setSource(e.target.value as typeof source)}
+                onChange={(e) => setSource(e.target.value as SourceFilter)}
                 aria-label="교내·교외 필터"
                 className={cn(
                   "h-9 cursor-pointer appearance-none rounded-full border bg-white pl-3.5 pr-9 text-sm font-semibold transition-colors hover:bg-slate-50",
@@ -116,6 +200,7 @@ export default function AdminQueuePage() {
                 onChange={(e) => setQuery(e.target.value)}
                 placeholder="공고명·ID 검색"
                 aria-label="공고 검색"
+                maxLength={100}
                 className="w-full bg-transparent text-sm outline-none"
               />
             </label>
@@ -123,6 +208,12 @@ export default function AdminQueuePage() {
           </div>
 
           {tab !== "all" && <p className="mb-3 text-xs text-slate-500">{REVIEW_STATE_HINTS[tab]}</p>}
+          <p role="status" className="mb-3 text-sm font-semibold text-slate-600">
+            공고 {data?.total ?? 0}건
+            {(data?.total_pages ?? 1) > 1 && (
+              <span className="ml-1.5 font-medium text-slate-400">({data?.page}/{data?.total_pages}페이지)</span>
+            )}
+          </p>
 
           {shown.length === 0 ? (
             <EmptyState title="해당하는 공고가 없어요" description="다른 상태나 검색어로 찾아보세요." />
@@ -154,7 +245,9 @@ export default function AdminQueuePage() {
               })}
             </ul>
           )}
-        </>
+
+          <Pagination page={data?.page ?? page} totalPages={data?.total_pages ?? 1} onChange={goToPage} className="mt-6" />
+        </div>
       )}
     </AdminLayout>
   );
