@@ -1,4 +1,6 @@
-# 상담 챗봇 · 장학 일반 안내 (워크플로 v1)
+# 상담 챗봇 · 장학 일반 안내 (워크플로 v1, 사용 안 함)
+
+> **v2(2026-12-10)부터 사용하지 않는다.** 분류를 2갈래(장학 상담 / 범위 밖)로 줄이면서 이 분기의 규칙은 [explain_agent.md](explain_agent.md)와 [overview_agent.md](overview_agent.md)로 옮긴다. 이유는 [classify.md](classify.md) 「v2에서 2갈래로 줄인 이유」. 확장 설계로 남겨 둔다.
 
 > 담당: ③ SNOWCHAT
 > 적용 위치: Studio 상담 챗봇(58345) 워크플로 · 분류 「일반 장학」 → 이 Agent 노드 · 구조는 [workflow.md](workflow.md)
