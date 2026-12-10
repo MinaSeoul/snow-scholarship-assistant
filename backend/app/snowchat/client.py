@@ -55,6 +55,7 @@ class SnowchatSettings(BaseSettings):
     snowchat_api_key: str | None = None
     snowchat_base_url: str = DEFAULT_BASE_URL
     snowchat_counsel_chatbot_id: str = "58345"
+    snowchat_list_chatbot_id: str | None = None  # 목록 상담 챗봇 (맞춤 목록·캘린더, studio/counsel/overview_agent.md)
     snowchat_feedback_chatbot_id: str | None = None  # 지원서 초안 점검 챗봇 (Agent 출력 텍스트, 프롬프트가 JSON 형식 지시)
     snowchat_coach_chatbot_id: str | None = None  # 지원서 소재 찾기 챗봇 (Agent 출력 텍스트, 멀티턴)
     snowchat_draft_chatbot_id: str | None = None  # 지원서 초안 작성 챗봇 (Agent 출력 텍스트, 프롬프트가 JSON 형식 지시)

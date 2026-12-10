@@ -13,7 +13,8 @@
 from __future__ import annotations
 
 import re
-from typing import TYPE_CHECKING, Any, Iterable, Literal, Protocol
+from datetime import date
+from typing import TYPE_CHECKING, Any, Iterable, Literal, Mapping, Protocol
 
 from app.services.experience_file import normalize_experience_text
 
@@ -200,6 +201,225 @@ def build_counsel_messages(
     first = messages[0]
     first["content"] = f"{context}\n\n[학생 질문] {first['content']}"
     return messages
+
+
+# ---------------------------------------------------------------------------
+# 목록 상담 (맞춤 목록·캘린더에서 "내 장학금 AI에게 묻기")
+# 맥락 블록은 /list 추천순 결과(ListItem)로 만든다. 형식은 studio/counsel/overview_agent.md 「받는 정보」와 같아요.
+# 메시지 조립은 공고 상담과 같은 build_counsel_messages를 쓴다.
+# ---------------------------------------------------------------------------
+
+OVERVIEW_STATUS_ORDER = ("eligible", "needs_check", "ineligible")
+_MISSING_SUFFIX = " 정보 없음"
+_MAX_AMOUNT_CHARS = 30
+_MAX_CHECK_CHARS = 45
+OVERVIEW_MAX_CHECKS = 3  # 공고 한 줄에 보여 줄 확인할 것 수. 나머지는 "외 n개"
+
+
+class _SummaryLike(Protocol):
+    auto_cleared: bool
+    unmet: int
+
+
+class _DdayInfoLike(Protocol):
+    deadline: str
+    label: str
+    closed: bool
+
+
+class OverviewItem(Protocol):
+    scholarship_id: str
+    name: str
+    status: str
+    label: str
+    summary: _SummaryLike
+    rolling: bool
+    closed: bool
+    amount: str | None
+    dday_school: _DdayInfoLike | None
+    dday_foundation: _DdayInfoLike | None
+    check_items: list[str]
+
+
+def _cut(text: str, limit: int) -> str:
+    return text if len(text) <= limit else text[:limit] + "…"
+
+
+def _overview_label(item: OverviewItem) -> str:
+    if item.status == "needs_check" and item.summary.auto_cleared:
+        return f"{item.label} · 내 조건 충족"
+    return item.label
+
+
+def _open_deadline(item: OverviewItem) -> tuple[str, str] | None:
+    """남은 마감 중 가장 빠른 것: (마감 시각 문자열, "재단 D-3 (2026-12-13)"). 없으면 None."""
+    open_ = [(d.deadline, f"{title} {d.label} ({d.deadline[:10]})")
+             for title, d in (("교내", item.dday_school), ("재단", item.dday_foundation)) if d and not d.closed]
+    return min(open_) if open_ else None
+
+
+def _overview_deadline(item: OverviewItem) -> str:
+    nearest = _open_deadline(item)
+    if nearest:
+        return nearest[1]
+    return "상시" if item.rolling else "-"
+
+
+OVERVIEW_IMMINENT_DAYS = 7  # [마감 임박]: 기준일부터 이 날수 안에 마감되는 장학금
+
+
+def overview_imminent(items: Iterable[OverviewItem], today: str, days: int = OVERVIEW_IMMINENT_DAYS) -> list[OverviewItem]:
+    """기준일부터 days일 안에 마감되는 장학금, 마감 빠른 순 (같으면 목록 순서). 상시 모집은 넣지 않는다.
+
+    모델이 날짜를 직접 비교하면 "이번 주 마감"을 잘못 고른다(12/10 스모크). 그래서 서버가 골라서 넘긴다.
+    """
+    base = date.fromisoformat(today)
+    picked = []
+    for order, item in enumerate(items):
+        nearest = _open_deadline(item)
+        if nearest and not item.rolling and 0 <= (date.fromisoformat(nearest[0][:10]) - base).days <= days:
+            picked.append((nearest[0], order, item))
+    return [item for _, _, item in sorted(picked, key=lambda x: (x[0], x[1]))]
+
+
+# ---------- 준비 칸: 공고 JSON에서 자소서·추천서·학적을 코드로 정리 ----------
+# 서류 이름을 모델이 읽고 판단하면 틀리기 쉬워서(예: "온라인 지원서 (… essay 3개 문항 …)") 서버가 미리 정리한다.
+# "알 수 없음"은 서류 목록이 없거나 "원문 확인" 같은 말뿐일 때. "없음"으로 바꿔 말하면 안 된다(프롬프트 규칙).
+_WRITING_KEYWORDS = ("자기소개서", "자소서", "계획서", "essay", "에세이", "답변서")
+_RECOMMEND_KEYWORDS = ("추천",)
+_VAGUE_DOCUMENT_KEYWORDS = ("원문 확인", "원문에 없음", "세부 목록", "공고문 확인")
+_NO_DOCUMENT_KEYWORDS = ("별도 신청절차 없음",)
+
+
+def _has(text: str, keywords: Iterable[str]) -> bool:
+    low = text.casefold()
+    return any(k.casefold() in low for k in keywords)
+
+
+def _documents_known(scholarship: Any) -> bool:
+    """서류 목록으로 "없음"을 말할 수 있는가: 목록이 있고, 원문을 보라는 말뿐인 서류가 없다."""
+    names = [d.name for d in scholarship.documents]
+    return bool(names) and not any(_has(n, _VAGUE_DOCUMENT_KEYWORDS) for n in names)
+
+
+def _writing(scholarship: Any) -> str:
+    docs = list(scholarship.documents)
+    app = scholarship.application
+    if any(f.required and f.feedback_upload for f in app.forms) or app.essays:
+        return "필요"
+    if any(d.required and _has(d.name, _WRITING_KEYWORDS) for d in docs):
+        return "필요"
+    if any(_has(d.name, _WRITING_KEYWORDS) for d in docs) or any(f.feedback_upload for f in app.forms):
+        return "선택"
+    return "없음" if _documents_known(scholarship) else "알 수 없음"
+
+
+def _recommendation(scholarship: Any) -> str:
+    docs = list(scholarship.documents)
+    rec = scholarship.application.recommendation
+    if (rec is not None and rec.required) or any(d.required and _has(d.name, _RECOMMEND_KEYWORDS) for d in docs):
+        return "필수"
+    if any(_has(d.name, _RECOMMEND_KEYWORDS) for d in docs):
+        return "선택"
+    if (rec is not None and rec.required is False) or _documents_known(scholarship):
+        return "없음"
+    return "알 수 없음"
+
+
+def _enrollment(scholarship: Any) -> str:
+    conds = [c for c in scholarship.conditions if c.field == "enrollment_status"]
+    if any(c.op == "manual" for c in conds):
+        return "직접 확인"
+    values = lambda c: c.value if isinstance(c.value, list) else [c.value]  # noqa: E731
+    if any(c.type == "exclude" and "휴학" in values(c) for c in conds):
+        return "휴학생 제외"
+    required = [v for c in conds if c.type == "required" for v in values(c)]
+    if "휴학" in required:
+        return "휴학생도 가능"
+    if required:
+        return "재학생만"
+    if any(c.field == "other" and ("휴학" in c.evidence or "재학" in c.evidence) for c in scholarship.conditions):
+        return "직접 확인"
+    return "공고에 조건 없음"
+
+
+def overview_prep(scholarship: Any) -> str:
+    """준비 칸 한 줄: "자소서·계획서 필요 · 추천서 필수 · 학적 재학생만". 공고 JSON(Scholarship)으로만 계산한다."""
+    if any(_has(d.name, _NO_DOCUMENT_KEYWORDS) for d in scholarship.documents):
+        writing = recommendation = "없음"
+    else:
+        writing, recommendation = _writing(scholarship), _recommendation(scholarship)
+    return f"자소서·계획서 {writing} · 추천서 {recommendation} · 학적 {_enrollment(scholarship)}"
+
+
+def _overview_checks(item: OverviewItem) -> str:
+    if item.status == "ineligible":
+        return f"미충족 조건 {item.summary.unmet}개"
+    if not item.check_items:
+        return "-"
+    shown = [f"정보 없음: {c[: -len(_MISSING_SUFFIX)]}" if c.endswith(_MISSING_SUFFIX) else f"직접 확인: {_cut(c, _MAX_CHECK_CHARS)}"
+             for c in item.check_items[:OVERVIEW_MAX_CHECKS]]
+    rest = len(item.check_items) - len(shown)
+    return f"확인할 것 {len(item.check_items)}개: " + ", ".join(shown) + (f" 외 {rest}개" if rest else "")
+
+
+def overview_ask(items: Iterable[OverviewItem]) -> tuple[str, int] | None:
+    """확인 필요 공고에서 가장 많이 빠진 학생 정보와 그 공고 수. 없으면 None. 같으면 목록에서 먼저 나온 것."""
+    counts: dict[str, int] = {}
+    for item in items:
+        if item.status != "needs_check":
+            continue
+        for label in dict.fromkeys(c[: -len(_MISSING_SUFFIX)] for c in item.check_items if c.endswith(_MISSING_SUFFIX)):
+            counts[label] = counts.get(label, 0) + 1
+    if not counts:
+        return None
+    label = max(counts, key=lambda k: counts[k])  # dict는 넣은 순서를 지키므로 동점이면 먼저 나온 것
+    return label, counts[label]
+
+
+def build_overview_context(
+    items: Iterable[OverviewItem],
+    *,
+    today: str,
+    scope: Literal["맞춤 목록", "캘린더"] = "맞춤 목록",
+    supplied: Iterable[str] = (),
+    changed: Iterable[str] = (),
+    prep: Mapping[str, str] | None = None,
+) -> str:
+    """추천순 ListItem 목록을 목록 상담 맥락 블록으로 바꾼다. 마감이 모두 지난 공고는 뺀다.
+
+    prep: 공고 ID → 준비 칸(overview_prep). 없는 공고는 "-"
+
+    supplied: 학생이 알려 주고 서버가 검증한 값 설명 (예: "전체 평점 3.8 (4.5 만점, 포털 미확인)")
+    changed: 그 값으로 판정이 바뀐 공고 (예: "이름 | 공고 ID | 확인 필요 → 확인 필요 · 내 조건 충족")
+    """
+    open_items = [i for i in items if not i.closed]
+    labels: dict[str, str] = {}
+    counts: dict[str, int] = {}
+    for item in open_items:
+        labels.setdefault(item.status, item.label)
+        counts[item.status] = counts.get(item.status, 0) + 1
+    summary = " · ".join(f"{labels[s]} {counts[s]}" for s in OVERVIEW_STATUS_ORDER if counts.get(s))
+
+    lines = [f"[상담 범위] {scope}", f"[기준일] {today}", f"[내 판정 요약] {summary or '없음'}"]
+    imminent = overview_imminent(open_items, today)
+    lines.append(f"[마감 임박] {OVERVIEW_IMMINENT_DAYS}일 안, 마감 빠른 순" if imminent else "[마감 임박] 없음")
+    lines += [f"- {i.name} | {i.scholarship_id} | {_overview_label(i)} | {_overview_deadline(i)}" for i in imminent]
+    prep = prep or {}
+    lines.append("[장학금 목록]" + ("" if open_items else " 없음"))
+    lines += [
+        f"- {i.name} | {i.scholarship_id} | {_overview_label(i)} | {_overview_deadline(i)} | "
+        f"{_cut(i.amount, _MAX_AMOUNT_CHARS) if i.amount else '-'} | {prep.get(i.scholarship_id, '-')} | {_overview_checks(i)}"
+        for i in open_items
+    ]
+    ask = overview_ask(open_items)
+    lines.append("[되물을 정보] " + (f"{ask[0]} (확인 필요 {ask[1]}건)" if ask else "없음"))
+    supplied = list(supplied)
+    changed = list(changed)
+    lines.append("[학생이 알려 준 값] " + (", ".join(supplied) if supplied else "없음"))
+    lines.append("[알려 준 값으로 바뀐 장학금]" + ("" if changed else " 없음"))
+    lines += [f"- {c}" for c in changed]
+    return "\n".join(lines)
 
 
 # ---------------------------------------------------------------------------
