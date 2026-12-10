@@ -20,7 +20,7 @@
 
 - 지금 API(`/judge`, `/list`, `/dday`, `/mock-portal`, `/chat/counsel`)는 DB를 쓰지 않아서 **DB 없이 배포**해요. DB가 필요해지면 그때 추가해요.
 - **(선택) PostgreSQL**: Render 환경변수에 `DATABASE_URL`을 넣으면 서버가 시작할 때 `data/`의 공고·발급처·이력·가상 학생을 DB에 다시 넣고(`app/db/seed.py`) 그 뒤로는 DB에서 읽어요. `DATABASE_URL`이 없거나 시드가 실패하면 지금처럼 파일에서 읽어요(서버는 멈추지 않아요). 로컬에서 시드만 돌리려면 `backend`에서 `python scripts/seed.py`예요. Alembic 마이그레이션은 아직 없고 테이블은 시작할 때 만들어요.
-- **배포 서버에는 원문 PDF(`data/raw/originals`)가 없어요.** 교내 공고는 로그인해야 보이는 학내 게시물이라 저장소에 두지 않아요. 서버는 PDF가 없으면 공고의 원문 공지 페이지로 연결하고(`/scholarships/{id}/files/{파일}`), 숙명 학생은 로그인하면 볼 수 있어요. 그래서 원문 내려받기 테스트 2개(`test_scholarship_original_pdf`, `test_scholarship_application_form_download`)는 PDF가 없는 환경에서 건너뛰어요.
+- **배포 서버에는 원문 PDF(`data/raw/originals`)가 없어요.** 교내 공고는 로그인해야 보이는 학내 게시물이라 저장소에 두지 않아요. 파일이 없으면 화면은 "공고 원문에서 확인"으로 안내하고 파일 주소(`/scholarships/{id}/files/{파일}`)는 404예요. 첨부파일이 바로 열리게 하려면 관리자 화면에서 올리거나, 배포 DB의 `DATABASE_URL`로 `python scripts/upload_originals.py --apply`를 한 번 실행해요 (학내 공고는 기본으로 건너뛰어요). 그래서 원문 내려받기 테스트 2개(`test_scholarship_original_pdf`, `test_scholarship_application_form_download`)는 PDF가 없는 환경에서 건너뛰어요.
 - 공고·가상 학생 데이터는 `data/` 폴더의 JSON이에요. `main`에 반영하면 Render가 자동으로 다시 배포해요.
 
 ## 준비된 파일
@@ -40,6 +40,7 @@
 | 이름 | 필수 | 설명 |
 | --- | --- | --- |
 | `SNOWCHAT_API_KEY` | ✔ | SNOWCHAT API 키 (배포용은 팀장 키). 없으면 `/chat/counsel`만 설정 오류가 나요 |
+| `SNOWCHAT_EXTRACT_API_KEY` | | 관리자 공고 자동 채우기용 키. 비우면 `SNOWCHAT_API_KEY` 사용 |
 | `SNOWCHAT_COUNSEL_CHATBOT_ID` | | 상담 챗봇 ID. 비우면 기본값 사용 |
 | `SNOWCHAT_DRAFT_CHATBOT_ID` | | 지원서 초안 챗봇 ID. 비우면 `/feedback/draft`가 503 (점검·코치 챗봇은 `SNOWCHAT_FEEDBACK_CHATBOT_ID`, `SNOWCHAT_COACH_CHATBOT_ID`) |
 | `SNOWCHAT_DRAFT_API_KEY` | | 초안 챗봇이 `SNOWCHAT_API_KEY`와 **다른 계정**에 있을 때만, 그 계정의 키. 비우면 `SNOWCHAT_API_KEY` 사용 |

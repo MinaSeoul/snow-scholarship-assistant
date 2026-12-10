@@ -220,6 +220,7 @@
 | 필드 | 뜻 | 값 |
 | --- | --- | --- |
 | `last_verified_at` | **장학팀이 이 공고를 마지막으로 확인한 시각** | 관리자가 승인한 적이 있으면 그 시각(한국 시간 `2026-12-01T14:30:00+09:00`), 없으면 공고 검수일(**날짜만** `2026-11-23`), 그것도 없으면 `null` |
+| `attachments` | 첨부파일 목록. `available`이 false면 서버에 파일이 없어요 (링크를 만들지 마세요) | `name`·`label`·`size`·`available`·`inline`·`file_id` |
 | `changed_at` | **승인하면서 내용이 실제로 바뀐** 마지막 시각 | 바뀐 적이 없으면 `null`. 화면의 "변경됨" 배지·"공고 내용이 바뀌었어요" 안내에 쓰세요 |
 
 - **갱신 규칙**: 관리자가 **승인**하면 `last_verified_at`이 갱신돼요. 승인했는데 바뀐 항목이 없으면(확인만 한 승인) `last_verified_at`만 갱신되고 `changed_at`은 그대로예요. 수정본 저장·수정 취소는 학생에게 보이는 값을 바꾸지 않아요. 확인 필요로 숨겼다가 다시 승인하면 `last_verified_at`이 새로 갱신돼요
@@ -344,7 +345,7 @@
 
 ## /admin · 관리자 검수·수정
 
-장학팀이 공고를 원문과 대조해 고치고 **승인한 것만 학생에게 보이게** 하는 API예요 (응답 모델은 `app/routers/admin.py`, `models.py`는 그대로). 승인하면 학생 목록(`/list`)·상세(`/scholarships`)·`/judge`·`/dday`·`/export`·챗봇 상담 맥락에 **같은 값으로 바로** 반영돼요 (모두 같은 공고 저장소를 읽어요).
+장학팀이 공고를 원문과 대조해 고치고 **승인한 것만 학생에게 보이게** 하는 API예요 (응답 모델은 `app/routers/admin.py`). 승인하면 학생 목록(`/list`)·상세(`/scholarships`)·`/judge`·`/dday`·`/export`·챗봇 상담 맥락에 **같은 값으로 바로** 반영돼요 (모두 같은 공고 저장소를 읽어요).
 
 ### 로그인과 보호
 - `POST /admin/login` `{ "admin_id": "AD-0001", "password": "..." }` → `{ token, admin_id, name, expires_at }`. 이후 모든 `/admin/*` 요청에 `Authorization: Bearer <token>`을 보내요. 토큰은 12시간 뒤 만료돼요
@@ -354,12 +355,20 @@
 ### 경로
 | 메서드·경로 | 설명 |
 | --- | --- |
-| `GET /admin/scholarships` | 검수 대기열: 모든 공고와 상태(`pending`·`approved`·`changed`·`needs_check`), 상태별 개수, 학생에게 보이는지(`visible_to_students`), 수정 중인 초안 여부 |
+| `GET /admin/scholarships` | 검수 대기열: 모든 공고와 상태(`pending`·`approved`·`changed`·`needs_check`), 상태별 개수, 학생에게 보이는지(`visible_to_students`), 수정 중인 초안 여부, 마감이 모두 지났는지(`closed`). `period=open`(현재 진행)·`closed`(지난 마감)로 거를 수 있어요 |
 | `GET /admin/scholarships/{id}` | `{ scholarship, record }`. `scholarship`은 **기본 공고**(수정 전 값), `record`는 검수 상태·승인본·수정본·작업 이력 |
 | `PUT /admin/scholarships/{id}/draft` | 수정본 저장 (본문은 아래 `EditableFields`). 승인 전에는 학생에게 보이지 않아요. 바뀐 게 없으면 `changed: false` |
 | `POST /admin/scholarships/{id}/approve` | `{ "note": "..." }`(선택). 수정본(없으면 지금의 승인본)을 승인해요 |
 | `POST /admin/scholarships/{id}/flag` | `{ "note": "이유" }`(필수). 확인 필요로 표시: **학생 화면·판정·챗봇에서 숨겨요** |
 | `POST /admin/scholarships/{id}/discard` | 수정본을 버려요. 변경됨이면 이전 승인본으로 돌아가요 |
+| `POST /admin/extract` | **공고 자동 채우기** (multipart: `files`=공고 PDF·이미지, `notice_text`=본문). SNOWCHAT이 읽은 기본 정보·일정·자격 조건·제출 서류를 돌려줘요. **저장하지 않아요.** 조건의 `check`가 `not_found`면 근거 문구를 원문에서 못 찾은 것(판정에 안 씀), `image`면 이미지라 대조하지 못한 것 |
+| `POST /admin/extract/stream` | 위와 같은 요청을 진행 상황과 함께. 한 줄에 JSON 하나씩: `{"step"}`(`read`·`conditions`·`dates`·`body`) → 마지막에 `{"result"}` 또는 `{"error"}` |
+| `POST /admin/scholarships` | **공고 직접 등록** (multipart: `payload`=`NewNotice` JSON, `files`=첨부파일 여러 개). `publish: true`면 바로 공개, `false`면 미검수. 하나라도 잘못되면 아무것도 저장하지 않고 422. id는 `IN-2026-901`처럼 900번대 |
+| `POST /admin/scholarships/{id}/files` · `DELETE .../files/{file_id}` | 첨부파일 올리기·지우기. **승인 없이 바로** 학생 화면에 반영. PDF·이미지·한글·오피스·ZIP, 파일당 10MB, 공고당 10개 |
+| `GET /admin/scholarships/{id}/files/{이름}` | 첨부파일 열기 (숨긴 공고의 파일도 열려요) |
+| `GET /admin/contacts` | 메일 자동완성용 목록 (공고에서 쓴 메일) |
+
+- 직접 등록한 공고·첨부파일은 DB에만 있고 **시드가 지우지 않아요**. 글로 적은 조건은 모두 "직접 확인"이고, 조건을 안 적으면 원문 확인 조건이 하나 들어가서 "지원 가능"으로 나오지 않아요
 
 ### 상태
 - `pending` 미검수·`needs_check` 확인 필요 → **학생에게 숨김**. `approved` 승인·`changed` 승인 후 수정 중 → 학생에게 **승인본**이 보여요 (승인본이 없으면 기본 공고)
@@ -388,13 +397,14 @@
   "name": "공고명", "organization": "기관", "amount": "", "quota": "",
   "recruit_start": "2026-11-20T09:00", "deadline_school": "", "deadline_foundation": "2026-12-11T23:59",
   "announce_at": "2026-12-18", "submit_url": "https://...",
-  "contact_email": "", "contact_phone": "",
+  "contact_email": "", "contact_phone": "", "notice_text": "",
+  "extra_notes": [{ "kind": "일정 변경", "text": "접수 기간이 12/20까지 연장됐어요" }],
   "conditions": ["학부", "2", "3", "2", "3.5"]
 }
 ```
 - 날짜·시간은 한국 시간 `YYYY-MM-DDTHH:mm`, 발표일은 `YYYY-MM-DD`, 비우면 값 없음
 - `conditions`는 **조건 순서대로 기준값 글자**예요. 서버가 원래 값의 모양(숫자·예/아니요·목록·글자)에 맞춰 바꿔요: 숫자 조건에 "높음"을 적으면 422. 글자가 원래와 같으면 원래 값을 그대로 둬요. **조건을 더하거나 빼는 것과 원문 근거(`evidence`)·조건 종류의 수정은 지원하지 않아요** (조건 수가 다르면 422)
-- `contact_email`·`contact_phone`은 공고 모델에 필드가 없어서 **저장만 하고 학생 화면에는 적용하지 않아요** (모델에 필드가 생기면 적용)
+- `contact_email`·`contact_phone`·`extra_notes`(기타 확인 사항, `kind`: 일정 변경·제출처·연락처·제출 서류·기타)는 승인하면 **학생 화면과 AI 맥락 블록에 함께** 반영돼요: 상담은 `[제출·문의처]`·`[기타 확인 사항]`·`[공고 본문]`(직접 등록한 공고만), 지원서 챗봇은 `[기타 확인 사항]`
 - 값이 올바르지 않으면 **422**와 관리자에게 보여 줄 이유(`detail`)를 돌려주고 아무것도 저장하지 않아요. 제출처 링크는 `http(s)://`로 시작해야 해요
 
 ### 알아 둘 것
