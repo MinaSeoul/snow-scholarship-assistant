@@ -21,7 +21,7 @@ from app.db import repository
 from app.db.session import db_enabled, get_engine
 from app.models import Scholarship
 from app.services import mail, mail_templates
-from app.services.dates import dday_pair, now_kst, parse_deadline
+from app.services.dates import dday_pair, deadline_text, now_kst, parse_deadline
 from app.services.mock_portal import get_student
 from app.services.scholarships import get_scholarship
 
@@ -33,7 +33,7 @@ D1_DAYS = 1
 
 
 def _iso(value: datetime | None) -> str | None:
-    return value.isoformat() if value else None
+    return deadline_text(value)
 
 
 def due_stage(scholarship: Scholarship, now: datetime) -> dict[str, Any] | None:

@@ -11,7 +11,7 @@ from __future__ import annotations
 
 from datetime import datetime
 
-from sqlalchemy import JSON, Boolean, DateTime, Integer, String, UniqueConstraint
+from sqlalchemy import JSON, Boolean, DateTime, Integer, LargeBinary, String, UniqueConstraint
 from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column
 
@@ -34,6 +34,26 @@ class ScholarshipRow(Base):
     deadline_foundation: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
     review_status: Mapped[str] = mapped_column(String)
     data: Mapped[dict] = mapped_column(Json)
+
+
+class ManualScholarshipRow(Base):
+    __tablename__ = "manual_scholarships"
+
+    id: Mapped[str] = mapped_column(String, primary_key=True)
+    data: Mapped[dict] = mapped_column(Json)
+    created_at: Mapped[str] = mapped_column(String)
+
+
+class ScholarshipFileRow(Base):
+    __tablename__ = "scholarship_files"
+    __table_args__ = (UniqueConstraint("scholarship_id", "name", name="uq_scholarship_file_name"),)
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
+    scholarship_id: Mapped[str] = mapped_column(String, index=True)
+    name: Mapped[str] = mapped_column(String)
+    size: Mapped[int] = mapped_column(Integer)
+    data: Mapped[bytes] = mapped_column(LargeBinary)
+    created_at: Mapped[str] = mapped_column(String)
 
 
 class IssuerRow(Base):

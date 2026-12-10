@@ -8,7 +8,7 @@ from fastapi import APIRouter, HTTPException, Query
 
 from app.judge_models import DdayResponse, ListResponse, ListSort, RecommendedResponse
 from app.models import Category, JudgeResult, JudgeStatus
-from app.services.dates import dday_pair
+from app.services.dates import dday_pair, deadline_text
 from app.services.judge import judge
 from app.services.listing import build_list, filter_and_page, organization_index, to_dday_info
 from app.services.mock_portal import StudentDataError, get_student
@@ -98,8 +98,8 @@ def read_dday(scholarship_id: str) -> DdayResponse:
         raise HTTPException(status_code=404, detail="장학금을 찾을 수 없습니다.")
     deadlines = scholarship.deadlines
     pair = dday_pair(
-        deadlines.school.isoformat() if deadlines.school else None,
-        deadlines.foundation.isoformat() if deadlines.foundation else None,
+        deadline_text(deadlines.school),
+        deadline_text(deadlines.foundation),
     )
     return DdayResponse(
         scholarship_id=scholarship_id,

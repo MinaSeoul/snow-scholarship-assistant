@@ -1,28 +1,40 @@
 """/admin (관리자 검수·수정)
 
-공유 모델(models.py)은 바꾸지 않고, 응답 모델은 이 파일에 둔다.
+응답 모델은 이 파일에 둔다.
 로그인으로 받은 토큰을 `Authorization: Bearer <토큰>`으로 보내야 한다 (학생 API와 달리 인증이 필요하다).
 DB가 없는 환경에서는 503.
 
 담당: ① 백엔드·판정
 """
+import json
+import logging
 import math
+import queue
+import threading
 from typing import Literal
 
-from fastapi import APIRouter, Depends, Header, HTTPException, Path, Query
-from pydantic import BaseModel, Field
+from fastapi import APIRouter, Depends, File, Form, Header, HTTPException, Path, Query, UploadFile
+from fastapi.responses import StreamingResponse
+from pydantic import BaseModel, Field, ValidationError
 
 from app.models import Scholarship
+from app.routers.scholarships import file_response
 from app.services import admin as admin_service
 from app.services.admin import ADMIN_NAME, AdminRecord, AdminUnavailable
 from app.services.admin_auth import AdminAuthDisabled, admin_id, check_login, issue_token, verify_token
 from app.services.admin_edits import EditableFields, EditError
+from app.services.notice_files import Attachment, FileError
+from app.services.notice_extract import ExtractResult
+from app.services.notice_register import NewNotice
 from app.services.notifications import process_pending
-from app.services import deadline_alerts, mail, mail_templates
-from app.services.dates import dday_pair, now_kst
+from app.services import admin_edits, contacts, deadline_alerts, mail, mail_templates, notice_extract, notice_files, notice_register
+from app.services.dates import dday, dday_pair, deadline_text, now_kst
 from app.services.listing import matches_scholarship, matches_text, normalize_query, organization_names
 from app.services.scholarships import get_base_scholarship, load_base_scholarships
+from app.snowchat.client import SnowchatError
+from app.snowchat.gateway import GatewayClient, get_gateway_client
 
+log = logging.getLogger("ssa.admin")
 router = APIRouter(prefix="/admin", tags=["admin"])
 
 _ID = Path(pattern=r"^[A-Za-z0-9_-]+$", max_length=64, description="공고 id")
@@ -47,10 +59,12 @@ class AdminListItem(BaseModel):
     state: str
     visible_to_students: bool = Field(description="학생 화면·판정·챗봇에 보이는가 (승인·변경됨이면 true)")
     has_draft: bool
+    manual: bool = Field(default=False, description="관리자가 직접 등록한 공고면 true")
     last_verified_at: str | None
     changed_at: str | None
     deadline_school: str | None
     deadline_foundation: str | None
+    closed: bool = Field(default=False, description="마감이 모두 지났으면 true (학생 목록과 같은 기준, 마감일이 없으면 false)")
 
 
 class AdminListResponse(BaseModel):
@@ -76,6 +90,7 @@ def filter_admin_list(
     *,
     state: str | None = None,
     source: str | None = None,
+    period: str | None = None,
     q: str | None = None,
     organizations: dict[str, list[str]] | None = None,
     page: int | None = None,
@@ -91,6 +106,7 @@ def filter_admin_list(
         (
             item for item in listing.items
             if (source is None or item.source == source)
+            and (period is None or item.closed == (period == "closed"))
             and (
                 matches_text(item.scholarship_id, folded)
                 or matches_scholarship(folded, item.name, (organizations or {}).get(item.scholarship_id, ()))
@@ -122,6 +138,8 @@ class RetryResponse(BaseModel):
 class AdminDetail(BaseModel):
     scholarship: Scholarship = Field(description="기본 공고 (관리자 수정 전 값). 승인본은 record.approved")
     record: AdminRecord
+    attachments: list[Attachment] = Field(default_factory=list, description="첨부파일 (올린 파일과 공고에 등록된 원문 파일)")
+    manual: bool = Field(default=False, description="관리자가 직접 등록한 공고면 true")
 
 
 class DraftResponse(AdminDetail):
@@ -148,13 +166,19 @@ def _base(scholarship_id: str) -> Scholarship:
     return base
 
 
+def _detail(base: Scholarship, record: AdminRecord) -> AdminDetail:
+    return AdminDetail(
+        scholarship=base, record=record, attachments=notice_files.list_attachments(base), manual=notice_register.is_manual(base.id),
+    )
+
+
 def _guard(fn):
     """서비스 오류를 HTTP 오류로: DB 없음 503, 값 오류 422."""
     try:
         return fn()
     except AdminUnavailable as exc:
         raise HTTPException(status_code=503, detail=str(exc)) from exc
-    except EditError as exc:
+    except (EditError, FileError) as exc:
         raise HTTPException(status_code=422, detail=str(exc)) from exc
 
 
@@ -174,6 +198,7 @@ def login(request: LoginRequest) -> LoginResponse:
 def list_scholarships(
     state: ReviewStateName | None = Query(None, description="검수 상태"),
     source: Literal["internal", "external"] | None = Query(None, description="교내·교외 장학"),
+    period: Literal["open", "closed"] | None = Query(None, description="open 현재 진행, closed 지난 마감"),
     q: str | None = Query(None, max_length=100, description="공고 id·공고명·기관명 검색어"),
     page: int | None = Query(None, ge=1, description="페이지 (1부터). 주지 않으면 전체를 한 번에 보낸다"),
     size: int = Query(20, ge=1, le=100, description="페이지당 공고 수 (page를 줄 때만 씀)"),
@@ -188,35 +213,145 @@ def list_scholarships(
             raise AdminUnavailable("관리자 기능은 DB가 필요해요")
         process_pending()  # 지난번에 만들지 못한 알림이 있으면 이때 다시 시도한다
         edits = repository.read_edits(get_engine())
+        manual_ids = repository.read_manual_ids(get_engine())
         items: list[AdminListItem] = []
+        now = now_kst()
         organizations: dict[str, list[str]] = {}
         counts = {"pending": 0, "approved": 0, "changed": 0, "needs_check": 0}
         for base in load_base_scholarships():
             organizations[base.id] = organization_names(base.source, base.organization)
             stored = edits.get(base.id)
-            state = stored["state"] if stored else ("approved" if base.review.status == "approved" else "pending")
-            counts[state] += 1
+            item_state = stored["state"] if stored else ("approved" if base.review.status == "approved" else "pending")
+            counts[item_state] += 1
+            shown = base
+            if stored and stored["approved"]:
+                shown = admin_edits.apply_fields(base, EditableFields.model_validate(stored["approved"]))
+            school, foundation = deadline_text(shown.deadlines.school), deadline_text(shown.deadlines.foundation)
+            given = [d for d in (dday(school, now), dday(foundation, now)) if d]
             items.append(AdminListItem(
-                scholarship_id=base.id, name=base.name, source=base.source, state=state,
-                visible_to_students=state in admin_service.VISIBLE_STATES,
+                scholarship_id=base.id, name=base.name, source=base.source, state=item_state,
+                visible_to_students=item_state in admin_service.VISIBLE_STATES,
                 has_draft=bool(stored and stored["draft"]),
-                last_verified_at=stored["last_verified_at"] if stored else None,
+                manual=base.id in manual_ids,
+                last_verified_at=(stored and stored["last_verified_at"]) or admin_service.reviewed_at(base),
                 changed_at=stored["changed_at"] if stored else None,
-                deadline_school=base.deadlines.school.isoformat() if base.deadlines.school else None,
-                deadline_foundation=base.deadlines.foundation.isoformat() if base.deadlines.foundation else None,
+                deadline_school=school,
+                deadline_foundation=foundation,
+                closed=bool(given) and all(d.closed for d in given),
             ))
         listing = AdminListResponse(
             count=len(items), counts=counts, notification_jobs=repository.count_jobs(get_engine()), items=items
         )
-        return filter_admin_list(listing, state=state, source=source, q=q, organizations=organizations, page=page, size=size)
+        return filter_admin_list(listing, state=state, source=source, period=period, q=q, organizations=organizations, page=page, size=size)
 
     return _guard(build)
+
+
+def _read_uploads(files: list[UploadFile]) -> list[tuple[str, bytes]]:
+    return [(f.filename or "", f.file.read(notice_files.MAX_FILE_BYTES + 1)) for f in files[: notice_files.MAX_FILES + 1]]
+
+
+_EXTRACT_ERRORS = {
+    "not_configured": (503, "공고 추출용 SNOWCHAT 키가 설정되지 않았어요 (SNOWCHAT_EXTRACT_API_KEY)"),
+    "timeout": (504, "공고를 읽는 데 시간이 너무 오래 걸려요. 파일을 나눠서 다시 시도해 주세요"),
+    "no_credits": (503, "SNOWCHAT 크레딧이 부족해요"),
+    "rate_limited": (429, "요청이 많아요. 잠시 뒤 다시 시도해 주세요"),
+    "maintenance": (503, "SNOWCHAT이 점검 중이에요"),
+    "rejected": (422, "SNOWCHAT이 이 파일을 처리하지 못했어요"),
+    "bad_response": (502, "공고를 읽은 결과를 알아볼 수 없어요. 다시 시도해 주세요"),
+}
+
+
+@router.post("/extract", response_model=ExtractResult, dependencies=[Depends(require_admin)])
+def extract_notice(
+    notice_text: str = Form(default="", max_length=20000), files: list[UploadFile] = File(default=[]),
+    gateway: GatewayClient = Depends(get_gateway_client),
+) -> ExtractResult:
+    uploads = _guard(lambda: _read_uploads(files))
+    return _extract(uploads, notice_text, gateway)
+
+
+def _extract(uploads, notice_text: str, gateway: GatewayClient, on_step=lambda step: None) -> ExtractResult:
+    try:
+        return _guard(lambda: notice_extract.extract(uploads, notice_text, gateway, on_step))
+    except SnowchatError as exc:
+        status, message = _EXTRACT_ERRORS.get(exc.kind, (502, "공고를 읽지 못했어요. 잠시 뒤 다시 시도해 주세요"))
+        raise HTTPException(status_code=status, detail=message) from exc
+
+
+@router.post("/extract/stream", dependencies=[Depends(require_admin)], response_class=StreamingResponse)
+def extract_notice_stream(
+    notice_text: str = Form(default="", max_length=20000), files: list[UploadFile] = File(default=[]),
+    gateway: GatewayClient = Depends(get_gateway_client),
+) -> StreamingResponse:
+    uploads = _guard(lambda: _read_uploads(files))
+    events: queue.Queue[dict | None] = queue.Queue()
+
+    def work() -> None:
+        try:
+            result = _extract(uploads, notice_text, gateway, lambda step: events.put({"step": step}))
+            events.put({"result": result.model_dump(mode="json")})
+        except HTTPException as exc:
+            events.put({"error": exc.detail})
+        except Exception:
+            log.exception("공고 자동 채우기 실패")
+            events.put({"error": "공고를 읽지 못했어요. 잠시 뒤 다시 시도해 주세요"})
+        finally:
+            events.put(None)
+
+    def lines():
+        threading.Thread(target=work, daemon=True).start()
+        while (event := events.get()) is not None:
+            yield json.dumps(event, ensure_ascii=False) + "\n"
+
+    return StreamingResponse(lines(), media_type="application/x-ndjson", headers={"Cache-Control": "no-store", "X-Accel-Buffering": "no"})
+
+
+@router.post("/scholarships", response_model=AdminDetail, status_code=201, dependencies=[Depends(require_admin)])
+def register_scholarship(
+    payload: str = Form(description="NewNotice JSON"), files: list[UploadFile] = File(default=[]),
+) -> AdminDetail:
+    try:
+        notice = NewNotice.model_validate_json(payload)
+    except ValidationError as exc:
+        first = exc.errors()[0]
+        raise HTTPException(status_code=422, detail=f"입력값을 확인해 주세요 ({'.'.join(map(str, first['loc']))}: {first['msg']})") from exc
+    base = _guard(lambda: notice_register.register(notice, _read_uploads(files)))
+    return _detail(base, _guard(lambda: admin_service.get_record(base)))
+
+
+@router.post("/scholarships/{scholarship_id}/files", response_model=AdminDetail, dependencies=[Depends(require_admin)])
+def upload_files(files: list[UploadFile] = File(), scholarship_id: str = _ID) -> AdminDetail:
+    base = _base(scholarship_id)
+    _guard(lambda: notice_files.upload(base, _read_uploads(files)))
+    return _detail(base, _guard(lambda: admin_service.get_record(base)))
+
+
+@router.delete("/scholarships/{scholarship_id}/files/{file_id}", response_model=AdminDetail, dependencies=[Depends(require_admin)])
+def delete_file(file_id: int, scholarship_id: str = _ID) -> AdminDetail:
+    base = _base(scholarship_id)
+    _guard(lambda: notice_files.remove(base, file_id))
+    return _detail(base, _guard(lambda: admin_service.get_record(base)))
+
+
+@router.get("/scholarships/{scholarship_id}/files/{filename}", dependencies=[Depends(require_admin)])
+def read_file(filename: str, scholarship_id: str = _ID):
+    return file_response(_base(scholarship_id), filename, download=False)
+
+
+class ContactsResponse(BaseModel):
+    items: list[contacts.Contact]
+
+
+@router.get("/contacts", response_model=ContactsResponse, dependencies=[Depends(require_admin)])
+def list_contacts() -> ContactsResponse:
+    return ContactsResponse(items=_guard(contacts.list_contacts))
 
 
 @router.get("/scholarships/{scholarship_id}", response_model=AdminDetail, dependencies=[Depends(require_admin)])
 def read_scholarship(scholarship_id: str = _ID) -> AdminDetail:
     base = _base(scholarship_id)
-    return AdminDetail(scholarship=base, record=_guard(lambda: admin_service.get_record(base)))
+    return _detail(base, _guard(lambda: admin_service.get_record(base)))
 
 
 @router.put("/scholarships/{scholarship_id}/draft", response_model=DraftResponse, dependencies=[Depends(require_admin)])
@@ -224,7 +359,7 @@ def put_draft(fields: EditableFields, scholarship_id: str = _ID) -> DraftRespons
     """수정본 저장. 승인하기 전까지 학생 화면에는 반영되지 않는다."""
     base = _base(scholarship_id)
     record, changed = _guard(lambda: admin_service.save_draft(base, fields))
-    return DraftResponse(scholarship=base, record=record, changed=changed)
+    return DraftResponse(**dict(_detail(base, record)), changed=changed)
 
 
 @router.post("/scholarships/{scholarship_id}/approve", response_model=AdminDetail, dependencies=[Depends(require_admin)])
@@ -232,21 +367,21 @@ def post_approve(body: NoteRequest | None = None, scholarship_id: str = _ID) -> 
     """수정본(없으면 지금의 승인본)을 승인한다. 승인하면 학생 화면·판정·챗봇에 바로 반영된다."""
     base = _base(scholarship_id)
     note = (body.note.strip() or None) if body else None
-    return AdminDetail(scholarship=base, record=_guard(lambda: admin_service.approve(base, note)))
+    return _detail(base, _guard(lambda: admin_service.approve(base, note)))
 
 
 @router.post("/scholarships/{scholarship_id}/flag", response_model=AdminDetail, dependencies=[Depends(require_admin)])
 def post_flag(body: NoteRequest, scholarship_id: str = _ID) -> AdminDetail:
     """확인 필요로 표시한다. 학생 화면·판정·챗봇에서 숨겨진다. 이유(note)가 필요하다."""
     base = _base(scholarship_id)
-    return AdminDetail(scholarship=base, record=_guard(lambda: admin_service.flag(base, body.note)))
+    return _detail(base, _guard(lambda: admin_service.flag(base, body.note)))
 
 
 @router.post("/scholarships/{scholarship_id}/discard", response_model=AdminDetail, dependencies=[Depends(require_admin)])
 def post_discard(scholarship_id: str = _ID) -> AdminDetail:
     """수정본을 버린다. 변경됨이면 이전 승인본으로 돌아간다."""
     base = _base(scholarship_id)
-    return AdminDetail(scholarship=base, record=_guard(lambda: admin_service.discard(base)))
+    return _detail(base, _guard(lambda: admin_service.discard(base)))
 
 
 @router.post("/notifications/retry", response_model=RetryResponse, dependencies=[Depends(require_admin)])
@@ -342,8 +477,8 @@ def test_send(body: TestSendRequest) -> TestSendResponse:
     메일 설정이 없으면 보내지 않고 `status: not_configured`와 문구 미리보기만 돌려줘요."""
     scholarship = _base(body.scholarship_id)
     pair = dday_pair(
-        scholarship.deadlines.school.isoformat() if scholarship.deadlines.school else None,
-        scholarship.deadlines.foundation.isoformat() if scholarship.deadlines.foundation else None,
+        deadline_text(scholarship.deadlines.school),
+        deadline_text(scholarship.deadlines.foundation),
         now_kst(),
     )
     given = [(kind, d) for kind, d in (("school", pair.school), ("foundation", pair.foundation)) if d]

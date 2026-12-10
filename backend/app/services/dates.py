@@ -52,6 +52,12 @@ def parse_deadline(value: str | date | datetime) -> tuple[date, datetime]:
     return end.date(), end
 
 
+def deadline_text(value: datetime | None) -> str | None:
+    if value is None:
+        return None
+    return value.astimezone(KST).date().isoformat() if value.second else value.isoformat()
+
+
 def dday(deadline: str | date | datetime | None, now: datetime | None = None) -> Dday | None:
     """마감 정보가 없거나 형식이 틀리면 None."""
     if not deadline:

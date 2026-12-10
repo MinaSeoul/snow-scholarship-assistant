@@ -71,6 +71,14 @@ def test_empty_result_has_one_page():
 
 # ---------- 필터 ----------
 
+def test_period_filter():
+    items = [_item("A"), _item("B").model_copy(update={"closed": True})]
+    assert _ids(filter_admin_list(_listing(items), period="open")) == ["A"]
+    res = filter_admin_list(_listing(items), period="closed")
+    assert _ids(res) == ["B"] and res.filtered_counts["approved"] == 1
+    assert _ids(filter_admin_list(_listing(items))) == ["A", "B"]
+
+
 def test_state_filter_and_counts():
     res = filter_admin_list(_listing(ITEMS), state="approved", source="internal")
     assert _ids(res) == ["A", "B"] and res.total == 2
@@ -121,3 +129,14 @@ def test_admin_list_api_paging(auth):
 def test_admin_list_api_validates_params(auth):
     for params in ({"page": 0}, {"page": 1, "size": 101}, {"state": "done"}, {"source": "both"}):
         assert client.get("/admin/scholarships", params=params, headers=auth).status_code == 422
+
+
+def test_admin_list_api_filters_by_state_and_period(auth):
+    def total(**params):
+        return client.get("/admin/scholarships", params=params, headers=auth).json()["total"]
+
+    full = client.get("/admin/scholarships", headers=auth).json()
+    for state, n in full["counts"].items():
+        assert total(state=state) == n
+    assert all(item["last_verified_at"] for item in full["items"])
+    assert total(period="open") + total(period="closed") == full["count"]

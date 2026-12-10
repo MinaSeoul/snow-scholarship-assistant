@@ -17,7 +17,7 @@ from pydantic import ValidationError
 
 from app.judge_models import DocumentItem, DocumentsResponse, IssuerInfo
 from app.models import Issuer, Scholarship
-from app.services.dates import business_days_before, dday_pair, now_kst
+from app.services.dates import business_days_before, dday_pair, deadline_text, now_kst
 
 log = logging.getLogger("ssa.documents")
 
@@ -79,7 +79,7 @@ def load_issuers_from_files(path: Path | None = None) -> IssuerLoad:
 
 
 def _iso(value: datetime | None) -> str | None:
-    return value.isoformat() if value else None
+    return deadline_text(value)
 
 
 def build_documents(

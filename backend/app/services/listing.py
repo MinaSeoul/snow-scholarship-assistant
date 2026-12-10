@@ -18,7 +18,7 @@ from typing import Any, get_args
 
 from app.judge_models import DdayInfo, ListItem, ListResponse, ListSort
 from app.models import Category, JudgeStatus, Scholarship
-from app.services.dates import KST, Dday, dday_pair, now_kst
+from app.services.dates import Dday, KST, dday_pair, deadline_text, now_kst
 from app.services.judge import judge
 from app.services.verification import read_verifications
 
@@ -27,7 +27,7 @@ _STATUS_ORDER = {"eligible": 0, "needs_check": 1, "ineligible": 2}
 
 def _iso(value: datetime | None) -> str | None:
     """공고의 마감 시각(+09:00 포함)을 문자열로. dates.dday가 시각까지 해석한다."""
-    return value.isoformat() if value else None
+    return deadline_text(value)
 
 
 def to_dday_info(d: Dday | None) -> DdayInfo | None:

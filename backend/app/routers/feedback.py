@@ -52,7 +52,9 @@ from app.snowchat.messages import (
     build_fit_messages,
     build_review_messages,
     evaluation_criteria,
+    extra_notes_block,
     format_experiences,
+    with_extra_notes,
 )
 
 router = APIRouter(prefix="/feedback", tags=["feedback"])
@@ -726,7 +728,7 @@ def review(body: ReviewRequest, client: SnowchatClient = Depends(get_snowchat_cl
             others.append((other.essay_index, essays[other.essay_index], text))
 
     dday = read_dday(scholarship.id)
-    context = build_application_context(scholarship, essay_index, dday.school, dday.foundation)
+    context = with_extra_notes(build_application_context(scholarship, essay_index, dday.school, dday.foundation), scholarship)
     messages = build_review_messages(
         context, draft, count_line,
         sentences=sentences,
@@ -804,7 +806,7 @@ def coach(body: CoachRequest, client: SnowchatClient = Depends(get_snowchat_clie
     whole = body.scope == "all"
     scholarship, essays, essay_index = _load(body.scholarship_id, None if whole else body.essay_index, default_first=not whole)
     dday = read_dday(scholarship.id)
-    context = build_application_context(scholarship, essay_index, dday.school, dday.foundation)
+    context = with_extra_notes(build_application_context(scholarship, essay_index, dday.school, dday.foundation), scholarship)
     messages = build_coach_messages(
         context, message, body.history, body.experiences,
         scope=body.scope, essay_count=len(essays),
@@ -871,6 +873,7 @@ def draft(body: EssayDraftRequest, client: SnowchatClient = Depends(get_draft_cl
     def write(adjust: str | None):
         messages = build_draft_messages(
             context, masters, experiences, body.memo, _limit_phrase(limit) if limit else None, adjust,
+            notes=extra_notes_block(scholarship),
         )
         request_id, result = _call(client, bot_id, "feedback_draft", scholarship.id, messages)
         try:
@@ -961,7 +964,7 @@ def fit(body: FitRequest, client: SnowchatClient = Depends(get_draft_client)) ->
     masters, experiences, sources, labels = _collect_materials(body.student_id, body.exclude_items, body.experiences, "적합성을 보지")
     dday = read_dday(scholarship.id)
     context = build_application_context(scholarship, None, dday.school, dday.foundation)
-    messages = build_fit_messages(context, masters, experiences)
+    messages = build_fit_messages(context, masters, experiences, notes=extra_notes_block(scholarship))
     request_id, result = _call(client, get_settings().snowchat_draft_chatbot_id, "feedback_fit", scholarship.id, messages)
     try:
         parsed = parse_fit(result.content, sources, labels, criteria)

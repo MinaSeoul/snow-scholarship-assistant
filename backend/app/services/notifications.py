@@ -13,6 +13,7 @@
 from __future__ import annotations
 
 import logging
+import re
 
 from app.db import repository
 from app.db.session import db_enabled, get_engine
@@ -61,8 +62,16 @@ def classify(changes: list[ChangeItem]) -> list[str]:
     return [k for k in KIND_PRIORITY if k in kinds]
 
 
+MAX_SHOW_CHARS = 80
+
+
 def _show(value: str) -> str:
-    return value.replace("T", " ") if value else "없음"
+    if not value:
+        return "없음"
+    if re.match(r"^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}", value):
+        return value.replace("T", " ")
+    text = " / ".join(line.strip() for line in value.splitlines() if line.strip())
+    return text if len(text) <= MAX_SHOW_CHARS else text[: MAX_SHOW_CHARS - 1] + "…"
 
 
 def change_label(change: ChangeItem, base) -> str:
@@ -134,7 +143,7 @@ def _process_job(engine, job: dict) -> int:
             "data": {
                 "kinds": kinds,
                 "changes": [
-                    {"key": c.key, "label": label, "before": c.before, "after": c.after}
+                    {"key": c.key, "label": label, "before": c.before[:300], "after": c.after[:300]}
                     for c, (label, _, _) in zip(changes, labeled)
                 ][:MAX_CHANGES_IN_DATA],
                 "status_before": result_before.status,

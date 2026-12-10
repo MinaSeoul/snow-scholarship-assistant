@@ -254,7 +254,7 @@ def test_the_shared_model_is_unchanged_and_only_the_response_gets_the_fields():
 
 def test_detail_is_otherwise_identical_to_the_notice(db):
     body = detail()
-    rest = {k: v for k, v in body.items() if k not in ("last_verified_at", "changed_at")}
+    rest = {k: v for k, v in body.items() if k not in ("last_verified_at", "changed_at", "attachments")}
     assert Scholarship.model_validate(rest) == BASE[SID]
 
 
