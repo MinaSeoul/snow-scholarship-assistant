@@ -1,0 +1,249 @@
+import json
+import unicodedata
+from urllib.parse import quote
+
+import pytest
+from fastapi.testclient import TestClient
+
+from app.db import session
+from app.db.seed import seed_from_files
+from app.main import app
+from app.routers import feedback as feedback_router
+from app.services import mock_portal, notice_files, scholarships
+from app.services.admin_edits import fields_from_scholarship
+from app.services.notifications import _show
+from app.snowchat.client import ChatCompletion, SnowchatSettings, get_snowchat_client
+from app.snowchat.messages import extra_notes_block, with_extra_notes
+
+client = TestClient(app)
+SID = "EX-2026-025"
+STUDENT = mock_portal.list_students_from_files()[0].student_id
+BASE = {s.id: s for s in scholarships.load_scholarships_from_files().items}
+PDF = b"%PDF-1.4 test"
+
+
+@pytest.fixture(autouse=True)
+def db(tmp_path, monkeypatch):
+    monkeypatch.setenv("DATABASE_URL", f"sqlite:///{tmp_path / 'ssa.db'}")
+    monkeypatch.setenv("ADMIN_PASSWORD", "pw")
+    for name in ("ADMIN_ID", "ADMIN_SECRET"):
+        monkeypatch.delenv(name, raising=False)
+    monkeypatch.setattr(notice_files, "ORIGINALS_DIR", tmp_path / "none")
+    session._engine_for.cache_clear()
+    session.mark_ready(False)
+    seed_from_files()
+    yield
+    app.dependency_overrides.clear()
+    session.mark_ready(False)
+    session._engine_for.cache_clear()
+
+
+@pytest.fixture
+def auth():
+    token = client.post("/admin/login", json={"admin_id": "AD-0001", "password": "pw"}).json()["token"]
+    return {"Authorization": f"Bearer {token}"}
+
+
+def notice(**changes) -> dict:
+    return {
+        "source": "internal", "category": "생활", "name": "눈송이 생활비 장학", "organization": "학생지원팀",
+        "deadline_school": "2099-12-20T17:00", "notice_text": "학부 재학생에게 생활비를 지원합니다.", **changes,
+    }
+
+
+def register(auth, files=(), **changes):
+    return client.post(
+        "/admin/scholarships", headers=auth, data={"payload": json.dumps(notice(**changes))},
+        files=[("files", f) for f in files] or None,
+    )
+
+
+def list_ids() -> list[str]:
+    return [i["scholarship_id"] for i in client.get("/list", params={"student_id": STUDENT}).json()["items"]]
+
+
+class FakeChat:
+    def chat(self, bot_id, messages):
+        self.content = messages[0]["content"]
+        return ChatCompletion(content="답", credits=1.0, elapsed_ms=1, http_status=200)
+
+
+def counsel_context(scholarship_id: str) -> str:
+    fake = FakeChat()
+    app.dependency_overrides[get_snowchat_client] = lambda: fake
+    client.post("/chat/counsel", json={"student_id": STUDENT, "scholarship_id": scholarship_id, "question": "메일은?"})
+    return fake.content
+
+
+def test_registered_notice_reaches_every_student_api(auth):
+    res = register(
+        auth, [("공고.pdf", PDF)], contact_email="a@sookmyung.ac.kr",
+        conditions=[{"type": "required", "text": "학부 재학생"}], documents=[{"name": "재학증명서 1부"}],
+        extra_notes=[{"kind": "제출 서류", "text": "통장 사본 추가"}],
+    )
+    assert res.status_code == 201, res.text
+    body = res.json()
+    sid = body["scholarship"]["id"]
+    assert sid.startswith("IN-") and sid.endswith("-901") and body["manual"]
+    assert body["record"]["state"] == "approved" and body["record"]["history"][0]["action"] == "register"
+
+    assert sid in list_ids()
+    detail = client.get(f"/scholarships/{sid}").json()
+    assert detail["notice_text"].startswith("학부 재학생") and detail["contact_email"] == "a@sookmyung.ac.kr"
+    assert detail["last_verified_at"]
+    assert client.get("/dday", params={"scholarship_id": sid}).json()["school"]["deadline"].startswith("2099-12-20")
+    doc = client.get("/documents", params={"scholarship_id": sid}).json()["documents"][0]
+    assert doc["issuer"]["id"] == "school-cert"
+    file = client.get(f"/scholarships/{sid}/files/{quote('공고.pdf')}")
+    assert file.content == PDF and file.headers["content-type"] == "application/pdf"
+    assert file.headers["content-disposition"].startswith("inline")
+    context = counsel_context(sid)
+    for text in ("[공고 본문]\n학부 재학생", "이메일 a@sookmyung.ac.kr", "- [제출 서류] 통장 사본 추가"):
+        assert text in context
+
+
+def test_notice_without_conditions_is_never_shown_as_eligible(auth):
+    sid = register(auth).json()["scholarship"]["id"]
+    assert client.get("/judge", params={"student_id": STUDENT, "scholarship_id": sid}).json()["status"] != "eligible"
+
+
+def test_unpublished_notice_is_hidden_until_approved(auth):
+    sid = register(auth, [("공고.pdf", PDF)], publish=False).json()["scholarship"]["id"]
+    file = f"/scholarships/{sid}/files/{quote('공고.pdf')}"
+    assert sid not in list_ids()
+    assert client.get(f"/scholarships/{sid}").status_code == client.get(file).status_code == 404
+    assert client.get(f"/admin{file}", headers=auth).content == PDF
+    assert client.get(f"/admin{file}").status_code == 401
+    client.post(f"/admin/scholarships/{sid}/approve", json={}, headers=auth)
+    assert sid in list_ids() and client.get(file).status_code == 200
+
+
+def test_registered_notice_survives_reseed_and_can_be_edited(auth):
+    sid = register(auth).json()["scholarship"]["id"]
+    seed_from_files()
+    assert sid in list_ids()
+    base = client.get(f"/admin/scholarships/{sid}", headers=auth).json()["scholarship"]
+    fields = fields_from_scholarship(scholarships.get_base_scholarship(sid)).model_dump()
+    fields |= {"notice_text": "고친 본문", "deadline_school": "2099-12-31T17:00"}
+    assert base["notice_text"] != "고친 본문"
+    client.put(f"/admin/scholarships/{sid}/draft", json=fields, headers=auth)
+    client.post(f"/admin/scholarships/{sid}/approve", json={}, headers=auth)
+    assert client.get(f"/scholarships/{sid}").json()["notice_text"] == "고친 본문"
+
+
+def test_ids_count_up_by_source(auth):
+    ids = [register(auth, source=s).json()["scholarship"]["id"] for s in ("internal", "internal", "external")]
+    assert [i[:2] + i[-3:] for i in ids] == ["IN901", "IN902", "EX901"]
+
+
+@pytest.mark.parametrize("changes, word", [
+    ({"name": " "}, "공고명"),
+    ({"notice_text": ""}, "본문"), ({"contact_email": "a@b"}, "이메일"), ({"source_url": "javascript:alert(1)"}, "http"),
+    ({"recruit_start": "2100-01-01T00:00"}, "모집 시작"), ({"category": "없는 유형"}, "category"),
+])
+def test_invalid_notice_is_rejected_and_nothing_is_saved(auth, changes, word):
+    res = register(auth, **changes)
+    assert res.status_code == 422 and word in res.json()["detail"]
+    assert len(list_ids()) == len(BASE)
+
+
+def test_bad_file_rejects_the_whole_notice(auth):
+    res = register(auth, [("공고.pdf", PDF), ("x.html", b"<script>")])
+    assert res.status_code == 422 and len(list_ids()) == len(BASE)
+
+
+def test_register_needs_admin():
+    assert register({}).status_code == 401
+
+
+def upload(auth, *files, sid=SID):
+    return client.post(f"/admin/scholarships/{sid}/files", headers=auth, files=[("files", f) for f in files])
+
+
+def test_uploading_the_original_makes_the_attachment_open(auth):
+    name = f"{SID}_notice.pdf"
+    url = f"/scholarships/{SID}/files/{name}"
+    before = client.get(url, follow_redirects=False)
+    assert before.status_code == 404 and "location" not in before.headers
+    body = upload(auth, (name, PDF)).json()
+    item = next(a for a in body["attachments"] if a["name"] == name)
+    assert item["available"] and item["label"] == "공고문" and item["file_id"]
+    assert client.get(url).content == PDF
+    client.delete(f"/admin/scholarships/{SID}/files/{item['file_id']}", headers=auth)
+    assert client.get(url).status_code == 404
+
+
+def test_mac_filename_duplicates_and_non_inline_files(auth):
+    upload(auth, (unicodedata.normalize("NFD", "신청서.hwp"), b"x"), ("신청서.hwp", b"y"))
+    names = [a["name"] for a in client.get(f"/scholarships/{SID}").json()["attachments"] if a["file_id"]]
+    assert names == ["신청서.hwp", "신청서 (2).hwp"]
+    res = client.get(f"/scholarships/{SID}/files/{quote(unicodedata.normalize('NFD', '신청서.hwp'))}")
+    assert res.content == b"x" and res.headers["content-disposition"].startswith("attachment")
+
+
+@pytest.mark.parametrize("name, data", [("a.svg", b"<svg>"), ("a.pdf", b"<html>"), ("a.pdf", b""), ("a.exe", b"MZ")])
+def test_unsafe_or_broken_files_are_rejected(auth, name, data):
+    assert upload(auth, (name, data)).status_code == 422
+
+
+def test_file_limits(auth, monkeypatch):
+    monkeypatch.setattr(notice_files, "MAX_FILE_BYTES", 5)
+    assert upload(auth, ("a.zip", b"123456")).status_code == 422
+    assert upload(auth, *[(f"{i}.zip", b"1") for i in range(11)]).status_code == 422
+
+
+def test_file_id_of_another_notice_is_not_deleted(auth):
+    file_id = upload(auth, ("a.zip", b"1")).json()["attachments"][-1]["file_id"]
+    client.delete(f"/admin/scholarships/IN-2026-004/files/{file_id}", headers=auth)
+    assert client.get(f"/scholarships/{SID}/files/a.zip").status_code == 200
+
+
+def edit(auth, **changes):
+    fields = {**fields_from_scholarship(BASE[SID]).model_dump(), **changes}
+    return client.put(f"/admin/scholarships/{SID}/draft", json=fields, headers=auth)
+
+
+def test_extra_notes_reach_student_and_ai_only_after_approval(auth):
+    body = edit(auth, extra_notes=[{"kind": "일정 변경", "text": " 마감이\n연장됐어요 "}, {"kind": "기타", "text": " "}],
+                contact_email="new@sookmyung.ac.kr").json()
+    assert body["changed"]
+    assert client.get(f"/scholarships/{SID}").json()["extra_notes"] == []
+    assert "[기타 확인 사항]" not in counsel_context(SID)
+    record = client.post(f"/admin/scholarships/{SID}/approve", json={}, headers=auth).json()["record"]
+    assert "extra_notes" in [c["key"] for c in record["history"][0]["changes"]]
+    detail = client.get(f"/scholarships/{SID}").json()
+    assert [n["kind"] for n in detail["extra_notes"]] == ["일정 변경"] and detail["contact_email"] == "new@sookmyung.ac.kr"
+    context = counsel_context(SID)
+    assert "[기타 확인 사항]\n- [일정 변경] 마감이 연장됐어요" in context and "new@sookmyung.ac.kr" in context
+
+
+def test_extra_notes_reach_the_essay_coach(auth, monkeypatch):
+    edit(auth, extra_notes=[{"kind": "기타", "text": "분량은 800자"}])
+    client.post(f"/admin/scholarships/{SID}/approve", json={}, headers=auth)
+    fake = FakeChat()
+    app.dependency_overrides[get_snowchat_client] = lambda: fake
+    monkeypatch.setattr(feedback_router, "get_settings", lambda: SnowchatSettings(snowchat_coach_chatbot_id="1"))
+    client.post("/feedback/coach", json={"scholarship_id": SID, "message": "도와줘", "scope": "all"})
+    assert "[기타 확인 사항]\n- [기타] 분량은 800자" in fake.content
+
+
+def test_context_is_unchanged_without_extra_notes():
+    assert with_extra_notes("X", BASE[SID]) == "X"
+    assert extra_notes_block(BASE[SID]) == "[기타 확인 사항] 없음"
+
+
+def test_bad_email_is_rejected_when_saving(auth):
+    assert edit(auth, contact_email="scholarship@sookmyung").status_code == 422
+
+
+def test_notification_text_keeps_the_letter_t_and_shortens_long_values():
+    assert _show("TOEIC 제출\nKT 장학") == "TOEIC 제출 / KT 장학"
+    assert _show("2026-12-20T17:00") == "2026-12-20 17:00"
+    assert len(_show("가" * 500)) == 80
+
+
+def test_contacts_list_used_emails(auth):
+    register(auth, contact_email="used@sookmyung.ac.kr")
+    items = client.get("/admin/contacts", headers=auth).json()["items"]
+    assert [c["email"] for c in items] == ["used@sookmyung.ac.kr"]
+    assert client.get("/admin/contacts").status_code == 401

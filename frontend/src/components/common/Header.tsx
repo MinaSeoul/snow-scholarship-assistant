@@ -1,4 +1,3 @@
-import { ChevronDown } from "lucide-react";
 import { NotificationBell } from "./NotificationBell";
 import { NavLink, useNavigate } from "react-router-dom";
 import { useStudent } from "@/hooks/useStudent";
@@ -31,7 +30,7 @@ export function Header() {
           <button onClick={() => navigate(student ? "/profile" : "/login")} className="flex items-center gap-2 rounded-full border bg-white py-1.5 pl-2 pr-3 text-xs font-semibold">
             <span className="grid h-6 w-6 place-items-center rounded-full bg-slate-100 text-[10px]">{student?.display_name.slice(-1) || "?"}</span>
             <span className="hidden sm:inline">{student?.display_name || "학생 선택"}</span>
-            <ChevronDown className="h-3 w-3 text-slate-400" />
+            <span aria-hidden className="toggle-icon text-slate-500" />
           </button>
         </div>
       </div>

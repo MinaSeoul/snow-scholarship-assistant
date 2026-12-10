@@ -171,7 +171,7 @@
 | 분석 응답 검증 | JSON 파싱 → 요소 이름·순서를 공고 데이터에 맞춤(없는 요소 버림, 빠진 요소는 unverified) → quote가 재료에 없으면 근거 삭제 → enough·partial인데 근거 0개면 unverified → level은 enough·partial·lacking만 인정, 근거는 요소당 3개 |
 | 응답 검증 | JSON 파싱 → `paragraphs`가 비면 `unfilled`만 돌려줌 → quote가 재료에 없으면 해당 근거 삭제 → 근거 0개면 "근거 없음" 표시 → 문단 속 숫자가 근거에 없으면 "확인 필요" 표시 |
 | `blocked` | 서버가 이미 막지만, 챗봇이 `blocked`를 돌려주면 그 이유를 그대로 화면에 안내 |
-| [기타 확인 사항] | A 묶음(백은서)이 데이터 구조를 정해 주면 `줄 목록`으로 넣을 예정. 구조가 오기 전에는 "없음" |
+| [기타 확인 사항] | 공고의 `extra_notes`를 `- [종류] 내용` 줄 목록으로. 없으면 "없음" |
 
 ## 테스트 계획 (게시 후 `backend/scripts/feedback_smoke.py draft`에 추가)
 

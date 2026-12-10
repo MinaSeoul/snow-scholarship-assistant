@@ -466,6 +466,109 @@ export interface paths {
          */
         get: operations["list_scholarships_admin_scholarships_get"];
         put?: never;
+        /** Register Scholarship */
+        post: operations["register_scholarship_admin_scholarships_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/extract": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Extract Notice */
+        post: operations["extract_notice_admin_extract_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/extract/stream": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Extract Notice Stream */
+        post: operations["extract_notice_stream_admin_extract_stream_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/scholarships/{scholarship_id}/files": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Upload Files */
+        post: operations["upload_files_admin_scholarships__scholarship_id__files_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/scholarships/{scholarship_id}/files/{file_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Delete File */
+        delete: operations["delete_file_admin_scholarships__scholarship_id__files__file_id__delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/scholarships/{scholarship_id}/files/{filename}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Read File */
+        get: operations["read_file_admin_scholarships__scholarship_id__files__filename__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/contacts": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Contacts */
+        get: operations["list_contacts_admin_contacts_get"];
+        put?: never;
         post?: never;
         delete?: never;
         options?: never;
@@ -935,6 +1038,17 @@ export interface components {
             /** @description 기본 공고 (관리자 수정 전 값). 승인본은 record.approved */
             scholarship: components["schemas"]["Scholarship"];
             record: components["schemas"]["AdminRecord"];
+            /**
+             * Attachments
+             * @description 첨부파일 (올린 파일과 공고에 등록된 원문 파일)
+             */
+            attachments?: components["schemas"]["Attachment"][];
+            /**
+             * Manual
+             * @description 관리자가 직접 등록한 공고면 true
+             * @default false
+             */
+            manual: boolean;
         };
         /** AdminListItem */
         AdminListItem: {
@@ -953,6 +1067,12 @@ export interface components {
             visible_to_students: boolean;
             /** Has Draft */
             has_draft: boolean;
+            /**
+             * Manual
+             * @description 관리자가 직접 등록한 공고면 true
+             * @default false
+             */
+            manual: boolean;
             /** Last Verified At */
             last_verified_at: string | null;
             /** Changed At */
@@ -961,6 +1081,12 @@ export interface components {
             deadline_school: string | null;
             /** Deadline Foundation */
             deadline_foundation: string | null;
+            /**
+             * Closed
+             * @description 마감이 모두 지났으면 true (학생 목록과 같은 기준, 마감일이 없으면 false)
+             * @default false
+             */
+            closed: boolean;
         };
         /** AdminListResponse */
         AdminListResponse: {
@@ -1083,15 +1209,89 @@ export interface components {
             /** Essays */
             essays?: components["schemas"]["Essay"][];
         };
+        /** Attachment */
+        Attachment: {
+            /**
+             * Name
+             * @description 파일 이름. 주소는 /scholarships/{id}/files/{name}
+             */
+            name: string;
+            /**
+             * Label
+             * @description 화면에 보일 이름
+             */
+            label: string;
+            /** Size */
+            size?: number | null;
+            /**
+             * Available
+             * @description 서버에 파일이 있어 바로 열 수 있으면 true
+             */
+            available: boolean;
+            /**
+             * Inline
+             * @description 브라우저에서 바로 열리면 true (PDF·이미지), 내려받는 파일이면 false
+             */
+            inline: boolean;
+            /**
+             * File Id
+             * @description 관리자가 올린 파일의 id (지울 때 씀). 원문 파일이면 null
+             */
+            file_id?: number | null;
+        };
         /** Body_convert_experiences_feedback_experiences_convert_post */
         Body_convert_experiences_feedback_experiences_convert_post: {
             /** File */
             file: string;
         };
+        /** Body_extract_notice_admin_extract_post */
+        Body_extract_notice_admin_extract_post: {
+            /**
+             * Notice Text
+             * @default
+             */
+            notice_text: string;
+            /**
+             * Files
+             * @default []
+             */
+            files: string[];
+        };
+        /** Body_extract_notice_stream_admin_extract_stream_post */
+        Body_extract_notice_stream_admin_extract_stream_post: {
+            /**
+             * Notice Text
+             * @default
+             */
+            notice_text: string;
+            /**
+             * Files
+             * @default []
+             */
+            files: string[];
+        };
+        /** Body_register_scholarship_admin_scholarships_post */
+        Body_register_scholarship_admin_scholarships_post: {
+            /**
+             * Payload
+             * @description NewNotice JSON
+             */
+            payload: string;
+            /**
+             * Files
+             * @default []
+             */
+            files: string[];
+        };
         /** Body_upload_experience_file_profile_experience_files_post */
         Body_upload_experience_file_profile_experience_files_post: {
             /** File */
             file: string;
+        };
+        /** Body_upload_files_admin_scholarships__scholarship_id__files_post */
+        Body_upload_files_admin_scholarships__scholarship_id__files_post: {
+            /** Files */
+            files: string[];
         };
         /** ChangeItem */
         ChangeItem: {
@@ -1310,6 +1510,21 @@ export interface components {
              */
             items: string[];
         };
+        /** Contact */
+        Contact: {
+            /** Email */
+            email: string;
+            /**
+             * Label
+             * @default
+             */
+            label: string;
+        };
+        /** ContactsResponse */
+        ContactsResponse: {
+            /** Items */
+            items: components["schemas"]["Contact"][];
+        };
         /** CounselRequest */
         CounselRequest: {
             /** Student Id */
@@ -1474,6 +1689,17 @@ export interface components {
             scholarship: components["schemas"]["Scholarship"];
             record: components["schemas"]["AdminRecord"];
             /**
+             * Attachments
+             * @description 첨부파일 (올린 파일과 공고에 등록된 원문 파일)
+             */
+            attachments?: components["schemas"]["Attachment"][];
+            /**
+             * Manual
+             * @description 관리자가 직접 등록한 공고면 true
+             * @default false
+             */
+            manual: boolean;
+            /**
              * Changed
              * @description 바뀐 내용이 있어 저장했으면 true, 같은 내용이면 false
              */
@@ -1538,16 +1764,26 @@ export interface components {
             submit_url: string;
             /**
              * Contact Email
-             * @description 공고 모델에 필드가 없어 저장만 한다
+             * @description 제출·문의 이메일
              * @default
              */
             contact_email: string;
             /**
              * Contact Phone
-             * @description 공고 모델에 필드가 없어 저장만 한다
              * @default
              */
             contact_phone: string;
+            /**
+             * Notice Text
+             * @description 직접 등록한 공고의 본문
+             * @default
+             */
+            notice_text: string;
+            /**
+             * Extra Notes
+             * @description 기타 확인 사항
+             */
+            extra_notes?: components["schemas"]["ExtraNote"][];
             /**
              * Conditions
              * @description 조건 순서대로 기준값 (목록은 ', '로 이어 씀)
@@ -1828,6 +2064,107 @@ export interface components {
              */
             markdown: string;
         };
+        /** ExtraNote */
+        ExtraNote: {
+            /**
+             * Kind
+             * @default 기타
+             * @enum {string}
+             */
+            kind: "일정 변경" | "제출처·연락처" | "제출 서류" | "기타";
+            /** Text */
+            text: string;
+        };
+        /** ExtractResult */
+        ExtractResult: {
+            /** Fields */
+            fields: {
+                [key: string]: string;
+            };
+            /**
+             * Rolling
+             * @default false
+             */
+            rolling: boolean;
+            /**
+             * Conditions
+             * @default []
+             */
+            conditions: components["schemas"]["ExtractedCondition"][];
+            /**
+             * Documents
+             * @default []
+             */
+            documents: components["schemas"]["ExtractedDocument"][];
+            /**
+             * Extra Notes
+             * @default []
+             */
+            extra_notes: components["schemas"]["ExtraNote"][];
+            /**
+             * Notes
+             * @default []
+             */
+            notes: string[];
+            /**
+             * Missing
+             * @default {}
+             */
+            missing: {
+                [key: string]: string;
+            };
+            /** Model */
+            model: string;
+        };
+        /** ExtractedCondition */
+        ExtractedCondition: {
+            /**
+             * Type
+             * @enum {string}
+             */
+            type: "required" | "exclude" | "preferred";
+            /**
+             * Field
+             * @enum {string}
+             */
+            field: "degree" | "enrollment_status" | "current_year" | "current_semester" | "completed_semesters" | "college" | "department" | "majors" | "academic_fields" | "gpa_prev" | "gpa_total" | "prev_semester_credits" | "current_semester_credits" | "is_graduating_semester" | "admission_type" | "program_length_years" | "income_bracket" | "nationality" | "hometown_region" | "residence_region" | "housing_type" | "special_status" | "employed" | "volunteer_hours" | "activities" | "other";
+            /**
+             * Op
+             * @enum {string}
+             */
+            op: ">=" | "<=" | "==" | "in" | "not_in" | "bool" | "manual";
+            /** Value */
+            value?: unknown;
+            /** Text */
+            text: string;
+            /** Unit */
+            unit?: string | null;
+            /** Exception */
+            exception?: string | null;
+            /** Judgeable */
+            judgeable: boolean;
+            /** Evidence */
+            evidence: string;
+            /** Page */
+            page?: number | null;
+            /** File */
+            file?: string | null;
+            /**
+             * Check
+             * @enum {string}
+             */
+            check: "ok" | "image" | "not_found";
+        };
+        /** ExtractedDocument */
+        ExtractedDocument: {
+            /** Name */
+            name: string;
+            /**
+             * Required
+             * @default true
+             */
+            required: boolean;
+        };
         /** FitCriterion */
         FitCriterion: {
             /**
@@ -1966,7 +2303,7 @@ export interface components {
              * Action
              * @enum {string}
              */
-            action: "edit" | "approve" | "flag" | "discard";
+            action: "register" | "edit" | "approve" | "flag" | "discard";
             /** Note */
             note?: string | null;
             /** Changes */
@@ -2959,6 +3296,26 @@ export interface components {
             /** Documents */
             documents?: components["schemas"]["Document"][];
             application?: components["schemas"]["Application"];
+            /**
+             * Contact Email
+             * @description 제출·문의 이메일
+             */
+            contact_email?: string | null;
+            /**
+             * Contact Phone
+             * @description 문의 전화
+             */
+            contact_phone?: string | null;
+            /**
+             * Extra Notes
+             * @description 기타 확인 사항. 학생 화면과 AI 맥락에 함께 반영
+             */
+            extra_notes?: components["schemas"]["ExtraNote"][];
+            /**
+             * Notice Text
+             * @description 관리자가 직접 등록한 공고의 본문
+             */
+            notice_text?: string | null;
             /** Source Url */
             source_url?: string | null;
             /** Raw Files */
@@ -3041,6 +3398,26 @@ export interface components {
             /** Documents */
             documents?: components["schemas"]["Document"][];
             application?: components["schemas"]["Application"];
+            /**
+             * Contact Email
+             * @description 제출·문의 이메일
+             */
+            contact_email?: string | null;
+            /**
+             * Contact Phone
+             * @description 문의 전화
+             */
+            contact_phone?: string | null;
+            /**
+             * Extra Notes
+             * @description 기타 확인 사항. 학생 화면과 AI 맥락에 함께 반영
+             */
+            extra_notes?: components["schemas"]["ExtraNote"][];
+            /**
+             * Notice Text
+             * @description 관리자가 직접 등록한 공고의 본문
+             */
+            notice_text?: string | null;
             /** Source Url */
             source_url?: string | null;
             /** Raw Files */
@@ -3060,6 +3437,11 @@ export interface components {
              * @description 승인하면서 내용이 바뀐 마지막 시각(+09:00). 바뀐 적이 없으면 null
              */
             changed_at?: string | null;
+            /**
+             * Attachments
+             * @description 공고문·양식 등 첨부파일. available이 false면 서버에 파일이 없어 열 수 없다
+             */
+            attachments?: components["schemas"]["Attachment"][];
         };
         /** ScholarshipHistoryItem */
         ScholarshipHistoryItem: {
@@ -4147,6 +4529,8 @@ export interface operations {
                 state?: ("pending" | "approved" | "changed" | "needs_check") | null;
                 /** @description 교내·교외 장학 */
                 source?: ("internal" | "external") | null;
+                /** @description open 현재 진행, closed 지난 마감 */
+                period?: ("open" | "closed") | null;
                 /** @description 공고 id·공고명·기관명 검색어 */
                 q?: string | null;
                 /** @description 페이지 (1부터). 주지 않으면 전체를 한 번에 보낸다 */
@@ -4169,6 +4553,248 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["AdminListResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    register_scholarship_admin_scholarships_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                authorization?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "multipart/form-data": components["schemas"]["Body_register_scholarship_admin_scholarships_post"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminDetail"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    extract_notice_admin_extract_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                authorization?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "multipart/form-data": components["schemas"]["Body_extract_notice_admin_extract_post"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ExtractResult"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    extract_notice_stream_admin_extract_stream_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                authorization?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "multipart/form-data": components["schemas"]["Body_extract_notice_stream_admin_extract_stream_post"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    upload_files_admin_scholarships__scholarship_id__files_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                authorization?: string | null;
+            };
+            path: {
+                /** @description 공고 id */
+                scholarship_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "multipart/form-data": components["schemas"]["Body_upload_files_admin_scholarships__scholarship_id__files_post"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminDetail"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    delete_file_admin_scholarships__scholarship_id__files__file_id__delete: {
+        parameters: {
+            query?: never;
+            header?: {
+                authorization?: string | null;
+            };
+            path: {
+                file_id: number;
+                /** @description 공고 id */
+                scholarship_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminDetail"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    read_file_admin_scholarships__scholarship_id__files__filename__get: {
+        parameters: {
+            query?: never;
+            header?: {
+                authorization?: string | null;
+            };
+            path: {
+                filename: string;
+                /** @description 공고 id */
+                scholarship_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_contacts_admin_contacts_get: {
+        parameters: {
+            query?: never;
+            header?: {
+                authorization?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ContactsResponse"];
                 };
             };
             /** @description Validation Error */

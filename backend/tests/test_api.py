@@ -97,12 +97,12 @@ def test_scholarship_application_form_download() -> None:
     assert "attachment" in response.headers["content-disposition"]
 
 
-def test_missing_original_pdf_redirects_to_source_page(tmp_path, monkeypatch) -> None:
-    """서버에 PDF가 없으면 원문 공지 페이지로 보낸다 (배포 서버의 동작)."""
-    monkeypatch.setattr("app.routers.scholarships.ORIGINALS_DIR", tmp_path)
+def test_missing_original_pdf_is_404_not_source_page(tmp_path, monkeypatch) -> None:
+    monkeypatch.setattr("app.services.notice_files.ORIGINALS_DIR", tmp_path)
     response = client.get("/scholarships/EX-2026-017/files/EX-2026-017_notice.pdf", follow_redirects=False)
-    assert response.status_code in (302, 307)
-    assert response.headers["location"].startswith("http")
+    assert response.status_code == 404
+    attachments = client.get("/scholarships/EX-2026-017").json()["attachments"]
+    assert [(a["name"], a["label"], a["available"]) for a in attachments] == [("EX-2026-017_notice.pdf", "공고문", False)]
 
 
 def test_unregistered_scholarship_file_is_404() -> None:

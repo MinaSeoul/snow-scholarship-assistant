@@ -7,17 +7,22 @@
 """
 from __future__ import annotations
 
+import logging
+
+from pydantic import ValidationError
 from sqlalchemy import Engine, delete, func, select, update
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
 from app.db.migrate import ensure_columns
 from app.db.tables import (
-    Base, ConsentRow, DeadlineAlertRow, ExperienceFileRow, HistoryTableRow, IssuerRow, MasterEssayRow,
-    NotificationJobRow, NotificationRow, ProfileEditRow, ScholarshipChangeRow, ScholarshipEditRow, ScholarshipRow,
-    ScrapRow, VirtualStudentRow,
+    Base, ConsentRow, DeadlineAlertRow, ExperienceFileRow, HistoryTableRow, IssuerRow, ManualScholarshipRow, MasterEssayRow,
+    NotificationJobRow, NotificationRow, ProfileEditRow, ScholarshipChangeRow, ScholarshipEditRow, ScholarshipFileRow,
+    ScholarshipRow, ScrapRow, VirtualStudentRow,
 )
 from app.models import HistoryRow, Issuer, Scholarship, VirtualStudent
+
+log = logging.getLogger("ssa.repository")
 
 SOURCE_ORDER = {"internal": 0, "external": 1}
 
@@ -28,13 +33,27 @@ def read_scholarships(engine: Engine) -> list[Scholarship]:
     with Session(engine) as db:
         rows = db.scalars(select(ScholarshipRow)).all()
         items = [Scholarship.model_validate(r.data) for r in rows]
+        seeded = {s.id for s in items}
+        manual = [_manual(r) for r in db.scalars(select(ManualScholarshipRow)).all() if r.id not in seeded]
+        items += [s for s in manual if s is not None]
     return sorted(items, key=lambda s: (SOURCE_ORDER.get(s.source, 9), s.id))
 
 
 def read_scholarship(engine: Engine, scholarship_id: str) -> Scholarship | None:
     with Session(engine) as db:
         row = db.get(ScholarshipRow, scholarship_id)
-        return Scholarship.model_validate(row.data) if row else None
+        if row:
+            return Scholarship.model_validate(row.data)
+        manual = db.get(ManualScholarshipRow, scholarship_id)
+        return _manual(manual) if manual else None
+
+
+def _manual(row: ManualScholarshipRow) -> Scholarship | None:
+    try:
+        return Scholarship.model_validate(row.data)
+    except ValidationError:
+        log.exception("%s: 직접 등록한 공고를 읽지 못해 건너뛰었어요", row.id)
+        return None
 
 
 def read_issuers(engine: Engine) -> dict[str, Issuer]:
@@ -508,3 +527,67 @@ def read_alerts(engine: Engine, student_id: str | None = None, limit: int = 200)
         if student_id is not None:
             query = query.where(DeadlineAlertRow.student_id == student_id)
         return [_alert_dict(r) for r in db.scalars(query.order_by(DeadlineAlertRow.id.desc()).limit(limit)).all()]
+
+
+def read_manual_ids(engine: Engine) -> set[str]:
+    with Session(engine) as db:
+        return set(db.scalars(select(ManualScholarshipRow.id)).all())
+
+
+def read_all_scholarship_ids(engine: Engine) -> set[str]:
+    with Session(engine) as db:
+        return set(db.scalars(select(ScholarshipRow.id)).all()) | set(db.scalars(select(ManualScholarshipRow.id)).all())
+
+
+def insert_manual_scholarship(
+    engine: Engine, scholarship: Scholarship, state: str, change: dict, files: list[tuple[str, bytes]],
+) -> bool:
+    with Session(engine) as db:
+        try:
+            db.add(ManualScholarshipRow(id=scholarship.id, data=scholarship.model_dump(mode="json", by_alias=True), created_at=change["at"]))
+            db.flush()
+        except IntegrityError:
+            db.rollback()
+            return False
+        db.add(ScholarshipEditRow(
+            scholarship_id=scholarship.id, state=state, approved=None, draft=None,
+            last_verified_at=change["at"] if state == "approved" else None, changed_at=None,
+        ))
+        db.add(ScholarshipChangeRow(
+            scholarship_id=scholarship.id, at=change["at"], by=change["by"], action=change["action"], note=None, changes=[],
+        ))
+        db.add_all(
+            ScholarshipFileRow(scholarship_id=scholarship.id, name=name, size=len(data), data=data, created_at=change["at"])
+            for name, data in files
+        )
+        db.commit()
+        return True
+
+
+def list_files(engine: Engine, scholarship_id: str) -> list[dict]:
+    with Session(engine) as db:
+        rows = db.execute(
+            select(ScholarshipFileRow.id, ScholarshipFileRow.name, ScholarshipFileRow.size)
+            .where(ScholarshipFileRow.scholarship_id == scholarship_id).order_by(ScholarshipFileRow.id)
+        ).all()
+        return [{"id": r.id, "name": r.name, "size": r.size} for r in rows]
+
+
+def read_file(engine: Engine, scholarship_id: str, name: str) -> bytes | None:
+    with Session(engine) as db:
+        return db.scalar(select(ScholarshipFileRow.data).where(
+            ScholarshipFileRow.scholarship_id == scholarship_id, ScholarshipFileRow.name == name))
+
+
+def add_files(engine: Engine, scholarship_id: str, files: list[tuple[str, bytes]], now: str) -> None:
+    with Session(engine) as db, db.begin():
+        db.add_all(
+            ScholarshipFileRow(scholarship_id=scholarship_id, name=name, size=len(data), data=data, created_at=now)
+            for name, data in files
+        )
+
+
+def remove_file(engine: Engine, scholarship_id: str, file_id: int) -> None:
+    with Session(engine) as db, db.begin():
+        db.execute(delete(ScholarshipFileRow).where(
+            ScholarshipFileRow.id == file_id, ScholarshipFileRow.scholarship_id == scholarship_id))

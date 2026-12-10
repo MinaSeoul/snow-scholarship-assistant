@@ -14,6 +14,7 @@ from pydantic import BaseModel, Field
 
 from app.models import JudgeStatus
 from app.routers.judge import read_dday, read_judge
+from app.services.scholarships import get_scholarship
 from app.snowchat.client import SnowchatClient, SnowchatError, get_settings, get_snowchat_client
 from app.snowchat.logs import log_llm_call, new_request_id
 from app.snowchat.messages import build_context, build_counsel_messages
@@ -66,7 +67,7 @@ def counsel(body: CounselRequest, client: SnowchatClient = Depends(get_snowchat_
 
     judge = read_judge(body.student_id, body.scholarship_id)  # 404·500은 /judge와 같게
     dday = read_dday(body.scholarship_id)
-    context = build_context(judge, dday.school, dday.foundation)
+    context = build_context(judge, dday.school, dday.foundation, get_scholarship(body.scholarship_id))
     messages = build_counsel_messages(context, question, body.history)
 
     bot_id = get_settings().snowchat_counsel_chatbot_id

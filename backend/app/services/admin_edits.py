@@ -3,18 +3,19 @@
 - 관리자 화면은 글자(문자열)로 값을 고친다. 서버는 그 글자를 공고 모델이 받는 값으로 바꿔서 검증한 뒤 적용한다.
 - 조건의 기준값은 원래 값의 모양(숫자·참거짓·목록·글자)에 맞춰 바꾼다. 글자가 원래와 같으면 원래 값을 그대로 둔다.
 - 조건 개수·종류·원문 근거(evidence)는 바꾸지 않는다. 기준값만 고친다.
-- 문의 이메일·전화는 공고 모델에 필드가 없어서 저장만 하고 적용하지 않는다 (models.py 변경 후 적용).
+- 기타 확인 사항(extra_notes)·제출·문의 연락처는 승인하면 학생 화면과 AI 맥락 블록에 함께 반영된다.
 
 담당: ① 백엔드·판정
 """
 from __future__ import annotations
 
+import re
 from datetime import date, datetime, timedelta, timezone
 from typing import Any
 
 from pydantic import BaseModel, Field, ValidationError
 
-from app.models import Scholarship
+from app.models import ExtraNote, Scholarship
 
 KST = timezone(timedelta(hours=9))
 
@@ -31,8 +32,10 @@ class EditableFields(BaseModel):
     deadline_foundation: str = ""
     announce_at: str = ""
     submit_url: str = ""
-    contact_email: str = Field(default="", description="공고 모델에 필드가 없어 저장만 한다")
-    contact_phone: str = Field(default="", description="공고 모델에 필드가 없어 저장만 한다")
+    contact_email: str = Field(default="", description="제출·문의 이메일")
+    contact_phone: str = ""
+    notice_text: str = Field(default="", max_length=20000, description="직접 등록한 공고의 본문")
+    extra_notes: list[ExtraNote] = Field(default_factory=list, max_length=20, description="기타 확인 사항")
     conditions: list[str] = Field(default_factory=list, description="조건 순서대로 기준값 (목록은 ', '로 이어 씀)")
 
 
@@ -57,15 +60,33 @@ SCALAR_LABELS = {
     "deadline_foundation": "재단 마감",
     "announce_at": "발표일",
     "submit_url": "제출처 링크",
-    "contact_email": "문의 이메일",
+    "contact_email": "제출·문의 이메일",
     "contact_phone": "문의 전화",
+    "notice_text": "공고 본문",
 }
+
+_EMAIL = re.compile(r"^[^@\s]+@[^@\s]+\.[^@\s]+$")
+
+
+def check_email(text: str) -> str:
+    email = text.strip()
+    if email and not _EMAIL.match(email):
+        raise EditError("이메일 형식이 올바르지 않아요 (예: scholarship@sookmyung.ac.kr)")
+    return email
+
+
+def clean_notes(notes: list[ExtraNote]) -> list[ExtraNote]:
+    return [ExtraNote(kind=n.kind, text=n.text.strip()) for n in notes if n.text.strip()]
+
+
+def notes_text(notes: list[ExtraNote]) -> str:
+    return "\n".join(f"[{n.kind}] {n.text}" for n in clean_notes(notes))
 
 
 # ---------- 공고 → 글자 ----------
 
 def _local(value: datetime | None) -> str:
-    return value.astimezone(KST).strftime("%Y-%m-%dT%H:%M") if value else ""
+    return value.astimezone(KST).strftime("%Y-%m-%d" if value.second else "%Y-%m-%dT%H:%M") if value else ""
 
 
 def value_text(value: Any) -> str:
@@ -89,6 +110,10 @@ def fields_from_scholarship(s: Scholarship) -> EditableFields:
         deadline_foundation=_local(s.deadlines.foundation),
         announce_at=s.announce_at.isoformat() if s.announce_at else "",
         submit_url=s.application.submit_url or "",
+        contact_email=s.contact_email or "",
+        contact_phone=s.contact_phone or "",
+        notice_text=s.notice_text or "",
+        extra_notes=list(s.extra_notes),
         conditions=[value_text(c.value) for c in s.conditions],
     )
 
@@ -97,6 +122,8 @@ def fields_from_scholarship(s: Scholarship) -> EditableFields:
 
 def _datetime(text: str, label: str) -> datetime | None:
     text = text.strip()
+    if re.fullmatch(r"\d{4}-\d{2}-\d{2}", text):
+        text += "T00:00:01" if label == SCALAR_LABELS["recruit_start"] else "T23:59:59"
     if not text:
         return None
     try:
@@ -158,7 +185,7 @@ def apply_fields(base: Scholarship, fields: EditableFields) -> Scholarship:
     organization = fields.organization.strip()
     if not name:
         raise EditError("공고명을 비울 수 없어요")
-    if not organization:
+    if not organization and base.organization:
         raise EditError("기관을 비울 수 없어요")
     submit_url = fields.submit_url.strip()
     if submit_url and submit_url != (base.application.submit_url or "") and not submit_url.lower().startswith(("http://", "https://")):
@@ -176,6 +203,10 @@ def apply_fields(base: Scholarship, fields: EditableFields) -> Scholarship:
     }
     data["announce_at"] = _date(fields.announce_at, SCALAR_LABELS["announce_at"])
     data["application"]["submit_url"] = submit_url or None
+    data["contact_email"] = fields.contact_email.strip() or None
+    data["contact_phone"] = fields.contact_phone.strip() or None
+    data["notice_text"] = fields.notice_text.strip() or None
+    data["extra_notes"] = [n.model_dump() for n in clean_notes(fields.extra_notes)]
     for index, (text, condition) in enumerate(zip(fields.conditions, base.conditions)):
         label = f"조건 {index + 1}"
         data["conditions"][index]["value"] = _condition_value(text, condition.value, label)
@@ -195,10 +226,13 @@ def diff_fields(before: EditableFields, after: EditableFields, base: Scholarship
         old, new = getattr(before, key), getattr(after, key)
         if old.strip() != new.strip():
             changes.append(ChangeItem(key=key, label=label, before=old, after=new))
+    old_notes, new_notes = notes_text(before.extra_notes), notes_text(after.extra_notes)
+    if old_notes != new_notes:
+        changes.append(ChangeItem(key="extra_notes", label="기타 확인 사항", before=old_notes, after=new_notes))
     for index in range(max(len(before.conditions), len(after.conditions))):
         old = before.conditions[index] if index < len(before.conditions) else ""
         new = after.conditions[index] if index < len(after.conditions) else ""
         if old.strip() != new.strip():
             field = base.conditions[index].field if index < len(base.conditions) else "조건"
-            changes.append(ChangeItem(key=f"conditions.{index}", label=f"C{index + 1} {field}", before=old, after=new))
+            changes.append(ChangeItem(key=f"conditions.{index}", label=field, before=old, after=new))
     return changes

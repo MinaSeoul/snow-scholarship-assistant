@@ -1,4 +1,4 @@
-import { CircleAlert, CircleCheck, CircleDashed, PencilLine } from "lucide-react";
+import { CircleCheck, CircleDashed, EyeOff, PencilLine } from "lucide-react";
 import { REVIEW_STATE_LABELS, type ReviewState } from "@/lib/admin/store";
 import { cn } from "@/lib/utils";
 
@@ -8,7 +8,7 @@ const styles: Record<ReviewState, string> = {
   changed: "border-brand-line bg-brand-soft text-brand",
   needs_check: "border-check-line bg-check-soft text-check",
 };
-const icons = { pending: CircleDashed, approved: CircleCheck, changed: PencilLine, needs_check: CircleAlert };
+const icons = { pending: CircleDashed, approved: CircleCheck, changed: PencilLine, needs_check: EyeOff };
 
 export function ReviewStateBadge({ state, className }: { state: ReviewState; className?: string }) {
   const Icon = icons[state];

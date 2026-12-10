@@ -11,6 +11,7 @@ WORKDIR /app
 
 COPY backend ./backend
 COPY data ./data
+COPY pipeline/prompts ./pipeline/prompts
 
 RUN pip install -e ./backend
 

@@ -27,6 +27,18 @@ export function scholarshipFileUrl(scholarshipId: string, file: string, page?: n
   return `${API_BASE_URL}/scholarships/${encodeURIComponent(scholarshipId)}/files/${encodeURIComponent(filename)}${query}${fragment}`;
 }
 
+export function attachmentUrl(
+  scholarship: { id: string; attachments?: { name: string; available: boolean }[] },
+  file: string | null | undefined,
+  page?: number | string | null,
+  download = false,
+): string | null {
+  if (!file) return null;
+  const name = file.split("/").pop();
+  if (scholarship.attachments && !scholarship.attachments.some((a) => a.name === name && a.available)) return null;
+  return scholarshipFileUrl(scholarship.id, file, page, download);
+}
+
 /**
  * 서버 오류 detail → 화면 문구. 문자열, `{ message, issues: [{ field, message }] }`(/profile/import),
  * FastAPI 검증 오류 목록(`[{ msg }]`)을 모두 받는다.
@@ -154,7 +166,10 @@ export type ConditionReason = components["schemas"]["ConditionReason"];
 export type DdayResult = components["schemas"]["DdayResponse"];
 export type DocumentsResult = components["schemas"]["DocumentsResponse"];
 export type DocumentItem = components["schemas"]["DocumentItem"];
-export type ScholarshipDetail = components["schemas"]["Scholarship"];
+export type Attachment = components["schemas"]["Attachment"];
+export type ExtraNote = components["schemas"]["ExtraNote"];
+export type ScholarshipDetail = components["schemas"]["Scholarship"] &
+  Partial<Pick<components["schemas"]["ScholarshipDetail"], "attachments" | "last_verified_at" | "changed_at">>;
 
 export const scholarshipApi = {
   judge: (studentId: string, scholarshipId: string) =>
@@ -279,10 +294,12 @@ export interface AdminListItem {
   state: ReviewState;
   visible_to_students: boolean;
   has_draft: boolean;
+  manual: boolean;
   last_verified_at: string | null;
   changed_at: string | null;
   deadline_school: string | null;
   deadline_foundation: string | null;
+  closed: boolean;
 }
 
 export interface AdminListResponse {
@@ -305,6 +322,7 @@ export interface AdminListResponse {
 export interface AdminListQuery {
   state?: ReviewState;
   source?: ScholarshipDetail["source"];
+  period?: "open" | "closed";
   q?: string;
   page?: number;
   size?: number;
@@ -323,6 +341,40 @@ export interface AdminDetailResponse {
   /** 기본 공고 (관리자 수정 전 값). 승인본은 record.approved */
   scholarship: ScholarshipDetail;
   record: AdminRecord;
+  attachments: Attachment[];
+  manual: boolean;
+}
+
+export type ExtractResult = components["schemas"]["ExtractResult"];
+export type ExtractedCondition = components["schemas"]["ExtractedCondition"];
+
+export interface NewNotice {
+  source: ScholarshipDetail["source"] | "";
+  category: ScholarshipDetail["category"] | "";
+  name: string;
+  organization: string;
+  amount: string;
+  quota: string;
+  recruit_start: string;
+  deadline_school: string;
+  deadline_foundation: string;
+  announce_at: string;
+  rolling: boolean;
+  method: NonNullable<ScholarshipDetail["application"]>["method"];
+  submit_url: string;
+  source_url: string;
+  contact_email: string;
+  contact_phone: string;
+  notice_text: string;
+  conditions: (Pick<ExtractedCondition, "type" | "text"> & Partial<Omit<ExtractedCondition, "check">>)[];
+  documents: { name: string; required: boolean }[];
+  extra_notes: ExtraNote[];
+  publish: boolean;
+}
+
+export interface Contact {
+  email: string;
+  label: string;
 }
 
 /** /admin/* 요청. 토큰을 붙이고, 401이면 로그아웃한다 */
@@ -349,7 +401,86 @@ function adminPost<T>(path: string, body?: unknown) {
 
 const adminPath = (id: string) => `/scholarships/${encodeURIComponent(id)}`;
 
+function filesForm(files: File[], payload?: NewNotice): FormData {
+  const form = new FormData();
+  if (payload) form.append("payload", JSON.stringify(payload));
+  files.forEach((file) => form.append("files", file));
+  return form;
+}
+
+async function openAdminFile(id: string, file: Attachment): Promise<void> {
+  const tab = file.inline ? window.open("", "_blank") : null;
+  try {
+    const response = await fetch(`${API_BASE_URL}/admin${adminPath(id)}/files/${encodeURIComponent(file.name)}`, {
+      headers: { Authorization: `Bearer ${getAdminToken() ?? ""}` },
+    });
+    if (!response.ok) throw new ApiError("파일을 열지 못했어요.", response.status);
+    const url = URL.createObjectURL(await response.blob());
+    if (tab) tab.location.href = url;
+    else {
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = file.name;
+      link.click();
+    }
+    window.setTimeout(() => URL.revokeObjectURL(url), 60_000);
+  } catch (e) {
+    tab?.close();
+    throw e instanceof ApiError ? e : new ApiError("파일을 열지 못했어요.");
+  }
+}
+
+export type ExtractStep = "read" | "conditions" | "dates" | "body";
+
+async function extractStream(body: FormData, onStep: (step: ExtractStep) => void, signal: AbortSignal): Promise<ExtractResult> {
+  const token = getAdminToken();
+  const lost = "연결이 끊겼어요. 다시 시도해 주세요.";
+  let response: Response;
+  try {
+    response = await fetch(`${API_BASE_URL}/admin/extract/stream`, { method: "POST", body, signal, headers: token ? { Authorization: `Bearer ${token}` } : {} });
+  } catch {
+    throw new ApiError("서버에 연결할 수 없습니다. 네트워크 상태와 API 실행 여부를 확인해 주세요.");
+  }
+  if (response.status === 401) saveAdminSession(null);
+  if (!response.ok || !response.body) {
+    const data = (await response.json().catch(() => ({}))) as { detail?: unknown };
+    throw new ApiError(detailMessage(data.detail) ?? "공고를 읽지 못했어요.", response.status);
+  }
+
+  const reader = response.body.getReader();
+  const decoder = new TextDecoder();
+  let buffer = "";
+  for (;;) {
+    const chunk = await reader.read().catch(() => {
+      throw new ApiError(lost);
+    });
+    buffer += decoder.decode(chunk.value, { stream: !chunk.done });
+    const rows = buffer.split("\n");
+    buffer = rows.pop() ?? "";
+    for (const row of rows) {
+      const event = JSON.parse(row) as { step?: ExtractStep; result?: ExtractResult; error?: string };
+      if (event.error) throw new ApiError(event.error);
+      if (event.result) return event.result;
+      if (event.step) onStep(event.step);
+    }
+    if (chunk.done) throw new ApiError(lost);
+  }
+}
+
 export const adminApi = {
+  register: (notice: NewNotice, files: File[]) =>
+    adminRequest<AdminDetailResponse>("/scholarships", { method: "POST", body: filesForm(files, notice) }),
+  extract: (noticeText: string, files: File[], onStep: (step: ExtractStep) => void, signal: AbortSignal) => {
+    const body = filesForm(files);
+    body.append("notice_text", noticeText);
+    return extractStream(body, onStep, signal);
+  },
+  uploadFiles: (id: string, files: File[]) =>
+    adminRequest<AdminDetailResponse>(`${adminPath(id)}/files`, { method: "POST", body: filesForm(files) }),
+  removeFile: (id: string, fileId: number) =>
+    adminRequest<AdminDetailResponse>(`${adminPath(id)}/files/${fileId}`, { method: "DELETE" }),
+  openFile: openAdminFile,
+  contacts: () => adminRequest<{ items: Contact[] }>("/contacts"),
   login: (adminId: string, password: string) =>
     request<AdminLoginResponse>("/admin/login", {
       method: "POST",

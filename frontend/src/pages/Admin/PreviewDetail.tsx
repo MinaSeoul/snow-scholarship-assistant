@@ -1,7 +1,7 @@
 import { ExternalLink } from "lucide-react";
 import { useCallback, useEffect, useState } from "react";
 import { useParams } from "react-router-dom";
-import { adminApi, scholarshipApi, scholarshipFileUrl, type ScholarshipDetail } from "@/api/client";
+import { adminApi, attachmentUrl, scholarshipApi, type ScholarshipDetail } from "@/api/client";
 import { PreviewLayout } from "@/components/admin/PreviewLayout";
 import { DETAIL_GRID, DetailHeader, Section } from "@/components/admin/PageParts";
 import { formatStamp } from "@/lib/admin/format";
@@ -10,6 +10,7 @@ import { EmptyState } from "@/components/common/EmptyState";
 import { EvidenceQuote } from "@/components/common/EvidenceQuote";
 import { Loading } from "@/components/common/Loading";
 import { ChangedBadge } from "@/components/common/ReviewFreshness";
+import { AttachmentLinks, ExtraNotesSection } from "@/components/common/NoticeExtras";
 import { PostAwardSection } from "@/components/common/PostAwardSection";
 import { conditionText, CONDITION_TYPE_LABELS, ddayFor } from "@/lib/admin/preview";
 import { errorMessage, fieldsFromScholarship, isVisibleToStudents, type AdminRecord } from "@/lib/admin/store";
@@ -82,11 +83,11 @@ export default function AdminPreviewDetailPage() {
         links={
           sourceUrl ? (
             <a href={sourceUrl} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 font-bold text-primary hover:underline">공고 원문 보기 <ExternalLink className="h-4 w-4" /></a>
-          ) : s.raw_files?.[0] ? (
-            <a href={scholarshipFileUrl(s.id, s.raw_files[0])} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 font-bold text-primary hover:underline">공고 원문 보기 <ExternalLink className="h-4 w-4" /></a>
           ) : null
         }
       />
+
+      <AttachmentLinks scholarship={s} className="-mt-3 mb-6" />
 
       <div className={DETAIL_GRID}>
         <div className="space-y-5">
@@ -95,11 +96,15 @@ export default function AdminPreviewDetailPage() {
               <div><dt className="text-xs font-bold text-slate-500">기관 · 유형</dt><dd className="mt-1 font-semibold">{f.organization} · {s.category}</dd></div>
               <div><dt className="text-xs font-bold text-slate-500">선발 규모</dt><dd className="mt-1 font-semibold">{f.quota || "공고 확인 필요"}</dd></div>
               <div className="sm:col-span-2"><dt className="text-xs font-bold text-slate-500">지원 금액</dt><dd className="mt-1 font-semibold">{f.amount || "공고 확인 필요"}</dd></div>
-              <div><dt className="text-xs font-bold text-slate-500">추천서</dt><dd className="mt-1 font-semibold">{s.application?.recommendation?.required ? `필요${s.application.recommendation.from ? ` · ${s.application.recommendation.from}` : ""}` : "필요 없음"}</dd></div>
+              <div><dt className="text-xs font-bold text-slate-500">추천서</dt><dd className="mt-1 font-semibold">{s.application?.recommendation?.required ? `필요${s.application.recommendation.from ? ` · ${s.application.recommendation.from}` : ""}` : s.application?.recommendation?.required === false ? "필요 없음" : "공고 확인 필요"}</dd></div>
             </dl>
           </Section>
 
-          <Section title="자격 조건" description="공고 원문 구절과 함께 보여 드려요. 내 자격 판정은 로그인하면 볼 수 있어요.">
+          {s.notice_text && (
+            <Section title="공고 내용"><p className="text-wrap-ko whitespace-pre-line break-words text-sm leading-7 text-slate-700">{s.notice_text}</p></Section>
+          )}
+
+          <Section title="자격 조건">
             <div className="space-y-6">
               {TYPE_ORDER.map((type) => {
                 const rows = conditions.filter(({ c }) => c.type === type);
@@ -114,7 +119,7 @@ export default function AdminPreviewDetailPage() {
                             <p className="text-wrap-ko font-bold text-slate-900">{conditionText(s, i, f)}</p>
                             {c.exception && <p className="mt-1 text-xs text-slate-500">예외: {c.exception}</p>}
                           </div>
-                          <EvidenceQuote quote={c.evidence} file={c.file} page={c.page} href={c.file ? scholarshipFileUrl(s.id, c.file, c.page) : null} />
+                          <EvidenceQuote quote={c.evidence} file={c.file} page={c.page} href={attachmentUrl(s, c.file, c.page)} />
                         </li>
                       ))}
                     </ol>
@@ -123,6 +128,8 @@ export default function AdminPreviewDetailPage() {
               })}
             </div>
           </Section>
+
+          <ExtraNotesSection notes={s.extra_notes} variant="box" />
 
           <PostAwardSection scholarship={s} variant="box" />
 
@@ -164,7 +171,7 @@ export default function AdminPreviewDetailPage() {
             <Section title="제출처·문의처">
               <dl className="space-y-3 text-sm">
                 {submitUrl && <div><dt className="text-xs font-bold text-slate-500">제출처</dt><dd className="mt-1"><a href={submitUrl} target="_blank" rel="noreferrer" className="break-all font-semibold text-primary hover:underline">{submitUrl}</a></dd></div>}
-                {f.contact_email && <div><dt className="text-xs font-bold text-slate-500">문의 이메일</dt><dd className="mt-1 font-semibold">{f.contact_email}</dd></div>}
+                {f.contact_email && <div><dt className="text-xs font-bold text-slate-500">제출·문의 이메일</dt><dd className="mt-1 font-semibold">{f.contact_email}</dd></div>}
                 {f.contact_phone && <div><dt className="text-xs font-bold text-slate-500">문의 전화</dt><dd className="mt-1 font-semibold">{f.contact_phone}</dd></div>}
               </dl>
             </Section>

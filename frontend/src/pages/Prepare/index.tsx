@@ -4,7 +4,7 @@ import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import {
   ApiError,
   scholarshipApi,
-  scholarshipFileUrl,
+  attachmentUrl,
   type DdayResult,
   type DocumentItem,
   type DocumentsResult,
@@ -216,7 +216,7 @@ function ChecklistSection({ documents, failed, studentId, scholarship }: { docum
         {(app?.forms ?? []).length > 0 && (
           <ul className="mt-1 flex flex-wrap gap-2">
             {app?.forms?.map((form, index) => {
-              const href = safeUrl(form.download_url) ?? (form.raw_file ? scholarshipFileUrl(scholarship.id, form.raw_file, null, true) : null);
+              const href = safeUrl(form.download_url) ?? attachmentUrl(scholarship, form.raw_file, null, true);
               return href ? (
                 <li key={`${form.name}-${index}`}>
                   <a href={href} target="_blank" rel="noreferrer" className="inline-flex min-h-9 items-center gap-1 rounded-full border border-brand-line bg-white px-3 text-xs font-semibold text-brand hover:bg-brand-soft">

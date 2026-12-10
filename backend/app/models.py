@@ -244,6 +244,14 @@ class Review(_Base):
     reviewed_at: Optional[date] = None
 
 
+ExtraNoteKind = Literal["일정 변경", "제출처·연락처", "제출 서류", "기타"]
+
+
+class ExtraNote(_Base):
+    kind: ExtraNoteKind = "기타"
+    text: str = Field(max_length=500)
+
+
 class Scholarship(_Base):
     """공고 1건 = JSON 1개. review.status == 'approved' 인 것만 DB에 시드."""
 
@@ -270,6 +278,11 @@ class Scholarship(_Base):
     duplicate_policy: Optional[DuplicatePolicy] = None
     documents: list[Document] = Field(default_factory=list)
     application: Application = Field(default_factory=Application)
+
+    contact_email: Optional[str] = Field(default=None, description="제출·문의 이메일")
+    contact_phone: Optional[str] = Field(default=None, description="문의 전화")
+    extra_notes: list[ExtraNote] = Field(default_factory=list, description="기타 확인 사항. 학생 화면과 AI 맥락에 함께 반영")
+    notice_text: Optional[str] = Field(default=None, description="관리자가 직접 등록한 공고의 본문")
 
     # 원문·관리
     source_url: Optional[str] = None

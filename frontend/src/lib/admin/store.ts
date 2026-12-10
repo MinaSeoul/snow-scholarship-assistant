@@ -7,23 +7,23 @@
  * - 서버는 조건의 기준값 글자만 고칠 수 있다 (조건 추가·삭제, 원문 근거·조건 종류는 못 고침).
  */
 import { useCallback, useEffect, useState } from "react";
-import { adminApi, ApiError, type AdminDetailResponse, type AdminListResponse, type ScholarshipDetail } from "@/api/client";
+import { adminApi, ApiError, type AdminDetailResponse, type AdminListResponse, type ExtraNote, type ScholarshipDetail } from "@/api/client";
 import { FIELD_LABELS } from "@/lib/constants";
 
 export type ReviewState = "pending" | "approved" | "changed" | "needs_check";
 
 export const REVIEW_STATE_LABELS: Record<ReviewState, string> = {
-  pending: "미검수",
-  approved: "승인",
-  changed: "변경됨",
-  needs_check: "확인 필요",
+  pending: "임시저장",
+  approved: "학생 공개",
+  changed: "수정 승인 대기",
+  needs_check: "학생 숨김",
 };
 
 export const REVIEW_STATE_HINTS: Record<ReviewState, string> = {
-  pending: "아직 승인하지 않은 공고예요. 학생 화면에 보이지 않아요.",
-  approved: "승인한 내용이 학생 화면과 챗봇에 보여요.",
-  changed: "승인 후 수정한 내용이 있어요. 다시 승인하기 전까지 학생에게는 이전 승인본이 보여요.",
-  needs_check: "확인이 필요하다고 표시한 공고예요. 학생 화면에서 숨겨요. 고친 뒤 승인해야 다시 보여요.",
+  pending: "아직 학생에게 안 보이는 공고",
+  approved: "학생 화면에 보이는 공고",
+  changed: "고쳤지만 아직 승인 전. 학생에게는 고치기 전 내용이 보여요",
+  needs_check: "학생 화면에서 숨긴 공고. 승인하면 다시 보여요",
 };
 
 /** 관리자가 고칠 수 있는 값. 날짜는 한국 시간 기준 "YYYY-MM-DDTHH:mm", 발표일은 "YYYY-MM-DD" */
@@ -37,9 +37,10 @@ export interface EditableFields {
   deadline_foundation: string;
   announce_at: string;
   submit_url: string;
-  /** 공고 모델에 아직 없는 필드라 서버가 저장만 하고 학생 화면에는 적용하지 않는다 */
   contact_email: string;
   contact_phone: string;
+  notice_text: string;
+  extra_notes: ExtraNote[];
   /** 조건 순서대로 기준값 (목록은 ", "로 이어 씀) */
   conditions: string[];
 }
@@ -51,12 +52,13 @@ export interface ChangeItem {
   after: string;
 }
 
-export type HistoryAction = "edit" | "approve" | "flag" | "discard";
+export type HistoryAction = "register" | "edit" | "approve" | "flag" | "discard";
 
 export const HISTORY_ACTION_LABELS: Record<HistoryAction, string> = {
+  register: "직접 등록",
   edit: "수정",
   approve: "승인",
-  flag: "확인 필요 표시",
+  flag: "숨김",
   discard: "수정 취소",
 };
 
@@ -84,7 +86,8 @@ export interface AdminRecord {
 function toLocalInput(value: string | null | undefined, withTime: boolean): string {
   if (!value) return "";
   // 서버 값은 +09:00 기준이라 그대로 자른다 (formatDeadline과 같은 규칙)
-  return withTime ? value.slice(0, 16) : value.slice(0, 10);
+  const timeUnknown = /T\d{2}:\d{2}:(?!00)\d{2}/.test(value);
+  return withTime && !timeUnknown ? value.slice(0, 16) : value.slice(0, 10);
 }
 
 export function conditionValueText(value: unknown): string {
@@ -105,8 +108,10 @@ export function fieldsFromScholarship(s: ScholarshipDetail): EditableFields {
     deadline_foundation: toLocalInput(s.deadlines?.foundation, true),
     announce_at: toLocalInput(s.announce_at, false),
     submit_url: s.application?.submit_url ?? "",
-    contact_email: "",
-    contact_phone: "",
+    contact_email: s.contact_email ?? "",
+    contact_phone: s.contact_phone ?? "",
+    notice_text: s.notice_text ?? "",
+    extra_notes: s.extra_notes ?? [],
     conditions: (s.conditions ?? []).map((c) => conditionValueText(c.value)),
   };
 }
@@ -114,10 +119,10 @@ export function fieldsFromScholarship(s: ScholarshipDetail): EditableFields {
 export function conditionLabel(s: ScholarshipDetail, index: number): string {
   const c = s.conditions?.[index];
   const field = c ? (c.field === "other" ? "기타 조건" : FIELD_LABELS[c.field] ?? c.field) : "조건";
-  return `C${index + 1} ${field}`;
+  return field;
 }
 
-const SCALAR_LABELS: Record<Exclude<keyof EditableFields, "conditions">, string> = {
+const SCALAR_LABELS: Record<Exclude<keyof EditableFields, "conditions" | "extra_notes">, string> = {
   name: "공고명",
   organization: "기관",
   amount: "지원 금액",
@@ -127,9 +132,14 @@ const SCALAR_LABELS: Record<Exclude<keyof EditableFields, "conditions">, string>
   deadline_foundation: "재단 마감",
   announce_at: "발표일",
   submit_url: "제출처 링크",
-  contact_email: "문의 이메일",
+  contact_email: "제출·문의 이메일",
   contact_phone: "문의 전화",
+  notice_text: "공고 본문",
 };
+
+function notesText(notes: ExtraNote[]): string {
+  return notes.filter((n) => n.text.trim()).map((n) => `[${n.kind}] ${n.text.trim()}`).join("\n");
+}
 
 export function diffFields(before: EditableFields, after: EditableFields, scholarship: ScholarshipDetail): ChangeItem[] {
   const changes: ChangeItem[] = [];
@@ -138,6 +148,9 @@ export function diffFields(before: EditableFields, after: EditableFields, schola
       changes.push({ key, label: SCALAR_LABELS[key], before: before[key], after: after[key] });
     }
   }
+  const oldNotes = notesText(before.extra_notes);
+  const newNotes = notesText(after.extra_notes);
+  if (oldNotes !== newNotes) changes.push({ key: "extra_notes", label: "기타 확인 사항", before: oldNotes, after: newNotes });
   const n = Math.max(before.conditions.length, after.conditions.length);
   for (let i = 0; i < n; i++) {
     const b = before.conditions[i] ?? "";

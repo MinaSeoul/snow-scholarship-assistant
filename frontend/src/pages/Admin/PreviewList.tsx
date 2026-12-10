@@ -1,23 +1,49 @@
-import { MonitorSmartphone } from "lucide-react";
 import { useCallback, useEffect, useMemo, useState } from "react";
+import { useSearchParams } from "react-router-dom";
 import { adminApi, scholarshipApi, type ScholarshipDetail } from "@/api/client";
 import { PreviewLayout } from "@/components/admin/PreviewLayout";
 import { PageHeader } from "@/components/admin/PageParts";
 import { EmptyState } from "@/components/common/EmptyState";
+import { FILTER_GRID, FILTER_SEARCH, QueueFilters, readPeriod, readSource, type PeriodFilter, type SourceFilter } from "@/components/admin/QueueFilters";
 import { Loading } from "@/components/common/Loading";
+import { Pagination } from "@/components/common/Pagination";
+import { SearchBox } from "@/components/common/SearchBox";
 import { ScholarshipCard } from "@/components/common/ScholarshipCard";
 import {
+  CATEGORIES,
   categoriesIn,
   CategoryFilter,
-  DeadlineLegend,
-  ExcludeClosedToggle,
-  SourceSelect,
   type Category,
-  type SourceFilter,
 } from "@/components/common/ListFilters";
 import { nextPreviewDeadline } from "@/lib/admin/preview";
 import { errorMessage, fieldsFromScholarship } from "@/lib/admin/store";
 import { SOURCE_LABELS } from "@/lib/constants";
+
+const PAGE_SIZE = 10;
+
+type ListParams = { source: SourceFilter; category: Category | null; period: PeriodFilter; q: string; page: number };
+
+function readParams(params: URLSearchParams): ListParams {
+  const category = params.get("category");
+  const page = Number(params.get("page"));
+  return {
+    source: readSource(params.get("source")),
+    category: CATEGORIES.includes(category as Category) ? (category as Category) : null,
+    period: readPeriod(params.get("period")),
+    q: params.get("q") ?? "",
+    page: Number.isInteger(page) && page >= 1 ? page : 1,
+  };
+}
+
+function writeParams(list: ListParams): URLSearchParams {
+  const params = new URLSearchParams();
+  if (list.source !== "all") params.set("source", list.source);
+  if (list.category) params.set("category", list.category);
+  if (list.period !== "all") params.set("period", list.period);
+  if (list.q.trim()) params.set("q", list.q.trim());
+  if (list.page > 1) params.set("page", String(list.page));
+  return params;
+}
 
 export default function AdminPreviewListPage() {
   const [items, setItems] = useState<ScholarshipDetail[] | null>(null);
@@ -40,9 +66,33 @@ export default function AdminPreviewListPage() {
     void load();
   }, [load]);
 
-  const [category, setCategory] = useState<Category | null>(null);
-  const [source, setSource] = useState<SourceFilter>("all");
-  const [excludeClosed, setExcludeClosed] = useState(false);
+  const [searchParams, setSearchParams] = useSearchParams();
+  const params = readParams(searchParams);
+  const { source, category, period, q } = params;
+  const [found, setFound] = useState<Set<string> | null>(null);
+
+  useEffect(() => {
+    if (!q.trim()) {
+      setFound(null);
+      return;
+    }
+    let alive = true;
+    adminApi.list({ q: q.trim() })
+      .then((res) => alive && setFound(new Set(res.items.map((item) => item.scholarship_id))))
+      .catch((e) => alive && setError(errorMessage(e, "공고를 검색하지 못했어요.")));
+    return () => {
+      alive = false;
+    };
+  }, [q]);
+
+  function update(change: Partial<ListParams>) {
+    const pageOnly = Object.keys(change).every((key) => key === "page");
+    setSearchParams(writeParams({ ...params, page: 1, ...change }), { replace: !pageOnly });
+  }
+  function goToPage(next: number) {
+    update({ page: next });
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }
 
   const all = useMemo(() => {
     const visible = (items ?? []).map((s) => {
@@ -58,8 +108,12 @@ export default function AdminPreviewListPage() {
   const shown = all.filter(({ s, deadline }) =>
     (source === "all" || s.source === source)
     && (category === null || s.category === category)
-    && (!excludeClosed || !deadline?.closed),
+    && (period === "all" || Boolean(deadline?.closed) === (period === "closed"))
+    && (found === null || found.has(s.id)),
   );
+  const totalPages = Math.max(1, Math.ceil(shown.length / PAGE_SIZE));
+  const page = Math.min(params.page, totalPages);
+  const pageItems = shown.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE);
 
   return (
     <PreviewLayout>
@@ -68,33 +122,28 @@ export default function AdminPreviewListPage() {
       {!items && !error && <Loading label="공고를 불러오고 있어요." />}
       {error && <EmptyState title="공고를 불러오지 못했어요" description={error} actionLabel="다시 불러오기" onAction={() => void load()} />}
 
-      {items && (
+      {items && !error && (
         <>
-          <div className="mb-3 flex flex-wrap items-center justify-between gap-x-6 gap-y-3 lg:flex-nowrap lg:items-end">
-            <div className="min-w-0 space-y-2">
-              <p role="status" className="whitespace-nowrap text-base font-bold text-slate-700">
-                장학 공고 <span className="text-lg font-extrabold text-ink">{shown.length}</span>건
-                {shown.length !== all.length && <span className="text-sm font-medium text-slate-400"> / 전체 {all.length}건</span>}
-              </p>
-              <DeadlineLegend />
+          <div className={FILTER_GRID}>
+            <div className="flex gap-1.5 overflow-x-auto sm:col-span-2 lg:col-span-1">
+              <CategoryFilter options={categories} value={category} onChange={(value) => update({ category: value })} />
             </div>
-            <div className="-mx-4 flex items-center gap-3 overflow-x-auto px-4 pb-1 sm:mx-0 sm:px-0 lg:pb-0">
-              <CategoryFilter options={categories} value={category} onChange={setCategory} />
-              <SourceSelect value={source} onChange={setSource} />
-              <ExcludeClosedToggle checked={excludeClosed} onChange={setExcludeClosed} />
+            <SearchBox value={q} onSearch={(value) => update({ q: value })} placeholder="공고명·기관명·ID 검색" label="공고 검색" className={FILTER_SEARCH} />
+            <p role="status" className="whitespace-nowrap text-sm font-semibold text-slate-600">
+              장학 공고 {shown.length}건
+              {totalPages > 1 && <span className="ml-1.5 font-medium text-slate-400">({page}/{totalPages}페이지)</span>}
+            </p>
+            <div className="flex flex-wrap items-center gap-2 sm:min-w-[23.375rem] sm:justify-end">
+              <QueueFilters source={source} period={period} onSource={(value) => update({ source: value })} onPeriod={(value) => update({ period: value })} />
             </div>
           </div>
-          <p className="text-wrap-ko mb-4 flex items-start gap-1.5 text-xs leading-5 text-slate-500">
-            <MonitorSmartphone className="mt-0.5 h-3.5 w-3.5 shrink-0" aria-hidden />
-            학생에게 보이는 화면이에요.
-          </p>
           {shown.length === 0 ? (
             all.length === 0
               ? <EmptyState title="학생에게 보이는 공고가 없어요" description="검수 대기열에서 공고를 승인하면 여기에 나타나요." />
               : <EmptyState title="해당하는 공고가 없어요" description="선택한 조건에 맞는 공고가 없어요." />
           ) : (
             <div className="grid gap-3 lg:grid-cols-2 lg:gap-4">
-              {shown.map(({ s, fields, deadline }) => (
+              {pageItems.map(({ s, fields, deadline }) => (
                 <ScholarshipCard
                   key={s.id}
                   id={s.id}
@@ -114,6 +163,7 @@ export default function AdminPreviewListPage() {
               ))}
             </div>
           )}
+          <Pagination page={page} totalPages={totalPages} onChange={goToPage} className="mt-6" />
         </>
       )}
     </PreviewLayout>

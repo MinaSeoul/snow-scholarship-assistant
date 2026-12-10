@@ -13,6 +13,12 @@ export const OP_LABELS: Record<string, string> = {
   ">=": "이상", "<=": "이하", "==": "일치", in: "중 하나", not_in: "해당 없음", bool: "여부", manual: "직접 확인",
 };
 
+export function boundLabel(c: { op: string; unit?: string | null }): string | null {
+  if (c.op === "not_in") return "제외 대상";
+  if (c.op !== ">=" && c.op !== "<=") return null;
+  return `${OP_LABELS[c.op]}${c.unit ? ` · ${c.unit}` : ""}`;
+}
+
 /**
  * 조건 한 줄. 예) "현재 학년 2학년 이상", "전체 평점 3.5 이상 (4.5 만점)", "학적: 재학, 휴학 중 하나".
  * 직접 확인 조건은 기준 문구 그대로.
@@ -56,7 +62,7 @@ export interface PreviewDday {
 /** 편집 값("YYYY-MM-DDTHH:mm", 한국 시간)으로 D-day 계산. 서버 /dday와 같은 날짜 단위 규칙 */
 export function ddayFor(value: string): PreviewDday | null {
   if (!value) return null;
-  const closed = Date.now() > Date.parse(`${value}:00+09:00`);
+  const closed = Date.now() > Date.parse(value.length === 10 ? `${value}T23:59:59+09:00` : `${value}:00+09:00`);
   const days = dayNumber(value.slice(0, 10)) - dayNumber(kstToday());
   const label = closed ? "마감" : days <= 0 ? "D-DAY" : `D-${days}`;
   return { label, closed, deadline: value.replace("T", " ") };

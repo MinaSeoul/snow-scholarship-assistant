@@ -18,14 +18,15 @@ from pydantic import BaseModel
 from app.db import repository
 from app.db.session import db_enabled, get_engine
 from app.models import Scholarship
+from app.services.admin_auth import admin_id
 from app.services.admin_edits import (
-    ChangeItem, EditableFields, EditError, apply_fields, diff_fields, fields_from_scholarship,
+    ChangeItem, EditableFields, EditError, apply_fields, check_email, diff_fields, fields_from_scholarship,
 )
 
 log = logging.getLogger("ssa.admin")
 
 ReviewState = Literal["pending", "approved", "changed", "needs_check"]
-HistoryAction = Literal["edit", "approve", "flag", "discard"]
+HistoryAction = Literal["register", "edit", "approve", "flag", "discard"]
 ADMIN_NAME = "장학팀 관리자"
 VISIBLE_STATES = ("approved", "changed")
 
@@ -63,10 +64,14 @@ def _now() -> str:
     return datetime.now(timezone.utc).isoformat(timespec="seconds")
 
 
+def reviewed_at(base: Scholarship) -> str | None:
+    return base.review.reviewed_at.isoformat() if base.review.reviewed_at else None
+
+
 def _default_record(base: Scholarship) -> AdminRecord:
     return AdminRecord(
         state="approved" if base.review.status == "approved" else "pending",
-        last_verified_at=base.review.reviewed_at.isoformat() if base.review.reviewed_at else None,
+        last_verified_at=reviewed_at(base),
     )
 
 
@@ -85,7 +90,11 @@ def get_record(base: Scholarship, *, with_history: bool = True) -> AdminRecord:
     stored = repository.read_edit(engine, base.id)
     record = _parse(stored) if stored else _default_record(base)
     if with_history:
-        record.history = [HistoryEntry.model_validate(h) for h in repository.read_changes(engine, base.id)]
+        record.last_verified_at = record.last_verified_at or reviewed_at(base)
+        record.history = [
+            HistoryEntry.model_validate({**h, "by": admin_id() if h["by"] == ADMIN_NAME else h["by"]})
+            for h in repository.read_changes(engine, base.id)
+        ]
     return record
 
 
@@ -94,7 +103,7 @@ def _save(
     job: dict | None = None,
 ) -> AdminRecord:
     engine = _engine()
-    entry = {"at": _now(), "by": ADMIN_NAME, "action": action, "note": note, "changes": [c.model_dump() for c in changes]}
+    entry = {"at": _now(), "by": admin_id(), "action": action, "note": note, "changes": [c.model_dump() for c in changes]}
     repository.save_edit(
         engine, base.id,
         {
@@ -113,6 +122,7 @@ def _save(
 def save_draft(base: Scholarship, fields: EditableFields) -> tuple[AdminRecord, bool]:
     """수정본을 저장한다 (학생 화면에는 아직 반영 안 됨). 바뀐 게 없으면 (기존 기록, False). 값이 올바르지 않으면 EditError."""
     apply_fields(base, fields)  # 올바른 값인지 먼저 확인
+    fields.contact_email = check_email(fields.contact_email)
     record = get_record(base, with_history=False)
     before = record.draft or record.approved or fields_from_scholarship(base)
     changes = diff_fields(before, fields, base)
@@ -188,7 +198,7 @@ def overlay(items: list[Scholarship], edits: dict[str, dict]) -> list[Scholarshi
 
 def overlay_one(item: Scholarship, stored: dict | None) -> Scholarship | None:
     if stored is None:
-        return item
+        return item if item.review.status == "approved" else None
     if stored["state"] not in VISIBLE_STATES:
         return None
     if not stored["approved"]:

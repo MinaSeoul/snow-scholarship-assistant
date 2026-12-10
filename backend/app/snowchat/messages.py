@@ -140,10 +140,45 @@ def _deadline(title: str, d: DdayLike | None) -> str | None:
     return f"{title} {d.label} ({d.deadline.replace('T', ' ')})"
 
 
+def extra_note_lines(scholarship: Any) -> list[str]:
+    notes = getattr(scholarship, "extra_notes", None) or []
+    return [f"- [{n.kind}] {' '.join(n.text.split())}" for n in notes if n.text.strip()]
+
+
+def extra_notes_block(scholarship: Any) -> str:
+    lines = extra_note_lines(scholarship)
+    return "[기타 확인 사항]" + ("\n" + "\n".join(lines) if lines else " 없음")
+
+
+def with_extra_notes(context: str, scholarship: Any) -> str:
+    return f"{context}\n{extra_notes_block(scholarship)}" if extra_note_lines(scholarship) else context
+
+
+MAX_NOTICE_CHARS = 3000
+
+
+def notice_context(scholarship: Any) -> str:
+    lines: list[str] = []
+    contact = [
+        f"{label} {value}" for label, value in (
+            ("이메일", getattr(scholarship, "contact_email", None)), ("전화", getattr(scholarship, "contact_phone", None)),
+        ) if value
+    ]
+    if contact:
+        lines.append("[제출·문의처] " + " · ".join(contact))
+    if extra_note_lines(scholarship):
+        lines.append(extra_notes_block(scholarship))
+    body = (getattr(scholarship, "notice_text", None) or "").strip()
+    if body:
+        lines.append("[공고 본문]\n" + (body if len(body) <= MAX_NOTICE_CHARS else body[:MAX_NOTICE_CHARS] + "… (이하 생략)"))
+    return "\n".join(lines)
+
+
 def build_context(
     judge: JudgeResult,
     school: DdayLike | None = None,
     foundation: DdayLike | None = None,
+    scholarship: Any = None,
 ) -> str:
     """JudgeResult(+D-day)를 맥락 블록 문자열로 바꾼다. 같은 입력이면 항상 같은 출력."""
     name = judge.scholarship_name or judge.scholarship_id
@@ -176,6 +211,9 @@ def build_context(
     labels = {r.field: r.label for r in reasons}
     ask = [labels.get(f, f) for f in judge.missing_fields]
     lines.append("[되물을 정보] " + (", ".join(ask) if ask else "없음"))
+    extra = notice_context(scholarship) if scholarship is not None else ""
+    if extra:
+        lines.append(extra)
     return "\n".join(lines)
 
 
@@ -558,6 +596,7 @@ def build_draft_messages(
     memo: str | None = None,
     limit: str | None = None,
     adjust: str | None = None,
+    notes: str = "[기타 확인 사항] 없음",
 ) -> list[dict[str, str]]:
     """초안 작성은 한 번 호출로 끝난다 (분량 재시도는 [분량 조정]을 붙인 새 호출). 같은 입력이면 항상 같은 출력.
 
@@ -570,7 +609,7 @@ def build_draft_messages(
     formatted = format_experiences(experiences)
     lines = [
         context,
-        "[기타 확인 사항] 없음",
+        notes,
         "[분량] " + (limit or "없음"),
         "[분량 조정] " + (adjust or "없음"),
         "[마스터 자소서]" + (("\n" + "\n\n".join(master_blocks)) if master_blocks else " 없음"),
@@ -584,6 +623,7 @@ def build_fit_messages(
     context: str,
     masters: Iterable[tuple[str, str, str]],
     experiences: str | None,
+    notes: str = "[기타 확인 사항] 없음",
 ) -> list[dict[str, str]]:
     """적합성 분석은 한 번 호출로 끝난다. 초안 챗봇의 [모드] 블록으로 분석 모드를 켠다 (블록이 없으면 초안 작성).
 
@@ -594,7 +634,7 @@ def build_fit_messages(
     lines = [
         context,
         "[모드] 적합성 분석",
-        "[기타 확인 사항] 없음",
+        notes,
         "[마스터 자소서]" + (("\n" + "\n\n".join(master_blocks)) if master_blocks else " 없음"),
         "[경험 목록]" + (("\n" + formatted) if formatted else " 없음"),
     ]
