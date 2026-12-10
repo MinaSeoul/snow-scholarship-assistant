@@ -357,9 +357,11 @@ def _overview_checks(item: OverviewItem) -> str:
         return f"미충족 조건 {item.summary.unmet}개"
     if not item.check_items:
         return "-"
+    # 원문 한 문장에서 조건이 여러 개 나오면 문구가 같다(예: "만 24세 이하의 둘째아 이상 자녀"). 개수는 그대로, 문구는 한 번만
+    unique = list(dict.fromkeys(item.check_items))
     shown = [f"정보 없음: {c[: -len(_MISSING_SUFFIX)]}" if c.endswith(_MISSING_SUFFIX) else f"직접 확인: {_cut(c, _MAX_CHECK_CHARS)}"
-             for c in item.check_items[:OVERVIEW_MAX_CHECKS]]
-    rest = len(item.check_items) - len(shown)
+             for c in unique[:OVERVIEW_MAX_CHECKS]]
+    rest = len(unique) - len(shown)
     return f"확인할 것 {len(item.check_items)}개: " + ", ".join(shown) + (f" 외 {rest}개" if rest else "")
 
 

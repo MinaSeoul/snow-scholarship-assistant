@@ -141,6 +141,8 @@ def test_real_list_builds_a_block_with_only_known_names():
     assert len(rows) == len(open_items)
     assert all(x.split(" | ")[1] in {i.scholarship_id for i in open_items} for x in rows)
     assert all(x.split(" | ")[5].startswith("자소서·계획서 ") for x in rows)
-    assert "지원 가능" not in block
+    # 판정 칸에는 "지원 가능"이 없다 (확인할 것에는 공고 원문 문구로 나올 수 있음: EX-2026-004 "…부터 지원 가능")
+    assert all("지원 가능" not in x.split(" | ")[2] for x in rows)
+    assert "지원 가능" not in block.split("[장학금 목록]")[0]
     messages = build_counsel_messages(block, "뭐부터 준비해요?")
     assert messages[0]["content"].endswith("\n\n[학생 질문] 뭐부터 준비해요?")

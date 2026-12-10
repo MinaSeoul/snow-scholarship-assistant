@@ -261,9 +261,19 @@ def _is_uncertain(cond: Condition, out: _Outcome, values: list[Any]) -> bool:
     return True
 
 
+def _manual_text(cond: Condition) -> str:
+    """사람이 확인할 조건(field other·op manual)을 학생에게 보일 문구.
+
+    value가 설명 문장이면 그대로, 숫자 등이면(예: other <= 24 세) 숫자만 보이지 않게 원문 문구(evidence)를 쓴다.
+    """
+    if isinstance(cond.value, str) and cond.value.strip():
+        return cond.value
+    return " ".join(cond.evidence.split())
+
+
 def _label(cond: Condition) -> str:
     if cond.field == "other" or cond.op == "manual":
-        return str(cond.value) if cond.value is not None else FIELD_LABELS["other"]
+        return _manual_text(cond)
     return FIELD_LABELS.get(cond.field, cond.field)
 
 
@@ -300,7 +310,7 @@ def _check_item(cond: Condition, out: _Outcome) -> str:
     if out.result == "missing":
         return f"{label} 정보 없음"
     if cond.field == "other" or cond.op == "manual":
-        text = str(cond.value) if cond.value not in (None, "") else " ".join(cond.evidence.split())
+        text = _manual_text(cond)
     else:
         text = " ".join(cond.evidence.split())
     return f"제외 대상: {text}" if cond.type == "exclude" else text
