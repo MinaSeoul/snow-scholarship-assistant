@@ -84,14 +84,37 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
 
 export type PortalRecord = components["schemas"]["PortalRecord"];
 export type ProfileImportResponse = components["schemas"]["ImportResponse"];
+export type ConsentStatus = components["schemas"]["ConsentResponse"];
+/** 동의 팝업에 보여 줄 약관 부분 (ConsentStatus도 같은 필드를 가진다) */
+export type ConsentTerms = Pick<ConsentStatus, "terms_version" | "purposes" | "items">;
+export type ProfileEdits = components["schemas"]["ProfileEditsResponse"];
 
-/** 포털 항목 → 프로필 변환. 서버는 아무것도 저장하지 않고 변환 결과만 돌려준다 */
 export const profileApi = {
+  /** 포털 항목 → 프로필 변환. 서버는 아무것도 저장하지 않고 변환 결과만 돌려준다 */
   import: (consent: boolean, record?: PortalRecord) =>
     request<ProfileImportResponse>("/profile/import", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(consent ? { consent, record } : { consent }),
+    }),
+  /** 개인정보 활용 동의 여부 (지금 약관 버전에 동의했으면 consented: true) */
+  consent: (studentId: string) =>
+    request<ConsentStatus>(`/profile/consent?student_id=${encodeURIComponent(studentId)}`),
+  agree: (studentId: string) =>
+    request<ConsentStatus>(`/profile/consent?student_id=${encodeURIComponent(studentId)}`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ agree: true }),
+    }),
+  /** 항목별 출처(포털 연동·SSA 직접 입력)와 직접 입력을 반영한 프로필 */
+  edits: (studentId: string) =>
+    request<ProfileEdits>(`/profile/edits?student_id=${encodeURIComponent(studentId)}`),
+  /** SSA 직접 입력 항목만 저장한다. 포털 연동 항목을 보내면 서버가 403으로 거절한다 */
+  saveEdits: (studentId: string, changes: Record<string, unknown>) =>
+    request<ProfileEdits>(`/profile/edits?student_id=${encodeURIComponent(studentId)}`, {
+      method: "PUT",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ changes }),
     }),
 };
 
@@ -268,6 +291,32 @@ export interface AdminListResponse {
   /** 알림 작업: pending(다시 시도 중), failed(5번 실패) */
   notification_jobs: Record<string, number>;
   items: AdminListItem[];
+  /** 교내·교외·검색어 적용 후, 상태 필터 적용 전 상태별 개수 (상태 탭 숫자) */
+  filtered_counts: Record<ReviewState, number>;
+  /** 모든 조건 적용 후 공고 수 (페이지로 나누기 전) */
+  total: number;
+  /** page를 주지 않았으면 null */
+  page: number | null;
+  size: number | null;
+  total_pages: number | null;
+}
+
+/** 검수 대기열 조건 (page를 빼면 전체를 한 번에 받는다) */
+export interface AdminListQuery {
+  state?: ReviewState;
+  source?: ScholarshipDetail["source"];
+  q?: string;
+  page?: number;
+  size?: number;
+}
+
+function adminListPath(query: AdminListQuery = {}): string {
+  const params = new URLSearchParams();
+  for (const [key, value] of Object.entries(query)) {
+    if (value !== undefined && value !== null && value !== "") params.set(key, String(value));
+  }
+  const text = params.toString();
+  return text ? `/scholarships?${text}` : "/scholarships";
 }
 
 export interface AdminDetailResponse {
@@ -307,7 +356,7 @@ export const adminApi = {
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ admin_id: adminId, password }),
     }),
-  list: () => adminRequest<AdminListResponse>("/scholarships"),
+  list: (query?: AdminListQuery) => adminRequest<AdminListResponse>(adminListPath(query)),
   get: (id: string) => adminRequest<AdminDetailResponse>(adminPath(id)),
   saveDraft: (id: string, fields: EditableFields) =>
     adminRequest<AdminDetailResponse & { changed: boolean }>(`${adminPath(id)}/draft`, {

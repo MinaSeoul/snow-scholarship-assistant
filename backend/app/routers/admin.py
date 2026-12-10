@@ -6,9 +6,10 @@ DB가 없는 환경에서는 503.
 
 담당: ① 백엔드·판정
 """
+import math
 from typing import Literal
 
-from fastapi import APIRouter, Depends, Header, HTTPException, Path
+from fastapi import APIRouter, Depends, Header, HTTPException, Path, Query
 from pydantic import BaseModel, Field
 
 from app.models import Scholarship
@@ -19,6 +20,7 @@ from app.services.admin_edits import EditableFields, EditError
 from app.services.notifications import process_pending
 from app.services import deadline_alerts, mail, mail_templates
 from app.services.dates import dday_pair, now_kst
+from app.services.listing import matches_scholarship, matches_text, normalize_query, organization_names
 from app.services.scholarships import get_base_scholarship, load_base_scholarships
 
 router = APIRouter(prefix="/admin", tags=["admin"])
@@ -56,6 +58,57 @@ class AdminListResponse(BaseModel):
     counts: dict[str, int] = Field(description="상태별 개수 (pending·approved·changed·needs_check)")
     notification_jobs: dict[str, int] = Field(description="알림 작업 현황: pending(대기, 다시 시도 중), failed(5번 실패, 다시 시도 필요)")
     items: list[AdminListItem]
+    # 아래는 대기열 화면용. 조건을 주지 않으면 filtered_counts는 counts와 같고, page를 주지 않으면 전체를 보낸다
+    filtered_counts: dict[str, int] = Field(default={}, description="교내·교외·검색어 적용 후, 상태 필터 적용 전 상태별 개수 (상태 탭 숫자)")
+    total: int = Field(default=0, description="모든 조건 적용 후 공고 수 (페이지로 나누기 전)")
+    page: int | None = Field(default=None, description="지금 페이지 (1부터). 나누지 않았으면 null")
+    size: int | None = Field(default=None, description="페이지당 공고 수")
+    total_pages: int | None = Field(default=None, description="전체 페이지 수 (공고가 없어도 1)")
+
+
+ReviewStateName = Literal["pending", "approved", "changed", "needs_check"]
+# 처리할 일이 많은 순서: 미검수 → 변경됨 → 확인 필요 → 승인 (화면 STATE_ORDER와 같음)
+_STATE_ORDER: tuple[str, ...] = ("pending", "changed", "needs_check", "approved")
+
+
+def filter_admin_list(
+    listing: AdminListResponse,
+    *,
+    state: str | None = None,
+    source: str | None = None,
+    q: str | None = None,
+    organizations: dict[str, list[str]] | None = None,
+    page: int | None = None,
+    size: int = 20,
+) -> AdminListResponse:
+    """대기열을 상태 순서 → 공고 id로 정렬하고, 교내·교외·검색어·상태로 거른 뒤 page·size로 자른다.
+
+    검색어는 공고 id·공고명·기관명에서 찾는다. 공고명·기관명은 학생 목록(/list)과 같은 규칙(services/listing.py).
+    organizations는 공고 id → 기관명으로 찾을 이름들. page가 total_pages보다 크면 마지막 페이지를 보낸다.
+    """
+    folded = normalize_query(q)
+    base = sorted(
+        (
+            item for item in listing.items
+            if (source is None or item.source == source)
+            and (
+                matches_text(item.scholarship_id, folded)
+                or matches_scholarship(folded, item.name, (organizations or {}).get(item.scholarship_id, ()))
+            )
+        ),
+        key=lambda item: (_STATE_ORDER.index(item.state) if item.state in _STATE_ORDER else len(_STATE_ORDER), item.scholarship_id),
+    )
+    filtered_counts = {key: 0 for key in listing.counts}
+    for item in base:
+        filtered_counts[item.state] = filtered_counts.get(item.state, 0) + 1
+    items = [item for item in base if state is None or item.state == state]
+    update: dict = {"items": items, "filtered_counts": filtered_counts, "total": len(items)}
+    if page is not None:
+        total_pages = max(1, math.ceil(len(items) / size))
+        page = min(page, total_pages)
+        start = (page - 1) * size
+        update |= {"items": items[start:start + size], "page": page, "size": size, "total_pages": total_pages}
+    return listing.model_copy(update=update)
 
 
 class RetryResponse(BaseModel):
@@ -118,8 +171,14 @@ def login(request: LoginRequest) -> LoginResponse:
 
 
 @router.get("/scholarships", response_model=AdminListResponse, dependencies=[Depends(require_admin)])
-def list_scholarships() -> AdminListResponse:
-    """검수 대기열: 모든 공고와 검수 상태."""
+def list_scholarships(
+    state: ReviewStateName | None = Query(None, description="검수 상태"),
+    source: Literal["internal", "external"] | None = Query(None, description="교내·교외 장학"),
+    q: str | None = Query(None, max_length=100, description="공고 id·공고명·기관명 검색어"),
+    page: int | None = Query(None, ge=1, description="페이지 (1부터). 주지 않으면 전체를 한 번에 보낸다"),
+    size: int = Query(20, ge=1, le=100, description="페이지당 공고 수 (page를 줄 때만 씀)"),
+) -> AdminListResponse:
+    """검수 대기열: 모든 공고와 검수 상태. 상태 순서(미검수 → 변경됨 → 확인 필요 → 승인) → 공고 id 순."""
 
     def build() -> AdminListResponse:
         from app.db import repository
@@ -130,8 +189,10 @@ def list_scholarships() -> AdminListResponse:
         process_pending()  # 지난번에 만들지 못한 알림이 있으면 이때 다시 시도한다
         edits = repository.read_edits(get_engine())
         items: list[AdminListItem] = []
+        organizations: dict[str, list[str]] = {}
         counts = {"pending": 0, "approved": 0, "changed": 0, "needs_check": 0}
         for base in load_base_scholarships():
+            organizations[base.id] = organization_names(base.source, base.organization)
             stored = edits.get(base.id)
             state = stored["state"] if stored else ("approved" if base.review.status == "approved" else "pending")
             counts[state] += 1
@@ -144,9 +205,10 @@ def list_scholarships() -> AdminListResponse:
                 deadline_school=base.deadlines.school.isoformat() if base.deadlines.school else None,
                 deadline_foundation=base.deadlines.foundation.isoformat() if base.deadlines.foundation else None,
             ))
-        return AdminListResponse(
+        listing = AdminListResponse(
             count=len(items), counts=counts, notification_jobs=repository.count_jobs(get_engine()), items=items
         )
+        return filter_admin_list(listing, state=state, source=source, q=q, organizations=organizations, page=page, size=size)
 
     return _guard(build)
 

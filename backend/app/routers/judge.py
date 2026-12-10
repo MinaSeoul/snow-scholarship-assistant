@@ -10,7 +10,7 @@ from app.judge_models import DdayResponse, ListResponse, ListSort, RecommendedRe
 from app.models import Category, JudgeResult, JudgeStatus
 from app.services.dates import dday_pair
 from app.services.judge import judge
-from app.services.listing import build_list, filter_and_page, to_dday_info
+from app.services.listing import build_list, filter_and_page, organization_index, to_dday_info
 from app.services.mock_portal import StudentDataError, get_student
 from app.services.recommend import recommend
 from app.services.scholarships import get_scholarship, load_scholarships
@@ -36,6 +36,10 @@ def read_judge(student_id: str, scholarship_id: str) -> JudgeResult:
 @router.get("/list", response_model=ListResponse)
 def read_list(
     student_id: str,
+    q: str | None = Query(
+        None, max_length=100,
+        description="공고명·기관명 검색어 (부분 일치, 띄어쓰기·대소문자 무시, (재)는 재단으로 봄, 교내 공고는 숙명여자대학교로도 찾음)",
+    ),
     status: JudgeStatus | None = None,
     source: Literal["internal", "external"] | None = Query(None, description="교내·교외 장학"),
     category: Category | None = Query(None, description="장학 유형"),
@@ -46,7 +50,7 @@ def read_list(
 ) -> ListResponse:
     """학생 맞춤 장학 리스트: 판정 상태별·마감 임박순 (코드 판정, AI 호출 없음).
 
-    판정과 정렬은 전체 공고로 먼저 하고, 필터를 적용한 뒤 page·size로 자른다.
+    판정과 정렬은 전체 공고로 먼저 하고, 검색어·필터를 적용한 뒤 page·size로 자른다.
     """
     try:
         student = get_student(student_id)
@@ -58,6 +62,8 @@ def read_list(
     listing = build_list(student, student_id, loaded.items, warnings=loaded.warnings)
     return filter_and_page(
         listing,
+        q=q,
+        organizations=organization_index(loaded.items),
         status=status,
         source=source,
         category=category,

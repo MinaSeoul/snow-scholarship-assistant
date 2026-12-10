@@ -1,11 +1,12 @@
 import { useState, type FormEvent } from "react";
 import { ClipboardCheck, LockKeyhole, ShieldCheck, UserRound } from "lucide-react";
 import { useNavigate, useSearchParams } from "react-router-dom";
-import { adminApi, ApiError, mockPortalApi } from "@/api/client";
+import { adminApi, ApiError, mockPortalApi, profileApi, type ConsentStatus } from "@/api/client";
 import { Button } from "@/components/ui/button";
 import { useStudent } from "@/hooks/useStudent";
 import { ADMIN_ID_PLACEHOLDER, saveAdminSession } from "@/lib/admin/session";
 import { cn } from "@/lib/utils";
+import { ConsentDialog } from "./ConsentDialog";
 
 type Role = "student" | "admin";
 
@@ -14,8 +15,11 @@ export default function PortalLoginPage() {
   const { selectStudent, isLoading } = useStudent();
   const [studentId, setStudentId] = useState("");
   const [password, setPassword] = useState("");
-  const [hasConsented, setHasConsented] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
+  // 개인정보 활용 동의는 계정마다 최초 1회: 로그인을 누르면 아이디·비밀번호를 확인한 뒤,
+  // 그 계정의 동의 기록이 없을(또는 약관 버전이 바뀌었을) 때만 팝업을 띄운다. 동의해야 들어간다
+  const [consentFor, setConsentFor] = useState<{ studentId: string; status: ConsentStatus } | null>(null);
   const [searchParams, setSearchParams] = useSearchParams();
   const role: Role = searchParams.get("role") === "admin" ? "admin" : "student";
   const [adminLoading, setAdminLoading] = useState(false);
@@ -45,18 +49,49 @@ export default function PortalLoginPage() {
     }
   }
 
+  async function enter(id: string) {
+    await selectStudent(id);
+    navigate("/scholarships");
+  }
+
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (!studentId || !password || !hasConsented || isLoading) return;
+    if (!studentId || !password || isLoading || busy) return;
     setError(null);
+    setBusy(true);
     const normalizedId = studentId.trim().toUpperCase();
     try {
       await mockPortalApi.login(normalizedId, password);
-      await selectStudent(normalizedId);
-      navigate("/scholarships");
+      const status = await profileApi.consent(normalizedId);
+      if (status.consented) await enter(normalizedId);
+      else setConsentFor({ studentId: normalizedId, status }); // 학생 정보는 동의한 뒤에 불러온다
     } catch (caught) {
       setError(caught instanceof ApiError ? caught.message : "로그인하지 못했습니다. 잠시 후 다시 시도해 주세요.");
+    } finally {
+      setBusy(false);
     }
+  }
+
+  async function handleAgree() {
+    if (!consentFor || busy) return;
+    setBusy(true);
+    try {
+      await profileApi.agree(consentFor.studentId); // 이 계정의 동의 시각·약관 버전을 서버에 남긴다
+      setConsentFor(null);
+      await enter(consentFor.studentId);
+    } catch (caught) {
+      setConsentFor(null);
+      setError(caught instanceof ApiError ? caught.message : "동의를 저장하지 못했어요. 잠시 후 다시 시도해 주세요.");
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  /** 동의하지 않으면 로그인하지 않은 상태로 돌아간다 (학생 정보를 불러오지 않음) */
+  function handleDecline() {
+    setConsentFor(null);
+    setPassword("");
+    setError("개인정보 활용에 동의해야 로그인할 수 있어요. 다시 로그인하면 동의 내용을 볼 수 있어요.");
   }
 
   return (
@@ -151,22 +186,28 @@ export default function PortalLoginPage() {
                 </span>
               </label>
 
-              <label className="flex cursor-pointer items-start gap-3 rounded-xl border border-slate-200 p-4 text-sm leading-5 text-slate-600">
-                <input type="checkbox" className="mt-0.5 h-4 w-4 shrink-0 rounded border-slate-300" checked={hasConsented} onChange={(event) => setHasConsented(event.target.checked)} />
-                <span>맞춤 장학금 추천을 위해 선택한 가상 학생의 학적·성적·경제·자격·장학 정보를 활용하는 데 동의합니다.</span>
-              </label>
-
               {error && <p role="alert" className="rounded-xl bg-ineligible-soft px-4 py-3 text-sm font-semibold text-ineligible">{error}</p>}
 
-              <Button className="h-14 w-full bg-[var(--sm-royal-blue)] text-base hover:bg-[var(--sm-royal-blue-deep)]" size="lg" type="submit" disabled={!studentId.trim() || !password || !hasConsented || isLoading}>
-                {isLoading ? "학생 정보 연동 중..." : "로그인하고 장학금 확인하기"}
+              <Button className="h-14 w-full bg-[var(--sm-royal-blue)] text-base hover:bg-[var(--sm-royal-blue-deep)]" size="lg" type="submit" disabled={!studentId.trim() || !password || isLoading || busy}>
+                {isLoading || busy ? "학생 정보 연동 중..." : "로그인하고 장학금 확인하기"}
               </Button>
+              <p className="text-center text-xs text-slate-400">계정마다 처음 로그인할 때 개인정보 활용 동의를 받아요.</p>
             </form>
             )}
             <p className="mt-7 text-center text-xs text-slate-400">본 화면과 계정은 기능 개발 및 시연 전용입니다.</p>
           </div>
         </section>
       </div>
+      {role === "student" && consentFor && (
+        <ConsentDialog
+          studentId={consentFor.studentId}
+          terms={consentFor.status}
+          renewal={consentFor.status.agreed_version != null}
+          busy={busy || isLoading}
+          onAgree={() => void handleAgree()}
+          onDecline={handleDecline}
+        />
+      )}
     </main>
   );
 }

@@ -17,6 +17,24 @@
 - **`closed`**: 가진 마감이 모두 지났을 때만 `true`.
 - **`warnings`**: 읽지 못해 건너뛴 공고 목록. 공고 형식(`models.Scholarship`)과 다르거나 검수 전(`draft`)이면 여기에 이유가 나와요. 비어 있어야 정상이에요.
 
+#### 목록 화면용 필터·페이지
+
+`GET /list?student_id=VS-0001&source=external&category=생활&exclude_closed=true&sort=deadline&page=2&size=10`
+
+판정·정렬은 전체 공고로 먼저 하고, 조건을 적용한 뒤 `page`·`size`로 잘라요. 그래서 페이지가 달라도 순서가 이어져요. **`page`를 주지 않으면 지금처럼 전체를 한 번에 보내요** (알림·스크랩·캘린더처럼 전체가 필요한 화면은 그대로 써요).
+
+| 조건 | 값 | 설명 |
+| --- | --- | --- |
+| `q` | 100자까지 | **공고명 또는 주관 기관명(`organization`) 부분 일치**. 비교할 때만 앞뒤 공백·띄어쓰기·대소문자를 무시하고(`숙명 장학` = `숙명장학`), `(재)`는 `재단`으로 봐요(`재단`으로 검색해도 `(재)인제군장학회`가 걸림). 교내 공고는 기관명이 부서(예: `학생지원센터`)라서 `숙명여자대학교`로도 찾아요. 빈 검색어는 검색하지 않은 것과 같아요. 다른 조건과 함께 적용하고, 상태 탭 숫자(`filtered_counts`)에도 반영돼요. 기관명은 응답에 넣지 않아요(목록 카드에 표시하지 않음). 관리자 대기열(`/admin/scholarships?q=`)도 같은 규칙이고 공고 id도 함께 찾아요 |
+| `source` | `internal` / `external` | 교내·교외 |
+| `category` | `성적`·`생활`·`유학`·`근로`·`활동`·`기타` | 장학 유형 |
+| `exclude_closed` | `true` / `false`(기본) | 마감된 공고 빼기 |
+| `sort` | `recommended`(기본) / `deadline` | 추천순(위 정렬) / 마감 임박순(남은 마감 → 상시·마감일 없음 → 마감 지남) |
+| `page` | 1 이상 | 마지막 페이지보다 크면 마지막 페이지를 보내요. 0·음수는 422 |
+| `size` | 1~50, 기본 10 | `page`를 줄 때만 써요 |
+
+응답에 더해지는 값: `total`(조건 적용 후 공고 수), `page`·`size`·`total_pages`(`page`를 안 주면 `null`), `filtered_counts`(교내·교외·유형·마감 제외를 적용하고 `status`는 적용하기 전 상태별 개수 → 상태 탭 숫자), `categories`(전체 공고에 있는 유형, 유형 필터 버튼 순서).
+
 예시: `GET /list?student_id=VS-0001` (2026-11-24 기준, 첫 항목만)
 
 ```json
@@ -352,6 +370,7 @@
 ### 승인과 알림
 - **승인할 때 학생에게 이미 보이던 공고(승인·변경됨)의 내용이 바뀌었으면**, 그 공고를 **스크랩한 학생**에게 알림이 만들어져요(`/notifications`). 바뀐 항목이 없는 승인, 확인 필요로 숨기는 것, 숨겨졌다가 다시 보이게 되는 승인에는 알림이 없어요
 - 알림은 승인과 **같은 트랜잭션에 "알림 작업"을 저장**한 뒤 만들어요. 알림 만들기가 실패해도 **승인은 그대로**이고, 작업이 남아 서버가 시작할 때·학생이 알림함을 열 때·관리자가 목록을 볼 때 다시 시도해요. 5번 실패하면 `failed`가 돼요
+- `GET /admin/scholarships` 조건 (대기열 화면용, 모두 선택): `state`(`pending`·`approved`·`changed`·`needs_check`), `source`(`internal`·`external`), `q`(공고 id·공고명 검색어, 대소문자 무시), `page`(1 이상)·`size`(1~100, 기본 20). 정렬은 미검수 → 변경됨 → 확인 필요 → 승인, 같으면 공고 id 순. 응답에 `total`·`page`·`size`·`total_pages`, `filtered_counts`(교내·교외·검색어 적용 후 상태별 개수)가 더해져요. **`page`를 주지 않으면 전체를 보내요** (관리자 프로필·미리보기 화면은 그대로 써요).
 - `GET /admin/scholarships` 응답의 `notification_jobs`: `pending`(다시 시도 중)·`failed`(5번 실패). `failed`가 있으면 `POST /admin/notifications/retry`로 다시 시도해요 → `{ reset, done, failed, notifications, notification_jobs }`
 
 ### 마감 알림 관리 (메일 상태·테스트 발송)
@@ -493,6 +512,36 @@
 - 값이 프로필 규칙에 맞지 않으면 **422** `{ "detail": { "message": "...", "issues": [{ "field": "gpa_prev", "message": "..." }] } }`
 - 동의했는데 `record`가 없으면 422
 - **검증**: 가상 학생 13명 모두 "프로필 → 포털 항목 → 가져오기"를 거쳐 포털 항목에 해당하는 필드가 원래와 같아요 (학기 경계 4개 날짜에서 확인)
+
+## /profile/consent · 개인정보 활용 동의 (최초 1회)
+
+2차 멘토링 피드백 4-2. 로그인할 때마다 동의를 받지 않고, **계정별로 동의 기록이 없거나 약관 버전이 바뀌었을 때만** 동의 팝업을 보여 줘요.
+
+- `GET /profile/consent?student_id=` → `{student_id, consented, consented_at, agreed_version, terms_version, purposes:[...], items:[...]}`. `consented`는 **지금 약관 버전**에 동의했는지예요. 이전 버전에만 동의했으면 `false`이고 `agreed_version`에 그 버전이 남아요
+- `POST /profile/consent?student_id=` 본문 `{"agree": true}` → 같은 모양. 이미 동의했으면 처음 동의한 시각을 그대로 둬요. `agree: false`는 저장하지 않고 422
+- 수집 목적(`purposes`): 맞춤 장학금 추천, 지원 편의, 외부 장학금 수혜 신고. 문구를 바꾸면 `services/consent.py`의 `TERMS_VERSION`을 올려요
+- 없는 학생은 404
+- **저장 위치**: `consents` 테이블. 시드는 서버를 시작할 때마다 `virtual_students`를 비우고 다시 넣으므로, 그 테이블에 두지 않고 시드가 지우지 않는 별도 테이블에 둬요. DB가 없는 환경에서는 서버 메모리에 두고 재시작하면 사라져요
+- 화면(PortalLogin): **로그인을 누르면** 아이디·비밀번호를 확인(`/mock-portal/login`)한 뒤 `GET /profile/consent`로 그 계정의 동의 기록을 봐요. `consented`면 바로 들어가고, 아니면 **동의 팝업**을 띄워요. 내용을 끝까지 내려야 동의 체크를 할 수 있고, 동의하면 `POST`로 그 계정에 기록한 뒤 들어가요. 동의하지 않으면 로그인하지 않은 상태로 돌아가요(학생 정보를 불러오지 않음)
+- 같은 기기·브라우저라도 계정마다 따로 동의를 받아요 (브라우저에는 동의 기록을 남기지 않음)
+
+## /profile/edits · 포털 연동 항목은 읽기 전용, SSA 직접 입력 항목만 수정
+
+학생이 포털 정보를 SSA에서 고치면 학교 포털 DB와 SSA DB가 어긋난다는 피드백(2차 멘토링)에 따라 항목을 나눠요.
+
+| 묶음 | 항목 | 수정 |
+| --- | --- | --- |
+| 포털 연동 | 학적·성적(`degree`·`enrollment_status`·`current_year`·`current_semester`·`completed_semesters`·`college`·`department`·`majors`·`academic_fields`·`gpa_prev`·`gpa_total`·`prev_semester_credits`·`current_semester_credits`·`is_graduating_semester`·`program_length_years`), `residence_region`, `volunteer_hours`, `scholarship_history`, `email` | **403** |
+| SSA 직접 입력 | `income_bracket`, `nationality`, `hometown_region`, `housing_type`, `special_status`, `employed`, `activities`, `admission_type` (= `/profile/import`의 `not_provided`) | 가능 |
+| 식별 | `student_id`, `display_name`, `scenario_description`, `demo_only` | **403** |
+
+- `GET /profile/edits?student_id=` → `{student_id, portal_fields, ssa_fields, edited, updated_at, profile}`. `profile`은 포털 값 위에 직접 입력 값을 덮어 쓴, 판정에 쓰는 프로필이에요
+- `PUT /profile/edits?student_id=` 본문 `{"changes": {"income_bracket": 3, "special_status": ["다자녀"]}}` → 같은 모양
+  - 보내지 않은 항목은 그대로 두고, `null`·빈 문자열은 "미입력"으로 되돌려요. 문자열 앞뒤 공백과 목록의 빈 칸·중복은 지워요
+  - 포털 연동·식별 항목이 **하나라도** 있으면 아무것도 저장하지 않고 **403** `{ "detail": { "message": "...", "issues": [{ "field": "gpa_prev", "message": "포털 연동 항목이에요" }] } }`. 화면에서 막는 것과 별개로 서버에서도 거절해요
+  - 없는 항목이나 규칙에 맞지 않는 값(예: `income_bracket: 99`), 빈 `changes`는 422
+- 저장한 값은 `profile_edits` 테이블(시드가 지우지 않음)에 두고, `/mock-portal/students/{id}`·`/list`·`/judge`·알림이 모두 이 값을 반영해요. 가상 포털이 주는 포털 항목(`/mock-portal/students/{id}/record`)에는 들어가지 않아요
+- 범위 밖: 포털과의 갱신 시차·동기화 (2차 멘토링에서 지금 구현할 필요 없다고 정리)
 
 ## /profile/master-essay · /profile/experience-files · 프로필에 올려 두는 마스터 자소서·이력 자료
 

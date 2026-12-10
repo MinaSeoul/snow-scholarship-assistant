@@ -15,6 +15,7 @@ import { Loading } from "@/components/common/Loading";
 import { ListItemCard } from "@/components/common/ListItemCard";
 import { Pagination } from "@/components/common/Pagination";
 import { RecommendedScholarships } from "@/components/common/RecommendedScholarships";
+import { SearchBox } from "@/components/common/SearchBox";
 import { ViewToggle } from "@/components/common/ViewToggle";
 import {
   CATEGORIES,
@@ -67,8 +68,9 @@ type Filter = "all" | ScholarshipStatus;
 /** 한 페이지에 보여 줄 공고 수 */
 const PAGE_SIZE = 10;
 
-/** 목록 조건은 주소(?status=&source=&category=&closed=&sort=&page=)에 둔다 → 상세에 갔다가 뒤로 와도 그대로 */
+/** 목록 조건은 주소(?q=&status=&source=&category=&closed=&sort=&page=)에 둔다 → 상세에 갔다가 뒤로 와도 그대로 */
 type ListParams = {
+  q: string;
   filter: Filter;
   source: SourceFilter;
   category: Category | null;
@@ -83,6 +85,7 @@ function readParams(params: URLSearchParams): ListParams {
   const category = params.get("category");
   const page = Number(params.get("page"));
   return {
+    q: (params.get("q") ?? "").trim(),
     filter: STATUS_ORDER.includes(status as ScholarshipStatus) ? (status as ScholarshipStatus) : "all",
     source: source === "internal" || source === "external" ? source : "all",
     category: CATEGORIES.includes(category as Category) ? (category as Category) : null,
@@ -94,6 +97,7 @@ function readParams(params: URLSearchParams): ListParams {
 
 function writeParams(list: ListParams): URLSearchParams {
   const params = new URLSearchParams();
+  if (list.q) params.set("q", list.q);
   if (list.filter !== "all") params.set("status", list.filter);
   if (list.source !== "all") params.set("source", list.source);
   if (list.category) params.set("category", list.category);
@@ -105,6 +109,7 @@ function writeParams(list: ListParams): URLSearchParams {
 
 function toQuery(list: ListParams): ScholarshipListQuery {
   return {
+    q: list.q || undefined,
     status: list.filter === "all" ? undefined : list.filter,
     source: list.source === "all" ? undefined : list.source,
     category: list.category ?? undefined,
@@ -129,7 +134,7 @@ export default function ScholarshipListPage() {
   const [searchParams, setSearchParams] = useSearchParams();
   const queryKey = searchParams.toString();
   const params = useMemo(() => readParams(new URLSearchParams(queryKey)), [queryKey]);
-  const { filter, source, category, excludeClosed, sortOrder, page } = params;
+  const { q, filter, source, category, excludeClosed, sortOrder, page } = params;
   const [data, setData] = useState<ScholarshipListResponse | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
@@ -139,6 +144,8 @@ export default function ScholarshipListPage() {
     const pageOnly = Object.keys(change).every((key) => key === "page");
     setSearchParams(writeParams({ ...params, page: 1, ...change }), { replace: !pageOnly });
   }
+  // 검색어를 바꾸면 1페이지부터 (update가 page를 1로 되돌린다)
+  const setQuery = (value: string) => update({ q: value });
   const setFilter = (value: Filter) => update({ filter: value });
   const setSource = (value: SourceFilter) => update({ source: value });
   const setCategory = (value: Category | null) => update({ category: value });
@@ -269,6 +276,9 @@ export default function ScholarshipListPage() {
       )}
 
       {!error && data && (
+        <>
+        {/* 검색창은 불러오는 중에도 계속 입력할 수 있게 흐려지는 영역 밖에 둔다 */}
+        <SearchBox value={q} onSearch={setQuery} placeholder="공고명·기관명 검색 (예: 재단, 숙명여자대학교)" label="장학 공고명·기관명 검색" className="mb-4 sm:w-96" />
         <div aria-busy={loading} className={cn("transition-opacity", loading && "pointer-events-none opacity-60")}>
           <div className="-mx-4 mb-4 flex items-center gap-3 overflow-x-auto px-4 pb-1 sm:mx-0 sm:px-0">
             <div className="flex shrink-0 gap-1.5" role="group" aria-label="판정 상태 필터">
@@ -323,17 +333,26 @@ export default function ScholarshipListPage() {
           </div>
 
           <p role="status" className="mb-3 text-sm font-semibold text-slate-600">
-            장학 공고 {total}건
+            {q ? <>&lsquo;{q}&rsquo; 검색 결과 {total}건</> : <>장학 공고 {total}건</>}
             {totalPages > 1 && <span className="ml-1.5 font-medium text-slate-400">({currentPage}/{totalPages}페이지)</span>}
           </p>
           {shown.some(({ item }) => item.source === "internal") && <RegularSemesterNote />}
           {shown.length === 0 ? (
-            <EmptyState
-              title="해당하는 장학금이 없어요"
-              description={noScholarships ? "아직 등록된 장학 공고가 없어요." : "선택한 조건에 맞는 공고가 없어요."}
-              actionLabel={noScholarships ? undefined : "필터 초기화"}
-              onAction={noScholarships ? undefined : resetFilters}
-            />
+            q && !noScholarships ? (
+              <EmptyState
+                title="검색 결과가 없어요"
+                description={`공고명이나 기관명에 ‘${q}’이(가) 들어간 공고가 없어요. 다른 검색어로 찾아보거나 다른 조건을 풀어 보세요.`}
+                actionLabel="검색어 지우기"
+                onAction={() => setQuery("")}
+              />
+            ) : (
+              <EmptyState
+                title="해당하는 장학금이 없어요"
+                description={noScholarships ? "아직 등록된 장학 공고가 없어요." : "선택한 조건에 맞는 공고가 없어요."}
+                actionLabel={noScholarships ? undefined : "필터 초기화"}
+                onAction={noScholarships ? undefined : resetFilters}
+              />
+            )
           ) : (
             <div className="grid gap-3 lg:grid-cols-2 lg:gap-4">
               {shown.map(({ item, deadline }) => (
@@ -348,6 +367,7 @@ export default function ScholarshipListPage() {
             자격 판정은 공고 조건과 가상 포털 정보를 코드로 비교한 결과이며, 지원 전 공고 원문을 꼭 확인해 주세요.
           </p>
         </div>
+        </>
       )}
     </Layout>
   );

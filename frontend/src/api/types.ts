@@ -112,7 +112,7 @@ export interface paths {
          * Read List
          * @description 학생 맞춤 장학 리스트: 판정 상태별·마감 임박순 (코드 판정, AI 호출 없음).
          *
-         *     판정과 정렬은 전체 공고로 먼저 하고, 필터를 적용한 뒤 page·size로 자른다.
+         *     판정과 정렬은 전체 공고로 먼저 하고, 검색어·필터를 적용한 뒤 page·size로 자른다.
          */
         get: operations["read_list_list_get"];
         put?: never;
@@ -462,7 +462,7 @@ export interface paths {
         };
         /**
          * List Scholarships
-         * @description 검수 대기열: 모든 공고와 검수 상태.
+         * @description 검수 대기열: 모든 공고와 검수 상태. 상태 순서(미검수 → 변경됨 → 확인 필요 → 승인) → 공고 id 순.
          */
         get: operations["list_scholarships_admin_scholarships_get"];
         put?: never;
@@ -711,6 +711,56 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/profile/consent": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Read Consent
+         * @description 계정별 개인정보 활용 동의 여부. 로그인 직후 불러서, 지금 약관 버전에 동의한 기록이 없으면 동의 팝업을 띄워요.
+         */
+        get: operations["read_consent_profile_consent_get"];
+        put?: never;
+        /**
+         * Post Consent
+         * @description 동의를 저장해요 (이미 동의했으면 처음 동의한 시각을 그대로 둬요).
+         */
+        post: operations["post_consent_profile_consent_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/profile/edits": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Read Profile Edits
+         * @description 항목별 출처(포털 연동·SSA 직접 입력)와 직접 입력을 반영한 프로필.
+         */
+        get: operations["read_profile_edits_profile_edits_get"];
+        /**
+         * Put Profile Edits
+         * @description SSA 직접 입력 항목을 저장해요. 포털 연동·식별 항목이 하나라도 있으면 아무것도 저장하지 않고 403.
+         *
+         *     화면에서 막는 것과 별개로 서버에서도 거절한다 (포털 DB와 SSA DB가 어긋나지 않게).
+         */
+        put: operations["put_profile_edits_profile_edits_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/profile/master-essay": {
         parameters: {
             query?: never;
@@ -932,6 +982,35 @@ export interface components {
             };
             /** Items */
             items: components["schemas"]["AdminListItem"][];
+            /**
+             * Filtered Counts
+             * @description 교내·교외·검색어 적용 후, 상태 필터 적용 전 상태별 개수 (상태 탭 숫자)
+             * @default {}
+             */
+            filtered_counts: {
+                [key: string]: number;
+            };
+            /**
+             * Total
+             * @description 모든 조건 적용 후 공고 수 (페이지로 나누기 전)
+             * @default 0
+             */
+            total: number;
+            /**
+             * Page
+             * @description 지금 페이지 (1부터). 나누지 않았으면 null
+             */
+            page?: number | null;
+            /**
+             * Size
+             * @description 페이지당 공고 수
+             */
+            size?: number | null;
+            /**
+             * Total Pages
+             * @description 전체 페이지 수 (공고가 없어도 1)
+             */
+            total_pages?: number | null;
         };
         /** AdminRecord */
         AdminRecord: {
@@ -1187,6 +1266,49 @@ export interface components {
              * @default false
              */
             waived: boolean;
+        };
+        /** ConsentRequest */
+        ConsentRequest: {
+            /**
+             * Agree
+             * @description 동의하면 true. false는 저장하지 않고 422로 답해요
+             */
+            agree: boolean;
+        };
+        /** ConsentResponse */
+        ConsentResponse: {
+            /** Student Id */
+            student_id: string;
+            /**
+             * Consented
+             * @description 지금 약관 버전에 동의했는가. false면 로그인할 때 동의 화면을 보여 줘요
+             */
+            consented: boolean;
+            /**
+             * Consented At
+             * @description 마지막으로 동의한 시각 (+09:00)
+             */
+            consented_at?: string | null;
+            /**
+             * Agreed Version
+             * @description 마지막으로 동의한 약관 버전
+             */
+            agreed_version?: string | null;
+            /**
+             * Terms Version
+             * @description 지금 약관 버전
+             */
+            terms_version: string;
+            /**
+             * Purposes
+             * @description 수집·활용 목적 (동의 화면에 그대로 보여 줘요)
+             */
+            purposes: string[];
+            /**
+             * Items
+             * @description 활용하는 정보 묶음
+             */
+            items: string[];
         };
         /** CounselRequest */
         CounselRequest: {
@@ -2507,6 +2629,50 @@ export interface components {
              */
             expected_graduation?: string | null;
         };
+        /** ProfileEditsRequest */
+        ProfileEditsRequest: {
+            /**
+             * Changes
+             * @description 바꿀 SSA 항목 → 값. 보내지 않은 항목은 그대로 두고, null·빈 값은 미입력으로 되돌려요
+             * @example {
+             *       "employed": false,
+             *       "income_bracket": 3,
+             *       "special_status": [
+             *         "다자녀"
+             *       ]
+             *     }
+             */
+            changes: {
+                [key: string]: unknown;
+            };
+        };
+        /** ProfileEditsResponse */
+        ProfileEditsResponse: {
+            /** Student Id */
+            student_id: string;
+            /**
+             * Portal Fields
+             * @description 포털 연동 항목 (읽기 전용, 수정하면 403)
+             */
+            portal_fields: string[];
+            /**
+             * Ssa Fields
+             * @description SSA에서 직접 입력하는 항목
+             */
+            ssa_fields: string[];
+            /**
+             * Edited
+             * @description 학생이 SSA에서 직접 입력한 항목 (나머지 SSA 항목은 가상 학생 기본값)
+             */
+            edited: string[];
+            /**
+             * Updated At
+             * @description 마지막으로 직접 입력한 시각 (+09:00)
+             */
+            updated_at?: string | null;
+            /** @description 포털 값 위에 직접 입력 값을 덮어 쓴 프로필 (판정에 쓰는 값) */
+            profile: components["schemas"]["VirtualStudent"];
+        };
         /** QuestionFit */
         QuestionFit: {
             /**
@@ -3373,6 +3539,8 @@ export interface operations {
         parameters: {
             query: {
                 student_id: string;
+                /** @description 공고명·기관명 검색어 (부분 일치, 띄어쓰기·대소문자 무시, (재)는 재단으로 봄, 교내 공고는 숙명여자대학교로도 찾음) */
+                q?: string | null;
                 status?: ("eligible" | "needs_check" | "ineligible") | null;
                 /** @description 교내·교외 장학 */
                 source?: ("internal" | "external") | null;
@@ -3974,7 +4142,18 @@ export interface operations {
     };
     list_scholarships_admin_scholarships_get: {
         parameters: {
-            query?: never;
+            query?: {
+                /** @description 검수 상태 */
+                state?: ("pending" | "approved" | "changed" | "needs_check") | null;
+                /** @description 교내·교외 장학 */
+                source?: ("internal" | "external") | null;
+                /** @description 공고 id·공고명·기관명 검색어 */
+                q?: string | null;
+                /** @description 페이지 (1부터). 주지 않으면 전체를 한 번에 보낸다 */
+                page?: number | null;
+                /** @description 페이지당 공고 수 (page를 줄 때만 씀) */
+                size?: number;
+            };
             header?: {
                 authorization?: string | null;
             };
@@ -4399,6 +4578,138 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ImportResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    read_consent_profile_consent_get: {
+        parameters: {
+            query: {
+                student_id: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ConsentResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    post_consent_profile_consent_post: {
+        parameters: {
+            query: {
+                student_id: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ConsentRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ConsentResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    read_profile_edits_profile_edits_get: {
+        parameters: {
+            query: {
+                student_id: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProfileEditsResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    put_profile_edits_profile_edits_put: {
+        parameters: {
+            query: {
+                student_id: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ProfileEditsRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProfileEditsResponse"];
                 };
             };
             /** @description Validation Error */
