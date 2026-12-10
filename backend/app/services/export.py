@@ -20,7 +20,7 @@ from app.services.dates import now_kst
 from app.services.documents import IssuerLoad, build_documents
 from app.services.listing import build_list
 
-STATUS_TEXT = {"eligible": "지원 가능(확인된 조건 기준)", "needs_check": "확인 필요", "ineligible": "미충족"}
+STATUS_TEXT = {"eligible": "조건 충족(확인된 조건 기준)", "needs_check": "확인 필요", "ineligible": "미충족"}
 
 
 @dataclass

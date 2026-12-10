@@ -22,7 +22,7 @@ import {
   type CalendarEvent,
   type CalendarEventKind,
 } from "@/lib/calendar";
-import { STATUS_LABELS, STATUS_ORDER, type ScholarshipStatus } from "@/lib/constants";
+import { STATUS_LABELS, STATUS_ORDER, isStatusVisible, type ScholarshipStatus } from "@/lib/constants";
 import { formatMonthDay } from "@/lib/format";
 import { useStudentList } from "@/lib/notifications";
 import { useScraps } from "@/lib/scraps";
@@ -83,7 +83,7 @@ export default function CalendarPage() {
   const byDate = useMemo(() => groupByDate(events), [events]);
   const grid = monthGrid(month);
   const dayEvents = byDate.get(selected) ?? [];
-  const statusCounts = STATUS_ORDER.map((s) => ({ s, n: inScope.filter((i) => i.status === s).length }));
+  const statusCounts = STATUS_ORDER.map((s) => ({ s, n: inScope.filter((i) => i.status === s).length })).filter(({ s, n }) => isStatusVisible(s, n));
 
   function toggleStatus(status: ScholarshipStatus) {
     setHidden((prev) => {

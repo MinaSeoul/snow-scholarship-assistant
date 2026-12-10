@@ -3,7 +3,7 @@ export const APP_FULL_NAME = "SNOW Scholarship Assistant";
 export const SELECTED_STUDENT_STORAGE_KEY = "ssa.demo.selected-student-id";
 
 export const STATUS_LABELS = {
-  eligible: "지원 가능",
+  eligible: "조건 충족",
   needs_check: "확인 필요",
   ineligible: "미충족",
 } as const;
@@ -11,6 +11,14 @@ export const STATUS_LABELS = {
 export type ScholarshipStatus = keyof typeof STATUS_LABELS;
 
 export const STATUS_ORDER: ScholarshipStatus[] = ["eligible", "needs_check", "ineligible"];
+
+/**
+ * 화면 탭·필터에 보이는지. 공고마다 사람이 원문을 봐야 하는 조건이 있어서 "조건 충족"(eligible)은
+ * 사실상 0건이다. 0건이면 탭·필터에서 숨기고, 혹시 생기면 그때만 보인다.
+ */
+export function isStatusVisible(status: ScholarshipStatus, count: number): boolean {
+  return status !== "eligible" || count > 0;
+}
 
 export const SOURCE_LABELS = {
   internal: "교내 장학",

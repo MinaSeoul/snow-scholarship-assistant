@@ -32,7 +32,7 @@ import {
   type SourceFilter,
 } from "@/components/common/ListFilters";
 import { nextDeadline } from "@/lib/deadline";
-import { STATUS_LABELS, STATUS_ORDER, type ScholarshipStatus } from "@/lib/constants";
+import { STATUS_LABELS, STATUS_ORDER, isStatusVisible, type ScholarshipStatus } from "@/lib/constants";
 import { checkProgress, readChecks, type CheckProgress } from "@/lib/selfCheck";
 import { cn } from "@/lib/utils";
 import { useStudent } from "@/hooks/useStudent";
@@ -237,7 +237,7 @@ export default function ScholarshipListPage() {
   const counts = data?.filtered_counts ?? {};
   const tabs: { key: Filter; label: string; n: number }[] = [
     { key: "all", label: "전체", n: STATUS_ORDER.reduce((sum, s) => sum + (counts[s] ?? 0), 0) },
-    ...STATUS_ORDER.map((s) => ({ key: s, label: STATUS_LABELS[s], n: counts[s] ?? 0 })),
+    ...STATUS_ORDER.filter((s) => isStatusVisible(s, counts[s] ?? 0)).map((s) => ({ key: s, label: STATUS_LABELS[s], n: counts[s] ?? 0 })),
   ];
 
   return (
