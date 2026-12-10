@@ -84,14 +84,38 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
 
 export type PortalRecord = components["schemas"]["PortalRecord"];
 export type ProfileImportResponse = components["schemas"]["ImportResponse"];
+export type ConsentStatus = components["schemas"]["ConsentResponse"];
+export type ConsentTerms = components["schemas"]["ConsentTerms"];
+export type ProfileEdits = components["schemas"]["ProfileEditsResponse"];
 
-/** 포털 항목 → 프로필 변환. 서버는 아무것도 저장하지 않고 변환 결과만 돌려준다 */
 export const profileApi = {
+  /** 포털 항목 → 프로필 변환. 서버는 아무것도 저장하지 않고 변환 결과만 돌려준다 */
   import: (consent: boolean, record?: PortalRecord) =>
     request<ProfileImportResponse>("/profile/import", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(consent ? { consent, record } : { consent }),
+    }),
+  /** 로그인 전 동의 팝업에 보여 줄 약관 (학생 정보 없이 부른다) */
+  terms: () => request<ConsentTerms>("/profile/consent/terms"),
+  /** 개인정보 활용 동의 여부 (지금 약관 버전에 동의했으면 consented: true) */
+  consent: (studentId: string) =>
+    request<ConsentStatus>(`/profile/consent?student_id=${encodeURIComponent(studentId)}`),
+  agree: (studentId: string) =>
+    request<ConsentStatus>(`/profile/consent?student_id=${encodeURIComponent(studentId)}`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ agree: true }),
+    }),
+  /** 항목별 출처(포털 연동·SSA 직접 입력)와 직접 입력을 반영한 프로필 */
+  edits: (studentId: string) =>
+    request<ProfileEdits>(`/profile/edits?student_id=${encodeURIComponent(studentId)}`),
+  /** SSA 직접 입력 항목만 저장한다. 포털 연동 항목을 보내면 서버가 403으로 거절한다 */
+  saveEdits: (studentId: string, changes: Record<string, unknown>) =>
+    request<ProfileEdits>(`/profile/edits?student_id=${encodeURIComponent(studentId)}`, {
+      method: "PUT",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ changes }),
     }),
 };
 

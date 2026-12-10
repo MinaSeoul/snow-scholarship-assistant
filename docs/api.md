@@ -25,6 +25,7 @@
 
 | 조건 | 값 | 설명 |
 | --- | --- | --- |
+| `q` | 100자까지 | **공고명 또는 주관 기관명(`organization`) 부분 일치**. 비교할 때만 앞뒤 공백·띄어쓰기·대소문자를 무시하고(`숙명 장학` = `숙명장학`), `(재)`는 `재단`으로 봐요(`재단`으로 검색해도 `(재)인제군장학회`가 걸림). 교내 공고는 기관명이 부서(예: `학생지원센터`)라서 `숙명여자대학교`로도 찾아요. 빈 검색어는 검색하지 않은 것과 같아요. 다른 조건과 함께 적용하고, 상태 탭 숫자(`filtered_counts`)에도 반영돼요. 기관명은 응답에 넣지 않아요(목록 카드에 표시하지 않음). 관리자 대기열(`/admin/scholarships?q=`)도 같은 규칙이고 공고 id도 함께 찾아요 |
 | `source` | `internal` / `external` | 교내·교외 |
 | `category` | `성적`·`생활`·`유학`·`근로`·`활동`·`기타` | 장학 유형 |
 | `exclude_closed` | `true` / `false`(기본) | 마감된 공고 빼기 |
@@ -511,6 +512,36 @@
 - 값이 프로필 규칙에 맞지 않으면 **422** `{ "detail": { "message": "...", "issues": [{ "field": "gpa_prev", "message": "..." }] } }`
 - 동의했는데 `record`가 없으면 422
 - **검증**: 가상 학생 13명 모두 "프로필 → 포털 항목 → 가져오기"를 거쳐 포털 항목에 해당하는 필드가 원래와 같아요 (학기 경계 4개 날짜에서 확인)
+
+## /profile/consent · 개인정보 활용 동의 (최초 1회)
+
+2차 멘토링 피드백 4-2. 로그인할 때마다 동의를 받지 않고, **동의 기록이 없거나 약관 버전이 바뀌었을 때만** 동의 팝업을 보여 줘요.
+
+- `GET /profile/consent/terms` → `{terms_version, purposes, items}`. 학생 정보 없이 불러요 (로그인 전 팝업용)
+- `GET /profile/consent?student_id=` → `{student_id, consented, consented_at, agreed_version, terms_version, purposes:[...], items:[...]}`. `consented`는 **지금 약관 버전**에 동의했는지예요. 이전 버전에만 동의했으면 `false`이고 `agreed_version`에 그 버전이 남아요
+- `POST /profile/consent?student_id=` 본문 `{"agree": true}` → 같은 모양. 이미 동의했으면 처음 동의한 시각을 그대로 둬요. `agree: false`는 저장하지 않고 422
+- 수집 목적(`purposes`): 맞춤 장학금 추천, 지원 편의, 외부 장학금 수혜 신고. 문구를 바꾸면 `services/consent.py`의 `TERMS_VERSION`을 올려요
+- 없는 학생은 404
+- **저장 위치**: `consents` 테이블. 시드는 서버를 시작할 때마다 `virtual_students`를 비우고 다시 넣으므로, 그 테이블에 두지 않고 시드가 지우지 않는 별도 테이블에 둬요. DB가 없는 환경에서는 서버 메모리에 두고 재시작하면 사라져요
+- 화면(PortalLogin): 로그인 창보다 먼저 **동의 팝업**을 띄워요. 내용을 끝까지 내려야 동의 체크를 할 수 있고, 동의해야 로그인 창이 열려요. 동의한 약관 버전은 브라우저(`localStorage`의 `ssa.demo.consent-version`)에 남겨서 다음부터는 팝업을 띄우지 않아요. 로그인에 성공하면 `GET /profile/consent`로 확인하고, 지금 버전 기록이 없으면 `POST`로 학생별 기록을 남겨요. 동의하지 않으면 로그인 창이 잠긴 채로 남고 "동의 내용 보기"로 팝업을 다시 열 수 있어요
+
+## /profile/edits · 포털 연동 항목은 읽기 전용, SSA 직접 입력 항목만 수정
+
+학생이 포털 정보를 SSA에서 고치면 학교 포털 DB와 SSA DB가 어긋난다는 피드백(2차 멘토링)에 따라 항목을 나눠요.
+
+| 묶음 | 항목 | 수정 |
+| --- | --- | --- |
+| 포털 연동 | 학적·성적(`degree`·`enrollment_status`·`current_year`·`current_semester`·`completed_semesters`·`college`·`department`·`majors`·`academic_fields`·`gpa_prev`·`gpa_total`·`prev_semester_credits`·`current_semester_credits`·`is_graduating_semester`·`program_length_years`), `residence_region`, `volunteer_hours`, `scholarship_history`, `email` | **403** |
+| SSA 직접 입력 | `income_bracket`, `nationality`, `hometown_region`, `housing_type`, `special_status`, `employed`, `activities`, `admission_type` (= `/profile/import`의 `not_provided`) | 가능 |
+| 식별 | `student_id`, `display_name`, `scenario_description`, `demo_only` | **403** |
+
+- `GET /profile/edits?student_id=` → `{student_id, portal_fields, ssa_fields, edited, updated_at, profile}`. `profile`은 포털 값 위에 직접 입력 값을 덮어 쓴, 판정에 쓰는 프로필이에요
+- `PUT /profile/edits?student_id=` 본문 `{"changes": {"income_bracket": 3, "special_status": ["다자녀"]}}` → 같은 모양
+  - 보내지 않은 항목은 그대로 두고, `null`·빈 문자열은 "미입력"으로 되돌려요. 문자열 앞뒤 공백과 목록의 빈 칸·중복은 지워요
+  - 포털 연동·식별 항목이 **하나라도** 있으면 아무것도 저장하지 않고 **403** `{ "detail": { "message": "...", "issues": [{ "field": "gpa_prev", "message": "포털 연동 항목이에요" }] } }`. 화면에서 막는 것과 별개로 서버에서도 거절해요
+  - 없는 항목이나 규칙에 맞지 않는 값(예: `income_bracket: 99`), 빈 `changes`는 422
+- 저장한 값은 `profile_edits` 테이블(시드가 지우지 않음)에 두고, `/mock-portal/students/{id}`·`/list`·`/judge`·알림이 모두 이 값을 반영해요. 가상 포털이 주는 포털 항목(`/mock-portal/students/{id}/record`)에는 들어가지 않아요
+- 범위 밖: 포털과의 갱신 시차·동기화 (2차 멘토링에서 지금 구현할 필요 없다고 정리)
 
 ## /profile/master-essay · /profile/experience-files · 프로필에 올려 두는 마스터 자소서·이력 자료
 

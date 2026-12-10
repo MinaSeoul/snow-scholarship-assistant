@@ -1,4 +1,4 @@
-import { ChevronDown, ChevronRight, RotateCcw, Search } from "lucide-react";
+import { ChevronDown, ChevronRight, RotateCcw } from "lucide-react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { adminApi, type AdminListQuery, type AdminListResponse } from "@/api/client";
@@ -8,6 +8,7 @@ import { PageHeader } from "@/components/admin/PageParts";
 import { EmptyState } from "@/components/common/EmptyState";
 import { Loading } from "@/components/common/Loading";
 import { Pagination } from "@/components/common/Pagination";
+import { SearchBox } from "@/components/common/SearchBox";
 import { formatStamp } from "@/lib/admin/format";
 import { errorMessage, REVIEW_STATE_HINTS, REVIEW_STATE_LABELS, type ReviewState } from "@/lib/admin/store";
 import { SOURCE_LABELS } from "@/lib/constants";
@@ -79,14 +80,8 @@ export default function AdminQueuePage() {
     window.scrollTo({ top: 0, behavior: "smooth" });
   }
 
-  // 검색어는 입력이 멈춘 뒤 0.3초 후에 서버로 보낸다
-  const [query, setQuery] = useState(params.q);
-  useEffect(() => setQuery((current) => (current.trim() === params.q ? current : params.q)), [params.q]);
-  useEffect(() => {
-    if (query.trim() === params.q.trim()) return;
-    const timer = window.setTimeout(() => update({ q: query }), 300);
-    return () => window.clearTimeout(timer);
-  }, [query, params.q, update]);
+  // 검색어는 입력이 멈춘 뒤 0.3초 후에 서버로 보낸다 (학생 목록과 같은 공통 검색창)
+  const setQuery = (value: string) => update({ q: value });
 
   // 빠르게 페이지를 넘길 때 늦게 온 이전 응답이 화면을 덮지 않도록 마지막 요청만 반영한다
   const requestId = useRef(0);
@@ -193,17 +188,7 @@ export default function AdminQueuePage() {
               </select>
               <ChevronDown aria-hidden className="pointer-events-none absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-500" />
             </div>
-            <label className="flex h-9 w-full items-center gap-2 rounded-full border bg-white px-3 sm:w-72">
-              <Search className="h-4 w-4 text-slate-400" />
-              <input
-                value={query}
-                onChange={(e) => setQuery(e.target.value)}
-                placeholder="공고명·ID 검색"
-                aria-label="공고 검색"
-                maxLength={100}
-                className="w-full bg-transparent text-sm outline-none"
-              />
-            </label>
+            <SearchBox value={params.q} onSearch={setQuery} placeholder="공고명·기관명·ID 검색" label="공고 검색" />
             </div>
           </div>
 

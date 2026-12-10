@@ -69,6 +69,17 @@ def list_students() -> list[VirtualStudent]:
 
 
 def get_student(student_id: str) -> VirtualStudent | None:
+    """SSA가 쓰는 학생 프로필: 포털 값 위에 학생이 SSA에서 직접 입력한 항목을 덮어 쓴다 (services/profile_edits.py)."""
+    student = get_portal_student(student_id)
+    if student is None:
+        return None
+    from app.services.profile_edits import apply_edits
+
+    return apply_edits(student)
+
+
+def get_portal_student(student_id: str) -> VirtualStudent | None:
+    """포털 값만 (직접 입력을 덮어 쓰기 전)."""
     prefix, separator, digits = student_id.partition("-")
     if separator != "-" or prefix != "VS" or len(digits) != 4 or not digits.isdigit():
         return None

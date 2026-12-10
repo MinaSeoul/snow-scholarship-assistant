@@ -13,8 +13,9 @@ from sqlalchemy.orm import Session
 
 from app.db.migrate import ensure_columns
 from app.db.tables import (
-    Base, DeadlineAlertRow, ExperienceFileRow, HistoryTableRow, IssuerRow, MasterEssayRow, NotificationJobRow,
-    NotificationRow, ScholarshipChangeRow, ScholarshipEditRow, ScholarshipRow, ScrapRow, VirtualStudentRow,
+    Base, ConsentRow, DeadlineAlertRow, ExperienceFileRow, HistoryTableRow, IssuerRow, MasterEssayRow,
+    NotificationJobRow, NotificationRow, ProfileEditRow, ScholarshipChangeRow, ScholarshipEditRow, ScholarshipRow,
+    ScrapRow, VirtualStudentRow,
 )
 from app.models import HistoryRow, Issuer, Scholarship, VirtualStudent
 
@@ -150,6 +151,43 @@ def add_scrap(
 def remove_scrap(engine: Engine, student_id: str, scholarship_id: str) -> None:
     with Session(engine) as db, db.begin():
         db.execute(delete(ScrapRow).where(ScrapRow.student_id == student_id, ScrapRow.scholarship_id == scholarship_id))
+
+
+# ---------- 개인정보 활용 동의·SSA 직접 입력 프로필 (시드가 건드리지 않는 테이블) ----------
+
+def read_consent(engine: Engine, student_id: str) -> dict | None:
+    with Session(engine) as db:
+        row = db.get(ConsentRow, student_id)
+        if row is None:
+            return None
+        return {"terms_version": row.terms_version, "purposes": list(row.purposes), "consented_at": row.consented_at}
+
+
+def save_consent(engine: Engine, student_id: str, terms_version: str, purposes: list[str], now: str) -> None:
+    """동의 기록을 저장한다. 이미 있으면 새 약관 버전·시각으로 바꾼다."""
+    with Session(engine) as db, db.begin():
+        row = db.get(ConsentRow, student_id)
+        if row:
+            row.terms_version, row.purposes, row.consented_at = terms_version, list(purposes), now
+        else:
+            db.add(ConsentRow(student_id=student_id, terms_version=terms_version, purposes=list(purposes), consented_at=now))
+
+
+def read_profile_edit(engine: Engine, student_id: str) -> tuple[dict, str] | None:
+    """(항목 → 값, 수정 시각). 직접 입력한 적이 없으면 None."""
+    with Session(engine) as db:
+        row = db.get(ProfileEditRow, student_id)
+        return (dict(row.fields), row.updated_at) if row else None
+
+
+def save_profile_edit(engine: Engine, student_id: str, fields: dict, now: str) -> None:
+    """직접 입력 항목 전체를 바꿔 저장한다 (합치기는 서비스가 한다)."""
+    with Session(engine) as db, db.begin():
+        row = db.get(ProfileEditRow, student_id)
+        if row:
+            row.fields, row.updated_at = dict(fields), now
+        else:
+            db.add(ProfileEditRow(student_id=student_id, fields=dict(fields), updated_at=now))
 
 
 # ---------- 프로필 자료: 마스터 자소서·이력 자료 (시드가 건드리지 않는 테이블) ----------

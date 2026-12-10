@@ -51,9 +51,13 @@ export function StudentProvider({ children }: { children: ReactNode }) {
     if (studentId) await load(studentId);
   }, [load, studentId]);
 
+  const replaceStudent = useCallback((profile: StudentProfile) => {
+    setStudent((current) => (current && current.student_id === profile.student_id ? profile : current));
+  }, []);
+
   const value = useMemo(
-    () => ({ studentId, student, isLoading, error, selectStudent, clearStudent, reloadStudent }),
-    [studentId, student, isLoading, error, selectStudent, clearStudent, reloadStudent],
+    () => ({ studentId, student, isLoading, error, selectStudent, clearStudent, reloadStudent, replaceStudent }),
+    [studentId, student, isLoading, error, selectStudent, clearStudent, reloadStudent, replaceStudent],
   );
   return <StudentContext.Provider value={value}>{children}</StudentContext.Provider>;
 }

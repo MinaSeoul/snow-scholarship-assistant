@@ -84,6 +84,13 @@ def test_search_matches_id_and_name_case_insensitive():
     assert _ids(filter_admin_list(_listing(ITEMS), q="없는 공고")) == []
 
 
+def test_search_matches_organization_like_student_list():
+    orgs = {"A": ["학생지원센터", "숙명여자대학교"], "E": ["(재)인제군장학회"]}
+    assert _ids(filter_admin_list(_listing(ITEMS), q="인제군", organizations=orgs)) == ["E"]
+    assert _ids(filter_admin_list(_listing(ITEMS), q="재단", organizations=orgs)) == ["C", "E"]  # 공고명 C, (재) E
+    assert _ids(filter_admin_list(_listing(ITEMS), q="숙명여자대학교", organizations=orgs)) == ["A"]
+
+
 # ---------- API ----------
 
 @pytest.fixture
