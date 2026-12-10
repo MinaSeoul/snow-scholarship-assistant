@@ -711,26 +711,6 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/profile/consent/terms": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * Read Consent Terms
-         * @description 로그인 전 동의 팝업에 보여 줄 약관 (학생 정보 없이 부를 수 있어요).
-         */
-        get: operations["read_consent_terms_profile_consent_terms_get"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
     "/profile/consent": {
         parameters: {
             query?: never;
@@ -740,7 +720,7 @@ export interface paths {
         };
         /**
          * Read Consent
-         * @description 개인정보 활용 동의 여부. 지금 약관 버전에 동의한 기록이 있으면 동의 화면을 건너뛰어요.
+         * @description 계정별 개인정보 활용 동의 여부. 로그인 직후 불러서, 지금 약관 버전에 동의한 기록이 없으면 동의 팝업을 띄워요.
          */
         get: operations["read_consent_profile_consent_get"];
         put?: never;
@@ -1322,24 +1302,6 @@ export interface components {
             /**
              * Purposes
              * @description 수집·활용 목적 (동의 화면에 그대로 보여 줘요)
-             */
-            purposes: string[];
-            /**
-             * Items
-             * @description 활용하는 정보 묶음
-             */
-            items: string[];
-        };
-        /** ConsentTerms */
-        ConsentTerms: {
-            /**
-             * Terms Version
-             * @description 지금 약관 버전
-             */
-            terms_version: string;
-            /**
-             * Purposes
-             * @description 수집·활용 목적
              */
             purposes: string[];
             /**
@@ -4625,26 +4587,6 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    read_consent_terms_profile_consent_terms_get: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ConsentTerms"];
                 };
             };
         };

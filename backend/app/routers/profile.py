@@ -85,12 +85,6 @@ class ConsentResponse(BaseModel):
     items: list[str] = Field(description="활용하는 정보 묶음")
 
 
-class ConsentTerms(BaseModel):
-    terms_version: str = Field(description="지금 약관 버전")
-    purposes: list[str] = Field(description="수집·활용 목적")
-    items: list[str] = Field(description="활용하는 정보 묶음")
-
-
 class ConsentRequest(BaseModel):
     agree: bool = Field(description="동의하면 true. false는 저장하지 않고 422로 답해요")
 
@@ -103,18 +97,9 @@ def _consent_response(student_id: str, status: consent_service.ConsentStatus) ->
     )
 
 
-@router.get("/consent/terms", response_model=ConsentTerms)
-def read_consent_terms() -> ConsentTerms:
-    """로그인 전 동의 팝업에 보여 줄 약관 (학생 정보 없이 부를 수 있어요)."""
-    return ConsentTerms(
-        terms_version=consent_service.TERMS_VERSION,
-        purposes=list(consent_service.PURPOSES), items=list(consent_service.ITEMS),
-    )
-
-
 @router.get("/consent", response_model=ConsentResponse)
 def read_consent(student_id: str) -> ConsentResponse:
-    """개인정보 활용 동의 여부. 지금 약관 버전에 동의한 기록이 있으면 동의 화면을 건너뛰어요."""
+    """계정별 개인정보 활용 동의 여부. 로그인 직후 불러서, 지금 약관 버전에 동의한 기록이 없으면 동의 팝업을 띄워요."""
     _portal_student(student_id)
     return _consent_response(student_id, consent_service.get_consent(student_id))
 

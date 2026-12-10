@@ -515,15 +515,15 @@
 
 ## /profile/consent · 개인정보 활용 동의 (최초 1회)
 
-2차 멘토링 피드백 4-2. 로그인할 때마다 동의를 받지 않고, **동의 기록이 없거나 약관 버전이 바뀌었을 때만** 동의 팝업을 보여 줘요.
+2차 멘토링 피드백 4-2. 로그인할 때마다 동의를 받지 않고, **계정별로 동의 기록이 없거나 약관 버전이 바뀌었을 때만** 동의 팝업을 보여 줘요.
 
-- `GET /profile/consent/terms` → `{terms_version, purposes, items}`. 학생 정보 없이 불러요 (로그인 전 팝업용)
 - `GET /profile/consent?student_id=` → `{student_id, consented, consented_at, agreed_version, terms_version, purposes:[...], items:[...]}`. `consented`는 **지금 약관 버전**에 동의했는지예요. 이전 버전에만 동의했으면 `false`이고 `agreed_version`에 그 버전이 남아요
 - `POST /profile/consent?student_id=` 본문 `{"agree": true}` → 같은 모양. 이미 동의했으면 처음 동의한 시각을 그대로 둬요. `agree: false`는 저장하지 않고 422
 - 수집 목적(`purposes`): 맞춤 장학금 추천, 지원 편의, 외부 장학금 수혜 신고. 문구를 바꾸면 `services/consent.py`의 `TERMS_VERSION`을 올려요
 - 없는 학생은 404
 - **저장 위치**: `consents` 테이블. 시드는 서버를 시작할 때마다 `virtual_students`를 비우고 다시 넣으므로, 그 테이블에 두지 않고 시드가 지우지 않는 별도 테이블에 둬요. DB가 없는 환경에서는 서버 메모리에 두고 재시작하면 사라져요
-- 화면(PortalLogin): 로그인 창보다 먼저 **동의 팝업**을 띄워요. 내용을 끝까지 내려야 동의 체크를 할 수 있고, 동의해야 로그인 창이 열려요. 동의한 약관 버전은 브라우저(`localStorage`의 `ssa.demo.consent-version`)에 남겨서 다음부터는 팝업을 띄우지 않아요. 로그인에 성공하면 `GET /profile/consent`로 확인하고, 지금 버전 기록이 없으면 `POST`로 학생별 기록을 남겨요. 동의하지 않으면 로그인 창이 잠긴 채로 남고 "동의 내용 보기"로 팝업을 다시 열 수 있어요
+- 화면(PortalLogin): **로그인을 누르면** 아이디·비밀번호를 확인(`/mock-portal/login`)한 뒤 `GET /profile/consent`로 그 계정의 동의 기록을 봐요. `consented`면 바로 들어가고, 아니면 **동의 팝업**을 띄워요. 내용을 끝까지 내려야 동의 체크를 할 수 있고, 동의하면 `POST`로 그 계정에 기록한 뒤 들어가요. 동의하지 않으면 로그인하지 않은 상태로 돌아가요(학생 정보를 불러오지 않음)
+- 같은 기기·브라우저라도 계정마다 따로 동의를 받아요 (브라우저에는 동의 기록을 남기지 않음)
 
 ## /profile/edits · 포털 연동 항목은 읽기 전용, SSA 직접 입력 항목만 수정
 
