@@ -107,6 +107,34 @@ class ExperienceFileRow(Base):
     updated_at: Mapped[str] = mapped_column(String)
 
 
+class ConsentRow(Base):
+    """개인정보 활용 동의 기록. 학생마다 한 줄이고, 시드가 지우지 않는다 (virtual_students와 따로 둔다).
+
+    시드는 서버를 시작할 때마다 virtual_students를 비우고 다시 넣는다. 동의를 그 테이블에 두면 재시작마다
+    초기화되므로 별도 테이블에 둔다. 약관 버전이 바뀌면 다시 동의를 받는다 (services/consent.py).
+    """
+
+    __tablename__ = "consents"
+
+    student_id: Mapped[str] = mapped_column(String, primary_key=True)
+    terms_version: Mapped[str] = mapped_column(String)
+    purposes: Mapped[list] = mapped_column(Json)  # 동의한 수집 목적 (동의 당시 문구)
+    consented_at: Mapped[str] = mapped_column(String)  # ISO 시각 문자열(+09:00)
+
+
+class ProfileEditRow(Base):
+    """학생이 SSA에서 직접 입력한 프로필 항목. 포털이 주지 않는 항목만 담는다. 시드가 지우지 않는다.
+
+    fields: 항목 이름 → 값 (null은 "미입력"으로 되돌림). 포털 연동 항목은 저장하지 않는다 (services/profile_edits.py).
+    """
+
+    __tablename__ = "profile_edits"
+
+    student_id: Mapped[str] = mapped_column(String, primary_key=True)
+    fields: Mapped[dict] = mapped_column(Json)
+    updated_at: Mapped[str] = mapped_column(String)  # ISO 시각 문자열(+09:00)
+
+
 class ScholarshipEditRow(Base):
     """관리자 검수·수정 상태. 시드가 지우지 않는다 (공고 테이블과 외래키 없음).
 

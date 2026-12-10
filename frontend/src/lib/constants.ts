@@ -1,6 +1,8 @@
 export const APP_NAME = "SSA";
 export const APP_FULL_NAME = "SNOW Scholarship Assistant";
 export const SELECTED_STUDENT_STORAGE_KEY = "ssa.demo.selected-student-id";
+/** 로그인 전 개인정보 활용 동의 팝업에서 동의한 약관 버전 (이 브라우저에서 최초 1회) */
+export const CONSENT_STORAGE_KEY = "ssa.demo.consent-version";
 
 export const STATUS_LABELS = {
   eligible: "지원 가능",
