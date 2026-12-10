@@ -415,3 +415,68 @@ def test_cors_preflight_allows_authorization_header():
     )
     assert response.status_code == 200
     assert "authorization" in response.headers["access-control-allow-headers"].lower()
+
+
+def test_approve_with_fields_leaves_one_history_entry(auth):
+    res = client.post(
+        f"/admin/scholarships/{SID}/approve", json={"fields": fields_of(SID, amount="777만원")}, headers=auth,
+    )
+    record = res.json()["record"]
+    assert record["state"] == "approved" and record["approved"]["amount"] == "777만원"
+    assert [h["action"] for h in record["history"]] == ["approve"]
+    assert record["history"][0]["changes"][0]["after"] == "777만원"
+
+
+def test_approve_with_invalid_fields_changes_nothing(auth):
+    res = client.post(
+        f"/admin/scholarships/{SID}/approve", json={"fields": fields_of(SID, contact_email="잘못된값")}, headers=auth,
+    )
+    assert res.status_code == 422
+    body = client.get(f"/admin/scholarships/{SID}", headers=auth).json()
+    assert body["record"]["history"] == [] and body["record"]["approved"] is None
+
+
+def test_saved_at_is_set_only_while_a_draft_is_waiting(auth):
+    def item():
+        items = client.get("/admin/scholarships", headers=auth).json()["items"]
+        return next(i for i in items if i["scholarship_id"] == SID)
+
+    verified = item()["last_verified_at"]
+    assert item()["saved_at"] is None
+    client.put(f"/admin/scholarships/{SID}/draft", json=fields_of(SID, amount="777만원"), headers=auth)
+    assert item()["saved_at"] is not None and item()["last_verified_at"] == verified
+    approve(auth, SID)
+    assert item()["saved_at"] is None
+
+
+def remove(auth, scholarship_id: str):
+    return client.delete(f"/admin/scholarships/{scholarship_id}", headers=auth)
+
+
+def flag_notice(auth, scholarship_id: str):
+    return client.post(f"/admin/scholarships/{scholarship_id}/flag", json={"note": "삭제 예정"}, headers=auth)
+
+
+def test_delete_needs_login(db):
+    assert client.delete(f"/admin/scholarships/{SID}").status_code == 401
+
+
+def test_visible_notice_must_be_hidden_before_delete(auth):
+    assert remove(auth, SID).status_code == 422
+    assert client.get(f"/admin/scholarships/{SID}", headers=auth).status_code == 200
+
+
+def test_deleted_notice_stays_deleted_after_reseed(auth):
+    flag_notice(auth, SID)
+    assert remove(auth, SID).json() == {"deleted": SID}
+    seed_from_files()
+    assert client.get(f"/admin/scholarships/{SID}", headers=auth).status_code == 404
+    assert client.get(f"/scholarships/{SID}").status_code == 404
+    ids = [i["scholarship_id"] for i in client.get("/admin/scholarships", headers=auth).json()["items"]]
+    assert SID not in ids and len(ids) == len(BASE) - 1
+
+
+def test_deleted_notice_id_is_not_reused(auth):
+    flag_notice(auth, SID)
+    remove(auth, SID)
+    assert SID in repository.read_all_scholarship_ids(session.get_engine())

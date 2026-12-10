@@ -15,15 +15,24 @@ export type ReviewState = "pending" | "approved" | "changed" | "needs_check";
 export const REVIEW_STATE_LABELS: Record<ReviewState, string> = {
   pending: "임시저장",
   approved: "학생 공개",
-  changed: "수정 승인 대기",
+  changed: "임시저장",
   needs_check: "학생 숨김",
 };
 
-export const REVIEW_STATE_HINTS: Record<ReviewState, string> = {
-  pending: "아직 학생에게 안 보이는 공고",
+export type ReviewTab = "draft" | "needs_check" | "approved";
+
+export const REVIEW_TAB_ORDER: ReviewTab[] = ["draft", "needs_check", "approved"];
+
+export const TAB_STATES: Record<ReviewTab, ReviewState[]> = {
+  draft: ["pending", "changed"],
+  needs_check: ["needs_check"],
+  approved: ["approved"],
+};
+
+export const REVIEW_TAB_HINTS: Record<ReviewTab, string> = {
+  draft: "임시저장한 내용이 아직 학생에게 안 보이는 공고",
   approved: "학생 화면에 보이는 공고",
-  changed: "고쳤지만 아직 승인 전. 학생에게는 고치기 전 내용이 보여요",
-  needs_check: "학생 화면에서 숨긴 공고. 승인하면 다시 보여요",
+  needs_check: "학생 화면에서 숨긴 공고",
 };
 
 /** 관리자가 고칠 수 있는 값. 날짜는 한국 시간 기준 "YYYY-MM-DDTHH:mm", 발표일은 "YYYY-MM-DD" */
@@ -56,9 +65,9 @@ export type HistoryAction = "register" | "edit" | "approve" | "flag" | "discard"
 
 export const HISTORY_ACTION_LABELS: Record<HistoryAction, string> = {
   register: "직접 등록",
-  edit: "수정",
-  approve: "승인",
-  flag: "숨김",
+  edit: "임시저장",
+  approve: "공개·반영",
+  flag: "숨기기",
   discard: "수정 취소",
 };
 
@@ -204,4 +213,13 @@ export function useAdminDetail(id: string) {
     void reload();
   }, [reload]);
   return { detail, setDetail, error, reload };
+}
+
+export function historyLabel(history: HistoryEntry[], index: number, publishedAtFirst: boolean): string {
+  const entry = history[index];
+  if (entry.action !== "approve") return HISTORY_ACTION_LABELS[entry.action];
+  const previous = history.slice(index + 1).find((h) => h.action === "approve" || h.action === "flag" || h.action === "register");
+  if (previous?.action === "flag") return "다시 공개";
+  if (previous?.action !== "approve" && !publishedAtFirst) return "공개";
+  return entry.changes.length > 0 ? "수정 반영" : "확인 완료";
 }

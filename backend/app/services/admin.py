@@ -135,12 +135,14 @@ def save_draft(base: Scholarship, fields: EditableFields) -> tuple[AdminRecord, 
     return _save(base, record, "edit", changes, None), True
 
 
-def approve(base: Scholarship, note: str | None = None) -> AdminRecord:
+def approve(base: Scholarship, note: str | None = None, fields: EditableFields | None = None) -> AdminRecord:
     """수정본(없으면 지금의 승인본)을 학생에게 보이는 승인본으로 만든다."""
     record = get_record(base, with_history=False)
     previous = record.approved or fields_from_scholarship(base)
-    target = record.draft or previous
+    target = fields or record.draft or previous
     apply_fields(base, target)
+    if fields is not None:
+        target.contact_email = check_email(target.contact_email)
     changes = [] if record.state == "pending" else diff_fields(previous, target, base)
     # 학생에게 이미 보이던 공고(승인·변경됨)가 바뀐 경우에만 알린다. 숨겨졌다가 다시 보이게 되는 것은 알리지 않는다.
     job = None
@@ -150,6 +152,9 @@ def approve(base: Scholarship, note: str | None = None) -> AdminRecord:
             "after": target.model_dump(),
             "changes": [c.model_dump() for c in changes],
         }
+    entry_changes = changes
+    if record.state == "pending" and fields is not None:
+        entry_changes = diff_fields(record.draft or previous, target, base)
     now = _now()
     record.state = "approved"
     record.approved = target
@@ -157,7 +162,7 @@ def approve(base: Scholarship, note: str | None = None) -> AdminRecord:
     record.last_verified_at = now
     if changes:
         record.changed_at = now
-    saved = _save(base, record, "approve", changes, note, job)
+    saved = _save(base, record, "approve", entry_changes, note, job)
     if job is not None:
         # 승인은 이미 저장됐다. 알림 만들기가 실패해도 승인은 그대로이고, 작업이 남아 나중에 다시 시도한다.
         from app.services.notifications import process_pending
@@ -182,6 +187,14 @@ def discard(base: Scholarship) -> AdminRecord:
     if record.state == "changed":
         record.state = "approved"
     return _save(base, record, "discard", [], None)
+
+
+def remove(base: Scholarship) -> None:
+    record = get_record(base, with_history=False)
+    if record.state in VISIBLE_STATES:
+        raise EditError("학생에게 보이는 공고는 먼저 숨긴 뒤 삭제해 주세요")
+    name = (record.approved or fields_from_scholarship(base)).name
+    repository.delete_scholarship(_engine(), base.id, name, admin_id(), _now())
 
 
 # ---------- 학생 쪽 반영 (services/scholarships.py가 부른다) ----------

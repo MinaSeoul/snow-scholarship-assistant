@@ -70,6 +70,7 @@ ScholarshipBenefitType = Literal["등록금", "생활비", "근로", "기타"]
 
 class ScholarshipHistoryItem(_Base):
     scholarship_name: str
+    scholarship_id: Optional[str] = Field(default=None, description="이 앱에 있는 공고면 그 id (이름이 같은 공고를 구분할 때 씀)")
     benefit_type: ScholarshipBenefitType
     semester: str = Field(pattern=r"^\d{4}-(1|2)$", examples=["2026-1"])
     amount: Optional[int] = Field(default=None, ge=0, description="수혜 금액(원), 모르면 null")

@@ -44,6 +44,15 @@ class ManualScholarshipRow(Base):
     created_at: Mapped[str] = mapped_column(String)
 
 
+class DeletedScholarshipRow(Base):
+    __tablename__ = "deleted_scholarships"
+
+    id: Mapped[str] = mapped_column(String, primary_key=True)
+    name: Mapped[str] = mapped_column(String)
+    by: Mapped[str] = mapped_column(String)
+    at: Mapped[str] = mapped_column(String)
+
+
 class ScholarshipFileRow(Base):
     __tablename__ = "scholarship_files"
     __table_args__ = (UniqueConstraint("scholarship_id", "name", name="uq_scholarship_file_name"),)

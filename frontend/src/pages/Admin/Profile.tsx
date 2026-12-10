@@ -7,9 +7,7 @@ import { ReviewStateBadge } from "@/components/admin/ReviewStateBadge";
 import { PageTitle } from "@/components/common/PageTitle";
 import { formatStamp } from "@/lib/admin/format";
 import { useAdminSession } from "@/lib/admin/session";
-import { HISTORY_ACTION_LABELS, REVIEW_STATE_LABELS, useAdminList, type HistoryEntry, type ReviewState } from "@/lib/admin/store";
-
-const STATE_ORDER: ReviewState[] = ["pending", "changed", "needs_check", "approved"];
+import { HISTORY_ACTION_LABELS, REVIEW_TAB_ORDER, TAB_STATES, useAdminList, type HistoryEntry } from "@/lib/admin/store";
 
 export default function AdminProfilePage() {
   const { session } = useAdminSession();
@@ -47,22 +45,22 @@ export default function AdminProfilePage() {
         <div className="grid h-12 w-12 place-items-center rounded-xl bg-white/10"><ClipboardCheck /></div>
         <div className="flex-1">
           <h2 className="text-lg font-extrabold">{session?.name ?? "장학팀 관리자"}</h2>
-          <p className="mt-1 text-xs text-purple-100">공고를 검수하고 승인해 학생 화면과 챗봇에 반영해요.</p>
+          <p className="mt-1 text-xs text-purple-100">공고를 검수해 학생 화면과 챗봇에 반영해요.</p>
         </div>
         <span className="text-xs font-bold text-purple-200">{session?.admin_id}</span>
       </div>
 
       <section aria-labelledby="admin-stats" className="mb-8">
         <h2 id="admin-stats" className="mb-3 text-lg font-extrabold">검수 현황</h2>
-        <div className="grid grid-cols-2 gap-3 sm:grid-cols-5">
+        <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
           <div className="surface p-4">
             <p className="text-xs font-bold text-slate-500">전체 공고</p>
             <p className="mt-1 font-display text-2xl font-bold tabular-nums">{items ? items.length : "–"}</p>
           </div>
-          {STATE_ORDER.map((state) => (
-            <div key={state} className="surface p-4">
-              <ReviewStateBadge state={state} />
-              <p className="mt-2 font-display text-2xl font-bold tabular-nums">{counts ? counts[state] : "–"}</p>
+          {REVIEW_TAB_ORDER.map((key) => (
+            <div key={key} className="surface p-4">
+              <ReviewStateBadge state={TAB_STATES[key][0]} />
+              <p className="mt-2 font-display text-2xl font-bold tabular-nums">{counts ? TAB_STATES[key].reduce((sum, state) => sum + counts[state], 0) : "–"}</p>
             </div>
           ))}
         </div>
@@ -73,7 +71,7 @@ export default function AdminProfilePage() {
         {recent === null ? (
           <p className="surface p-4 text-sm text-slate-500">처리 기록을 불러오고 있어요.</p>
         ) : recent.length === 0 ? (
-          <p className="surface p-4 text-sm text-slate-500">아직 처리한 기록이 없어요. 검수 대기열에서 공고를 수정하거나 승인하면 여기에 쌓여요.</p>
+          <p className="surface p-4 text-sm text-slate-500">아직 처리한 기록이 없어요. 검수 대기열에서 공고를 수정하거나 공개하면 여기에 쌓여요.</p>
         ) : (
           <ul className="surface divide-y overflow-hidden">
             {recent.map(({ id, name, h }) => (
@@ -91,7 +89,7 @@ export default function AdminProfilePage() {
       </section>
 
       <p className="mt-6 text-xs text-slate-400">
-        {REVIEW_STATE_LABELS.approved}·{REVIEW_STATE_LABELS.changed} 공고만 학생 화면과 챗봇에 보여요. 처리 기록은 서버에 남아 다른 브라우저에서도 보여요.
+        공개한 공고만 학생 화면과 챗봇에 보여요. 처리 기록은 서버에 남아 다른 브라우저에서도 보여요.
       </p>
     </AdminLayout>
   );

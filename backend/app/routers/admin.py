@@ -14,7 +14,7 @@ import threading
 from typing import Literal
 
 from fastapi import APIRouter, Depends, File, Form, Header, HTTPException, Path, Query, UploadFile
-from fastapi.responses import StreamingResponse
+from fastapi.responses import Response, StreamingResponse
 from pydantic import BaseModel, Field, ValidationError
 
 from app.models import Scholarship
@@ -27,7 +27,7 @@ from app.services.notice_files import Attachment, FileError
 from app.services.notice_extract import ExtractResult
 from app.services.notice_register import NewNotice
 from app.services.notifications import process_pending
-from app.services import admin_edits, contacts, deadline_alerts, mail, mail_templates, notice_extract, notice_files, notice_register
+from app.services import admin_edits, contacts, deadline_alerts, mail, mail_templates, notice_extract, notice_files, notice_register, recipients
 from app.services.dates import dday, dday_pair, deadline_text, now_kst
 from app.services.listing import matches_scholarship, matches_text, normalize_query, organization_names
 from app.services.scholarships import get_base_scholarship, load_base_scholarships
@@ -61,6 +61,7 @@ class AdminListItem(BaseModel):
     has_draft: bool
     manual: bool = Field(default=False, description="관리자가 직접 등록한 공고면 true")
     last_verified_at: str | None
+    saved_at: str | None = Field(default=None, description="임시저장 상태(pending·changed)인 공고의 마지막 저장 시각. 그 밖에는 null")
     changed_at: str | None
     deadline_school: str | None
     deadline_foundation: str | None
@@ -80,7 +81,8 @@ class AdminListResponse(BaseModel):
     total_pages: int | None = Field(default=None, description="전체 페이지 수 (공고가 없어도 1)")
 
 
-ReviewStateName = Literal["pending", "approved", "changed", "needs_check"]
+StateFilter = Literal["pending", "approved", "changed", "needs_check", "draft"]
+_DRAFT_STATES = ("pending", "changed")
 # 처리할 일이 많은 순서: 미검수 → 변경됨 → 확인 필요 → 승인 (화면 STATE_ORDER와 같음)
 _STATE_ORDER: tuple[str, ...] = ("pending", "changed", "needs_check", "approved")
 
@@ -117,7 +119,8 @@ def filter_admin_list(
     filtered_counts = {key: 0 for key in listing.counts}
     for item in base:
         filtered_counts[item.state] = filtered_counts.get(item.state, 0) + 1
-    items = [item for item in base if state is None or item.state == state]
+    wanted = _DRAFT_STATES if state == "draft" else (state,)
+    items = [item for item in base if state is None or item.state in wanted]
     update: dict = {"items": items, "filtered_counts": filtered_counts, "total": len(items)}
     if page is not None:
         total_pages = max(1, math.ceil(len(items) / size))
@@ -139,6 +142,7 @@ class AdminDetail(BaseModel):
     scholarship: Scholarship = Field(description="기본 공고 (관리자 수정 전 값). 승인본은 record.approved")
     record: AdminRecord
     attachments: list[Attachment] = Field(default_factory=list, description="첨부파일 (올린 파일과 공고에 등록된 원문 파일)")
+    recipient_count: int = Field(default=0, description="수혜 학생 수 (학생의 장학금 수혜 이력 기준)")
     manual: bool = Field(default=False, description="관리자가 직접 등록한 공고면 true")
 
 
@@ -148,6 +152,10 @@ class DraftResponse(AdminDetail):
 
 class NoteRequest(BaseModel):
     note: str = ""
+
+
+class ApproveRequest(NoteRequest):
+    fields: EditableFields | None = Field(default=None, description="저장하지 않은 수정본. 주면 이 값으로 바로 반영하고 이력은 한 건만 남아요")
 
 
 def require_admin(authorization: str | None = Header(default=None)) -> None:
@@ -169,6 +177,7 @@ def _base(scholarship_id: str) -> Scholarship:
 def _detail(base: Scholarship, record: AdminRecord) -> AdminDetail:
     return AdminDetail(
         scholarship=base, record=record, attachments=notice_files.list_attachments(base), manual=notice_register.is_manual(base.id),
+        recipient_count=len(recipients.list_recipients(base)),
     )
 
 
@@ -196,7 +205,7 @@ def login(request: LoginRequest) -> LoginResponse:
 
 @router.get("/scholarships", response_model=AdminListResponse, dependencies=[Depends(require_admin)])
 def list_scholarships(
-    state: ReviewStateName | None = Query(None, description="검수 상태"),
+    state: StateFilter | None = Query(None, description="검수 상태. draft는 임시저장(pending·changed)을 함께 보낸다"),
     source: Literal["internal", "external"] | None = Query(None, description="교내·교외 장학"),
     period: Literal["open", "closed"] | None = Query(None, description="open 현재 진행, closed 지난 마감"),
     q: str | None = Query(None, max_length=100, description="공고 id·공고명·기관명 검색어"),
@@ -214,6 +223,7 @@ def list_scholarships(
         process_pending()  # 지난번에 만들지 못한 알림이 있으면 이때 다시 시도한다
         edits = repository.read_edits(get_engine())
         manual_ids = repository.read_manual_ids(get_engine())
+        saved_times = repository.read_saved_times(get_engine())
         items: list[AdminListItem] = []
         now = now_kst()
         organizations: dict[str, list[str]] = {}
@@ -234,6 +244,7 @@ def list_scholarships(
                 has_draft=bool(stored and stored["draft"]),
                 manual=base.id in manual_ids,
                 last_verified_at=(stored and stored["last_verified_at"]) or admin_service.reviewed_at(base),
+                saved_at=saved_times.get(base.id) if item_state in _DRAFT_STATES else None,
                 changed_at=stored["changed_at"] if stored else None,
                 deadline_school=school,
                 deadline_foundation=foundation,
@@ -354,6 +365,12 @@ def read_scholarship(scholarship_id: str = _ID) -> AdminDetail:
     return _detail(base, _guard(lambda: admin_service.get_record(base)))
 
 
+@router.get("/scholarships/{scholarship_id}/recipients.csv", dependencies=[Depends(require_admin)], response_class=Response)
+def download_recipients(scholarship_id: str = _ID) -> Response:
+    data = recipients.to_csv(recipients.list_recipients(_base(scholarship_id)))
+    return Response(data, media_type="text/csv; charset=utf-8", headers={"Cache-Control": "no-store"})
+
+
 @router.put("/scholarships/{scholarship_id}/draft", response_model=DraftResponse, dependencies=[Depends(require_admin)])
 def put_draft(fields: EditableFields, scholarship_id: str = _ID) -> DraftResponse:
     """수정본 저장. 승인하기 전까지 학생 화면에는 반영되지 않는다."""
@@ -363,11 +380,11 @@ def put_draft(fields: EditableFields, scholarship_id: str = _ID) -> DraftRespons
 
 
 @router.post("/scholarships/{scholarship_id}/approve", response_model=AdminDetail, dependencies=[Depends(require_admin)])
-def post_approve(body: NoteRequest | None = None, scholarship_id: str = _ID) -> AdminDetail:
+def post_approve(body: ApproveRequest | None = None, scholarship_id: str = _ID) -> AdminDetail:
     """수정본(없으면 지금의 승인본)을 승인한다. 승인하면 학생 화면·판정·챗봇에 바로 반영된다."""
     base = _base(scholarship_id)
     note = (body.note.strip() or None) if body else None
-    return _detail(base, _guard(lambda: admin_service.approve(base, note)))
+    return _detail(base, _guard(lambda: admin_service.approve(base, note, body.fields if body else None)))
 
 
 @router.post("/scholarships/{scholarship_id}/flag", response_model=AdminDetail, dependencies=[Depends(require_admin)])
@@ -382,6 +399,17 @@ def post_discard(scholarship_id: str = _ID) -> AdminDetail:
     """수정본을 버린다. 변경됨이면 이전 승인본으로 돌아간다."""
     base = _base(scholarship_id)
     return _detail(base, _guard(lambda: admin_service.discard(base)))
+
+
+class DeleteResponse(BaseModel):
+    deleted: str = Field(description="삭제한 공고 id")
+
+
+@router.delete("/scholarships/{scholarship_id}", response_model=DeleteResponse, dependencies=[Depends(require_admin)])
+def delete_scholarship(scholarship_id: str = _ID) -> DeleteResponse:
+    base = _base(scholarship_id)
+    _guard(lambda: admin_service.remove(base))
+    return DeleteResponse(deleted=base.id)
 
 
 @router.post("/notifications/retry", response_model=RetryResponse, dependencies=[Depends(require_admin)])

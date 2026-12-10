@@ -1,7 +1,7 @@
 import type { components, operations } from "./types";
 import { FIELD_LABELS } from "@/lib/constants";
 import { getAdminToken, saveAdminSession } from "@/lib/admin/session";
-import type { AdminRecord, EditableFields, ReviewState } from "@/lib/admin/store";
+import type { AdminRecord, EditableFields, ReviewState, ReviewTab } from "@/lib/admin/store";
 
 export type StudentSummary = components["schemas"]["StudentSummary"];
 export type StudentProfile = components["schemas"]["VirtualStudent"];
@@ -295,6 +295,7 @@ export interface AdminListItem {
   visible_to_students: boolean;
   has_draft: boolean;
   manual: boolean;
+  saved_at: string | null;
   last_verified_at: string | null;
   changed_at: string | null;
   deadline_school: string | null;
@@ -320,7 +321,7 @@ export interface AdminListResponse {
 
 /** 검수 대기열 조건 (page를 빼면 전체를 한 번에 받는다) */
 export interface AdminListQuery {
-  state?: ReviewState;
+  state?: ReviewTab;
   source?: ScholarshipDetail["source"];
   period?: "open" | "closed";
   q?: string;
@@ -343,6 +344,7 @@ export interface AdminDetailResponse {
   record: AdminRecord;
   attachments: Attachment[];
   manual: boolean;
+  recipient_count: number;
 }
 
 export type ExtractResult = components["schemas"]["ExtractResult"];
@@ -406,6 +408,20 @@ function filesForm(files: File[], payload?: NewNotice): FormData {
   if (payload) form.append("payload", JSON.stringify(payload));
   files.forEach((file) => form.append("files", file));
   return form;
+}
+
+async function downloadRecipients(id: string, name: string): Promise<void> {
+  const response = await fetch(`${API_BASE_URL}/admin${adminPath(id)}/recipients.csv`, {
+    headers: { Authorization: `Bearer ${getAdminToken() ?? ""}` },
+  });
+  if (response.status === 401) saveAdminSession(null);
+  if (!response.ok) throw new ApiError("수혜 학생 파일을 받지 못했어요.", response.status);
+  const url = URL.createObjectURL(await response.blob());
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = `${name.replace(/[\\/:*?"<>|]/g, "_").trim()}.csv`;
+  link.click();
+  window.setTimeout(() => URL.revokeObjectURL(url), 60_000);
 }
 
 async function openAdminFile(id: string, file: Attachment): Promise<void> {
@@ -480,6 +496,7 @@ export const adminApi = {
   removeFile: (id: string, fileId: number) =>
     adminRequest<AdminDetailResponse>(`${adminPath(id)}/files/${fileId}`, { method: "DELETE" }),
   openFile: openAdminFile,
+  downloadRecipients,
   contacts: () => adminRequest<{ items: Contact[] }>("/contacts"),
   login: (adminId: string, password: string) =>
     request<AdminLoginResponse>("/admin/login", {
@@ -495,9 +512,10 @@ export const adminApi = {
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(fields),
     }),
-  approve: (id: string, note?: string) => adminPost<AdminDetailResponse>(`${adminPath(id)}/approve`, { note: note ?? "" }),
+  approve: (id: string, fields?: EditableFields) => adminPost<AdminDetailResponse>(`${adminPath(id)}/approve`, { fields: fields ?? null }),
   flag: (id: string, note: string) => adminPost<AdminDetailResponse>(`${adminPath(id)}/flag`, { note }),
   discard: (id: string) => adminPost<AdminDetailResponse>(`${adminPath(id)}/discard`),
+  remove: (id: string) => adminRequest<{ deleted: string }>(adminPath(id), { method: "DELETE" }),
   retryNotifications: () => adminPost<{ reset: number; done: number; failed: number; notifications: number }>("/notifications/retry"),
 };
 

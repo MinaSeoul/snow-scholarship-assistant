@@ -117,7 +117,7 @@ export default function AdminPreviewListPage() {
 
   return (
     <PreviewLayout>
-      <PageHeader eyebrow="SCHOLARSHIPS" title="장학 공고" description="장학팀이 승인한 공고만 마감이 가까운 순서로 보여 드려요." />
+      <PageHeader eyebrow="SCHOLARSHIPS" title="장학 공고" description="장학팀이 공개한 공고만 마감이 가까운 순서로 보여 드려요." />
 
       {!items && !error && <Loading label="공고를 불러오고 있어요." />}
       {error && <EmptyState title="공고를 불러오지 못했어요" description={error} actionLabel="다시 불러오기" onAction={() => void load()} />}
@@ -128,7 +128,7 @@ export default function AdminPreviewListPage() {
             <div className="flex gap-1.5 overflow-x-auto sm:col-span-2 lg:col-span-1">
               <CategoryFilter options={categories} value={category} onChange={(value) => update({ category: value })} />
             </div>
-            <SearchBox value={q} onSearch={(value) => update({ q: value })} placeholder="공고명·기관명·ID 검색" label="공고 검색" className={FILTER_SEARCH} />
+            <SearchBox value={q} onSearch={(value) => update({ q: value })} placeholder="공고명·기관명 검색" label="공고 검색" className={FILTER_SEARCH} />
             <p role="status" className="whitespace-nowrap text-sm font-semibold text-slate-600">
               장학 공고 {shown.length}건
               {totalPages > 1 && <span className="ml-1.5 font-medium text-slate-400">({page}/{totalPages}페이지)</span>}
@@ -139,7 +139,7 @@ export default function AdminPreviewListPage() {
           </div>
           {shown.length === 0 ? (
             all.length === 0
-              ? <EmptyState title="학생에게 보이는 공고가 없어요" description="검수 대기열에서 공고를 승인하면 여기에 나타나요." />
+              ? <EmptyState title="학생에게 보이는 공고가 없어요" description="검수 대기열에서 공고를 공개하면 여기에 나타나요." />
               : <EmptyState title="해당하는 공고가 없어요" description="선택한 조건에 맞는 공고가 없어요." />
           ) : (
             <div className="grid gap-3 lg:grid-cols-2 lg:gap-4">

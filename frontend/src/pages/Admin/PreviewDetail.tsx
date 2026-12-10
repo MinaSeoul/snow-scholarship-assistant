@@ -48,7 +48,7 @@ export default function AdminPreviewDetailPage() {
   if (!isVisibleToStudents(record.state)) {
     return (
       <PreviewLayout>
-        <EmptyState title="장학팀이 이 공고를 다시 확인하고 있어요" description="학생에게는 이 안내가 보여요. 검수 대기열에서 승인하면 공고 내용이 나타나요." />
+        <EmptyState title="장학팀이 이 공고를 다시 확인하고 있어요" description="학생에게는 이 안내가 보여요. 검수 대기열에서 공개하면 공고 내용이 나타나요." />
       </PreviewLayout>
     );
   }

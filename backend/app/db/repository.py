@@ -16,7 +16,7 @@ from sqlalchemy.orm import Session
 
 from app.db.migrate import ensure_columns
 from app.db.tables import (
-    Base, ConsentRow, DeadlineAlertRow, ExperienceFileRow, HistoryTableRow, IssuerRow, ManualScholarshipRow, MasterEssayRow,
+    Base, ConsentRow, DeadlineAlertRow, DeletedScholarshipRow, ExperienceFileRow, HistoryTableRow, IssuerRow, ManualScholarshipRow, MasterEssayRow,
     NotificationJobRow, NotificationRow, ProfileEditRow, ScholarshipChangeRow, ScholarshipEditRow, ScholarshipFileRow,
     ScholarshipRow, ScrapRow, VirtualStudentRow,
 )
@@ -96,6 +96,7 @@ def replace_all(
     Base.metadata.create_all(engine)
     ensure_columns(engine)
     with Session(engine) as db, db.begin():
+        deleted = set(db.scalars(select(DeletedScholarshipRow.id)).all())
         for table in (ScholarshipRow, IssuerRow, HistoryTableRow, VirtualStudentRow):
             db.execute(delete(table))
         db.add_all(
@@ -105,6 +106,7 @@ def replace_all(
                 review_status=s.review.status, data=s.model_dump(mode="json"),
             )
             for s in scholarships
+            if s.id not in deleted
         )
         db.add_all(
             IssuerRow(id=i.id, document=i.document, where=i.where, how=i.how, url=i.url, lead_days=i.lead_days)
@@ -297,6 +299,16 @@ def _edit_dict(row: ScholarshipEditRow) -> dict:
         "state": row.state, "approved": row.approved, "draft": row.draft,
         "last_verified_at": row.last_verified_at, "changed_at": row.changed_at,
     }
+
+
+def read_saved_times(engine: Engine) -> dict[str, str]:
+    with Session(engine) as db:
+        rows = db.execute(
+            select(ScholarshipChangeRow.scholarship_id, func.max(ScholarshipChangeRow.at))
+            .where(ScholarshipChangeRow.action.in_(("edit", "register")))
+            .group_by(ScholarshipChangeRow.scholarship_id)
+        ).all()
+        return {scholarship_id: at for scholarship_id, at in rows}
 
 
 def read_changes(engine: Engine, scholarship_id: str, limit: int = 200) -> list[dict]:
@@ -536,7 +548,8 @@ def read_manual_ids(engine: Engine) -> set[str]:
 
 def read_all_scholarship_ids(engine: Engine) -> set[str]:
     with Session(engine) as db:
-        return set(db.scalars(select(ScholarshipRow.id)).all()) | set(db.scalars(select(ManualScholarshipRow.id)).all())
+        tables = (ScholarshipRow, ManualScholarshipRow, DeletedScholarshipRow)
+        return {scholarship_id for table in tables for scholarship_id in db.scalars(select(table.id))}
 
 
 def insert_manual_scholarship(
@@ -562,6 +575,15 @@ def insert_manual_scholarship(
         )
         db.commit()
         return True
+
+
+def delete_scholarship(engine: Engine, scholarship_id: str, name: str, by: str, at: str) -> None:
+    with Session(engine) as db, db.begin():
+        db.merge(DeletedScholarshipRow(id=scholarship_id, name=name, by=by, at=at))
+        for table in (ScholarshipRow, ManualScholarshipRow):
+            db.execute(delete(table).where(table.id == scholarship_id))
+        for table in (ScholarshipFileRow, ScholarshipEditRow, ScholarshipChangeRow, NotificationJobRow):
+            db.execute(delete(table).where(table.scholarship_id == scholarship_id))
 
 
 def list_files(engine: Engine, scholarship_id: str) -> list[dict]:

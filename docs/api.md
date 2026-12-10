@@ -358,14 +358,16 @@
 | `GET /admin/scholarships` | 검수 대기열: 모든 공고와 상태(`pending`·`approved`·`changed`·`needs_check`), 상태별 개수, 학생에게 보이는지(`visible_to_students`), 수정 중인 초안 여부, 마감이 모두 지났는지(`closed`). `period=open`(현재 진행)·`closed`(지난 마감)로 거를 수 있어요 |
 | `GET /admin/scholarships/{id}` | `{ scholarship, record }`. `scholarship`은 **기본 공고**(수정 전 값), `record`는 검수 상태·승인본·수정본·작업 이력 |
 | `PUT /admin/scholarships/{id}/draft` | 수정본 저장 (본문은 아래 `EditableFields`). 승인 전에는 학생에게 보이지 않아요. 바뀐 게 없으면 `changed: false` |
-| `POST /admin/scholarships/{id}/approve` | `{ "note": "..." }`(선택). 수정본(없으면 지금의 승인본)을 승인해요 |
+| `POST /admin/scholarships/{id}/approve` | `{ "note": "...", "fields": {…} }`(모두 선택). `fields`를 주면 저장하지 않은 수정본을 바로 반영하고 이력은 `approve` 한 건만 남아요. 없으면 수정본(없으면 지금의 승인본)을 승인해요 |
 | `POST /admin/scholarships/{id}/flag` | `{ "note": "이유" }`(필수). 확인 필요로 표시: **학생 화면·판정·챗봇에서 숨겨요** |
 | `POST /admin/scholarships/{id}/discard` | 수정본을 버려요. 변경됨이면 이전 승인본으로 돌아가요 |
+| `DELETE /admin/scholarships/{id}` | 공고 삭제 (되돌릴 수 없음). 첨부파일·수정본·이력도 지워요. 학생에게 보이는 공고는 422 → 먼저 숨겨야 해요. 삭제한 id는 `deleted_scholarships`에 남아 시드로 다시 생기지 않고 새 공고에 다시 쓰지 않아요 |
 | `POST /admin/extract` | **공고 자동 채우기** (multipart: `files`=공고 PDF·이미지, `notice_text`=본문). SNOWCHAT이 읽은 기본 정보·일정·자격 조건·제출 서류를 돌려줘요. **저장하지 않아요.** 조건의 `check`가 `not_found`면 근거 문구를 원문에서 못 찾은 것(판정에 안 씀), `image`면 이미지라 대조하지 못한 것 |
 | `POST /admin/extract/stream` | 위와 같은 요청을 진행 상황과 함께. 한 줄에 JSON 하나씩: `{"step"}`(`read`·`conditions`·`dates`·`body`) → 마지막에 `{"result"}` 또는 `{"error"}` |
 | `POST /admin/scholarships` | **공고 직접 등록** (multipart: `payload`=`NewNotice` JSON, `files`=첨부파일 여러 개). `publish: true`면 바로 공개, `false`면 미검수. 하나라도 잘못되면 아무것도 저장하지 않고 422. id는 `IN-2026-901`처럼 900번대 |
 | `POST /admin/scholarships/{id}/files` · `DELETE .../files/{file_id}` | 첨부파일 올리기·지우기. **승인 없이 바로** 학생 화면에 반영. PDF·이미지·한글·오피스·ZIP, 파일당 10MB, 공고당 10개 |
 | `GET /admin/scholarships/{id}/files/{이름}` | 첨부파일 열기 (숨긴 공고의 파일도 열려요) |
+| `GET /admin/scholarships/{id}/recipients.csv` | 수혜 학생 CSV (이름·학번·금액). 학생의 `scholarship_history`에서 `scholarship_id`가 같은 이력만, id가 없으면 이름이 같은 이력만 (같은 이름의 공고가 둘 이상이면 제외). 인원은 공고 상세의 `recipient_count` |
 | `GET /admin/contacts` | 메일 자동완성용 목록 (공고에서 쓴 메일) |
 
 - 직접 등록한 공고·첨부파일은 DB에만 있고 **시드가 지우지 않아요**. 글로 적은 조건은 모두 "직접 확인"이고, 조건을 안 적으면 원문 확인 조건이 하나 들어가서 "지원 가능"으로 나오지 않아요
@@ -379,7 +381,7 @@
 ### 승인과 알림
 - **승인할 때 학생에게 이미 보이던 공고(승인·변경됨)의 내용이 바뀌었으면**, 그 공고를 **스크랩한 학생**에게 알림이 만들어져요(`/notifications`). 바뀐 항목이 없는 승인, 확인 필요로 숨기는 것, 숨겨졌다가 다시 보이게 되는 승인에는 알림이 없어요
 - 알림은 승인과 **같은 트랜잭션에 "알림 작업"을 저장**한 뒤 만들어요. 알림 만들기가 실패해도 **승인은 그대로**이고, 작업이 남아 서버가 시작할 때·학생이 알림함을 열 때·관리자가 목록을 볼 때 다시 시도해요. 5번 실패하면 `failed`가 돼요
-- `GET /admin/scholarships` 조건 (대기열 화면용, 모두 선택): `state`(`pending`·`approved`·`changed`·`needs_check`), `source`(`internal`·`external`), `q`(공고 id·공고명 검색어, 대소문자 무시), `page`(1 이상)·`size`(1~100, 기본 20). 정렬은 미검수 → 변경됨 → 확인 필요 → 승인, 같으면 공고 id 순. 응답에 `total`·`page`·`size`·`total_pages`, `filtered_counts`(교내·교외·검색어 적용 후 상태별 개수)가 더해져요. **`page`를 주지 않으면 전체를 보내요** (관리자 프로필·미리보기 화면은 그대로 써요).
+- `GET /admin/scholarships` 조건 (대기열 화면용, 모두 선택): `state`(`pending`·`approved`·`changed`·`needs_check`, `draft`는 `pending`+`changed`), `source`(`internal`·`external`), `q`(공고 id·공고명 검색어, 대소문자 무시), `page`(1 이상)·`size`(1~100, 기본 20). 정렬은 미검수 → 변경됨 → 확인 필요 → 승인, 같으면 공고 id 순. 응답에 `total`·`page`·`size`·`total_pages`, `filtered_counts`(교내·교외·검색어 적용 후 상태별 개수)가 더해져요. **`page`를 주지 않으면 전체를 보내요** (관리자 프로필·미리보기 화면은 그대로 써요).
 - `GET /admin/scholarships` 응답의 `notification_jobs`: `pending`(다시 시도 중)·`failed`(5번 실패). `failed`가 있으면 `POST /admin/notifications/retry`로 다시 시도해요 → `{ reset, done, failed, notifications, notification_jobs }`
 
 ### 마감 알림 관리 (메일 상태·테스트 발송)

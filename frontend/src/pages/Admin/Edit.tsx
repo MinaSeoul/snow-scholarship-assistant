@@ -1,6 +1,6 @@
-import { CheckCircle2, ExternalLink, EyeOff, History, Save, Undo2 } from "lucide-react";
+import { CheckCircle2, Download, ExternalLink, EyeOff, History, Save, Trash2, Undo2 } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
-import { useParams } from "react-router-dom";
+import { useNavigate, useParams } from "react-router-dom";
 import { adminApi, attachmentUrl, type AdminDetailResponse } from "@/api/client";
 import { AdminLayout } from "@/components/admin/AdminLayout";
 import { AttachmentsEditor } from "@/components/admin/AttachmentsEditor";
@@ -10,7 +10,7 @@ import { EmailField } from "@/components/admin/EmailField";
 import { ExtraNotesEditor } from "@/components/admin/ExtraNotesEditor";
 import { Field, INPUT } from "@/components/admin/FormParts";
 import { ReviewStateBadge } from "@/components/admin/ReviewStateBadge";
-import { DETAIL_GRID, DetailHeader, Section } from "@/components/admin/PageParts";
+import { DETAIL_GRID, PageTop, Section } from "@/components/admin/PageParts";
 import { EmptyState } from "@/components/common/EmptyState";
 import { EvidenceQuote } from "@/components/common/EvidenceQuote";
 import { Loading } from "@/components/common/Loading";
@@ -23,7 +23,8 @@ import {
   errorMessage,
   fieldsFromScholarship,
   isVisibleToStudents,
-  HISTORY_ACTION_LABELS,
+  historyLabel,
+  TAB_STATES,
   useAdminDetail,
   type EditableFields,
 } from "@/lib/admin/store";
@@ -34,8 +35,10 @@ const HISTORY_PREVIEW = 3;
 
 export default function AdminEditPage() {
   const { id = "" } = useParams();
+  const navigate = useNavigate();
   const { detail, setDetail, error, reload } = useAdminDetail(id);
   const [fields, setFields] = useState<EditableFields | null>(null);
+  const [confirmDelete, setConfirmDelete] = useState(false);
   const [flagNote, setFlagNote] = useState<string | null>(null);
   const [notice, setNotice] = useState<{ text: string; error?: boolean } | null>(null);
   const [busy, setBusy] = useState(false);
@@ -59,11 +62,13 @@ export default function AdminEditPage() {
   const s = scholarship;
   const form: EditableFields = fields;
   const approvedForm: EditableFields = approvedFields;
-  const edits = record.history.filter((h) => h.action === "edit" || h.action === "discard");
+  const history = record.history;
+  const savedAt = TAB_STATES.draft.includes(record.state) ? history.find((h) => h.action === "edit" || h.action === "register")?.at : undefined;
   const flagReason = record.state === "needs_check" ? record.history.find((h) => h.action === "flag")?.note : null;
   const unsaved = diffFields(savedFields, fields, s);
   // 학생에게 보이는 승인본과 지금 폼의 차이 = 승인하면 바뀌는 내용
   const pendingChanges = diffFields(approvedFields, fields, s);
+  const approveLabel = record.state === "pending" ? "공개하기" : record.state === "needs_check" ? "다시 공개하기" : pendingChanges.length > 0 ? "수정 반영하기" : "확인 완료";
   const changed = (...keys: (keyof EditableFields)[]) => keys.some((key) => form[key] !== approvedForm[key]);
   const bodyOutdated = Boolean(detail?.manual) && form.notice_text.trim() !== "" && changed("deadline_school", "deadline_foundation") && !changed("notice_text");
   const set = <K extends keyof EditableFields>(key: K, value: EditableFields[K]) => setFields({ ...form, [key]: value });
@@ -97,54 +102,57 @@ export default function AdminEditPage() {
       try {
         const res = await adminApi.saveDraft(s.id, form);
         setDetail(res);
-        flash(res.changed ? "수정본을 저장했어요. 승인하면 학생 화면에 반영돼요." : "바뀐 내용이 없어요.");
+        flash(res.changed ? "임시저장했어요. 학생에게는 아직 보이지 않아요." : "바뀐 내용이 없어요.");
       } catch (e) {
-        flash(errorMessage(e, "수정본을 저장하지 못했어요."), true);
+        flash(errorMessage(e, "임시저장하지 못했어요."), true);
       } finally {
         setBusy(false);
       }
     })();
   }
   function handleApprove() {
-    void run(async () => {
-      if (unsaved.length > 0) await adminApi.saveDraft(s.id, form);
-      return adminApi.approve(s.id);
-    }, "승인했어요. 학생 화면·판정·챗봇에 이 내용이 바로 반영돼요.");
+    void run(() => adminApi.approve(s.id, unsaved.length > 0 ? form : undefined), approveLabel === "확인 완료" ? "확인했어요." : "학생 화면에 반영했어요.");
   }
   function handleFlag() {
     const note = flagNote?.trim();
     if (!note) return;
-    void run(() => adminApi.flag(s.id, note), "공고를 숨겼어요. 승인하면 다시 공개돼요.").then((ok) => ok && setFlagNote(null));
+    void run(() => adminApi.flag(s.id, note), "공고를 숨겼어요.").then((ok) => {
+      if (!ok) return;
+      setFlagNote(null);
+      setConfirmDelete(false);
+    });
+  }
+  async function handleDelete() {
+    setBusy(true);
+    setNotice(null);
+    try {
+      await adminApi.remove(s.id);
+      navigate("/admin", { replace: true });
+    } catch (e) {
+      flash(errorMessage(e, "공고를 삭제하지 못했어요."), true);
+      setBusy(false);
+    }
+  }
+  async function handleRecipients() {
+    try {
+      await adminApi.downloadRecipients(s.id, approvedForm.name || s.name);
+    } catch (e) {
+      flash(errorMessage(e, "수혜 학생 파일을 받지 못했어요."), true);
+    }
   }
   function handleDiscard() {
     if (!record?.draft) {
       setFields(approvedForm);
       return;
     }
-    void run(() => adminApi.discard(s.id), "수정본을 버리고 승인본으로 되돌렸어요.");
+    void run(() => adminApi.discard(s.id), "수정을 취소했어요.");
   }
 
   const sourceUrl = safeUrl((s.source_url ?? "").split(" | ")[0]?.trim());
 
   return (
     <AdminLayout>
-      <DetailHeader
-        backTo="/admin"
-        backLabel="검수 대기열"
-        eyebrow={`ADMIN · ${s.id}`}
-        title={fields.name || s.name}
-        meta={
-          <>
-            <ReviewStateBadge state={record.state} />
-            <span>장학팀 마지막 확인 <b className="font-semibold text-slate-700">{formatStamp(record.last_verified_at)}</b></span>
-          </>
-        }
-        links={
-          <>
-            {sourceUrl && <a href={sourceUrl} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 font-bold text-primary hover:underline">공고 원문 보기 <ExternalLink className="h-4 w-4" /></a>}
-          </>
-        }
-      />
+      <PageTop title={fields.name || s.name} />
 
       <div className={DETAIL_GRID}>
         <div className="space-y-5">
@@ -222,61 +230,78 @@ export default function AdminEditPage() {
 
         <aside className="space-y-5 lg:sticky lg:top-20 lg:flex lg:max-h-[calc(100vh-6.5rem)] lg:flex-col lg:self-start">
           <section className="surface shrink-0 p-5">
-            <h2 className="font-bold">검수 처리</h2>
+            <div className="flex items-center justify-between gap-2">
+              <h2 className="font-bold">검수 처리</h2>
+              <ReviewStateBadge state={record.state} />
+            </div>
+            <p className="mt-2 text-xs text-slate-500">{savedAt ? "임시저장" : "마지막 확인"} <b className="font-semibold text-slate-700">{formatStamp(savedAt ?? record.last_verified_at)}</b></p>
             {flagReason && <p className="text-wrap-ko mt-2 text-xs font-semibold text-check">숨긴 이유: {flagReason}</p>}
             {unsaved.length > 0 && <p className="mt-2 text-xs font-semibold text-check">저장하지 않은 수정 {unsaved.length}건</p>}
             <div className="mt-4 grid gap-2">
-              <Button onClick={handleApprove} disabled={busy}><CheckCircle2 className="h-4 w-4" />승인하고 학생 화면에 반영</Button>
-              <Button variant="outline" onClick={handleSave} disabled={busy || unsaved.length === 0}><Save className="h-4 w-4" />승인 전 수정본 저장</Button>
+              <Button onClick={handleApprove} disabled={busy}><CheckCircle2 className="h-4 w-4" />{approveLabel}</Button>
+              <Button variant="outline" onClick={handleSave} disabled={busy || unsaved.length === 0}><Save className="h-4 w-4" />임시저장</Button>
               {(record.draft || unsaved.length > 0) && (
                 <Button variant="ghost" onClick={handleDiscard} disabled={busy}>
-                  <Undo2 className="h-4 w-4" />수정 취소 (승인본으로 되돌리기)
+                  <Undo2 className="h-4 w-4" />수정 취소
                 </Button>
               )}
-              {flagNote === null ? (
-                <Button variant="outline" className="border-check-line text-check hover:bg-check-soft" onClick={() => setFlagNote("")}><EyeOff className="h-4 w-4" />학생에게 숨기기</Button>
+              {!isVisibleToStudents(record.state) ? confirmDelete ? (
+                <div className="rounded-lg border border-ineligible-line bg-white p-3">
+                  <p className="text-sm font-bold">이 공고를 삭제할까요?</p>
+                  <p className="mt-1 text-xs text-slate-500">삭제하면 되돌릴 수 없어요.</p>
+                  <div className="mt-2 flex justify-end gap-2">
+                    <Button size="sm" variant="outline" className="border-ineligible-line text-ineligible hover:bg-ineligible-soft" onClick={() => void handleDelete()} disabled={busy}>삭제</Button>
+                    <Button size="sm" variant="outline" onClick={() => setConfirmDelete(false)} disabled={busy}>취소</Button>
+                  </div>
+                </div>
               ) : (
-                <div className="rounded-lg border border-check-line bg-check-soft p-3">
-                  <label className="text-xs font-bold text-check" htmlFor="flag-note">숨기는 이유</label>
-                  <textarea id="flag-note" value={flagNote} onChange={(e) => setFlagNote(e.target.value)} className={cn(INPUT, "mt-1.5 h-20 py-2")} placeholder="예: 재단 마감일이 원문과 다름, 재공고 여부 확인" />
-                  <p className="mt-1 text-[11px] text-slate-500">관리자만 보는 메모예요.</p>
-                  <div className="mt-2 flex gap-2">
-                    <Button size="sm" onClick={handleFlag} disabled={busy || !flagNote.trim()}>숨기기</Button>
+                <Button variant="outline" className="border-ineligible-line text-ineligible hover:bg-ineligible-soft" onClick={() => setConfirmDelete(true)} disabled={busy}>
+                  <Trash2 className="h-4 w-4" />삭제하기
+                </Button>
+              ) : flagNote === null ? (
+                <Button variant="outline" className="border-check-line text-check hover:bg-check-soft" onClick={() => setFlagNote("")}><EyeOff className="h-4 w-4" />숨기기</Button>
+              ) : (
+                <div className="rounded-lg border border-check-line bg-white p-3">
+                  <label className="text-xs font-bold text-slate-700" htmlFor="flag-note">숨기는 이유</label>
+                  <textarea id="flag-note" autoFocus value={flagNote} onChange={(e) => setFlagNote(e.target.value)} className={cn(INPUT, "mt-1.5 h-20 py-2 focus:border-line focus:ring-0")} placeholder="예: 재단 마감일이 원문과 다름, 재공고 여부 확인" />
+                  <div className="mt-2 flex flex-wrap items-center justify-end gap-2">
+                    <p className="text-[11px] text-slate-500">관리자만 보는 메모예요.</p>
+                    <Button size="sm" onClick={handleFlag} disabled={busy || !flagNote.trim()}>확인</Button>
                     <Button size="sm" variant="outline" onClick={() => setFlagNote(null)}>닫기</Button>
                   </div>
                 </div>
               )}
             </div>
-            <p role="status" className={cn("mt-3 min-h-5 text-xs font-semibold", notice?.error ? "text-ineligible" : "text-brand")}>{notice?.text}</p>
-          </section>
-
-          <section className="surface shrink-0 p-5">
-            <h2 className="font-bold">전후 비교</h2>
-            <div className="mt-3 max-h-40 overflow-y-auto">
-              {pendingChanges.length === 0 ? <p className="text-sm text-slate-500">승인본과 다른 내용이 없어요.</p> : <ChangeTable changes={pendingChanges} />}
+            <p role="status" className={cn("mt-3 text-xs font-semibold", notice?.error ? "text-ineligible" : "text-brand")}>{notice?.text}</p>
+            <div className="mt-2 flex flex-wrap items-center justify-between gap-2 border-t border-slate-100 pt-4 text-sm">
+              {sourceUrl && <a href={sourceUrl} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 font-bold text-primary hover:underline">공고 원문 보기 <ExternalLink className="h-4 w-4" /></a>}
+              <Button variant="outline" size="sm" disabled={!detail?.recipient_count} onClick={() => void handleRecipients()}>
+                <Download className="h-3.5 w-3.5" />{detail?.recipient_count ? `수혜 학생 ${detail.recipient_count}명 CSV` : "수혜 학생 없음"}
+              </Button>
             </div>
           </section>
 
           <section className="surface flex min-h-0 flex-col p-5">
             <h2 className="flex items-center gap-1.5 font-bold"><History className="h-4 w-4" />수정 내역</h2>
-            {edits.length === 0 ? (
-              <p className="mt-3 text-sm text-slate-500">아직 수정한 내용이 없어요.</p>
+            {history.length === 0 ? (
+              <p className="mt-3 text-sm text-slate-500">아직 내역이 없어요.</p>
             ) : (
               <>
               <ol id="change-history" tabIndex={0} aria-label="수정 내역" className="mt-3 max-h-96 min-h-16 divide-y divide-slate-100 overflow-y-auto pr-1">
-                {(showAllHistory ? edits : edits.slice(0, HISTORY_PREVIEW)).map((h, i) => (
+                {(showAllHistory ? history : history.slice(0, HISTORY_PREVIEW)).map((h, i) => (
                   <li key={h.id ?? `${h.at}-${i}`} className="py-2 text-xs first:pt-0">
-                    <p className="flex justify-between gap-2 text-slate-500"><span>{formatStamp(h.at)}</span><span className="font-semibold">{h.by}</span></p>
-                    {h.changes.length === 0 ? <p className="text-sm font-bold">{HISTORY_ACTION_LABELS[h.action]}</p> : (
-                      <details>
-                        <summary className="cursor-pointer text-sm font-bold hover:text-brand">{changeLabel(h.changes[0].label)}{h.changes.length > 1 ? ` 외 ${h.changes.length - 1}건` : ""}</summary>
+                    <div className="flex items-start justify-between gap-2"><p className="text-sm font-bold">{historyLabel(history, history.indexOf(h), s.review?.status === "approved")}</p><p className="shrink-0 text-right leading-4 text-slate-500"><b className="block font-semibold">{h.by}</b>{formatStamp(h.at)}</p></div>
+                    {h.changes.length > 0 && (
+                      <details className="mt-0.5">
+                        <summary className="inline-flex max-w-full cursor-pointer items-center text-sm text-slate-600 hover:text-brand"><span>{changeLabel(h.changes[0].label)}{h.changes.length > 1 ? ` 외 ${h.changes.length - 1}건` : ""}</span></summary>
                         <div className="mt-1.5"><ChangeTable changes={h.changes} compact /></div>
                       </details>
                     )}
+                    {h.action === "flag" && h.note && <p className="text-wrap-ko mt-0.5 text-slate-500">{h.note}</p>}
                   </li>
                 ))}
               </ol>
-              {edits.length > HISTORY_PREVIEW && (
+              {history.length > HISTORY_PREVIEW && (
                 <Button
                   variant="outline"
                   size="sm"
@@ -285,7 +310,7 @@ export default function AdminEditPage() {
                   aria-controls="change-history"
                   onClick={() => setShowAllHistory((open) => !open)}
                 >
-                  {showAllHistory ? "수정 내역 접기" : `수정 내역 더보기 (${edits.length - HISTORY_PREVIEW}건)`}
+                  {showAllHistory ? "수정 내역 접기" : `수정 내역 더보기 (${history.length - HISTORY_PREVIEW}건)`}
                   <span aria-hidden className="toggle-icon" />
                 </Button>
               )}

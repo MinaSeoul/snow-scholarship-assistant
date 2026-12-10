@@ -12,14 +12,12 @@ import { Loading } from "@/components/common/Loading";
 import { Pagination } from "@/components/common/Pagination";
 import { SearchBox } from "@/components/common/SearchBox";
 import { formatStamp } from "@/lib/admin/format";
-import { errorMessage, REVIEW_STATE_HINTS, REVIEW_STATE_LABELS, type ReviewState } from "@/lib/admin/store";
+import { errorMessage, REVIEW_STATE_LABELS, REVIEW_TAB_HINTS, REVIEW_TAB_ORDER, TAB_STATES, type ReviewTab } from "@/lib/admin/store";
 import { SOURCE_LABELS } from "@/lib/constants";
 import { formatDeadline } from "@/lib/format";
 import { cn } from "@/lib/utils";
 
-type Tab = "all" | ReviewState;
-// 처리할 일이 많은 순서: 미검수 → 변경됨 → 확인 필요 → 승인
-const STATE_ORDER: ReviewState[] = ["pending", "changed", "needs_check", "approved"];
+type Tab = "all" | ReviewTab;
 /** 한 페이지에 보여 줄 공고 수 */
 const PAGE_SIZE = 10;
 
@@ -28,7 +26,7 @@ function readParams(params: URLSearchParams) {
   const state = params.get("state");
   const page = Number(params.get("page"));
   return {
-    tab: (STATE_ORDER.includes(state as ReviewState) ? state : "all") as Tab,
+    tab: (state === "pending" || state === "changed" ? "draft" : REVIEW_TAB_ORDER.includes(state as ReviewTab) ? state : "all") as Tab,
     source: readSource(params.get("source")),
     period: readPeriod(params.get("period")),
     q: params.get("q") ?? "",
@@ -114,8 +112,12 @@ export default function AdminQueuePage() {
   const shown = items ?? [];
   const counts = data?.filtered_counts;
   const tabs: { key: Tab; label: string; n: number }[] = [
-    { key: "all", label: "전체", n: STATE_ORDER.reduce((sum, state) => sum + (counts?.[state] ?? 0), 0) },
-    ...STATE_ORDER.map((state) => ({ key: state, label: REVIEW_STATE_LABELS[state], n: counts?.[state] ?? 0 })),
+    { key: "all", label: "전체", n: Object.values(counts ?? {}).reduce((sum, n) => sum + n, 0) },
+    ...REVIEW_TAB_ORDER.map((key) => ({
+      key,
+      label: REVIEW_STATE_LABELS[TAB_STATES[key][0]],
+      n: TAB_STATES[key].reduce((sum, state) => sum + (counts?.[state] ?? 0), 0),
+    })),
   ];
   const failedJobs = data?.notification_jobs.failed ?? 0;
 
@@ -134,12 +136,12 @@ export default function AdminQueuePage() {
       <PageHeader
         eyebrow="ADMIN · REVIEW QUEUE"
         title="공고 검수 대기열"
-        description="승인한 공고만 학생 화면과 챗봇에 보여요."
+        description="공개한 공고만 학생 화면과 챗봇에 보여요."
         action={failedJobs > 0 && (
             <button
               type="button"
               onClick={() => void retryNotifications()}
-              title="승인한 변경을 학생 알림으로 만들지 못한 작업이 있어요"
+              title="바뀐 내용을 학생 알림으로 만들지 못한 작업이 있어요"
               className="inline-flex items-center gap-1.5 rounded-full border border-check-line bg-check-soft px-3 py-1.5 text-xs font-semibold text-check hover:brightness-95"
             >
               <RotateCcw className="h-3.5 w-3.5" />실패한 알림 {failedJobs}건 다시 보내기
@@ -160,7 +162,7 @@ export default function AdminQueuePage() {
                   key={t.key}
                   type="button"
                   aria-pressed={tab === t.key}
-                  title={t.key === "all" ? undefined : REVIEW_STATE_HINTS[t.key]}
+                  title={t.key === "all" ? undefined : REVIEW_TAB_HINTS[t.key]}
                   onClick={() => setTab(t.key)}
                   className={cn(
                     "h-9 whitespace-nowrap rounded-full border px-3.5 text-sm font-bold transition-colors",
@@ -171,9 +173,9 @@ export default function AdminQueuePage() {
                 </button>
               ))}
             </div>
-            <SearchBox value={params.q} onSearch={setQuery} placeholder="공고명·기관명·ID 검색" label="공고 검색" className={FILTER_SEARCH} />
+            <SearchBox value={params.q} onSearch={setQuery} placeholder="공고명·기관명 검색" label="공고 검색" className={FILTER_SEARCH} />
             <div className="min-w-0">
-              {tab !== "all" && <p className="mb-1 text-xs text-slate-500">{REVIEW_STATE_HINTS[tab]}</p>}
+              {tab !== "all" && <p className="mb-1 text-xs text-slate-500">{REVIEW_TAB_HINTS[tab]}</p>}
               <p role="status" className="text-sm font-semibold text-slate-600">
                 장학 공고 {data?.total ?? 0}건
                 {(data?.total_pages ?? 1) > 1 && (
@@ -200,16 +202,13 @@ export default function AdminQueuePage() {
                       <div className="min-w-0 flex-1">
                         <p className="text-wrap-ko truncate font-bold text-slate-900">{s.name}</p>
                         <p className="mt-0.5 flex flex-wrap gap-x-2 text-xs text-slate-500">
-                          <span>{s.scholarship_id}</span>
                           <span>{SOURCE_LABELS[s.source]}</span>
-                          {s.manual && <span className="font-semibold text-brand">직접 등록</span>}
-                          {s.has_draft && <span className="font-semibold text-check">승인 전 수정본 있음</span>}
-                          {deadline && <span>{s.closed ? "마감됨" : "마감"} {deadline}</span>}
+                          {deadline && <span>{s.closed ? "마감완료" : "마감일"} {deadline}</span>}
                         </p>
                       </div>
                       <div className="hidden shrink-0 text-right text-xs text-slate-500 sm:block">
-                        <p>마지막 확인</p>
-                        <p className="font-semibold text-slate-700">{formatStamp(s.last_verified_at)}</p>
+                        <p>{s.saved_at ? "임시저장" : "마지막 확인"}</p>
+                        <p className="font-semibold text-slate-700">{formatStamp(s.saved_at ?? s.last_verified_at)}</p>
                       </div>
                       <ChevronRight className="h-4 w-4 shrink-0 text-slate-400" />
                     </Link>

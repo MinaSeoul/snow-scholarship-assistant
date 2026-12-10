@@ -20,6 +20,9 @@ BASE_STUDENT = {
 
 PROGRAM_LENGTH_YEARS = {"약학부": 6}
 
+INSEOK = {"scholarship_name": "2026학년도 하반기 인석장학금 장학생 선발 안내", "scholarship_id": "EX-2026-024", "benefit_type": "등록금", "semester": "2026-2", "amount": 2000000, "currently_receiving": True}
+DAJANYEO = {"scholarship_name": "다자녀가구 등록금 지원", "scholarship_id": "EX-2026-008", "benefit_type": "등록금", "semester": "2026-2", "amount": 1000000, "currently_receiving": True}
+
 SCENARIOS = [
     # 13명의 결과가 다양하게 갈리도록 설계 (사람 확인 조건은 빼고, 프로필로 판정되는 조건만 기준)
     # 세 학생(VS-0001~0003)은 각각 지원 가능(자동 판정 조건 모두 충족)·확인 필요·지원 불가가 가장 많이 나오는 대표 학생
@@ -28,11 +31,11 @@ SCENARIOS = [
     ("휴학 중인 대학원 신입생 (지원 불가 대표)", {"degree": "대학원", "enrollment_status": "휴학", "current_year": 1, "current_semester": 1, "completed_semesters": 0, "prev_semester_credits": 0.0, "majors": ["한국어문학부"]}),
     ("성적이 보통인 경제학부 2학년 재학생", {"majors": ["경제학부"], "gpa_prev": 3.2, "gpa_total": 3.3}),
     ("직전 학기 이수 학점·특수 자격이 미입력된 화학과 학생", {"majors": ["화학과"], "prev_semester_credits": None, "special_status": None}),
-    ("강원 고성군에 사는 가족자원경영학과 다자녀 가구 학생", {"majors": ["가족자원경영학과"], "hometown_region": "강원특별자치도 고성군", "residence_region": "강원특별자치도 고성군", "special_status": ["다자녀"], "income_bracket": 6}),
-    ("소득구간이 미입력된 재학생", {"income_bracket": 11}),
+    ("강원 고성군에 사는 가족자원경영학과 다자녀 가구 학생", {"majors": ["가족자원경영학과"], "hometown_region": "강원특별자치도 고성군", "residence_region": "강원특별자치도 고성군", "special_status": ["다자녀"], "income_bracket": 6, "scholarship_history": [INSEOK, DAJANYEO]}),
+    ("소득구간이 미입력된 재학생", {"income_bracket": 11, "scholarship_history": [INSEOK]}),
     ("소득구간과 성적이 미입력된 재학생", {"income_bracket": 11, "gpa_prev": None, "gpa_total": None}),
     ("성적과 이수 학점이 아직 없는 인공지능공학부 1학년 1학기 신입생", {"majors": ["인공지능공학부"], "current_year": 1, "current_semester": 1, "completed_semesters": 0, "gpa_prev": None, "gpa_total": None, "prev_semester_credits": None}),
-    ("베트남 국적의 부모모두외국인전형 학생", {"majors": ["중어중문학부"], "admission_type": "부모모두외국인전형", "nationality": "베트남"}),
+    ("베트남 국적의 부모모두외국인전형 학생", {"majors": ["중어중문학부"], "admission_type": "부모모두외국인전형", "nationality": "베트남", "scholarship_history": [INSEOK]}),
     ("법학부 4학년 졸업학기 학생", {"majors": ["법학부"], "current_year": 4, "current_semester": 8, "completed_semesters": 7, "is_graduating_semester": True}),
     ("휴학 중인 역사문화학과 학생", {"majors": ["역사문화학과"], "enrollment_status": "휴학"}),
     # 교내장학 대전제(정규학기 8학기 이내, 장학금 지급에 관한 내규 제2조)를 보여 주는 학생. 다른 조건은 보통 이상이라

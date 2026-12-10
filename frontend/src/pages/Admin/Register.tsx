@@ -11,7 +11,7 @@ import { ExtractedConditions } from "@/components/admin/ExtractedConditions";
 import { FileList } from "@/components/admin/FileList";
 import { FilePicker } from "@/components/admin/FilePicker";
 import { Field, INPUT } from "@/components/admin/FormParts";
-import { DETAIL_GRID, DetailHeader, Section } from "@/components/admin/PageParts";
+import { DETAIL_GRID, PageTop, Section } from "@/components/admin/PageParts";
 import { CATEGORIES } from "@/components/common/ListFilters";
 import { Button } from "@/components/ui/button";
 import { isEmail } from "@/lib/admin/email";
@@ -138,14 +138,7 @@ export default function AdminRegisterPage() {
 
   return (
     <AdminLayout>
-      <DetailHeader
-        backTo="/admin"
-        backLabel="검수 대기열"
-        eyebrow="ADMIN · NEW NOTICE"
-        title="공고 직접 등록"
-        meta={<span>등록하면 학생 화면과 AI 상담에 바로 나타나요.</span>}
-        links={null}
-      />
+      <PageTop title="공고 직접 등록" />
       <div className={DETAIL_GRID}>
         <div className="space-y-5">
           <Section title="공고 파일">
@@ -243,8 +236,8 @@ export default function AdminRegisterPage() {
           <section className="surface p-5">
             <h2 className="font-bold">등록</h2>
             <div className="mt-4 grid gap-2">
-              <Button disabled={busy || reading} onClick={() => void submit(true)}><Eye className="h-4 w-4" />{busy ? "등록하는 중…" : "등록하고 학생에게 공개"}</Button>
-              <Button variant="outline" disabled={busy || reading} onClick={() => void submit(false)}><Save className="h-4 w-4" />임시저장 (비공개)</Button>
+              <Button disabled={busy || reading} onClick={() => void submit(true)}><Eye className="h-4 w-4" />{busy ? "등록하는 중…" : "공개하기"}</Button>
+              <Button variant="outline" disabled={busy || reading} onClick={() => void submit(false)}><Save className="h-4 w-4" />임시저장</Button>
             </div>
             {error && <p role="alert" className="mt-3 text-xs font-semibold text-ineligible">{error}</p>}
           </section>

@@ -25,7 +25,24 @@
   "activities": [
     "교내 멘토링"
   ],
-  "scholarship_history": [],
+  "scholarship_history": [
+    {
+      "scholarship_name": "2026학년도 하반기 인석장학금 장학생 선발 안내",
+      "scholarship_id": "EX-2026-024",
+      "benefit_type": "등록금",
+      "semester": "2026-2",
+      "amount": 2000000,
+      "currently_receiving": true
+    },
+    {
+      "scholarship_name": "다자녀가구 등록금 지원",
+      "scholarship_id": "EX-2026-008",
+      "benefit_type": "등록금",
+      "semester": "2026-2",
+      "amount": 1000000,
+      "currently_receiving": true
+    }
+  ],
   "demo_only": true,
   "student_id": "VS-0006",
   "display_name": "가상 학생 06",

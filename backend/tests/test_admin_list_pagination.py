@@ -86,6 +86,11 @@ def test_state_filter_and_counts():
     assert res.counts == {"pending": 1, "approved": 2, "changed": 1, "needs_check": 1}  # 전체 기준은 그대로
 
 
+def test_draft_filter_collects_unpublished_and_edited():
+    items = [_item("A"), _item("B", "pending"), _item("C", "changed"), _item("D", "needs_check")]
+    assert _ids(filter_admin_list(_listing(items), state="draft")) == ["B", "C"]
+
+
 def test_search_matches_id_and_name_case_insensitive():
     assert _ids(filter_admin_list(_listing(ITEMS), q="  외부 재단 ")) == ["C"]
     assert _ids(filter_admin_list(_listing(ITEMS), q="e")) == ["E"]  # id 소문자로도 찾음
