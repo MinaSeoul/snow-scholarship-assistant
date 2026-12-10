@@ -1,11 +1,13 @@
-import { ChevronDown, ChevronRight, RotateCcw } from "lucide-react";
+import { ChevronRight, Plus, RotateCcw } from "lucide-react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { adminApi, type AdminListQuery, type AdminListResponse } from "@/api/client";
 import { AdminLayout } from "@/components/admin/AdminLayout";
 import { ReviewStateBadge } from "@/components/admin/ReviewStateBadge";
+import { FILTER_GRID, FILTER_SEARCH, QueueFilters, readPeriod, readSource } from "@/components/admin/QueueFilters";
 import { PageHeader } from "@/components/admin/PageParts";
 import { EmptyState } from "@/components/common/EmptyState";
+import { Button } from "@/components/ui/button";
 import { Loading } from "@/components/common/Loading";
 import { Pagination } from "@/components/common/Pagination";
 import { SearchBox } from "@/components/common/SearchBox";
@@ -19,17 +21,16 @@ type Tab = "all" | ReviewState;
 // 처리할 일이 많은 순서: 미검수 → 변경됨 → 확인 필요 → 승인
 const STATE_ORDER: ReviewState[] = ["pending", "changed", "needs_check", "approved"];
 /** 한 페이지에 보여 줄 공고 수 */
-const PAGE_SIZE = 20;
-type SourceFilter = "all" | keyof typeof SOURCE_LABELS;
+const PAGE_SIZE = 10;
 
 /** 대기열 조건은 주소(?state=&source=&q=&page=)에 둔다 → 공고를 고쳤다가 뒤로 와도 그대로 */
 function readParams(params: URLSearchParams) {
   const state = params.get("state");
-  const source = params.get("source");
   const page = Number(params.get("page"));
   return {
     tab: (STATE_ORDER.includes(state as ReviewState) ? state : "all") as Tab,
-    source: (source === "internal" || source === "external" ? source : "all") as SourceFilter,
+    source: readSource(params.get("source")),
+    period: readPeriod(params.get("period")),
     q: params.get("q") ?? "",
     page: Number.isInteger(page) && page >= 1 ? page : 1,
   };
@@ -40,6 +41,7 @@ function writeParams(list: QueueParams): URLSearchParams {
   const params = new URLSearchParams();
   if (list.tab !== "all") params.set("state", list.tab);
   if (list.source !== "all") params.set("source", list.source);
+  if (list.period !== "all") params.set("period", list.period);
   if (list.q.trim()) params.set("q", list.q.trim());
   if (list.page > 1) params.set("page", String(list.page));
   return params;
@@ -49,6 +51,7 @@ function toQuery(list: QueueParams): AdminListQuery {
   return {
     state: list.tab === "all" ? undefined : list.tab,
     source: list.source === "all" ? undefined : list.source,
+    period: list.period === "all" ? undefined : list.period,
     q: list.q.trim() || undefined,
     page: list.page,
     size: PAGE_SIZE,
@@ -59,7 +62,7 @@ export default function AdminQueuePage() {
   const [searchParams, setSearchParams] = useSearchParams();
   const queryKey = searchParams.toString();
   const params = useMemo(() => readParams(new URLSearchParams(queryKey)), [queryKey]);
-  const { tab, source, page } = params;
+  const { tab, source, period, page } = params;
   const [data, setData] = useState<AdminListResponse | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
@@ -74,7 +77,6 @@ export default function AdminQueuePage() {
     [params, setSearchParams],
   );
   const setTab = (value: Tab) => update({ tab: value });
-  const setSource = (value: SourceFilter) => update({ source: value });
   function goToPage(next: number) {
     update({ page: next });
     window.scrollTo({ top: 0, behavior: "smooth" });
@@ -132,9 +134,8 @@ export default function AdminQueuePage() {
       <PageHeader
         eyebrow="ADMIN · REVIEW QUEUE"
         title="공고 검수 대기열"
-        description="승인한 공고만 학생 화면과 챗봇에 보여요. 고친 내용은 다시 승인해야 학생에게 반영돼요."
-        action={
-          failedJobs > 0 ? (
+        description="승인한 공고만 학생 화면과 챗봇에 보여요."
+        action={failedJobs > 0 && (
             <button
               type="button"
               onClick={() => void retryNotifications()}
@@ -143,8 +144,7 @@ export default function AdminQueuePage() {
             >
               <RotateCcw className="h-3.5 w-3.5" />실패한 알림 {failedJobs}건 다시 보내기
             </button>
-          ) : undefined
-        }
+        )}
       />
       {retryNotice && <p role="status" className="mb-3 text-xs font-semibold text-brand">{retryNotice}</p>}
 
@@ -153,8 +153,8 @@ export default function AdminQueuePage() {
 
       {items && !error && (
         <div aria-busy={loading} className={cn("transition-opacity", loading && "opacity-60")}>
-          <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
-            <div className="flex flex-wrap gap-2" role="group" aria-label="검수 상태 필터">
+          <div className={FILTER_GRID}>
+            <div className="flex flex-wrap gap-2 sm:col-span-2 lg:col-span-1" role="group" aria-label="검수 상태 필터">
               {tabs.map((t) => (
                 <button
                   key={t.key}
@@ -163,7 +163,7 @@ export default function AdminQueuePage() {
                   title={t.key === "all" ? undefined : REVIEW_STATE_HINTS[t.key]}
                   onClick={() => setTab(t.key)}
                   className={cn(
-                    "whitespace-nowrap rounded-full border px-3.5 py-1.5 text-sm font-bold transition-colors",
+                    "h-9 whitespace-nowrap rounded-full border px-3.5 text-sm font-bold transition-colors",
                     tab === t.key ? "border-primary bg-primary text-white" : "bg-white text-slate-600 hover:bg-slate-50",
                   )}
                 >
@@ -171,34 +171,21 @@ export default function AdminQueuePage() {
                 </button>
               ))}
             </div>
-            <div className="flex w-full flex-wrap items-center gap-2 sm:w-auto">
-            <div className="relative">
-              <select
-                value={source}
-                onChange={(e) => setSource(e.target.value as SourceFilter)}
-                aria-label="교내·교외 필터"
-                className={cn(
-                  "h-9 cursor-pointer appearance-none rounded-full border bg-white pl-3.5 pr-9 text-sm font-semibold transition-colors hover:bg-slate-50",
-                  source === "all" ? "text-slate-600" : "border-slate-500 bg-slate-100 text-slate-900",
+            <SearchBox value={params.q} onSearch={setQuery} placeholder="공고명·기관명·ID 검색" label="공고 검색" className={FILTER_SEARCH} />
+            <div className="min-w-0">
+              {tab !== "all" && <p className="mb-1 text-xs text-slate-500">{REVIEW_STATE_HINTS[tab]}</p>}
+              <p role="status" className="text-sm font-semibold text-slate-600">
+                장학 공고 {data?.total ?? 0}건
+                {(data?.total_pages ?? 1) > 1 && (
+                  <span className="ml-1.5 font-medium text-slate-400">({data?.page}/{data?.total_pages}페이지)</span>
                 )}
-              >
-                <option value="all">교내·교외 전체</option>
-                <option value="internal">{SOURCE_LABELS.internal}</option>
-                <option value="external">{SOURCE_LABELS.external}</option>
-              </select>
-              <ChevronDown aria-hidden className="pointer-events-none absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-500" />
+              </p>
             </div>
-            <SearchBox value={params.q} onSearch={setQuery} placeholder="공고명·기관명·ID 검색" label="공고 검색" />
+            <div className="flex flex-wrap items-center gap-2">
+              <QueueFilters source={source} period={period} onSource={(value) => update({ source: value })} onPeriod={(value) => update({ period: value })} />
+              <Button asChild className="h-9 shrink-0"><Link to="/admin/register"><Plus className="h-4 w-4" />공고 직접 등록</Link></Button>
             </div>
           </div>
-
-          {tab !== "all" && <p className="mb-3 text-xs text-slate-500">{REVIEW_STATE_HINTS[tab]}</p>}
-          <p role="status" className="mb-3 text-sm font-semibold text-slate-600">
-            공고 {data?.total ?? 0}건
-            {(data?.total_pages ?? 1) > 1 && (
-              <span className="ml-1.5 font-medium text-slate-400">({data?.page}/{data?.total_pages}페이지)</span>
-            )}
-          </p>
 
           {shown.length === 0 ? (
             <EmptyState title="해당하는 공고가 없어요" description="다른 상태나 검색어로 찾아보세요." />
@@ -209,14 +196,15 @@ export default function AdminQueuePage() {
                 return (
                   <li key={s.scholarship_id}>
                     <Link to={`/admin/scholarships/${encodeURIComponent(s.scholarship_id)}`} className="flex items-center gap-4 px-4 py-3.5 hover:bg-slate-50 sm:px-5">
-                      <ReviewStateBadge state={s.state} className="w-[5.5rem] justify-center" />
+                      <ReviewStateBadge state={s.state} className="w-28 justify-center" />
                       <div className="min-w-0 flex-1">
                         <p className="text-wrap-ko truncate font-bold text-slate-900">{s.name}</p>
                         <p className="mt-0.5 flex flex-wrap gap-x-2 text-xs text-slate-500">
                           <span>{s.scholarship_id}</span>
                           <span>{SOURCE_LABELS[s.source]}</span>
+                          {s.manual && <span className="font-semibold text-brand">직접 등록</span>}
                           {s.has_draft && <span className="font-semibold text-check">승인 전 수정본 있음</span>}
-                          {deadline && <span>마감 {deadline}</span>}
+                          {deadline && <span>{s.closed ? "마감됨" : "마감"} {deadline}</span>}
                         </p>
                       </div>
                       <div className="hidden shrink-0 text-right text-xs text-slate-500 sm:block">

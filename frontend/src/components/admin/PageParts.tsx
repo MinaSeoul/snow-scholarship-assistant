@@ -37,11 +37,10 @@ export function DetailHeader({ backTo, backLabel, eyebrow, title, meta, links }:
   );
 }
 
-export function Section({ title, description, children }: { title: ReactNode; description?: string; children: ReactNode }) {
+export function Section({ title, children }: { title: ReactNode; children: ReactNode }) {
   return (
     <section className="surface p-5">
       <h2 className="font-bold">{title}</h2>
-      {description && <p className="mt-1 text-xs text-slate-500">{description}</p>}
       <div className="mt-4">{children}</div>
     </section>
   );
