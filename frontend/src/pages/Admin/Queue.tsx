@@ -200,6 +200,7 @@ export default function AdminQueuePage() {
                 onChange={(e) => setQuery(e.target.value)}
                 placeholder="공고명·ID 검색"
                 aria-label="공고 검색"
+                maxLength={100}
                 className="w-full bg-transparent text-sm outline-none"
               />
             </label>
