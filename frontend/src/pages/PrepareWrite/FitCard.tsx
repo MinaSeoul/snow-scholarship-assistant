@@ -1,4 +1,4 @@
-import { AlertTriangle, LoaderCircle, Search, X } from "lucide-react";
+import { AlertTriangle, ChevronDown, LoaderCircle, Search, X } from "lucide-react";
 import { feedbackApi, type FitCriterion, type FitResponse } from "@/api/client";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
@@ -69,25 +69,36 @@ export function FitCard(props: Props) {
             <>
               <p className="text-wrap-ko flex items-start gap-1.5 rounded-lg bg-check-soft px-3 py-2 text-xs leading-5 text-check">
                 <AlertTriangle className="mt-0.5 h-3.5 w-3.5 shrink-0" />
-                AI가 내 자료만 보고 읽은 결과예요. 합격 가능성이 아니고, 「없어요」는 능력이 없다는 뜻이 아니라 쓴 자료에 아직 없다는 뜻이에요.
+                내 자료만 보고 읽은 결과예요. 합격 가능성이 아니에요.
               </p>
               {result.overall && <p className="text-wrap-ko text-[13px] leading-6 text-ink">{result.overall}</p>}
-              <ul className="flex flex-col gap-2">
+              {/* 요소 이름과 충족 수준만 한 줄로 보여 주고, 이유·근거·보강 질문은 눌러서 펼친다 */}
+              <ul className="divide-y divide-line overflow-hidden rounded-xl border border-line">
                 {result.criteria.map((c) => {
                   const level = LEVEL[levelOf(c.level)];
+                  const hasDetail = !!c.why || c.evidence.length > 0 || !!c.ask;
                   return (
-                    <li key={c.name} className="rounded-xl border border-line bg-slate-50/60 px-3.5 py-3">
-                      <div className="flex flex-wrap items-center gap-2">
-                        <span className="text-[13px] font-bold text-ink">{c.name}</span>
-                        <span className={cn("rounded-full px-2 py-0.5 text-xs font-bold", level.style)}>{level.label}</span>
-                      </div>
-                      {c.why && <p className="text-wrap-ko mt-1 text-xs leading-5 text-ink-sub">{c.why}</p>}
-                      {c.evidence.length > 0 && (
-                        <ul className="mt-1.5 flex flex-col gap-1">
-                          {c.evidence.map((e, j) => (
-                            <li key={j} className="text-wrap-ko border-l-2 border-brand-line pl-2.5 text-xs leading-5 text-ink-sub"><b className="text-ink">{e.label}</b> · “{e.quote}”</li>
-                          ))}
-                        </ul>
+                    <li key={c.name}>
+                      <details className="group">
+                        <summary className={cn("flex items-center gap-2 px-3.5 py-2.5", hasDetail ? "cursor-pointer hover:bg-purple-50" : "list-none")}>
+                          <span className="text-wrap-ko min-w-0 flex-1 text-[13px] font-bold text-ink">{c.name}</span>
+                          <span className={cn("shrink-0 rounded-full px-2 py-0.5 text-xs font-bold", level.style)}>{level.label}</span>
+                          {hasDetail && <ChevronDown className="h-4 w-4 shrink-0 text-ink-muted transition-transform group-open:rotate-180" aria-hidden />}
+                        </summary>
+                        {hasDetail && (
+                          <div className="flex flex-col gap-1.5 border-t border-line bg-sunken px-3.5 py-2.5">
+                            {c.why && <p className="text-wrap-ko text-xs leading-5 text-ink-sub">{c.why}</p>}
+                            {c.evidence.slice(0, 2).map((e, j) => (
+                              <p key={j} className="text-wrap-ko border-l-2 border-brand-line pl-2.5 text-xs leading-5 text-ink-sub"><b className="text-ink">{e.label}</b> · “{e.quote}”</p>
+                            ))}
+                            {c.ask && <p className="text-wrap-ko text-xs leading-5 text-ink"><b>더하면 좋은 내용</b> · {c.ask}</p>}
+                          </div>
+                        )}
+                      </details>
+                    </li>
+                  );
+                })}
+              </ul>
                       )}
                       {c.ask && <p className="text-wrap-ko mt-1.5 text-xs leading-5 text-ink"><b>더하면 좋은 내용</b> · {c.ask}</p>}
                     </li>
