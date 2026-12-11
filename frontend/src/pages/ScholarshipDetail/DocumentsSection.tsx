@@ -115,8 +115,15 @@ export function DocumentsSection({ documents }: { documents: DocumentsResult | n
 
   return (
     <DetailSection
-      title={<>제출 서류 <span className="ml-1 text-sm font-medium text-slate-500">{[required.length > 0 && `필수 ${required.length}개`, optional.length > 0 && `선택 ${optional.length}개`].filter(Boolean).join(" · ")}</span></>}
-      note={documents.closed ? "마감된 공고예요" : undefined}
+      title="제출 서류"
+      note={
+        <span className="text-sm">
+          {documents.closed && "마감된 공고예요 · "}
+          {required.length > 0 && <>필수 <b className="text-slate-900">{required.length}개</b></>}
+          {required.length > 0 && optional.length > 0 && " · "}
+          {optional.length > 0 && <>선택 <b className="text-slate-900">{optional.length}개</b></>}
+        </span>
+      }
     >
       <DetailCard className="divide-y divide-slate-100">
         {required.length > 0 && <DocumentGroup label={optional.length > 0 ? "필수" : undefined} items={required} />}

@@ -97,9 +97,10 @@ function QuoteLine({ condition, scholarship }: { condition: ConditionReason; sch
   if (!quote && !source) return null;
   return (
     <p className="text-wrap-ko mt-1 text-[13px] leading-6 text-slate-500">
-      {quote && <>“{quote}”</>}
-      {quote && source && " · "}
+      {/* 원문 위치를 앞에 둬서 줄마다 같은 자리에 보이게 */}
       {source}
+      {quote && source && " · "}
+      {quote && <>“{quote}”</>}
     </p>
   );
 }

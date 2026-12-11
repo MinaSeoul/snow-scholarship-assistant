@@ -10,7 +10,6 @@ import {
   type ScholarshipDetail,
 } from "@/api/client";
 import { ChatLauncher } from "@/components/chat/ChatLauncher";
-import { AlertToggle } from "@/components/common/AlertToggle";
 import { DetailCard, DetailSection } from "@/components/common/DetailParts";
 import { EmptyState } from "@/components/common/EmptyState";
 import { Layout } from "@/components/common/Layout";
@@ -18,7 +17,6 @@ import { Loading } from "@/components/common/Loading";
 import { ExtraNotesSection } from "@/components/common/NoticeExtras";
 import { PageTitle } from "@/components/common/PageTitle";
 import { PostAwardSection } from "@/components/common/PostAwardSection";
-import { ScrapButton } from "@/components/common/ScrapButton";
 import type { CheckValue } from "@/components/common/CheckButtons";
 import { useStudent } from "@/hooks/useStudent";
 import { refreshStudentList } from "@/lib/notifications";
@@ -142,12 +140,6 @@ export default function ScholarshipDetailPage() {
         eyebrow="SCHOLARSHIP DETAIL"
         title={judge.scholarship_name ?? judge.scholarship_id}
         description={subtitle || undefined}
-        action={
-          <>
-            <AlertToggle scholarshipId={judge.scholarship_id} />
-            <ScrapButton scholarshipId={judge.scholarship_id} scholarshipName={judge.scholarship_name ?? undefined} />
-          </>
-        }
       />
 
       {/* 시안 A안: 왼쪽 본문, 오른쪽 장학금 요약(데스크톱에서 따라옴). 모바일은 요약이 위로 */}
