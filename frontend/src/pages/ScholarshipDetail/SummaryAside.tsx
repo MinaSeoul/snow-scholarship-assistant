@@ -31,8 +31,8 @@ function Fact({ label, children, muted }: { label: string; children: ReactNode; 
 export function SummaryAside({ scholarship, dday, onAsk, onPrepare, chatOpen = false, chat }: {
   scholarship: ScholarshipDetail;
   dday: DdayResult;
-  onAsk: () => void;
-  onPrepare: () => void;
+  onAsk?: () => void;
+  onPrepare?: () => void;
   /** 상담 창이 열려 있으면 데스크톱에서 요약을 접고 그 아래를 상담 창이 채운다 */
   chatOpen?: boolean;
   /** 이 칸 안에 붙일 상담 창 (ChatLauncher docked) */
@@ -76,7 +76,7 @@ export function SummaryAside({ scholarship, dday, onAsk, onPrepare, chatOpen = f
   );
   const given = [dday.school, dday.foundation].filter((d) => d != null);
   const closed = given.length > 0 && given.every((d) => d.closed);
-  const saveButtons = (
+  const saveButtons = onAsk && (
     <span className="flex items-center">
       {!closed && <AlertToggle scholarshipId={scholarship.id} scholarshipName={scholarship.name} />}
       <ScrapButton scholarshipId={scholarship.id} scholarshipName={scholarship.name} />
@@ -154,10 +154,12 @@ export function SummaryAside({ scholarship, dday, onAsk, onPrepare, chatOpen = f
           <span className="ml-auto">{saveButtons}</span>
         </div>
         <div className="mb-5">{facts}</div>
-        <div className="grid gap-2">
-          <Button size="lg" className="h-12 text-base" onClick={onAsk}>AI 자격 진단</Button>
-          <Button size="lg" variant="outline" className="h-12 text-base" onClick={onPrepare}>지원 준비하기</Button>
-        </div>
+        {onAsk && (
+          <div className="grid gap-2">
+            <Button size="lg" className="h-12 text-base" onClick={onAsk}>AI 자격 진단</Button>
+            <Button size="lg" variant="outline" className="h-12 text-base" onClick={onPrepare}>지원 준비하기</Button>
+          </div>
+        )}
         {verified && <p className="mt-3 text-center text-[13px] font-medium leading-5 text-slate-500">정보 확인 {formatStamp(verified)}</p>}
       </div>
       {chat}

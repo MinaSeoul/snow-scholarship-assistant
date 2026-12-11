@@ -10,19 +10,15 @@ import {
   type ScholarshipDetail,
 } from "@/api/client";
 import { ChatLauncher } from "@/components/chat/ChatLauncher";
-import { DetailCard, DetailSection } from "@/components/common/DetailParts";
 import { EmptyState } from "@/components/common/EmptyState";
 import { Layout } from "@/components/common/Layout";
 import { Loading } from "@/components/common/Loading";
-import { ExtraNotesSection } from "@/components/common/NoticeExtras";
 import { PageTitle } from "@/components/common/PageTitle";
-import { PostAwardSection } from "@/components/common/PostAwardSection";
 import type { CheckValue } from "@/components/common/CheckButtons";
 import { useStudent } from "@/hooks/useStudent";
 import { refreshStudentList } from "@/lib/notifications";
 import { ConditionsSection } from "./ConditionsSection";
-import { DocumentsSection } from "./DocumentsSection";
-import { FormsSection } from "./FormsSection";
+import { DetailBody, scholarshipSubtitle } from "./DetailBody";
 import { SummaryAside } from "./SummaryAside";
 
 export default function ScholarshipDetailPage() {
@@ -128,9 +124,6 @@ export default function ScholarshipDetailPage() {
     );
   }
 
-  const subtitle = [scholarship.organization, scholarship.source === "internal" ? "교내" : "교외", scholarship.category && `${scholarship.category} 장학금`]
-    .filter(Boolean)
-    .join(" · ");
   const prepare = () => navigate(`/prepare?scholarship_id=${encodeURIComponent(judge.scholarship_id)}`);
 
   return (
@@ -139,7 +132,7 @@ export default function ScholarshipDetailPage() {
       <PageTitle
         eyebrow="SCHOLARSHIP DETAIL"
         title={judge.scholarship_name ?? judge.scholarship_id}
-        description={subtitle || undefined}
+        description={scholarshipSubtitle(scholarship)}
       />
 
       {/* 시안 A안: 왼쪽 본문, 오른쪽 장학금 요약(데스크톱에서 따라옴). 모바일은 요약이 위로 */}
@@ -169,19 +162,7 @@ export default function ScholarshipDetailPage() {
           <ConditionsSection judge={judge} scholarship={scholarship} busyKey={busyKey} onCheck={(key, value) => void saveCheck(key, value)} />
           {checkError && <p role="alert" className="-mt-6 mb-6 text-sm font-semibold text-ineligible">{checkError}</p>}
 
-          <ExtraNotesSection notes={scholarship.extra_notes} />
-
-          <DocumentsSection documents={documentsFailed ? null : documents} />
-
-          <FormsSection scholarship={scholarship} />
-
-          <PostAwardSection scholarship={scholarship} />
-
-          {scholarship.notice_text && (
-            <DetailSection title="공고 내용">
-              <DetailCard><p className="text-wrap-ko whitespace-pre-line break-words p-4 text-sm leading-7 text-slate-700 sm:px-5">{scholarship.notice_text}</p></DetailCard>
-            </DetailSection>
-          )}
+          <DetailBody scholarship={scholarship} documents={documentsFailed ? null : documents} />
 
           <Link to="/scholarships" className="inline-flex items-center gap-1 whitespace-nowrap text-sm font-semibold text-slate-600 hover:text-slate-900">
             <ArrowLeft className="h-4 w-4" aria-hidden />맞춤 리스트로

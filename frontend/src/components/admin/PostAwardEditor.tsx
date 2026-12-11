@@ -33,7 +33,7 @@ export function PostAwardEditor({ items, onChange }: { items: PostAward[]; onCha
         </div>
       ))}
       {items.length < 20 && (
-        <Button type="button" variant="outline" size="sm" onClick={() => onChange([...items, { kind: "activity", title: "" }])}><Plus className="h-4 w-4" />지킬 것 추가</Button>
+        <Button type="button" variant="outline" size="sm" className="w-full sm:w-40" onClick={() => onChange([...items, { kind: "activity", title: "" }])}><Plus className="h-4 w-4" />지킬 것 추가</Button>
       )}
     </div>
   );
