@@ -99,12 +99,6 @@ export function FitCard(props: Props) {
                   );
                 })}
               </ul>
-                      )}
-                      {c.ask && <p className="text-wrap-ko mt-1.5 text-xs leading-5 text-ink"><b>더하면 좋은 내용</b> · {c.ask}</p>}
-                    </li>
-                  );
-                })}
-              </ul>
             </>
           )}
         </div>
