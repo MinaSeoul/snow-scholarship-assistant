@@ -1,6 +1,6 @@
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
-import { Link, useSearchParams } from "react-router-dom";
+import { useSearchParams } from "react-router-dom";
 import { scholarshipApi, type ScholarshipDetail } from "@/api/client";
 import { readPeriod, readSource, type PeriodFilter, type SourceFilter } from "@/components/admin/QueueFilters";
 import { EmptyState } from "@/components/common/EmptyState";
@@ -10,7 +10,7 @@ import { Layout } from "@/components/common/Layout";
 import { ChatLauncher } from "@/components/chat/ChatLauncher";
 import { PageTitle } from "@/components/common/PageTitle";
 import { Loading } from "@/components/common/Loading";
-import { StatusBadge } from "@/components/common/StatusBadge";
+import { ListItemCard } from "@/components/common/ListItemCard";
 import { ViewToggle } from "@/components/common/ViewToggle";
 import { useStudent } from "@/hooks/useStudent";
 import {
@@ -27,6 +27,7 @@ import {
   type CalendarEventKind,
 } from "@/lib/calendar";
 import { STATUS_LABELS, STATUS_ORDER, type ScholarshipStatus } from "@/lib/constants";
+import { nextDeadline } from "@/lib/deadline";
 import { formatMonthDay } from "@/lib/format";
 import { refreshStudentList, useStudentList } from "@/lib/notifications";
 import { useScraps } from "@/lib/scraps";
@@ -178,7 +179,7 @@ export default function CalendarPage() {
           {scope === "saved" && savedIds.size === 0 ? (
             <EmptyState title="아직 저장한 공고가 없어요" description="리스트에서 책갈피를 누르면 관심 공고의 날짜만 모아 볼 수 있어요." />
           ) : (
-            <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_320px]">
+            <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_360px]">
               <div className="surface overflow-hidden">
                 {/* 달 이동은 달력 바로 위에: 「‹ 2026년 12월 ›」 왼쪽, 「오늘」 오른쪽 */}
                 <div className="flex items-center justify-between gap-3 border-b px-3 py-2.5 sm:px-4">
@@ -252,17 +253,11 @@ export default function CalendarPage() {
                 {dayEvents.length === 0 ? (
                   <p className="mt-3 text-sm text-slate-500">이날은 일정이 없어요.</p>
                 ) : (
-                  <ul className="mt-3 space-y-2.5">
+                    // 카드는 리스트와 같은 장학금 카드 (좁은 칸용 작은 크기)
+                  <ul className="mt-3 space-y-3">
                     {dayEvents.map((e: CalendarEvent) => (
                       <li key={e.key}>
-                        <Link to={`/scholarships/${encodeURIComponent(e.item.scholarship_id)}`} className="block rounded-xl border p-3 hover:border-brand-line hover:bg-slate-50">
-                          <div className="flex flex-wrap items-center gap-1.5">
-                            <StatusBadge status={e.item.status as ScholarshipStatus} />
-                            <span className={cn("text-xs font-bold", isDeadline(e.kind) ? "text-brand" : "text-slate-500")}>{EVENT_KIND_LABELS[e.kind]}</span>
-                            {savedIds.has(e.item.scholarship_id) && <span className="text-xs font-semibold text-brand">관심 공고</span>}
-                          </div>
-                          <p className="text-wrap-ko mt-1.5 text-sm font-bold leading-5 text-slate-900">{e.item.name}</p>
-                        </Link>
+                        <ListItemCard item={e.item} deadline={nextDeadline(e.item)} compact />
                       </li>
                     ))}
                   </ul>

@@ -12,9 +12,11 @@ interface ListItemCardProps {
   footer?: ReactNode;
   detailHref?: string;
   actionLabel?: string;
+  /** 좁은 칸용 작은 배지·제목 (캘린더) */
+  compact?: boolean;
 }
 
-export function ListItemCard({ item, deadline, footer, detailHref, actionLabel }: ListItemCardProps) {
+export function ListItemCard({ item, deadline, footer, detailHref, actionLabel, compact }: ListItemCardProps) {
   const { studentId } = useStudent();
   return (
     <ScholarshipCard
@@ -32,6 +34,7 @@ export function ListItemCard({ item, deadline, footer, detailHref, actionLabel }
       footer={footer}
       detailHref={detailHref}
       actionLabel={actionLabel}
+      compact={compact}
     />
   );
 }
