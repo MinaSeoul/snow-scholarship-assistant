@@ -241,6 +241,7 @@ function Writer({
   // 소재 찾기 시작 버튼은 경험 목록 섹션 안에 두고, 누르면 오른쪽 코치 패널에 시작 신호를 보낸다
   // 문항 탭 안에서 소재 찾기(대화)와 초안 받기 중 무엇을 볼지. 둘 다 화면에 두고 숨기기만 해 대화가 끊기지 않는다
   const [coachOpen, setCoachOpen] = useState(false);
+  const [coachStart, setCoachStart] = useState(0);
   const experiencesBox = (
     <ExperiencesBox
       value={experiences}
@@ -423,6 +424,7 @@ function Writer({
       carryOver={active === "all" ? null : essayOf(active).carryOver}
       onAnswer={onAnswer(active)}
       intro={!multi ? experiencesBox : undefined}
+      startToken={coachStart}
       onInsertDraft={
         active === "all"
           ? undefined
@@ -557,7 +559,11 @@ function Writer({
         whole={active === "all"}
         chatting={(turns[active === "all" ? "all" : essayKey] ?? []).length > 0}
         open={coachOpen}
-        onOpen={() => setCoachOpen(true)}
+        onOpen={() => {
+          setCoachOpen(true);
+          // 문항이 여럿이면 열자마자 바로 소재 찾기를 시작한다 (문항이 하나면 경험 목록 입력 화면에서 시작)
+          if (multi && (turns[essayKey] ?? []).length === 0) setCoachStart((n) => n + 1);
+        }}
       />
       <CoachWindow open={coachOpen} onClose={() => setCoachOpen(false)} title={active === "all" ? "지원서 전체 소재 찾기" : "대화로 소재 찾기"}>
         {coach}
