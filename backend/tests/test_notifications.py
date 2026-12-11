@@ -6,6 +6,8 @@ DB가 필요한 기능이라 SQLite 파일 DB로 돌린다.
 
 담당: ① 백엔드·판정
 """
+from datetime import datetime, timedelta, timezone
+
 import pytest
 from fastapi.testclient import TestClient
 from sqlalchemy import text
@@ -14,6 +16,7 @@ from app.db import repository, session
 from app.db.seed import seed_from_files
 from app.main import app
 from app.services import mock_portal, scholarships
+from app.services import deadline_alerts
 from app.services import notifications as notif
 from app.services.admin_edits import ChangeItem, fields_from_scholarship
 
@@ -26,6 +29,14 @@ S1, S2, S3 = STUDENTS[0], STUDENTS[1], STUDENTS[2]
 BASE = {s.id: s for s in scholarships.load_scholarships_from_files().items}
 PASSWORD = "test-pass-123"
 YEAR_INDEX = next(i for i, c in enumerate(BASE[SID].conditions) if c.field == "current_year" and c.op == ">=")
+
+
+@pytest.fixture(autouse=True)
+def _fixed_now(monkeypatch):
+    """마감 알림이 쓰는 '지금'을 고정한다. 이 파일은 변경 알림 시험이라, 공고 마감(2026-12-11)이 가까워져
+    마감 알림이 끼어들면 날짜에 따라 결과가 달라진다."""
+    fixed = datetime(2026, 12, 1, 10, 0, tzinfo=timezone(timedelta(hours=9)))
+    monkeypatch.setattr(deadline_alerts, "now_kst", lambda: fixed)
 
 
 @pytest.fixture
