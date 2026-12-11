@@ -1,5 +1,6 @@
 import { MessageCircleQuestion, X } from "lucide-react";
-import type { ReactNode } from "react";
+import { useState, type ReactNode } from "react";
+import { Button } from "@/components/ui/button";
 import { BotAvatar } from "@/components/chat/ChatParts";
 import { cn } from "@/lib/utils";
 
@@ -32,6 +33,7 @@ export function CoachLauncher({ whole, chatting, open, onOpen }: { whole: boolea
  * 닫아도 안의 대화는 지워지지 않는다(창만 숨긴다). 좁은 화면에서는 전체 폭으로 열린다.
  */
 export function CoachWindow({ open, onClose, title, subtitle, onReset, canReset, children, footer }: { open: boolean; onClose: () => void; title: string; subtitle: string; onReset: () => void; canReset: boolean; children: ReactNode; footer?: ReactNode }) {
+  const [confirming, setConfirming] = useState(false);
   return (
     <section
       role="dialog"
@@ -51,16 +53,24 @@ export function CoachWindow({ open, onClose, title, subtitle, onReset, canReset,
         </div>
         <button
           type="button"
-          onClick={onReset}
+          onClick={() => setConfirming(true)}
           disabled={!canReset}
           className="ml-auto min-h-9 shrink-0 whitespace-nowrap rounded-[10px] border border-line bg-white px-3 text-xs font-medium text-ink-sub hover:bg-purple-50 disabled:opacity-50"
         >
           새 대화
         </button>
-        <button type="button" onClick={onClose} aria-label="소재 찾기 창 닫기" className="grid h-9 w-9 shrink-0 place-items-center rounded-[10px] text-ink-sub hover:bg-purple-50">
+        <button type="button" onClick={() => { setConfirming(false); onClose(); }} aria-label="소재 찾기 창 닫기" className="grid h-9 w-9 shrink-0 place-items-center rounded-[10px] text-ink-sub hover:bg-purple-50">
           <X className="h-4 w-4" />
         </button>
       </header>
+      {/* 한 번 누르면 바로 지우지 않고, 창 안에서 다시 확인한 뒤에만 지운다 */}
+      {confirming && (
+        <div role="alertdialog" aria-label="새 대화 확인" className="flex flex-wrap items-center gap-2 border-b border-ineligible-line bg-ineligible-soft px-4 py-2.5">
+          <span className="min-w-0 flex-1 text-xs font-bold text-ineligible">지금까지 나눈 대화가 모두 지워져요. 새로 시작할까요?</span>
+          <Button size="sm" className="bg-ineligible-solid text-white hover:bg-ineligible" onClick={() => { setConfirming(false); onReset(); }}>새로 시작</Button>
+          <Button size="sm" variant="outline" onClick={() => setConfirming(false)}>취소</Button>
+        </div>
+      )}
       <div className="flex min-h-0 flex-1 flex-col bg-sunken">{children}</div>
       {footer && <div className="shrink-0 border-t border-slate-100 bg-white px-3 py-2">{footer}</div>}
     </section>
