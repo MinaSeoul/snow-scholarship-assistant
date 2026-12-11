@@ -47,8 +47,8 @@ def _ask(sid: str, question: str = "지원할 수 있어요?", history=None, nid
 @pytest.mark.parametrize(
     "sid,nid,status,head,ask",
     [
-        ("VS-0001", "EX-2026-017", "needs_check", "[판정] 확인 필요 (needs_check) — 충족 1 · 미충족 0 · 정보 부족 0 · 직접 확인 1", "[되물을 정보] 없음"),
-        ("VS-0012", "EX-2026-017", "ineligible", "[판정] 미충족 (ineligible) — 충족 0 · 미충족 1 · 정보 부족 0", "[되물을 정보] 없음"),
+        ("VS-0001", "EX-2026-017", "needs_check", "[판정] 확인 필요 (needs_check) — 충족 1 · 미충족 0 · 정보 부족 0 · 직접 확인 1", "[프로필에서 입력할 정보] 없음"),
+        ("VS-0012", "EX-2026-017", "ineligible", "[판정] 미충족 (ineligible) — 충족 0 · 미충족 1 · 정보 부족 0", "[프로필에서 입력할 정보] 없음"),
     ],
 )
 def test_counsel_context_per_demo_student(fake, sid, nid, status, head, ask):
@@ -75,7 +75,15 @@ def test_counsel_context_asks_for_missing_department(fake, monkeypatch):
     assert res.status_code == 200 and res.json()["status"] == "needs_check"
     content = fake.calls[0][1][0]["content"]
     assert "[판정] 확인 필요 (needs_check) — 충족 1 · 미충족 0 · 정보 부족 1 · 직접 확인 1" in content
-    assert "[되물을 정보] 학과" in content
+    # 학과는 포털 칸이라 프로필 입력으로 안내하지 않는다. 정보 부족 조건은 [확인할 조건]에 남는다
+    assert "[프로필에서 입력할 정보] 없음" in content and "| 정보 부족 |" in content
+
+
+def test_counsel_context_lists_missing_profile_inputs(fake):
+    # VS-0007은 학자금 지원구간을 입력하지 않은 학생 (SSA 직접 입력 칸)
+    _ask("VS-0007", nid="IN-2026-004")
+    content = fake.calls[0][1][0]["content"]
+    assert "[프로필에서 입력할 정보] 학자금 지원구간" in content
 
 
 def test_context_quotes_evidence_for_unchecked_condition(fake):

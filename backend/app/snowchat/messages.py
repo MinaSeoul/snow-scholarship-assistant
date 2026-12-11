@@ -209,10 +209,9 @@ def build_context(
     if waived:
         lines.append("[판정 제외(택일)] " + ", ".join(f"{r.label}({RESULT_LABELS.get(r.result, r.result)})" for r in waived))
 
-    # missing_fields(학생 필드명)를 같은 field의 reasons[].label로 바꿔서 되묻게 한다
-    labels = {r.field: r.label for r in reasons}
-    ask = [labels.get(f, f) for f in judge.missing_fields]
-    lines.append("[되물을 정보] " + (", ".join(ask) if ask else "없음"))
+    # 빠진 정보 중 학생이 프로필에 직접 넣는 칸만 (포털 칸은 묻지 않음. 정보 부족 조건은 [확인할 조건]에 그대로 있음)
+    profile = list(dict.fromkeys(PROFILE_FIELDS[f] for f in judge.missing_fields if f in PROFILE_FIELDS))
+    lines.append("[프로필에서 입력할 정보] " + (", ".join(profile) if profile else "없음"))
     extra = notice_context(scholarship) if scholarship is not None else ""
     if extra:
         lines.append(extra)

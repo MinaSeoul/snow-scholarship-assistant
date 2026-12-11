@@ -16,6 +16,8 @@ services:
         sync: false
       - key: SNOWCHAT_COUNSEL_CHATBOT_ID
         sync: false
+      - key: SNOWCHAT_LIST_CHATBOT_ID
+        sync: false
       - key: SNOWCHAT_FEEDBACK_CHATBOT_ID
         sync: false
       - key: SNOWCHAT_COACH_CHATBOT_ID
