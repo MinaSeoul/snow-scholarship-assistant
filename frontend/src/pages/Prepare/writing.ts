@@ -265,32 +265,33 @@ export const localWritingStorage: WritingStorage = {
 };
 
 /** 탭에 보여 줄 문항 상태 */
-export type EssayStatus = "empty" | "writing" | "reviewed" | "edited" | "over" | "under";
+export type EssayStatus = "empty" | "writing" | "met" | "over" | "under";
 
+/** 문항 작성 상태. 점검을 받았는지는 보지 않고, 글이 있고 분량이 정해져 있으면 분량 충족 여부로만 정한다.
+ *  분량이 없는 문항은 쓰는 중으로만 둔다(충족을 판단할 기준이 없다). */
 export function essayStatus(essay: WritingEssay | undefined, limitText: string | null | undefined): EssayStatus {
   const draft = essay?.draft ?? "";
   if (!draft.trim()) return "empty";
   const limit = parseLimit(limitText);
   const state = limit ? limitState(measure(draft, limit.unit), limit) : null;
   if (state === "over") return "over";
-  if (essay?.review) return essay.reviewedDraft === draft ? (state === "under" ? "under" : "reviewed") : "edited";
-  return state === "under" ? "under" : "writing";
+  if (state === "under") return "under";
+  return state === "ok" ? "met" : "writing";
 }
 
 export const STATUS_LABELS: Record<EssayStatus, string> = {
   empty: "아직 안 씀",
   writing: "작성 중",
-  reviewed: "점검 완료",
-  edited: "점검 후 수정됨",
+  met: "분량 충족",
   over: "분량 넘침",
   under: "분량 모자람",
 };
 
+/** 점 색: 회색 아직 안 씀 · 보라 진행 중(작성 중) · 초록 충족(분량 충족) · 빨강 미충족(분량 넘침·모자람) */
 export const STATUS_DOT: Record<EssayStatus, string> = {
   empty: "bg-slate-300",
   writing: "bg-brand",
-  reviewed: "bg-eligible",
-  edited: "bg-check",
+  met: "bg-eligible",
   over: "bg-ineligible",
-  under: "bg-check",
+  under: "bg-ineligible",
 };
