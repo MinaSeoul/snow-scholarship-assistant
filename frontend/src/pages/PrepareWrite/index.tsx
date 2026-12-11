@@ -125,7 +125,7 @@ export default function PrepareWritePage() {
   if (!scholarshipId) {
     return (
       <Layout>
-        <EmptyState title="장학금을 먼저 골라 주세요" description="지원 준비 화면에서 장학금을 고른 뒤 「지원서 작성하기」를 눌러 주세요." />
+        <EmptyState title="장학금을 먼저 골라 주세요" description="나의 장학금에서 장학금을 고른 뒤 「지원서 작성하기」를 눌러 주세요." />
       </Layout>
     );
   }

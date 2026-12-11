@@ -59,19 +59,20 @@ export function loadApplications(studentId: string, force = false): Promise<void
   return promise;
 }
 
+/** 요청을 보내고 성공 여부를 바로 돌려준다. 목록(판정·D-day 포함)은 그 뒤에 다시 불러온다 (팝업이 목록을 기다리지 않고 닫히게) */
 async function run(studentId: string, scholarshipId: string, send: () => Promise<unknown>, failMessage: string, after?: () => void): Promise<boolean> {
   setState(studentId, { actionError: null, busy: [...getState(studentId).busy, scholarshipId] });
+  let ok = false;
   try {
     await send();
     after?.();
-    return true;
+    ok = true;
   } catch (e) {
     setState(studentId, { actionError: message(e, failMessage) });
-    return false;
-  } finally {
-    await loadApplications(studentId, true);
-    setState(studentId, { busy: getState(studentId).busy.filter((id) => id !== scholarshipId) });
   }
+  setState(studentId, { busy: getState(studentId).busy.filter((id) => id !== scholarshipId) });
+  void loadApplications(studentId, true);
+  return ok;
 }
 
 export function useApplications(studentId: string | null) {

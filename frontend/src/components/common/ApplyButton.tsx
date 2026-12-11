@@ -70,7 +70,7 @@ export function ApplyButton({ scholarshipId, className, statusOnly = false }: { 
       </button>
       {open && (
         <div role="menu" className="absolute right-0 z-20 mt-1.5 w-48 overflow-hidden rounded-xl border bg-white py-1 text-sm shadow-lg">
-          <button type="button" role="menuitem" className="block w-full px-3.5 py-2 text-left hover:bg-slate-50" onClick={() => navigate("/prepare")}>
+          <button type="button" role="menuitem" className="block w-full px-3.5 py-2 text-left hover:bg-slate-50" onClick={() => navigate("/my")}>
             나의 장학금에서 보기
           </button>
           {status === "applying" && (

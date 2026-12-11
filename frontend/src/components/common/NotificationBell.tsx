@@ -135,7 +135,7 @@ export function NotificationBell() {
                         if (!isRead) void markRead([n.id]);
                         setOpen(false);
                         // 수혜 여부 확인은 나의 장학금에서 답한다
-                        navigate(n.kind === "award_check" ? "/prepare" : `/scholarships/${encodeURIComponent(n.scholarship_id)}`);
+                        navigate(n.kind === "award_check" ? "/my" : `/scholarships/${encodeURIComponent(n.scholarship_id)}`);
                       }}
                       className={cn("flex w-full gap-3 px-4 py-3 text-left hover:bg-purple-50", !isRead && "bg-purple-50/40")}
                     >

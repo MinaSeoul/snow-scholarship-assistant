@@ -1,7 +1,7 @@
 import { Count, SectionTitle } from "@/components/common/SectionTitle";
 import { ArrowLeft, Check, CheckCircle2, ClipboardCopy, Clock, ExternalLink, FileText, Info, PenLine, ShieldCheck } from "lucide-react";
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { Link, useNavigate, useSearchParams } from "react-router-dom";
+import { Link, Navigate, useNavigate, useSearchParams } from "react-router-dom";
 import {
   ApiError,
   scholarshipApi,
@@ -18,7 +18,6 @@ import { Loading } from "@/components/common/Loading";
 import { Button } from "@/components/ui/button";
 import { useStudent } from "@/hooks/useStudent";
 import { ApplyButton } from "@/components/common/ApplyButton";
-import { MyScholarships } from "./MyScholarships";
 import { formatDeadline, formatMonthDay, isPlaceholderDocument, safeUrl } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import {
@@ -388,19 +387,8 @@ export default function PreparePage() {
 
   if (!studentId) return null;
 
-  if (!scholarshipId) {
-    return (
-      <Layout>
-        <PageTitle
-          eyebrow="MY SCHOLARSHIPS"
-          title="나의 장학금"
-          description="지원하기로 한 장학금과 결과를 모아 보여 드려요. 카드를 누르면 서류 체크리스트와 지원서 작성으로 이어져요."
-          action={<Button variant="outline" size="sm" onClick={() => navigate("/saved")}>관심 공고 보기</Button>}
-        />
-        <MyScholarships studentId={studentId} />
-      </Layout>
-    );
-  }
+  // 공고를 고르지 않고 들어오면 나의 장학금으로 (예전 주소 /prepare 호환)
+  if (!scholarshipId) return <Navigate to="/my" replace />;
 
   const deadline = dday?.school ?? dday?.foundation ?? null;
   const deadlineTitle = dday?.school ? "교내 마감" : "재단 마감";
