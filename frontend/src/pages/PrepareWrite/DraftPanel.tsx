@@ -41,8 +41,6 @@ type Props = {
   extraText: string;
   extraFileName: string | null;
   onExtraChange: (value: string, fileName?: string | null) => void;
-  memo: string;
-  onMemo: (memo: string) => void;
   generating: boolean;
   error: string | null;
   result: DraftResult | null;
@@ -131,7 +129,11 @@ export function DraftPanel(props: Props) {
           </>
         )}
         <p className="text-xs text-ink-sub">
-          경험 목록: {hasExperiences ? `프로필 이력 ${props.profileFilesUsed}개${props.extraText.trim() ? "와 이 공고에서 더한 경험" : ""}을 써요. (${props.composedChars.toLocaleString()}자)` : "아직 없어요."}
+          <b className="font-semibold text-ink">내 경험</b>
+          {" · "}
+          {hasExperiences
+            ? [props.profileFilesUsed > 0 ? `프로필에 올린 이력 파일 ${props.profileFilesUsed}개` : null, props.extraText.trim() ? "이 공고에서 더한 경험" : null].filter(Boolean).join(" + ") + "을 참고해요"
+            : "아직 없어요"}
         </p>
         <div className="flex flex-wrap items-center gap-2">
           <input ref={fileRef} type="file" accept=".xlsx,.xls,.csv,.tsv,.md,.txt,.docx,.pdf,.hwp,.hwpx" className="hidden" onChange={(e) => void loadFile(e.target.files?.[0])} />
@@ -147,29 +149,20 @@ export function DraftPanel(props: Props) {
           )}
         </div>
         {fileNote && <p className="text-wrap-ko text-xs leading-5 text-check" role="status">{fileNote}</p>}
-        <details className="rounded-lg border border-line px-3 py-2" open={!!props.extraText.trim() && !!props.extraFileName}>
-          <summary className="cursor-pointer text-xs font-semibold text-brand">이 공고에서만 쓸 경험 직접 입력·확인{props.extraText.trim() ? ` (${props.extraText.length.toLocaleString()}자)` : ""}</summary>
+        <details className="rounded-lg border border-line px-3 py-2" open={!!props.extraText.trim()}>
+          <summary className="cursor-pointer text-xs font-semibold text-brand">이 공고에서 더 알려 줄 경험·강조할 점 쓰기 (선택)</summary>
           <textarea
             value={props.extraText}
             onChange={(e) => props.onExtraChange(tidyExperiences(e.target.value))}
             rows={7}
-            aria-label="이 공고에서만 쓸 경험"
-            placeholder={"표를 복사해 붙여 넣거나, 한 줄에 경험 하나씩 적어 주세요.\n예) 2025.03~12 | 본당 청년회 | 총무 | 수련회 2회 기획"}
+            aria-label="이 공고에서 더 알려 줄 경험과 강조할 점"
+            placeholder={"한 줄에 하나씩 적어 주세요. 경험도, 이번 글에서 힘주고 싶은 점도 괜찮아요.\n예) 2025.03~12 | 본당 청년회 | 총무 | 수련회 2회 기획"}
             className="text-wrap-ko mt-2 max-h-[300px] min-h-[140px] w-full resize-y rounded-lg border border-slate-300 bg-white px-3 py-2 text-[13px] leading-6 text-ink outline-none focus:border-brand"
           />
         </details>
         {props.truncated && (
           <p className="text-wrap-ko text-xs leading-5 text-check">합친 경험이 {EXPERIENCES_MAX.toLocaleString()}자를 넘어서 뒷부분은 초안에 쓰이지 않아요. 덜 중요한 자료나 줄을 빼 주세요.</p>
         )}
-        <label className="flex flex-col gap-1 text-xs text-ink-sub">
-          이번 초안에서 강조하고 싶은 점 (선택, 300자)
-          <input
-            value={props.memo}
-            onChange={(e) => props.onMemo(e.target.value.slice(0, 300))}
-            placeholder="예: 청년회 수련회 경험을 중심으로"
-            className="rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-[13px] text-ink outline-none focus:border-brand"
-          />
-        </label>
       </div>
 
       {props.planUsed && (

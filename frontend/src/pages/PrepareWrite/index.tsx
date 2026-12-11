@@ -268,7 +268,6 @@ function Writer({
   const [draftResults, setDraftResults] = useState<Record<number, DraftResult | null>>({});
   const [draftBusy, setDraftBusy] = useState<Record<number, boolean>>({});
   const [draftErrors, setDraftErrors] = useState<Record<number, string | null>>({});
-  const [draftMemos, setDraftMemos] = useState<Record<number, string>>({});
   // 적합성 분석은 공고 전체에 대한 것이라 문항 탭과 상관없이 하나만 둔다 (저장하지 않음)
   const [fitResult, setFitResult] = useState<FitResult | null>(null);
   const [fitBusy, setFitBusy] = useState(false);
@@ -325,7 +324,6 @@ function Writer({
         student_id: studentId,
         exclude_items: masterOff,
         experiences: composed.text || null,
-        memo: draftMemos[index]?.trim() || null,
         limit_override: !essays[index]?.limit && essay.limitOverride.trim() ? essay.limitOverride.trim() : null,
         other_drafts: otherDrafts(index),
         plan: withPlan ? (essay.plan ?? essay.carryOver ?? null) : null,
@@ -541,8 +539,6 @@ function Writer({
                 extraText={experiences}
                 extraFileName={doc.experiencesFile ?? null}
                 onExtraChange={setExperiences}
-                memo={draftMemos[active] ?? ""}
-                onMemo={(memo) => setDraftMemos((m) => ({ ...m, [active]: memo }))}
                 generating={!!draftBusy[active]}
                 error={draftErrors[active] ?? null}
                 result={draftResults[active] ?? null}
