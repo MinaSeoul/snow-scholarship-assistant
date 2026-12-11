@@ -84,7 +84,7 @@ export function OverviewTab({ rows, onOpen, experiencesBox, fitCard, onReviewAll
             </span>
           ) : (
             <Button variant="outline" size="sm" className="ml-auto border-ineligible-line text-ineligible hover:bg-ineligible-soft" onClick={() => setConfirmClear(true)}>
-              <Trash2 className="h-3.5 w-3.5" />이 장학금 작성 내용 모두 지우기
+              <Trash2 className="h-3.5 w-3.5" />작성 내용 모두 지우기
             </Button>
           )}
         </div>
