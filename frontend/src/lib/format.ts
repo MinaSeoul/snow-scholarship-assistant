@@ -73,6 +73,13 @@ export function isPlaceholderDocument(name: string): boolean {
   return /^없음/.test(name.trim());
 }
 
+export function formatKoreanDate(iso: string): string {
+  const [y, m, d] = iso.slice(0, 10).split("-").map(Number);
+  if (!y || !m || !d) return iso;
+  const year = y === new Date().getFullYear() ? "" : `${y}년 `;
+  return `${year}${m}월 ${d}일 (${WEEKDAYS[new Date(y, m - 1, d).getDay()]})`;
+}
+
 export function cardText(value?: string | null): string {
   const text = (value ?? "").replace(/\s*\([^()]*원문 미기재[^()]*\)/g, "").trim();
   return text === "원문 미기재" ? "" : text;

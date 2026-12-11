@@ -125,9 +125,22 @@ export function fieldsFromScholarship(s: ScholarshipDetail): EditableFields {
   };
 }
 
+const OTHER_TOPICS: Record<string, { label: string; unit: string }> = {
+  "세": { label: "나이", unit: "세" },
+  "자녀 순위": { label: "자녀 순위", unit: "번째" },
+  "백분위 점수": { label: "백분위 점수", unit: "점" },
+};
+
+export function conditionTopic(c: { field?: string; op: string; unit?: string | null }): { label: string; unit: string; note: string } | null {
+  if (c.field !== "other" || c.op === "manual") return null;
+  const [, head = "", note = ""] = /^([^(]*)(.*)$/s.exec(c.unit?.trim() ?? "") ?? [];
+  if (!head.trim()) return null;
+  return { ...(OTHER_TOPICS[head.trim()] ?? { label: head.trim(), unit: "" }), note };
+}
+
 export function conditionLabel(s: ScholarshipDetail, index: number): string {
   const c = s.conditions?.[index];
-  const field = c ? (c.field === "other" ? "기타 조건" : FIELD_LABELS[c.field] ?? c.field) : "조건";
+  const field = c ? (c.field === "other" ? conditionTopic(c)?.label ?? "기타 조건" : FIELD_LABELS[c.field] ?? c.field) : "조건";
   return field;
 }
 

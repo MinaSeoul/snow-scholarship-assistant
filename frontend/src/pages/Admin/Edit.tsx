@@ -5,6 +5,7 @@ import { adminApi, attachmentUrl, type AdminDetailResponse } from "@/api/client"
 import { AdminLayout } from "@/components/admin/AdminLayout";
 import { AttachmentsEditor } from "@/components/admin/AttachmentsEditor";
 import { ChangeTable } from "@/components/admin/ChangeTable";
+import { ConditionInput } from "@/components/admin/ConditionInput";
 import { DateTimeField } from "@/components/admin/DateTimeField";
 import { EmailField } from "@/components/admin/EmailField";
 import { ExtraNotesEditor } from "@/components/admin/ExtraNotesEditor";
@@ -16,7 +17,7 @@ import { EvidenceQuote } from "@/components/common/EvidenceQuote";
 import { Loading } from "@/components/common/Loading";
 import { Button } from "@/components/ui/button";
 import { changeLabel, formatStamp } from "@/lib/admin/format";
-import { CONDITION_TYPE_LABELS as TYPE_LABELS, boundLabel } from "@/lib/admin/preview";
+import { CONDITION_TYPE_LABELS as TYPE_LABELS } from "@/lib/admin/preview";
 import {
   conditionLabel,
   diffFields,
@@ -195,16 +196,10 @@ export default function AdminEditPage() {
                 <li key={i} className="grid gap-x-4 gap-y-3 border-t border-slate-100 pt-4 first:border-t-0 first:pt-0 md:grid-cols-2">
                   <div className="flex flex-col">
                     <div className="mb-1.5 flex min-h-5 flex-wrap items-center gap-1.5 text-xs">
-                      <span className="font-bold text-slate-700">{conditionLabel(s, i)}</span>
                       <span className="rounded bg-slate-100 px-1.5 py-0.5 font-semibold text-slate-600">{TYPE_LABELS[c.type]}</span>
-                      {boundLabel(c) && <span className="text-slate-500">{boundLabel(c)}</span>}
+                      <span className="font-bold text-slate-700">{conditionLabel(s, i)}</span>
                     </div>
-                    <textarea
-                      className={cn(INPUT, "h-auto min-h-10 flex-1 resize-none py-2 leading-6 [field-sizing:content]")}
-                      value={fields.conditions[i] ?? ""}
-                      onChange={(e) => setCondition(i, c.op === "manual" ? e.target.value : e.target.value.replace(/\n/g, " "))}
-                      aria-label={`${conditionLabel(s, i)} 기준값`}
-                    />
+                    <ConditionInput condition={c} value={fields.conditions[i] ?? ""} onChange={(value) => setCondition(i, value)} label={conditionLabel(s, i)} />
                   </div>
                   <EvidenceQuote
                     variant="field"

@@ -24,30 +24,6 @@ export function PageTop({ title }: { title: string }) {
   );
 }
 
-/** 상세 화면 제목. 배지·링크 줄은 높이를 고정해 두 화면의 본문 시작 위치를 맞춘다 */
-export function DetailHeader({ backTo, backLabel, eyebrow, title, meta, links }: {
-  backTo: string;
-  backLabel: string;
-  eyebrow?: string;
-  title: string;
-  meta?: ReactNode;
-  links?: ReactNode;
-}) {
-  return (
-    <>
-      <Link to={backTo} className="mb-5 inline-flex items-center gap-1 text-sm font-semibold text-slate-500 hover:text-slate-900">
-        <ArrowLeft className="h-4 w-4" />{backLabel}
-      </Link>
-      <header className="mb-6">
-        {eyebrow && <p className="eyebrow mb-2">{eyebrow}</p>}
-        <h1 className="text-wrap-ko text-3xl font-extrabold tracking-tight">{title}</h1>
-        {meta && <div className="mt-3 flex min-h-7 flex-wrap items-center gap-2 text-xs text-slate-500">{meta}</div>}
-        {links && <div className="mt-2 flex min-h-6 flex-wrap items-center gap-x-4 gap-y-1 text-sm">{links}</div>}
-      </header>
-    </>
-  );
-}
-
 export function Section({ title, children }: { title: ReactNode; children: ReactNode }) {
   return (
     <section className="surface p-5">
