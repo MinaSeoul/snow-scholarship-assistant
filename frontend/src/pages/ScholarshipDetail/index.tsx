@@ -144,7 +144,26 @@ export default function ScholarshipDetailPage() {
 
       {/* 시안 A안: 왼쪽 본문, 오른쪽 장학금 요약(데스크톱에서 따라옴). 모바일은 요약이 위로 */}
       <div className="flex flex-col gap-8 lg:flex-row-reverse lg:items-start">
-        <SummaryAside scholarship={scholarship} dday={dday} onAsk={() => setChatOpen(true)} onPrepare={prepare} />
+        <SummaryAside
+          scholarship={scholarship}
+          dday={dday}
+          onAsk={() => setChatOpen(true)}
+          onPrepare={prepare}
+          chatOpen={chatOpen}
+          // 공고·학생이 바뀌면 대화를 새로 시작. 데스크톱은 이 칸 안에, 좁은 화면은 전체 화면으로 열린다
+          chat={
+            <ChatLauncher
+              key={`${studentId ?? ""}|${judge.scholarship_id}`}
+              studentId={studentId}
+              entry="scholarship"
+              scholarship={{ id: judge.scholarship_id, name: judge.scholarship_name ?? judge.scholarship_id }}
+              open={chatOpen}
+              onOpenChange={setChatOpen}
+              showButton={false}
+              docked
+            />
+          }
+        />
 
         <div className="min-w-0 flex-1">
           <ConditionsSection judge={judge} scholarship={scholarship} busyKey={busyKey} onCheck={(key, value) => void saveCheck(key, value)} />
@@ -170,16 +189,6 @@ export default function ScholarshipDetailPage() {
         </div>
       </div>
 
-      {/* 공고·학생이 바뀌면 대화를 새로 시작. 패널은 요약 카드의 「AI 자격 진단」으로 연다 */}
-      <ChatLauncher
-        key={`${studentId ?? ""}|${judge.scholarship_id}`}
-        studentId={studentId}
-        entry="scholarship"
-        scholarship={{ id: judge.scholarship_id, name: judge.scholarship_name ?? judge.scholarship_id }}
-        open={chatOpen}
-        onOpenChange={setChatOpen}
-        showButton={false}
-      />
     </Layout>
   );
 }

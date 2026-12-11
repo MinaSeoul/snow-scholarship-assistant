@@ -114,7 +114,7 @@ function SuggestionCard({ suggestion, state, onChoose }: {
   );
 }
 
-export function ChatLauncher({ studentId, entry, scholarship, open: openProp, onOpenChange, onJudgeChanged, showButton = true }: {
+export function ChatLauncher({ studentId, entry, scholarship, open: openProp, onOpenChange, onJudgeChanged, showButton = true, docked = false }: {
   studentId: string | null | undefined;
   entry: Entry;
   /** entry가 "scholarship"일 때 상담할 장학금 */
@@ -126,6 +126,8 @@ export function ChatLauncher({ studentId, entry, scholarship, open: openProp, on
   onJudgeChanged?: () => void;
   /** 오른쪽 아래 동그란 버튼 (상세 화면은 요약 카드의 버튼으로 열어서 숨김) */
   showButton?: boolean;
+  /** 데스크톱(lg)에서 떠 있는 창 대신 부모 칸을 채운다 (상세 화면 오른쪽 칸). 좁은 화면은 그대로 전체 화면 */
+  docked?: boolean;
 }) {
   const [openState, setOpenState] = useState(false);
   const open = openProp ?? openState;
@@ -259,7 +261,9 @@ export function ChatLauncher({ studentId, entry, scholarship, open: openProp, on
           aria-label={counsel ? "AI 자격 진단" : "내 장학금 AI 상담"}
           className={cn(
             "fixed z-50 flex flex-col overflow-hidden border border-line bg-white shadow-2xl shadow-purple-900/15",
-            "inset-0 sm:inset-auto sm:bottom-24 sm:right-6 sm:h-[min(38rem,calc(100vh-8rem))] sm:w-[26rem] sm:rounded-[18px]",
+            docked
+              ? "inset-0 lg:static lg:z-auto lg:min-h-0 lg:flex-1 lg:rounded-2xl lg:shadow-[0_6px_24px_rgba(56,0,75,0.06)]"
+              : "inset-0 sm:inset-auto sm:bottom-24 sm:right-6 sm:h-[min(38rem,calc(100vh-8rem))] sm:w-[26rem] sm:rounded-[18px]",
           )}
         >
           <header className="flex items-center gap-2.5 border-b border-slate-100 px-4 py-3">
@@ -272,11 +276,11 @@ export function ChatLauncher({ studentId, entry, scholarship, open: openProp, on
               type="button"
               onClick={reset}
               disabled={messages.length === 0 && pending === null}
-              className="ml-auto min-h-9 rounded-[10px] border border-line bg-white px-3 text-xs font-medium text-ink-sub hover:bg-sunken disabled:opacity-50"
+              className="ml-auto min-h-9 shrink-0 whitespace-nowrap rounded-[10px] border border-line bg-white px-3 text-xs font-medium text-ink-sub hover:bg-sunken disabled:opacity-50"
             >
               새 상담
             </button>
-            <button type="button" onClick={() => setOpen(false)} aria-label="상담 닫기" className="grid h-9 w-9 place-items-center rounded-[10px] text-ink-sub hover:bg-sunken">
+            <button type="button" onClick={() => setOpen(false)} aria-label="상담 닫기" className="grid h-9 w-9 shrink-0 place-items-center rounded-[10px] text-ink-sub hover:bg-sunken">
               <X className="h-4 w-4" />
             </button>
           </header>
