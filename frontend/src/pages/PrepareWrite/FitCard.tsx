@@ -46,15 +46,15 @@ export function FitCard(props: Props) {
   if (props.aiPolicy) return null; // 초안 만들기 카드가 같은 이유를 안내한다
 
   return (
-    <section aria-label="내 자료가 이 공고에 맞는지 보기" className={cn("flex flex-col gap-3", props.embedded ? "border-t border-line pt-4" : "rounded-2xl border border-line bg-white p-4")}>
+    <section aria-label="공고 평가 기준과 비교" className={cn("flex flex-col gap-3", props.embedded ? "border-t border-line pt-4" : "rounded-2xl border border-line bg-white p-4")}>
       <div className="flex flex-col gap-1">
-        <p className="flex items-center gap-1.5 text-sm font-extrabold text-ink"><Search className="h-4 w-4 text-brand" />내 자료가 이 공고에 얼마나 맞는지 보기 <span className="text-xs font-normal text-ink-muted">(선택)</span></p>
+        <p className="flex items-center gap-1.5 text-sm font-extrabold text-ink"><Search className="h-4 w-4 text-brand" />공고 평가 기준과 비교 <span className="text-xs font-normal text-ink-muted">(선택)</span></p>
       </div>
 
       <div className="flex flex-wrap items-center gap-2">
         <Button size="sm" variant="outline" onClick={props.onRun} disabled={props.busy || props.noMaterials}>
           {props.busy ? <LoaderCircle className="h-3.5 w-3.5 animate-spin" /> : <Search className="h-3.5 w-3.5" />}
-          {props.busy ? "비교하는 중 (10초 안팎)" : result ? "다시 비교" : "평가 기준과 비교해 보기"}
+          {props.busy ? "비교하는 중 (10초 안팎)" : result ? "다시 비교" : "비교해 보기"}
         </Button>
         {props.noMaterials && <span className="text-xs text-ink-muted">쓸 재료가 없어요. 마스터 자소서나 경험을 먼저 채워 주세요.</span>}
         {result && !props.busy && (
