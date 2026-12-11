@@ -50,6 +50,7 @@ def test_block_lines_follow_prompt_format():
         "- 장학금 B | B | 확인 전 | 재단 D-1 (2026-12-11) | 100만원 | - | "
         "확인할 것 2개: 정보 없음: 전체 평점, 직접 확인 1: 대면 연수 참여",
         "- 장학금 C | C | 지원 불가 | 상시 | - | - | 미충족 조건 2개",
+        "[기타 확인 사항] 없음",
         "[프로필에서 입력할 정보] 없음",  # 포털 칸(평점)은 묻지 않는다
     ]
 
@@ -146,3 +147,18 @@ def test_real_list_builds_a_block_with_only_known_names():
     assert all(x.split(" | ")[2].removesuffix(" · 내 조건 충족") in labels for x in rows)
     messages = build_counsel_messages(block, "뭐부터 준비해요?")
     assert messages[0]["content"].endswith("\n\n[학생 질문] 뭐부터 준비해요?")
+
+
+def test_extra_notes_block_lists_open_items_in_list_order():
+    items = [item("A", "needs_check", "확인 전"), item("OLD", "needs_check", "확인 전", closed=True),
+             item("B", "eligible", "지원 가능")]
+    notes = {"B": ["- [일정 변경] 재단 마감이 12/24로 연장됐어요"], "A": ["- [제출 서류] 통장 사본 추가", "- [기타] 면접 없음"],
+             "OLD": ["- [기타] 마감 지난 공고"], "NONE": ["- [기타] 목록에 없는 공고"]}
+    lines = build_overview_context(items, today="2026-12-10", notes=notes).splitlines()
+    start = lines.index("[기타 확인 사항]")
+    assert lines[start + 1:start + 4] == [
+        "- 장학금 A | A | [제출 서류] 통장 사본 추가",
+        "- 장학금 A | A | [기타] 면접 없음",
+        "- 장학금 B | B | [일정 변경] 재단 마감이 12/24로 연장됐어요",
+    ]
+    assert lines[start + 4].startswith("[프로필에서 입력할 정보]")

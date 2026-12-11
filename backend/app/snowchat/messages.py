@@ -171,9 +171,24 @@ def _deadline(title: str, d: DdayLike | None) -> str | None:
     return f"{title} {d.label} ({d.deadline.replace('T', ' ')})"
 
 
+# 메일 주소·전화번호는 챗봇에 값을 넘기지 않고 화면 위치 안내로 바꾼다.
+# SNOWCHAT 가드레일이 메시지 전체(맥락 포함)를 마스킹해서, 값을 넘겨도 챗봇에는 "email"처럼 가려진 글자만 간다 (12/12 확인).
+# 학생 화면에는 원래 값이 그대로 보인다.
+_EMAIL = re.compile(r"[\w.+-]+@[\w-]+(?:\.[\w-]+)+")
+# 0으로 시작하는 국내 번호(구분자 있음 또는 숫자 9~11자리), 1588·1644·1899 같은 대표번호. 연도·금액은 건드리지 않음
+_PHONE = re.compile(r"(?<![\d-])(?:0\d{1,2}[-.)\s]\d{3,4}[-.\s]\d{4}|0\d{8,10}|1[568]\d{2}-\d{4})(?![\d-])")
+NOTE_EMAIL = "(메일 주소는 화면 「기타 확인 사항」에서 확인)"
+NOTE_PHONE = "(전화번호는 화면 「기타 확인 사항」에서 확인)"
+
+
+def hide_contacts(text: str, email: str = NOTE_EMAIL, phone: str = NOTE_PHONE) -> str:
+    """글 속 메일 주소·전화번호를 화면 위치 안내로 바꾼다."""
+    return _PHONE.sub(phone, _EMAIL.sub(email, text))
+
+
 def extra_note_lines(scholarship: Any) -> list[str]:
     notes = getattr(scholarship, "extra_notes", None) or []
-    return [f"- [{n.kind}] {' '.join(n.text.split())}" for n in notes if n.text.strip()]
+    return [f"- [{n.kind}] {hide_contacts(' '.join(n.text.split()))}" for n in notes if n.text.strip()]
 
 
 def extra_notes_block(scholarship: Any) -> str:
@@ -190,13 +205,12 @@ MAX_NOTICE_CHARS = 3000
 
 def notice_context(scholarship: Any) -> str:
     lines: list[str] = []
-    contact = [
-        f"{label} {value}" for label, value in (
-            ("이메일", getattr(scholarship, "contact_email", None)), ("전화", getattr(scholarship, "contact_phone", None)),
-        ) if value
-    ]
+    # 값 대신 "있음"과 화면 위치만 (위 hide_contacts 설명). 챗봇은 그 화면을 안내한다
+    contact = [label for label, value in (
+        ("제출·문의 메일", getattr(scholarship, "contact_email", None)), ("문의 전화", getattr(scholarship, "contact_phone", None)),
+    ) if value]
     if contact:
-        lines.append("[제출·문의처] " + " · ".join(contact))
+        lines.append("[제출·문의처] " + "·".join(contact) + " 있음 → 안내 화면 「장학금 요약」의 「제출·문의」에서 확인")
     if extra_note_lines(scholarship):
         lines.append(extra_notes_block(scholarship))
     body = (getattr(scholarship, "notice_text", None) or "").strip()
@@ -506,10 +520,12 @@ def build_overview_context(
     today: str,
     scope: Literal["맞춤 목록", "캘린더"] = "맞춤 목록",
     prep: Mapping[str, str] | None = None,
+    notes: Mapping[str, list[str]] | None = None,
 ) -> str:
     """추천순 ListItem 목록을 목록 상담 맥락 블록으로 바꾼다. 마감이 모두 지난 공고는 뺀다.
 
     prep: 공고 ID → 준비 칸(overview_prep). 없는 공고는 "-"
+    notes: 공고 ID → 기타 확인 사항 줄(extra_note_lines, 메일·전화는 이미 화면 위치 안내로 바뀐 것). 목록 순서대로 적는다
     """
     open_items = [i for i in items if not i.closed]
     labels: dict[str, str] = {}
@@ -530,6 +546,11 @@ def build_overview_context(
         f"{_cut(i.amount, _MAX_AMOUNT_CHARS) if i.amount else '-'} | {prep.get(i.scholarship_id, '-')} | {_overview_checks(i)}"
         for i in open_items
     ]
+    notes = notes or {}
+    note_lines = [f"- {i.name} | {i.scholarship_id} | {line.removeprefix('- ')}"
+                  for i in open_items for line in notes.get(i.scholarship_id, [])]
+    lines.append("[기타 확인 사항]" + ("" if note_lines else " 없음"))
+    lines += note_lines
     fields = overview_profile_fields(open_items)
     lines.append("[프로필에서 입력할 정보] " + (", ".join(f"{label} (확인 전 {n}건)" for label, n in fields) if fields else "없음"))
     return "\n".join(lines)

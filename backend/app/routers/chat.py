@@ -31,6 +31,7 @@ from app.snowchat.messages import (
     build_counsel_messages,
     MAX_SUGGESTIONS,
     build_overview_context,
+    extra_note_lines,
     manual_groups,
     overview_prep,
     overview_profile_fields,
@@ -216,6 +217,7 @@ def overview(body: OverviewRequest, client: SnowchatClient = Depends(get_snowcha
         today=now_kst().date().isoformat(),
         scope="캘린더" if body.entry == "calendar" else "맞춤 목록",
         prep={s.id: overview_prep(s) for s in loaded.items},
+        notes={s.id: lines for s in loaded.items if (lines := extra_note_lines(s))},
     )
     messages = build_counsel_messages(context, question, body.history)
 
