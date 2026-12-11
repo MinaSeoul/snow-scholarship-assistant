@@ -1,4 +1,5 @@
 import { AlertToggle } from "@/components/common/AlertToggle";
+import { ApplyButton, PrepareButton } from "@/components/common/ApplyButton";
 import { SectionTitle } from "@/components/common/SectionTitle";
 import { ScrapButton } from "@/components/common/ScrapButton";
 import { ChevronDown } from "lucide-react";
@@ -76,6 +77,7 @@ export function SummaryAside({ scholarship, dday, onAsk, onPrepare, chatOpen = f
   const closed = given.length > 0 && given.every((d) => d.closed);
   const saveButtons = onAsk && (
     <span className="flex items-center">
+      <ApplyButton scholarshipId={scholarship.id} statusOnly className="mr-1" />
       {!closed && <AlertToggle scholarshipId={scholarship.id} scholarshipName={scholarship.name} />}
       <ScrapButton scholarshipId={scholarship.id} scholarshipName={scholarship.name} />
     </span>
@@ -140,7 +142,7 @@ export function SummaryAside({ scholarship, dday, onAsk, onPrepare, chatOpen = f
           {expanded && (
             <div className="max-h-[45vh] overflow-y-auto border-t border-slate-100 px-5 pb-5 pt-4">
               {facts}
-              <Button size="lg" variant="outline" className="mt-5 h-11 w-full text-base" onClick={onPrepare}>지원 준비하기</Button>
+              {onPrepare && <PrepareButton scholarshipId={scholarship.id} scholarshipName={scholarship.name} onPrepare={onPrepare} className="mt-5 h-11 w-full text-base" />}
             </div>
           )}
         </div>
@@ -155,7 +157,7 @@ export function SummaryAside({ scholarship, dday, onAsk, onPrepare, chatOpen = f
         {onAsk && (
           <div className="grid gap-2">
             <Button size="lg" className="h-12 text-base" onClick={onAsk}>AI 자격 진단</Button>
-            <Button size="lg" variant="outline" className="h-12 text-base" onClick={onPrepare}>지원 준비하기</Button>
+            {onPrepare && <PrepareButton scholarshipId={scholarship.id} scholarshipName={scholarship.name} onPrepare={onPrepare} className="h-12 text-base" />}
           </div>
         )}
         {verified && <p className="mt-3 text-center text-[13px] font-medium leading-5 text-slate-500">정보 확인 {formatStamp(verified)}</p>}

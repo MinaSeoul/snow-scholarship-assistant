@@ -1,4 +1,4 @@
-import { ArrowRight, Bell, CalendarClock, CalendarMinus, CalendarPlus, ListChecks, PencilLine } from "lucide-react";
+import { ArrowRight, Award, Bell, CalendarClock, CalendarMinus, CalendarPlus, ListChecks, PencilLine } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import type { NotificationKind, ServerNotification } from "@/api/client";
@@ -20,6 +20,7 @@ const KIND_STYLE: Record<NotificationKind, KindStyle> = {
   condition_changed: { icon: ListChecks, className: "bg-check-soft text-check" },
   deadline_extended: { icon: CalendarPlus, className: "bg-brand-soft text-brand" },
   info_changed: { icon: PencilLine, className: "bg-brand-soft text-brand" },
+  award_check: { icon: Award, className: "bg-eligible-soft text-eligible" },
 };
 const DEFAULT_STYLE: KindStyle = { icon: Bell, className: "bg-slate-100 text-slate-500" };
 
@@ -133,7 +134,8 @@ export function NotificationBell() {
                       onClick={() => {
                         if (!isRead) void markRead([n.id]);
                         setOpen(false);
-                        navigate(`/scholarships/${encodeURIComponent(n.scholarship_id)}`);
+                        // 수혜 여부 확인은 나의 장학금에서 답한다
+                        navigate(n.kind === "award_check" ? "/my" : `/scholarships/${encodeURIComponent(n.scholarship_id)}`);
                       }}
                       className={cn("flex w-full gap-3 px-4 py-3 text-left hover:bg-purple-50", !isRead && "bg-purple-50/40")}
                     >

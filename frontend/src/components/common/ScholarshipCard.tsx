@@ -46,7 +46,7 @@ export function ScholarshipCard({ id, name, sourceLabel, category, amount, quota
   ].filter(({ text }) => text);
 
   return (
-    <article className={cn("surface flex border-purple-200 h-full flex-col p-4", compact ? "gap-2" : "gap-3 sm:p-5", compact && "relative transition-colors hover:border-brand-line hover:bg-purple-50")}>
+    <article className={cn("surface relative flex border-purple-200 h-full flex-col p-4 transition-colors hover:border-brand-line hover:bg-purple-50", compact ? "gap-2" : "gap-3 sm:p-5")}>
       <div className="flex items-start justify-between gap-2">
         <div className="flex min-w-0 flex-wrap items-center gap-1.5">
           <DdayBadge label={dday} deadline={deadline} isClosed={isClosed} rolling={rolling} className={badge} />
@@ -54,7 +54,7 @@ export function ScholarshipCard({ id, name, sourceLabel, category, amount, quota
           <ChangedBadge changedAt={changedAt} className={badge} />
         </div>
         {showScrap && (
-          <div className={cn("-my-1 -mr-2 flex shrink-0 items-center", compact && "relative z-10")}>
+          <div className="relative z-10 -my-1 -mr-2 flex shrink-0 items-center">
             {!isClosed && <AlertToggle scholarshipId={id} scholarshipName={name} />}
             <ScrapButton scholarshipId={id} scholarshipName={name} />
           </div>
@@ -62,15 +62,13 @@ export function ScholarshipCard({ id, name, sourceLabel, category, amount, quota
       </div>
       <div className={cn(!compact && "min-h-[4.625rem] sm:min-h-0")}>
         <h3 title={name} className={cn("font-bold text-slate-900", compact ? "text-wrap-ko text-sm leading-5" : "break-keep text-lg leading-7 [overflow-wrap:anywhere]")}>
-          {/* compact는 「상세 보기」 버튼 대신 카드 전체가 상세 링크 (링크 영역을 카드 크기로 늘림, 책갈피는 그 위에) */}
-          {compact ? (
-            <Link
-              to={detailHref ?? `/scholarships/${id}`}
-              className="after:absolute after:inset-0 after:z-[1] after:rounded-xl after:content-[''] focus-visible:outline-none focus-visible:after:outline focus-visible:after:outline-2 focus-visible:after:outline-purple-300"
-            >
-              {name}
-            </Link>
-          ) : name}
+          {/* 카드 어디를 눌러도 상세로 간다 (제목 링크 영역을 카드 크기로 늘림). 책갈피·알림·하단 버튼은 relative z-10으로 그 위에 둔다 */}
+          <Link
+            to={detailHref ?? `/scholarships/${id}`}
+            className="after:absolute after:inset-0 after:z-[1] after:rounded-xl after:content-[''] focus-visible:outline-none focus-visible:after:outline focus-visible:after:outline-2 focus-visible:after:outline-purple-300"
+          >
+            {name}
+          </Link>
         </h3>
         <p className={cn("mt-0.5 font-semibold text-slate-500", compact ? "text-[11px]" : "text-xs")}>{sourceLabel} · {category}</p>
       </div>
@@ -90,13 +88,13 @@ export function ScholarshipCard({ id, name, sourceLabel, category, amount, quota
         {!compact && <Link
           to={detailHref ?? `/scholarships/${id}`}
           aria-label={`${name} ${actionLabel}`}
-          className="absolute -bottom-1.5 -right-2 inline-flex h-9 shrink-0 items-center gap-0.5 rounded-lg px-2 text-sm font-bold text-primary transition-colors hover:bg-purple-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-purple-300"
+          className="absolute -bottom-1.5 -right-2 z-10 inline-flex h-9 shrink-0 items-center gap-0.5 rounded-lg px-2 text-sm font-bold text-primary transition-colors hover:bg-purple-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-purple-300"
         >
           {actionLabel}
           <ChevronRight className="h-4 w-4" aria-hidden />
         </Link>}
       </div>
-      {footer}
+      {footer && <div className="relative z-10">{footer}</div>}
     </article>
   );
 }

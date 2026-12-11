@@ -24,6 +24,7 @@ import { CheckItemsBadge } from "@/components/common/CheckItemsBadge";
 import { useStudent } from "@/hooks/useStudent";
 import type { ScholarshipStatus } from "@/lib/constants";
 import { cn } from "@/lib/utils";
+import { SECTION_TITLE } from "@/components/common/SectionTitle";
 
 // 레이아웃·간격은 Claude Design 시안(2_자격진단.html), 색은 DESIGN.md 보라 팔레트(src/lib/palette.ts)
 
@@ -196,7 +197,7 @@ function ChatRoom({ studentId, scholarshipId }: { studentId: string; scholarship
       <aside className="order-2 grid gap-3 lg:order-1">
         <section className="rounded-2xl border border-line bg-white px-5 py-[18px]">
           <p className="text-xs text-ink-muted">상담 중인 장학금</p>
-          <h2 className="text-wrap-ko mt-1 text-[17px] font-bold leading-snug text-ink">{name}</h2>
+          <h2 className={cn(SECTION_TITLE, "text-wrap-ko mt-1 leading-snug")}>{name}</h2>
           <div className="mt-3 flex flex-wrap items-center gap-2">
             <StatusBadge status={status} />
             {status === "needs_check" && <CheckItemsBadge count={judge.summary.to_check} />}

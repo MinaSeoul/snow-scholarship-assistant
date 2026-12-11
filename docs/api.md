@@ -341,6 +341,28 @@
 { "scholarship_id": "EX-2026-012", "scraped": true, "scraped_at": "2026-11-30T12:05:00+09:00" }
 ```
 
+## /applications · 나의 장학금 (지원중·수혜 여부)
+
+학생이 지원하기로 한 공고와 결과를 저장해요 (응답 모델은 `app/routers/applications.py`, `models.py`는 그대로, 테이블 `applications`는 시드가 지우지 않아요). 관심 공고(`/scraps`)와 **따로** 저장해요.
+
+| 경로 | 하는 일 | 응답 |
+| --- | --- | --- |
+| `GET /applications?student_id=VS-0001` | 나의 장학금, 최근 지원순. 각 줄에 `/list`와 같은 `item` | `ApplicationListResponse` |
+| `GET /applications/{scholarship_id}?student_id=...` | 한 공고의 지원 상태 (지원 안 했으면 `status: null`) | `ApplicationState` |
+| `PUT /applications/{scholarship_id}?student_id=...` | 지원 시작 (`applying`, 마감 알림 켜짐). **관심 공고에 있던 공고는 관심 공고에서 빠져요** (`from_scrap: true`). 이미 있으면 그대로 | `ApplicationState` |
+| `PATCH /applications/{scholarship_id}?student_id=...` | 본문 `{ "alert_enabled": false }` 또는 `{ "status": "awarded", "amount": 1500000 }` / `{ "status": "not_awarded" }` / `{ "status": "applying" }`(결과 되돌리기) | `ApplicationState` |
+| `DELETE /applications/{scholarship_id}?student_id=...` | 지원 취소. 관심 공고에서 왔으면 **관심 공고로 되돌려요** (저장 시각·알림 설정 그대로) | `{ scholarship_id, status: null, restored_to_saved }` |
+
+- `status`: `applying`(지원 준비 중) / `awarded`(수혜 확정) / `not_awarded`(선발되지 않음). `amount`는 `awarded`일 때만 저장 (원, 선택)
+- 지원 준비 중인 공고도 **마감 알림(D-7·D-1)과 변경 알림** 대상이에요 (관심 공고와 같은 방식). 결과를 입력하면 알리지 않아요
+- **수혜 여부 확인 알림** (`/notifications`의 `kind: "award_check"`): 지원 준비 중인 공고마다 한 번, 알림함을 열 때 만들어요
+  - 공고에 `announce_at`(합격·수혜 발표일)이 있으면 **그다음 날**부터
+  - 없으면 **마지막 마감(교내·재단 중 늦은 것) 뒤 30일**부터
+  - 마감이 없거나 연중 수시 공고면 **지원 시작 뒤 30일**부터
+  - `ask_from`(묻기 시작하는 날)과 `ask_due`(지금 물어볼 때인지)가 응답에 함께 와요. 결과를 입력하면 그 알림은 읽음으로 바뀌어요
+- 수혜 확정은 관리자 수혜 학생 CSV(`/admin/scholarships/{id}/recipients.csv`)에 들어가요
+- DB가 없으면 503
+
 ## /admin · 관리자 검수·수정
 
 장학팀이 공고를 원문과 대조해 고치고 **승인한 것만 학생에게 보이게** 하는 API예요 (응답 모델은 `app/routers/admin.py`). 승인하면 학생 목록(`/list`)·상세(`/scholarships`)·`/judge`·`/dday`·`/export`·챗봇 상담 맥락에 **같은 값으로 바로** 반영돼요 (모두 같은 공고 저장소를 읽어요).
@@ -365,7 +387,7 @@
 | `POST /admin/scholarships` | **공고 직접 등록** (multipart: `payload`=`NewNotice` JSON, `files`=첨부파일 여러 개). `publish: true`면 바로 공개, `false`면 미검수. 하나라도 잘못되면 아무것도 저장하지 않고 422. id는 `IN-2026-901`처럼 900번대 |
 | `POST /admin/scholarships/{id}/files` · `DELETE .../files/{file_id}` | 첨부파일 올리기·지우기. **승인 없이 바로** 학생 화면에 반영. PDF·이미지·한글·오피스·텍스트(.txt·.md·.csv)·ZIP, 파일당 10MB, 공고당 10개 |
 | `GET /admin/scholarships/{id}/files/{이름}` | 첨부파일 열기 (숨긴 공고의 파일도 열려요) |
-| `GET /admin/scholarships/{id}/recipients.csv` | 수혜 학생 CSV (이름·학번·금액). 학생의 `scholarship_history`에서 `scholarship_id`가 같은 이력만, id가 없으면 이름이 같은 이력만 (같은 이름의 공고가 둘 이상이면 제외). 인원은 공고 상세의 `recipient_count` |
+| `GET /admin/scholarships/{id}/recipients.csv` | 수혜 학생 CSV (이름·학번·금액·**출처**). 출처는 `포털`(포털 장학 이력) / `학생 입력`(나의 장학금의 수혜 확정, 학생 자기 신고) / `포털 (금액은 학생 입력)`. 학생의 `scholarship_history`에서 `scholarship_id`가 같은 이력만, id가 없으면 이름이 같은 이력만 (같은 이름의 공고가 둘 이상이면 제외). **학생이 나의 장학금(`/applications`)에서 수혜 확정을 입력한 것도 들어가요** (같은 학생은 한 줄, 금액은 포털 값 우선·없으면 학생이 적은 값). 인원은 공고 상세의 `recipient_count` |
 | `GET /admin/contacts` | 메일 자동완성용 목록 (공고에서 쓴 메일) |
 
 - 직접 등록한 공고·첨부파일은 DB에만 있고 **시드가 지우지 않아요**. 글로 적은 조건은 모두 "직접 확인"이고, 조건을 안 적으면 원문 확인 조건이 하나 들어가서 "지원 가능"으로 나오지 않아요

@@ -99,7 +99,7 @@ export default function PortalLoginPage() {
       <div className="mx-auto grid min-h-[calc(100vh-2rem)] max-w-6xl overflow-hidden rounded-[2rem] bg-white shadow-2xl shadow-purple-900/15 sm:min-h-[calc(100vh-4rem)] lg:grid-cols-[1.05fr_0.95fr]">
         <section className="relative flex flex-col bg-[image:var(--sm-login-gradient)] p-8 text-white sm:p-12 lg:p-16">
           <div className="flex items-center gap-3">
-            <img src="/brand/snow-icon.svg" alt="SSA" className="h-14 w-14 rounded-2xl object-contain" />
+            <img src="/brand/snow-icon-light-gray.svg" alt="SSA" className="h-14 w-14 rounded-2xl object-contain" />
             <div><p className="text-lg font-black tracking-tight">SNOW SCHOLARSHIP</p><p className="text-xs font-semibold text-purple-100">숙명여대 맞춤 장학 내비게이터</p></div>
           </div>
           <div className="my-auto py-16">

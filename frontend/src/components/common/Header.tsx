@@ -7,10 +7,10 @@ import { cn } from "@/lib/utils";
 
 const navigation: { to: string; label: string; group?: ViewGroup }[] = [
   { to: "/scholarships", label: "내 맞춤 리스트", group: "scholarships" },
-  { to: "/saved", label: "관심 공고", group: "saved" },
   { to: "/timing", label: "이맘때 공고", group: "timing" },
+  { to: "/saved", label: "관심 공고", group: "saved" },
+  { to: "/my", label: "나의 장학금" },
   { to: "/chat", label: "AI 자격 진단" },
-  { to: "/prepare", label: "지원 준비" },
 ];
 
 function isActive(to: string, pathname: string, search: string): boolean {
