@@ -2,7 +2,7 @@ import type { ReactNode } from "react";
 import { QueueFilters, type PeriodFilter, type SourceFilter } from "@/components/admin/QueueFilters";
 import { CategoryTabs, FixedWidthLabel, type Category } from "@/components/common/ListFilters";
 import { SearchBox } from "@/components/common/SearchBox";
-import { STATUS_CHIP, STATUS_DOT } from "@/lib/calendar";
+import { STATUS_DOT } from "@/lib/calendar";
 import { STATUS_LABELS, STATUS_ORDER, type ScholarshipStatus } from "@/lib/constants";
 import { cn } from "@/lib/utils";
 
@@ -73,11 +73,20 @@ export function FilterTabs<T extends string>({ label, tabs, value, onChange }: {
   );
 }
 
-/** 고르면 판정색으로 채워지는 버튼 색 (흰 글씨 대비 4.5:1 이상인 진한 색) */
+/**
+ * 판정 필터 버튼 색: 테두리 없이 파스텔 바탕만.
+ * 고르기 전은 아주 연한 바탕(soft), 고르면 한 단계 진한 파스텔(line 60%)로 채운다.
+ * 글씨는 판정 진한색(DEFAULT) 그대로라 고른 상태에서도 대비 4.8:1 이상 (bg-page 위 기준)
+ */
+const STATUS_IDLE: Record<ScholarshipStatus, string> = {
+  eligible: "bg-eligible-soft text-eligible hover:bg-eligible-line/30",
+  needs_check: "bg-check-soft text-check hover:bg-check-line/30",
+  ineligible: "bg-ineligible-soft text-ineligible hover:bg-ineligible-line/30",
+};
 const STATUS_SELECTED: Record<ScholarshipStatus, string> = {
-  eligible: "border-eligible bg-eligible text-white",
-  needs_check: "border-check bg-check text-white",
-  ineligible: "border-ineligible bg-ineligible text-white",
+  eligible: "bg-eligible-line/60 text-eligible",
+  needs_check: "bg-check-line/60 text-check",
+  ineligible: "bg-ineligible-line/60 text-ineligible",
 };
 
 /**
@@ -105,13 +114,14 @@ export function StatusFilterChips<T extends "all" | ScholarshipStatus>({ counts,
             aria-pressed={selected}
             onClick={() => onChange(key as T)}
             className={cn(
-              "inline-flex h-8 items-center gap-1.5 whitespace-nowrap rounded-lg border px-3 text-sm font-bold transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-purple-300",
+              "inline-flex h-8 items-center gap-1.5 whitespace-nowrap rounded-lg px-3 text-sm transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-purple-300",
+              selected ? "font-bold" : "font-semibold",
               key === "all"
-                ? selected ? "border-primary bg-primary text-white" : "border-purple-200 bg-purple-50 text-primary hover:bg-purple-100"
-                : selected ? STATUS_SELECTED[key] : cn(STATUS_CHIP[key], "hover:brightness-95"),
+                ? selected ? "bg-purple-200/60 text-primary" : "bg-purple-50 text-primary hover:bg-purple-100"
+                : selected ? STATUS_SELECTED[key] : STATUS_IDLE[key],
             )}
           >
-            {key !== "all" && <span aria-hidden className={cn("h-2 w-2 rounded-full", selected ? "bg-white" : STATUS_DOT[key])} />}
+            {key !== "all" && <span aria-hidden className={cn("h-1.5 w-1.5 rounded-full", STATUS_DOT[key], !selected && "opacity-60")} />}
             {label}
             <span className="tabular-nums">{n}</span>
           </button>

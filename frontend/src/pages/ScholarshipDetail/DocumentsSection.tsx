@@ -71,7 +71,7 @@ function DocumentRow({ item }: { item: DocumentItem }) {
         {item.kind === "unknown_issuer" && <p className="text-[13px] leading-5 text-slate-500">발급 방법은 공고 원문에서 확인해 주세요</p>}
       </div>
       {url && (
-        <a href={url} target="_blank" rel="noreferrer" className="inline-flex h-9 shrink-0 items-center gap-0.5 whitespace-nowrap rounded-lg border border-purple-200 px-3 text-[13px] font-bold text-primary hover:bg-purple-50">
+        <a href={url} target="_blank" rel="noreferrer" className="inline-flex h-9 shrink-0 items-center gap-0.5 whitespace-nowrap rounded-lg bg-purple-50 px-3 text-[13px] font-bold text-primary hover:bg-purple-100">
           발급처<ArrowUpRight className="h-3.5 w-3.5" aria-hidden />
         </a>
       )}
