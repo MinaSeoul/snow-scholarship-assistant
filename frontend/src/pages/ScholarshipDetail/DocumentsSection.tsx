@@ -76,10 +76,14 @@ function DocumentRow({ item, scholarship }: { item: DocumentItem; scholarship: S
   );
 }
 
-function DocumentGroup({ label, items, scholarship }: { label: string; items: DocumentItem[]; scholarship: ScholarshipDetail }) {
+function GroupLabel({ label, count }: { label: string; count: number }) {
+  return <span className="text-sm font-bold text-ink-sub">{label} <Count>{count}개</Count></span>;
+}
+
+function DocumentGroup({ label, items, scholarship, showLabel }: { label: string; items: DocumentItem[]; scholarship: ScholarshipDetail; showLabel: boolean }) {
   return (
     <div>
-      <h3 className="mb-2 text-sm font-bold text-ink-sub">{label} <Count>{items.length}개</Count></h3>
+      {showLabel && <h3 className="mb-2 px-4 text-right sm:px-5"><GroupLabel label={label} count={items.length} /></h3>}
       <DetailCard className="divide-y divide-slate-100">
         {groupByDate(items).map(({ title, items: group }) => (
           <div key={title ?? "all"}>
@@ -109,17 +113,18 @@ export function DocumentsSection({ documents, scholarship }: { documents: Docume
       </DetailSection>
     );
   }
-  const required = items.filter((item) => item.required);
-  const optional = items.filter((item) => !item.required);
+  const groups = [
+    { label: "필수", items: items.filter((item) => item.required) },
+    { label: "선택", items: items.filter((item) => !item.required) },
+  ].filter((group) => group.items.length > 0);
 
   return (
     <DetailSection
       title="제출 서류"
-      note={documents.closed && "마감된 공고예요"}
+      note={<>{documents.closed && "마감된 공고예요 · "}<GroupLabel label={groups[0].label} count={groups[0].items.length} /></>}
     >
       <div className="space-y-5">
-        {required.length > 0 && <DocumentGroup label="필수" items={required} scholarship={scholarship} />}
-        {optional.length > 0 && <DocumentGroup label="선택" items={optional} scholarship={scholarship} />}
+        {groups.map((group, index) => <DocumentGroup key={group.label} {...group} scholarship={scholarship} showLabel={index > 0} />)}
       </div>
     </DetailSection>
   );

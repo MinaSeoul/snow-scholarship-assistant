@@ -1,18 +1,15 @@
-import { ArrowLeft, ClipboardList } from "lucide-react";
+import { ArrowLeft } from "lucide-react";
 import { useCallback, useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
-import { adminApi, attachmentUrl, scholarshipApi, type DdayResult, type DocumentsResult, type ScholarshipDetail } from "@/api/client";
+import { adminApi, scholarshipApi, type DdayResult, type DocumentsResult, type ScholarshipDetail } from "@/api/client";
 import { PreviewLayout } from "@/components/admin/PreviewLayout";
-import { DetailCard, DetailItem, DetailSection, ITEM_TEXT, SourceLink, SourceQuote } from "@/components/common/DetailParts";
 import { EmptyState } from "@/components/common/EmptyState";
 import { Loading } from "@/components/common/Loading";
 import { PageTitle } from "@/components/common/PageTitle";
-import { conditionText } from "@/lib/admin/preview";
-import { errorMessage, fieldsFromScholarship, isVisibleToStudents, type AdminRecord } from "@/lib/admin/store";
+import { errorMessage, isVisibleToStudents, type AdminRecord } from "@/lib/admin/store";
+import { CommonConditions } from "@/pages/ScholarshipDetail/CommonConditions";
 import { DetailBody, scholarshipSubtitle } from "@/pages/ScholarshipDetail/DetailBody";
 import { SummaryAside } from "@/pages/ScholarshipDetail/SummaryAside";
-
-const TYPE_ORDER = ["required", "exclude", "preferred"] as const;
 
 export default function AdminPreviewDetailPage() {
   const { id = "" } = useParams();
@@ -60,16 +57,12 @@ export default function AdminPreviewDetailPage() {
 
   if (!s || !dday) return <PreviewLayout><Loading label="공고를 불러오고 있어요." /></PreviewLayout>;
 
-  const f = fieldsFromScholarship(s);
-  const conditions = (s.conditions ?? []).map((c, i) => ({ c, i }));
-  const rows = TYPE_ORDER.flatMap((type) => conditions.filter(({ c }) => c.type === type));
-
   return (
     <PreviewLayout>
       <PageTitle
         back={{ to: "/admin/preview", label: "장학 공고로" }}
         eyebrow="SCHOLARSHIP DETAIL"
-        title={f.name}
+        title={s.name}
         description={scholarshipSubtitle(s)}
       />
 
@@ -77,28 +70,7 @@ export default function AdminPreviewDetailPage() {
         <SummaryAside scholarship={s} dday={dday} />
 
         <div className="min-w-0 flex-1">
-          <DetailSection title="자격 조건">
-            {rows.length > 0 ? (
-              <DetailCard>
-                <ul className="divide-y divide-slate-100">
-                  {rows.map(({ c, i }) => {
-                    const text = conditionText(s, i, f);
-                    return (
-                      <DetailItem key={i} icon={<ClipboardList className="h-5 w-5" />} title={c.type === "exclude" ? `${text} (제외 조건)` : text} aside={c.type === "preferred" ? "우대 조건" : null}>
-                        <SourceQuote
-                          source={(c.file || c.page) && <SourceLink file={c.file} page={c.page} href={attachmentUrl(s, c.file, c.page)} />}
-                          quote={c.evidence !== text ? c.evidence : null}
-                        />
-                        {c.exception && <p className={ITEM_TEXT}>예외: {c.exception}</p>}
-                      </DetailItem>
-                    );
-                  })}
-                </ul>
-              </DetailCard>
-            ) : (
-              <DetailCard className="p-4 text-sm text-slate-600 sm:px-5">등록된 자격 조건이 없어요. 공고 원문을 확인해 주세요.</DetailCard>
-            )}
-          </DetailSection>
+          <CommonConditions scholarship={s} />
 
           <DetailBody scholarship={s} documents={documents} />
 

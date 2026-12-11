@@ -60,7 +60,7 @@ interface MetRow {
   rule: string;
 }
 
-function metRows(conditions: ConditionReason[]): MetRow[] {
+export function metRows(conditions: ConditionReason[]): MetRow[] {
   const rows: MetRow[] = [];
   const used = new Set<ConditionReason>();
   for (const condition of conditions) {

@@ -41,7 +41,6 @@ export function SummaryAside({ scholarship, dday, onAsk, onPrepare, chatOpen = f
   const sourceUrl = safeUrl(scholarship.source_url?.split(" | ")[0].trim());
   const attachments = scholarship.attachments ?? [];
   const files = attachments.filter((a) => a.available);
-  const hiddenCount = attachments.length - files.length;
   const verified = scholarship.last_verified_at ?? scholarship.review?.reviewed_at;
   const { contact_email: email, contact_phone: phone } = scholarship;
   const recommendation = recommendationText(scholarship);
@@ -68,8 +67,7 @@ export function SummaryAside({ scholarship, dday, onAsk, onPrepare, chatOpen = f
               <a key={file.name} href={attachmentUrl(scholarship, file.name) ?? undefined} target="_blank" rel="noreferrer" title={file.name} className="max-w-full truncate font-bold text-primary hover:underline">{file.label}</a>
             ))}
             {sourceUrl && <TextLink href={sourceUrl}>원문</TextLink>}
-            {hiddenCount > 0 && <span className="font-medium text-slate-500">{files.length > 0 && "나머지 "}{hiddenCount}개는 원문에서 확인</span>}
-            {files.length === 0 && !sourceUrl && hiddenCount === 0 && <span className="font-medium text-slate-400">{scholarship.notice_text ? "왼쪽 공고 내용을 확인해 주세요" : "등록된 자료가 없어요"}</span>}
+            {files.length === 0 && !sourceUrl && <span className="font-medium text-slate-400">{scholarship.notice_text ? "왼쪽 공고 내용을 확인해 주세요" : "등록된 자료가 없어요"}</span>}
           </span>
         </Fact>
       </dl>

@@ -1,157 +1,64 @@
-import { useCallback, useEffect, useMemo, useState } from "react";
-import { useSearchParams } from "react-router-dom";
-import { adminApi, scholarshipApi, type ScholarshipDetail } from "@/api/client";
-import { PreviewLayout } from "@/components/admin/PreviewLayout";
+import { useMemo } from "react";
 import { PageHeader } from "@/components/admin/PageParts";
+import { PreviewCard } from "@/components/admin/PreviewCard";
+import { PreviewLayout } from "@/components/admin/PreviewLayout";
 import { EmptyState } from "@/components/common/EmptyState";
-import { readPeriod, readSource, type PeriodFilter, type SourceFilter } from "@/components/admin/QueueFilters";
+import { FilterPanel, ResultBar } from "@/components/common/FilterPanel";
 import { Loading } from "@/components/common/Loading";
 import { Pagination } from "@/components/common/Pagination";
-import { FilterPanel, ResultBar } from "@/components/common/FilterPanel";
-import { ScholarshipCard } from "@/components/common/ScholarshipCard";
-import {
-  CATEGORIES,
-  categoriesIn,
-  type Category,
-} from "@/components/common/ListFilters";
+import { ViewToggle } from "@/components/common/ViewToggle";
+import { usePreviewFilters, usePreviewScholarships } from "@/hooks/usePreview";
 import { nextPreviewDeadline } from "@/lib/admin/preview";
-import { errorMessage, fieldsFromScholarship } from "@/lib/admin/store";
-import { SOURCE_LABELS } from "@/lib/constants";
+import { fieldsFromScholarship } from "@/lib/admin/store";
 
 const PAGE_SIZE = 10;
 
-type ListParams = { source: SourceFilter; category: Category | null; period: PeriodFilter; q: string; page: number };
-
-function readParams(params: URLSearchParams): ListParams {
-  const category = params.get("category");
-  const page = Number(params.get("page"));
-  return {
-    source: readSource(params.get("source")),
-    category: CATEGORIES.includes(category as Category) ? (category as Category) : null,
-    period: readPeriod(params.get("period")),
-    q: params.get("q") ?? "",
-    page: Number.isInteger(page) && page >= 1 ? page : 1,
-  };
-}
-
-function writeParams(list: ListParams): URLSearchParams {
-  const params = new URLSearchParams();
-  if (list.source !== "all") params.set("source", list.source);
-  if (list.category) params.set("category", list.category);
-  if (list.period !== "all") params.set("period", list.period);
-  if (list.q.trim()) params.set("q", list.q.trim());
-  if (list.page > 1) params.set("page", String(list.page));
-  return params;
-}
-
 export default function AdminPreviewListPage() {
-  const [items, setItems] = useState<ScholarshipDetail[] | null>(null);
-  const [error, setError] = useState<string | null>(null);
+  const { items, error, load } = usePreviewScholarships();
+  const { q, page: wanted, update, matches, notice, panelProps } = usePreviewFilters();
 
-  const load = useCallback(async () => {
-    setError(null);
-    setItems(null);
-    try {
-      // 학생에게 보이는 공고만, 학생 API로 불러온다 (승인본 적용은 서버가 한다)
-      const { items: all } = await adminApi.list();
-      const visible = all.filter((item) => item.visible_to_students);
-      setItems(await Promise.all(visible.map((item) => scholarshipApi.get(item.scholarship_id))));
-    } catch (e) {
-      setError(errorMessage(e, "공고를 불러오지 못했어요."));
-    }
-  }, []);
-
-  useEffect(() => {
-    void load();
-  }, [load]);
-
-  const [searchParams, setSearchParams] = useSearchParams();
-  const params = readParams(searchParams);
-  const { source, category, period, q } = params;
-  const [found, setFound] = useState<Set<string> | null>(null);
-
-  useEffect(() => {
-    if (!q.trim()) {
-      setFound(null);
-      return;
-    }
-    let alive = true;
-    adminApi.list({ q: q.trim() })
-      .then((res) => alive && setFound(new Set(res.items.map((item) => item.scholarship_id))))
-      .catch((e) => alive && setError(errorMessage(e, "공고를 검색하지 못했어요.")));
-    return () => {
-      alive = false;
-    };
-  }, [q]);
-
-  function update(change: Partial<ListParams>) {
-    const pageOnly = Object.keys(change).every((key) => key === "page");
-    setSearchParams(writeParams({ ...params, page: 1, ...change }), { replace: !pageOnly });
-  }
   function goToPage(next: number) {
     update({ page: next });
     window.scrollTo({ top: 0, behavior: "smooth" });
   }
 
   const all = useMemo(() => {
-    const visible = (items ?? []).map((s) => {
-      const fields = fieldsFromScholarship(s);
-      return { s, fields, deadline: nextPreviewDeadline(fields) };
-    });
+    const visible = (items ?? []).map((s) => ({ s, deadline: nextPreviewDeadline(fieldsFromScholarship(s)) }));
     // 마감 전 → 마감일 없음·상시 → 마감 지남, 같은 칸에서는 마감 빠른 순
     const rank = (r: (typeof visible)[number]) => (r.deadline?.closed ? 2 : !r.deadline || r.s.rolling ? 1 : 0);
     visible.sort((a, b) => rank(a) - rank(b) || (a.deadline?.deadline ?? "").localeCompare(b.deadline?.deadline ?? ""));
-    return visible;
+    return visible.map(({ s }) => s);
   }, [items]);
-  const categories = categoriesIn((items ?? []).map((s) => ({ category: s.category })));
-  const shown = all.filter(({ s, deadline }) =>
-    (source === "all" || s.source === source)
-    && (category === null || s.category === category)
-    && (period === "all" || Boolean(deadline?.closed) === (period === "closed"))
-    && (found === null || found.has(s.id)),
-  );
+  const shown = all.filter(matches);
   const totalPages = Math.max(1, Math.ceil(shown.length / PAGE_SIZE));
-  const page = Math.min(params.page, totalPages);
+  const page = Math.min(wanted, totalPages);
   const pageItems = shown.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE);
 
   return (
     <PreviewLayout>
-      <PageHeader eyebrow="SCHOLARSHIPS" title="장학 공고" description="장학팀이 공개한 공고만 마감이 가까운 순서로 보여 드려요." />
+      <PageHeader
+        eyebrow="SCHOLARSHIPS"
+        title="장학 공고"
+        description="장학팀이 공개한 공고만 마감이 가까운 순서로 보여 드려요."
+        action={<ViewToggle current="list" group="admin" />}
+      />
 
       {!items && !error && <Loading label="공고를 불러오고 있어요." />}
       {error && <EmptyState title="공고를 불러오지 못했어요" description={error} actionLabel="다시 불러오기" onAction={() => void load()} />}
 
       {items && !error && (
         <>
-          <FilterPanel
-            search={{ value: q, onSearch: (value) => update({ q: value }) }}
-            filters={{ source, period, onSource: (value) => update({ source: value }), onPeriod: (value) => update({ period: value }) }}
-            category={{ options: categories, value: category, onChange: (value) => update({ category: value }) }}
-          />
-          <ResultBar total={shown.length} query={q.trim()} />
+          <FilterPanel {...panelProps(items)} />
+          <ResultBar total={shown.length} query={q} />
           {shown.length === 0 ? (
             all.length === 0
               ? <EmptyState title="학생에게 보이는 공고가 없어요" description="검수 대기열에서 공고를 공개하면 여기에 나타나요." />
-              : <EmptyState title="해당하는 공고가 없어요" description="선택한 조건에 맞는 공고가 없어요." />
+              : notice
+                ? <p role="status" className="surface p-4 text-sm text-slate-500">{notice}</p>
+                : <EmptyState title="해당하는 공고가 없어요" description="선택한 조건에 맞는 공고가 없어요." />
           ) : (
             <div className="grid gap-3 lg:grid-cols-2 lg:gap-4">
-              {pageItems.map(({ s, fields, deadline }) => (
-                <ScholarshipCard
-                  key={s.id}
-                  id={s.id}
-                  name={fields.name}
-                  sourceLabel={SOURCE_LABELS[s.source]}
-                  category={s.category}
-                  amount={fields.amount || null}
-                  quota={fields.quota || null}
-                  rolling={s.rolling && !deadline?.closed}
-                  dday={deadline?.label}
-                  deadline={deadline?.deadline}
-                  isClosed={deadline?.closed}
-                  showScrap={false}
-                  detailHref={`/admin/preview/${encodeURIComponent(s.id)}`}
-                />
-              ))}
+              {pageItems.map((s) => <PreviewCard key={s.id} scholarship={s} />)}
             </div>
           )}
           <Pagination page={page} totalPages={totalPages} onChange={goToPage} className="mt-6" />
