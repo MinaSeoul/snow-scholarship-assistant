@@ -694,12 +694,14 @@ def build_draft_messages(
     adjust: str | None = None,
     notes: str = "[기타 확인 사항] 없음",
     others: str | None = None,
+    plan: str | None = None,
 ) -> list[dict[str, str]]:
     """초안 작성은 한 번 호출로 끝난다 (분량 재시도는 [분량 조정]을 붙인 새 호출). 같은 입력이면 항상 같은 출력.
 
     - masters: (항목 id, 항목 제목, 학생 글). 학생이 쓴 항목만, 틀의 순서대로. 없으면 [마스터 자소서] 없음.
     - experiences: 화면이 합친 경험 목록 (format_experiences로 정리). 없으면 없음.
     - limit: "공백 포함 1,000자 이내"처럼 단위가 있는 분량 (코드가 정함). adjust: 지난 초안 글자 수(코드가 센 값).
+    - plan: 소재 찾기 대화에서 정리한 소재 메모·글의 구성(또는 전체 소재 배분). 있으면 초안이 그 소재를 중심으로 쓴다. 없으면 [소재 계획] 없음.
     - others: 같은 지원서의 다른 문항 제목과 이미 쓴 글 (겹치지 않게 재료를 나누는 데만 쓴다). 없으면 [다른 문항] 없음.
     - 챗봇 프롬프트의 「받는 정보」 블록 이름과 같아야 한다 (studio/feedback/draft_agent.md).
     """
@@ -713,6 +715,7 @@ def build_draft_messages(
         "[마스터 자소서]" + (("\n" + "\n\n".join(master_blocks)) if master_blocks else " 없음"),
         "[경험 목록]" + (("\n" + formatted) if formatted else " 없음"),
         "[학생 메모] " + ((memo or "").strip() or "없음"),
+        "[소재 계획]" + ((chr(10) + plan.strip()) if (plan or "").strip() else " 없음"),
         "[다른 문항] " + ((others or "").strip() or "없음"),
     ]
     return [{"role": "user", "content": "\n".join(lines)}]
