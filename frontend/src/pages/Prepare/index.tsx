@@ -235,12 +235,18 @@ function ChecklistSection({ documents, failed, studentId, scholarship }: { docum
 /* ---------- 오른쪽: 지원서 요약 (작성은 /prepare/write) ---------- */
 
 /** 지원서 문항·작성 현황 요약과 작성 화면 바로가기. 작성 내용은 이 브라우저에만 저장돼 있어 여기서 읽어 보여 준다. */
+/** 공고 본문 문항이나 첨부 지원서 양식처럼 학생이 직접 써야 하는 것이 있는지 */
+function needsWriting(scholarship: ScholarshipDetail) {
+  const app = scholarship.application;
+  return (app?.essays?.length ?? 0) > 0 || (app?.forms ?? []).some((form) => form.feedback_upload);
+}
+
 function WritingSummary({ scholarship, studentId }: { scholarship: ScholarshipDetail; studentId: string }) {
   const navigate = useNavigate();
   const app = scholarship.application;
   const essays = app?.essays ?? [];
   const writingForms = (app?.forms ?? []).filter((form) => form.feedback_upload);
-  const hasWriting = essays.length > 0 || writingForms.length > 0;
+  const hasWriting = needsWriting(scholarship);
   const totalLimit = findTotalLimit(app?.writing_rules);
   const [doc, setDoc] = useState<WritingDoc | null>(null);
 
@@ -303,9 +309,8 @@ function WritingSummary({ scholarship, studentId }: { scholarship: ScholarshipDe
       ) : (
         <p className="flex items-start gap-2 rounded-xl bg-sunken px-4 py-3 text-[13px] leading-6 text-ink-sub">
           <Info className="mt-0.5 h-4 w-4 shrink-0" />
-          {writingForms.length > 0
-            ? `공고 본문에는 문항이 없어요. 첨부 양식(${writingForms.map((f) => f.name).join(", ")})의 문항을 보며 쓸 수 있어요.`
-            : "이 공고에는 작성해야 하는 지원서 문항이 없어요. 서류 체크리스트만 준비하면 돼요."}
+          {/* 문항이 아예 없는 공고는 이 칸 자체를 띄우지 않아서, 여기 오면 첨부 양식만 있는 경우다 */}
+          {`공고 본문에는 문항이 없어요. 첨부 양식(${writingForms.map((f) => f.name).join(", ")})의 문항을 보며 쓸 수 있어요.`}
         </p>
       )}
 
@@ -492,10 +497,15 @@ export default function PreparePage() {
               </Button>
             </>}
           />
-          <div className="grid items-start gap-6 lg:grid-cols-2">
+          {/* 쓸 문항(본문 문항·첨부 양식)이 없으면 「지원서 준비」 칸을 빼고 체크리스트만 넓게 보여 준다 */}
+          {needsWriting(scholarship) ? (
+            <div className="grid items-start gap-6 lg:grid-cols-2">
+              <ChecklistSection key={`${studentId}:${scholarship.id}`} documents={documents} failed={documentsFailed} studentId={studentId} scholarship={scholarship} />
+              <WritingSummary key={`${studentId}:${scholarship.id}`} scholarship={scholarship} studentId={studentId} />
+            </div>
+          ) : (
             <ChecklistSection key={`${studentId}:${scholarship.id}`} documents={documents} failed={documentsFailed} studentId={studentId} scholarship={scholarship} />
-            <WritingSummary key={`${studentId}:${scholarship.id}`} scholarship={scholarship} studentId={studentId} />
-          </div>
+          )}
           <div className="mt-6 flex flex-wrap gap-3">
             <Button variant="outline" onClick={() => navigate(`/chat?scholarship_id=${encodeURIComponent(scholarshipId)}`)}>AI에게 자격 묻기</Button>
           </div>
