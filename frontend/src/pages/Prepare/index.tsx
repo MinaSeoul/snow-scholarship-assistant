@@ -31,6 +31,7 @@ import {
   shortEssayTitle,
   totalLimitLabel,
   type WritingDoc,
+  normalizeLimitInput,
 } from "./writing";
 
 // 화면 구성은 Claude Design 시안(docs/design/4_prepare.html): 왼쪽 서류 체크리스트, 오른쪽 지원서 요약 (작성은 /prepare/write)
@@ -272,7 +273,7 @@ function WritingSummary({ scholarship, studentId }: { scholarship: ScholarshipDe
   }, [studentId, scholarship.id]);
 
   const essayOf = (i: number) => doc?.essays[i] ?? EMPTY_ESSAY;
-  const limitOf = (i: number) => essays[i]?.limit ?? (essayOf(i).limitOverride.trim() || null);
+  const limitOf = (i: number) => essays[i]?.limit ?? (normalizeLimitInput(essayOf(i).limitOverride) || null);
   const statuses = essays.map((_, i) => essayStatus(essayOf(i), limitOf(i)));
   const written = statuses.filter((st) => st !== "empty").length;
   const reviewed = statuses.filter((st) => st === "reviewed").length;

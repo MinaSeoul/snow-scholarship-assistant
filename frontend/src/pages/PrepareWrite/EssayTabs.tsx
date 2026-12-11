@@ -4,7 +4,7 @@ import { cn } from "@/lib/utils";
 
 export type TabKey = "all" | number;
 
-type Item = { index: number; title: string; status: EssayStatus; length: number };
+type Item = { index: number; title: string; topic?: string | null; status: EssayStatus; length: number };
 
 /** ‹ 전체 01 02 03 › 문항 번호 버튼. 번호 아래 점은 작성 상태, 마우스를 올리면 문항 제목과 상태가 보인다. */
 export function EssayTabs({ items, active, onChange }: { items: Item[]; active: TabKey; onChange: (key: TabKey) => void }) {
@@ -40,8 +40,11 @@ export function EssayTabs({ items, active, onChange }: { items: Item[]; active: 
           title={`${item.title} · ${STATUS_LABELS[item.status]}${item.length ? ` · ${item.length.toLocaleString()}자` : ""}`}
           className={cn(base, active === item.index ? "border-brand bg-brand text-white" : "border-line text-ink hover:bg-purple-50")}
         >
-          {String(item.index + 1).padStart(2, "0")}
-          <span className={cn("absolute -bottom-0.5 left-1/2 h-1.5 w-1.5 -translate-x-1/2 rounded-full ring-2 ring-white", STATUS_DOT[item.status])} />
+          <span className="flex items-center gap-2">
+            <span className="tabular-nums">{String(item.index + 1).padStart(2, "0")}</span>
+            <span className="max-w-[9rem] truncate font-semibold">{item.topic ?? item.title}</span>
+            <span className={cn("h-2 w-2 shrink-0 rounded-full ring-2", active === item.index ? "ring-brand" : "ring-white", STATUS_DOT[item.status])} aria-hidden />
+          </span>
         </button>
       ))}
       <button type="button" onClick={() => go(1)} disabled={at >= order.length - 1} aria-label="다음 문항" className={cn(base, "border-line text-ink-sub hover:bg-purple-50 disabled:opacity-40")}>

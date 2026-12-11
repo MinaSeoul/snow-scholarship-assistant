@@ -26,6 +26,8 @@ import {
   measure,
   parseAllocation,
   shortEssayTitle,
+  essayTopic,
+  normalizeLimitInput,
   totalLimitLabel,
   totalProgressNote,
   type ProfileFile,
@@ -265,9 +267,9 @@ function Writer({
 
   // 내 자료로 초안 만들기: 결과는 서버에도 이 브라우저에도 저장하지 않는다 (초안에 넣은 문단만 저장됨)
   const [draftResults, setDraftResults] = useState<Record<number, DraftResult | null>>({});
+  const [draftLimits, setDraftLimits] = useState<Record<number, string | null>>({});
   const [draftBusy, setDraftBusy] = useState<Record<number, boolean>>({});
   const [draftErrors, setDraftErrors] = useState<Record<number, string | null>>({});
-  const [draftMemos, setDraftMemos] = useState<Record<number, string>>({});
   // 적합성 분석은 공고 전체에 대한 것이라 문항 탭과 상관없이 하나만 둔다 (저장하지 않음)
   const [fitResult, setFitResult] = useState<FitResult | null>(null);
   const [fitBusy, setFitBusy] = useState(false);
@@ -293,7 +295,7 @@ function Writer({
     updateEssay(active, { draft: value });
     setInsertNotice(cut ? `초안은 ${DRAFT_MAX.toLocaleString()}자까지 쓸 수 있어서 들어가는 만큼만 넣었어요. 나머지는 직접 줄여서 넣어 주세요.` : null);
   };
-  const limitTextOf = (i: number) => essays[i]?.limit ?? (essayOf(i).limitOverride.trim() || null);
+  const limitTextOf = (i: number) => essays[i]?.limit ?? (normalizeLimitInput(essayOf(i).limitOverride) || null);
   const titleOf = (i: number) => (essays[i] ? shortEssayTitle(essays[i].title, i) : "지원서");
 
   const onAnswer = (key: TabKey) => (answer: string) => {
@@ -324,12 +326,12 @@ function Writer({
         student_id: studentId,
         exclude_items: masterOff,
         experiences: composed.text || null,
-        memo: draftMemos[index]?.trim() || null,
-        limit_override: !essays[index]?.limit && essay.limitOverride.trim() ? essay.limitOverride.trim() : null,
+        limit_override: !essays[index]?.limit && essay.limitOverride.trim() ? normalizeLimitInput(essay.limitOverride) : null,
         other_drafts: otherDrafts(index),
         plan: withPlan ? (essay.plan ?? essay.carryOver ?? null) : null,
       });
       setDraftResults((r) => ({ ...r, [index]: toDraftResult(res) }));
+      setDraftLimits((l) => ({ ...l, [index]: limitTextOf(index) }));
     } catch (e) {
       setDraftErrors((er) => ({ ...er, [index]: errorText(e, "초안을 받지 못했어요. 잠시 후 다시 시도해 주세요.") }));
     } finally {
@@ -367,7 +369,7 @@ function Writer({
         scholarship_id: scholarship.id,
         essay_index: essays.length ? index : null,
         draft: essay.draft,
-        limit_override: !essays[index]?.limit && essay.limitOverride.trim() ? essay.limitOverride.trim() : null,
+        limit_override: !essays[index]?.limit && essay.limitOverride.trim() ? normalizeLimitInput(essay.limitOverride) : null,
         plan: usePlan && essay.plan ? essay.plan : null,
         other_answers: others,
       });
@@ -463,7 +465,7 @@ function Writer({
         }
       />
 
-      {multi && <div className="mb-4"><EssayTabs items={rows.map(({ index, title, status, draft }) => ({ index, title, status, length: countChars(draft) }))} active={active} onChange={setActive} /></div>}
+      {multi && <div className="mb-4"><EssayTabs items={rows.map(({ index, title, prompt, status, draft }) => ({ index, title, topic: essayTopic(prompt), status, length: countChars(draft) }))} active={active} onChange={setActive} /></div>}
 
       {insertNotice && (
         <p role="status" className="text-wrap-ko mb-4 rounded-xl bg-check-soft px-4 py-2.5 text-[13px] font-bold text-check">{insertNotice}</p>
@@ -540,14 +542,15 @@ function Writer({
                 extraText={experiences}
                 extraFileName={doc.experiencesFile ?? null}
                 onExtraChange={setExperiences}
-                memo={draftMemos[active] ?? ""}
-                onMemo={(memo) => setDraftMemos((m) => ({ ...m, [active]: memo }))}
                 generating={!!draftBusy[active]}
                 error={draftErrors[active] ?? null}
                 result={draftResults[active] ?? null}
                 onGenerate={() => void generateDraft(active)}
                 onInsert={(text) => insertIntoDraft(text)}
                 onClose={() => setDraftResults((r) => ({ ...r, [active]: null }))}
+                limitOverride={essayOf(active).limitOverride}
+                onLimitChange={essays[active]?.limit ? undefined : (value) => updateEssay(active, { limitOverride: value })}
+                limitChanged={!!draftResults[active] && (draftLimits[active] ?? null) !== limitTextOf(active)}
                 planUsed={usePlan && !!(essayOf(active).plan ?? essayOf(active).carryOver)}
                 onOpenCoach={() => setCoachOpen(true)}
               />
