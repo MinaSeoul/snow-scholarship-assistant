@@ -69,7 +69,7 @@ export function NotificationBell() {
         }}
         aria-label={unread > 0 ? `알림 ${unread}개 읽지 않음` : "알림"}
         aria-expanded={open}
-        className={cn("relative grid h-9 w-9 place-items-center rounded-full text-slate-500 hover:bg-purple-50", open && "bg-purple-50 text-brand")}
+        className={cn("relative grid h-9 w-9 place-items-center rounded-full text-primary hover:bg-purple-50", open && "bg-purple-50")}
       >
         <Bell className="h-5 w-5" />
         {unread > 0 && (

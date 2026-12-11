@@ -1,3 +1,4 @@
+import { UserRound } from "lucide-react";
 import { NotificationBell } from "./NotificationBell";
 import { NavLink, useNavigate } from "react-router-dom";
 import { useStudent } from "@/hooks/useStudent";
@@ -25,12 +26,11 @@ export function Header() {
             <NavLink key={item.to} to={item.to} className={({ isActive }) => cn("flex h-full items-center whitespace-nowrap border-b-2 px-3 text-sm font-semibold", isActive ? "border-brand font-bold text-brand" : "border-transparent text-ink-sub hover:text-ink")}>{item.label}</NavLink>
           ))}
         </nav>
-        <div className="ml-auto flex items-center gap-2">
+        <div className="ml-auto flex items-center gap-2.5">
           <NotificationBell />
-          <button onClick={() => navigate(student ? "/profile" : "/login")} className="flex items-center gap-2 rounded-full py-1.5 pl-2 pr-3 hover:bg-purple-50 text-xs font-semibold">
-            <span className="grid h-6 w-6 place-items-center rounded-full bg-slate-100 text-[10px]">{student?.display_name.slice(-1) || "?"}</span>
+          <button type="button" aria-label={student ? `${student.display_name} 프로필` : "학생 선택"} onClick={() => navigate(student ? "/profile" : "/login")} className="flex h-9 items-center gap-1.5 rounded-full px-2 hover:bg-purple-50 text-xs font-semibold">
+            <UserRound aria-hidden strokeWidth={1.8} className="h-[22px] w-[22px] text-primary" />
             <span className="hidden sm:inline">{student?.display_name || "학생 선택"}</span>
-            <span aria-hidden className="toggle-icon text-slate-500" />
           </button>
         </div>
       </div>
