@@ -1,8 +1,9 @@
+import { ClipboardList } from "lucide-react";
 import { useCallback, useEffect, useState } from "react";
 import { useParams } from "react-router-dom";
 import { adminApi, attachmentUrl, scholarshipApi, type DdayResult, type DocumentsResult, type ScholarshipDetail } from "@/api/client";
 import { PreviewLayout } from "@/components/admin/PreviewLayout";
-import { DetailCard, DetailRow, DetailSection, Quote, SourceLink } from "@/components/common/DetailParts";
+import { DetailCard, DetailItem, DetailSection, ITEM_TEXT, SourceLink, SourceQuote } from "@/components/common/DetailParts";
 import { EmptyState } from "@/components/common/EmptyState";
 import { Loading } from "@/components/common/Loading";
 import { ChangedBadge } from "@/components/common/ReviewFreshness";
@@ -91,16 +92,13 @@ export default function AdminPreviewDetailPage() {
               {rows.map(({ c, i }) => {
                 const text = conditionText(s, i, f);
                 return (
-                  <DetailRow
-                    key={i}
-                    label={CONDITION_TYPE_LABELS[c.type]}
-                    labelClassName={c.type === "required" ? "font-bold text-primary" : undefined}
-                    side={<SourceLink file={c.file} page={c.page} href={attachmentUrl(s, c.file, c.page)} />}
-                  >
-                    <p className="text-wrap-ko font-bold leading-6 text-slate-900">{text}</p>
-                    {c.evidence !== text && <Quote text={c.evidence} />}
-                    {c.exception && <p className="text-wrap-ko mt-1 text-xs leading-5 text-slate-500">예외: {c.exception}</p>}
-                  </DetailRow>
+                  <DetailItem key={i} icon={<ClipboardList className="h-5 w-5" />} title={text} aside={CONDITION_TYPE_LABELS[c.type]}>
+                    <SourceQuote
+                      source={(c.file || c.page) && <SourceLink file={c.file} page={c.page} href={attachmentUrl(s, c.file, c.page)} />}
+                      quote={c.evidence !== text ? c.evidence : null}
+                    />
+                    {c.exception && <p className={ITEM_TEXT}>예외: {c.exception}</p>}
+                  </DetailItem>
                 );
               })}
             </ul>

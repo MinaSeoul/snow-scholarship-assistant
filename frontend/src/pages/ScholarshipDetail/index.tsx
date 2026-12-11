@@ -143,7 +143,7 @@ export default function ScholarshipDetailPage() {
       />
 
       {/* 시안 A안: 왼쪽 본문, 오른쪽 장학금 요약(데스크톱에서 따라옴). 모바일은 요약이 위로 */}
-      <div className="flex flex-col gap-8 lg:flex-row-reverse lg:items-start">
+      <div className="flex flex-col gap-8 lg:flex-row-reverse lg:gap-6 lg:items-start">
         <SummaryAside
           scholarship={scholarship}
           dday={dday}

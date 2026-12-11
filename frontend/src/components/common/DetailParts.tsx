@@ -9,7 +9,7 @@ export function DetailSection({ title, note, children }: { title: ReactNode; not
     <section className="mb-9">
       <div className="mb-3 flex flex-wrap items-end justify-between gap-x-4 gap-y-1">
         <SectionTitle>{title}</SectionTitle>
-        {note && <p className="text-wrap-ko text-xs text-slate-500">{note}</p>}
+        {note && <p className="text-wrap-ko pr-4 text-sm text-slate-500 sm:pr-5">{note}</p>}
       </div>
       {children}
     </section>
@@ -58,19 +58,54 @@ export function CollapsibleRow({ title, open, onToggle, children }: { title: Rea
   );
 }
 
-export function DetailRow({ label, labelClassName, side, children }: { label: string; labelClassName?: string; side?: ReactNode; children: ReactNode }) {
+export const ITEM_TEXT = "text-wrap-ko text-sm font-medium leading-6 text-slate-600";
+
+export function DetailItem({ icon, iconClassName = "text-primary", title, aside, side, children }: {
+  icon: ReactNode;
+  iconClassName?: string;
+  title: ReactNode;
+  aside?: ReactNode;
+  side?: ReactNode;
+  children?: ReactNode;
+}) {
   return (
-    <li className="grid gap-x-4 gap-y-1.5 p-4 sm:grid-cols-[7rem_minmax(0,1fr)_auto] sm:px-5">
-      <p className={cn("text-xs font-semibold leading-6 text-slate-500", labelClassName)}>{label}</p>
-      <div className="min-w-0">{children}</div>
-      {side && <div className="text-xs leading-6 sm:text-right">{side}</div>}
+    <li className="flex gap-3 px-4 py-4 sm:px-5">
+      <span aria-hidden className={cn("grid h-7 w-6 shrink-0 place-items-center text-lg font-extrabold", iconClassName)}>{icon}</span>
+      <div className="min-w-0 flex-1">
+        <h3 className="text-wrap-ko text-[15px] font-semibold leading-7 text-ink-sub">
+          <b className="text-[17px] font-bold text-slate-900">{title}</b>
+          {aside && <><span aria-hidden className="mx-2.5 inline-block h-3 w-px bg-purple-300" />{aside}</>}
+        </h3>
+        {children}
+      </div>
+      {side !== undefined && <div className="min-w-[4rem] shrink-0 text-right text-sm leading-7">{side}</div>}
     </li>
+  );
+}
+
+export function ItemFact({ label, children }: { label: string; children: ReactNode }) {
+  return (
+    <p className={cn(ITEM_TEXT, "mt-0.5 flex gap-2.5")}>
+      <span className="flex h-6 shrink-0 items-center gap-2.5 text-slate-500">{label}<span aria-hidden className="h-3 w-px bg-purple-300" /></span>
+      <span className="min-w-0">{children}</span>
+    </p>
+  );
+}
+
+export function SourceQuote({ source, quote }: { source?: ReactNode; quote?: string | null }) {
+  if (!quote && !source) return null;
+  return (
+    <p className={cn(ITEM_TEXT, "mt-1")}>
+      {source}
+      {quote && source && " · "}
+      {quote && <>“{quote}”</>}
+    </p>
   );
 }
 
 export function TextLink({ href, children, download }: { href: string; children: ReactNode; download?: boolean }) {
   return (
-    <a href={href} target="_blank" rel="noreferrer" className="inline-flex items-center gap-0.5 whitespace-nowrap font-bold text-primary hover:underline">
+    <a href={href} target="_blank" rel="noreferrer" className="inline-flex items-center gap-0.5 whitespace-nowrap text-sm font-bold text-primary hover:underline">
       {children}
       {!download && <ArrowUpRight className="h-3.5 w-3.5" aria-hidden />}
     </a>
@@ -80,10 +115,5 @@ export function TextLink({ href, children, download }: { href: string; children:
 export function SourceLink({ file, page, href }: { file?: string | null; page?: number | string | null; href?: string | null }) {
   if (!file && !page) return null;
   const label = `${sourceLabel(file)}${page ? ` ${page}쪽` : ""}`;
-  return href ? <TextLink href={href}>{label}</TextLink> : <span className="whitespace-nowrap text-slate-500">{label}</span>;
-}
-
-export function Quote({ text }: { text?: string | null }) {
-  if (!text) return null;
-  return <p className="text-wrap-ko mt-0.5 text-xs leading-5 text-slate-500">“{text}”</p>;
+  return href ? <TextLink href={href}>{label}</TextLink> : <span className="whitespace-nowrap text-sm text-slate-500">{label}</span>;
 }

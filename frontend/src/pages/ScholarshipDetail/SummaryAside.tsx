@@ -1,4 +1,5 @@
 import { AlertToggle } from "@/components/common/AlertToggle";
+import { SectionTitle } from "@/components/common/SectionTitle";
 import { ScrapButton } from "@/components/common/ScrapButton";
 import { ChevronDown } from "lucide-react";
 import { useEffect, useRef, useState, type ReactNode } from "react";
@@ -8,7 +9,7 @@ import { Button } from "@/components/ui/button";
 import { formatStamp } from "@/lib/admin/format";
 import { formatKoreanDate, safeUrl } from "@/lib/format";
 import { cn } from "@/lib/utils";
-import { Amount, Deadline, recommendationText } from "./SummaryCard";
+import { Deadline, FactText, recommendationText } from "./SummaryCard";
 
 const UNKNOWN = "공고 확인 필요";
 /** lg:top-24 (위 메뉴 바 아래) */
@@ -17,8 +18,8 @@ const STICKY_TOP = 96;
 function Fact({ label, children, muted }: { label: string; children: ReactNode; muted?: boolean }) {
   return (
     <>
-      <dt className="text-slate-500">{label}</dt>
-      <dd className={cn("text-wrap-ko min-w-0", muted ? "text-slate-400" : "font-bold text-slate-900")}>{children}</dd>
+      <dt className="font-medium text-slate-600">{label}</dt>
+      <dd className={cn("text-wrap-ko min-w-0", muted ? "font-medium text-slate-500" : "font-bold text-slate-900")}>{children}</dd>
     </>
   );
 }
@@ -50,9 +51,9 @@ export function SummaryAside({ scholarship, dday, onAsk, onPrepare, chatOpen = f
   const facts = (
       <dl className="grid grid-cols-[4.5rem_minmax(0,1fr)] gap-x-3 gap-y-2.5 text-sm leading-6">
         <Fact label="마감" muted={noDeadline}><span className="grid gap-0.5"><Deadline dday={dday} rolling={scholarship.rolling ?? false} /></span></Fact>
-        <Fact label="지원 금액" muted={!scholarship.amount}><Amount value={scholarship.amount} /></Fact>
-        <Fact label="선발 규모" muted={!scholarship.quota}>{scholarship.quota || UNKNOWN}</Fact>
-        <Fact label="추천서" muted={recommendation === UNKNOWN}>{recommendation}</Fact>
+        <Fact label="지원 금액" muted={!scholarship.amount}><FactText value={scholarship.amount} /></Fact>
+        <Fact label="선발 규모" muted={!scholarship.quota}><FactText value={scholarship.quota} /></Fact>
+        <Fact label="추천서" muted={recommendation === UNKNOWN}><FactText value={recommendation} /></Fact>
         {(email || phone) && (
           <Fact label="제출·문의">
             <span className="flex flex-wrap gap-x-3 font-medium">
@@ -117,14 +118,14 @@ export function SummaryAside({ scholarship, dday, onAsk, onPrepare, chatOpen = f
     <aside
       ref={asideRef}
       className={cn(
-        "lg:sticky lg:top-24 lg:-mx-3 lg:mt-10 lg:w-[23.5rem] lg:shrink-0 lg:px-3",
+        "lg:sticky lg:top-24 lg:-mx-3 lg:mt-10 lg:w-[24rem] lg:shrink-0 lg:px-3",
         chatOpen ? "lg:flex lg:flex-col lg:gap-3 lg:pb-1" : "lg:max-h-[calc(100vh-7rem)] lg:overflow-y-auto lg:pb-6",
       )}
     >
       {/* 위 메뉴 바(h-16, sticky)에 가리지 않게 그 아래(top-24)에 붙는다 */}
       {chatOpen ? (
         // 상담 중: 접힌 요약 한 줄 (누르면 펼침). 좁은 화면에서는 상담이 전체 화면이라 요약 카드를 그대로 둔다
-        <div className="shrink-0 rounded-2xl border bg-white shadow-[0_6px_24px_rgba(56,0,75,0.06)]">
+        <div className="surface shrink-0">
           <div className="flex items-center gap-1 py-1.5 pl-2 pr-3">
             <button
               type="button"
@@ -146,10 +147,10 @@ export function SummaryAside({ scholarship, dday, onAsk, onPrepare, chatOpen = f
           )}
         </div>
       ) : null}
-      <div className={cn("rounded-2xl border bg-white p-5 shadow-[0_6px_24px_rgba(56,0,75,0.06)] sm:p-6", chatOpen && "lg:hidden")}>
+      <div className={cn("surface p-5", chatOpen && "lg:hidden")}>
         {/* 머리: 「장학금 요약」 왼쪽, 알림·책갈피 오른쪽. 남은 날은 마감 줄의 「n일 남음」으로만 보여 준다 */}
         <div className="mb-3.5 flex flex-wrap items-center gap-2">
-          <p className="text-[13px] font-bold text-slate-500">장학금 요약</p>
+          <SectionTitle>장학금 요약</SectionTitle>
           <span className="ml-auto">{saveButtons}</span>
         </div>
         <div className="mb-5">{facts}</div>
@@ -157,9 +158,9 @@ export function SummaryAside({ scholarship, dday, onAsk, onPrepare, chatOpen = f
           <Button size="lg" className="h-12 text-base" onClick={onAsk}>AI 자격 진단</Button>
           <Button size="lg" variant="outline" className="h-12 text-base" onClick={onPrepare}>지원 준비하기</Button>
         </div>
+        {verified && <p className="mt-3 text-center text-[13px] font-medium leading-5 text-slate-500">정보 확인 {formatStamp(verified)}</p>}
       </div>
       {chat}
-      {verified && <p className={cn("mt-3 px-1.5 text-xs leading-5 text-slate-500", chatOpen && "lg:hidden")}>정보 확인 {formatStamp(verified)}</p>}
     </aside>
   );
 }

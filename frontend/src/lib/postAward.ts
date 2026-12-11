@@ -11,14 +11,6 @@ import { conditionValueText } from "@/lib/admin/store";
 
 export type PostAwardKind = "activity" | "duplicate" | "grade" | "report" | "other";
 
-export const POST_AWARD_KIND_LABELS: Record<PostAwardKind, string> = {
-  activity: "행사·활동 참여",
-  duplicate: "중복 수혜",
-  grade: "성적 유지",
-  report: "보고·제출",
-  other: "기타",
-};
-
 export interface PostAwardItem {
   key: string;
   kind: PostAwardKind;

@@ -87,7 +87,7 @@ function DocumentStep({ item, done, first, onToggle }: { item: DocumentItem; don
     <li
       className={cn(
         "flex items-start gap-2.5 rounded-2xl border p-3.5 sm:gap-3.5 sm:p-4",
-        done ? "border-line bg-sunken" : first ? "border-[1.5px] border-brand-light bg-brand-soft" : "border-line bg-white",
+        done ? "border-line bg-purple-50" : first ? "border-[1.5px] border-brand-light bg-brand-soft" : "border-line bg-white",
       )}
     >
       <div className="w-14 shrink-0 pt-0.5 text-center sm:w-[74px]">
@@ -107,8 +107,8 @@ function DocumentStep({ item, done, first, onToggle }: { item: DocumentItem; don
       <div className="flex min-w-0 flex-1 flex-col gap-1">
         <div className="flex flex-wrap items-center gap-2">
           <span className={cn("text-wrap-ko font-bold", done ? "text-ink-sub line-through" : "text-ink")}>{item.name}</span>
-          <span className={cn("rounded-md px-2 py-0.5 text-xs", item.required ? "bg-brand-soft font-bold text-brand" : "bg-slate-100 text-ink-sub")}>{item.required ? "필수" : "선택"}</span>
-          <span className="rounded-md bg-slate-100 px-2 py-0.5 text-xs text-ink-sub">{kindLabel}</span>
+          <span className={cn("rounded-md px-2 py-0.5 text-xs", item.required ? "bg-brand-soft font-bold text-brand" : "bg-purple-100 text-ink-sub")}>{item.required ? "필수" : "선택"}</span>
+          <span className="rounded-md bg-purple-100 px-2 py-0.5 text-xs text-ink-sub">{kindLabel}</span>
         </div>
         {item.kind === "issuer" && item.issuer && (
           <p className="text-wrap-ko text-[13px] text-ink-sub">
@@ -171,7 +171,7 @@ function ChecklistSection({ documents, failed, studentId, scholarship }: { docum
           )}
         </div>
         {items.length > 0 && (
-          <div role="progressbar" aria-valuenow={percent} aria-valuemin={0} aria-valuemax={100} aria-label="서류 준비 진행률" className="h-2 overflow-hidden rounded-full bg-slate-100">
+          <div role="progressbar" aria-valuenow={percent} aria-valuemin={0} aria-valuemax={100} aria-label="서류 준비 진행률" className="h-2 overflow-hidden rounded-full bg-purple-100">
             <div className="h-full rounded-full bg-brand-light transition-all" style={{ width: `${percent}%` }} />
           </div>
         )}
@@ -185,9 +185,9 @@ function ChecklistSection({ documents, failed, studentId, scholarship }: { docum
       </div>
 
       {failed || !documents ? (
-        <p className="flex items-start gap-2 rounded-xl bg-sunken p-4 text-sm text-ink-sub"><FileText className="h-5 w-5 shrink-0 text-slate-400" />제출 서류 정보를 불러오지 못했어요. 공고 원문에서 직접 확인해 주세요.</p>
+        <p className="flex items-start gap-2 rounded-xl bg-purple-50 p-4 text-sm text-ink-sub"><FileText className="h-5 w-5 shrink-0 text-slate-400" />제출 서류 정보를 불러오지 못했어요. 공고 원문에서 직접 확인해 주세요.</p>
       ) : items.length === 0 ? (
-        <p className="flex items-start gap-2 rounded-xl bg-sunken p-4 text-sm text-ink-sub"><FileText className="h-5 w-5 shrink-0 text-slate-400" />이 공고에는 따로 낼 서류가 없거나 서류 정보가 아직 없어요. 공고 원문에서 확인해 주세요.</p>
+        <p className="flex items-start gap-2 rounded-xl bg-purple-50 p-4 text-sm text-ink-sub"><FileText className="h-5 w-5 shrink-0 text-slate-400" />이 공고에는 따로 낼 서류가 없거나 서류 정보가 아직 없어요. 공고 원문에서 확인해 주세요.</p>
       ) : (
         <ol className="flex flex-col gap-2.5">
           {items.map((item, i) => (
@@ -275,7 +275,7 @@ function WritingSummary({ scholarship, studentId }: { scholarship: ScholarshipDe
       </div>
 
       {scholarship.purpose && (
-        <p className="text-wrap-ko rounded-xl bg-sunken px-4 py-3 text-[13px] leading-6 text-ink-sub">
+        <p className="text-wrap-ko rounded-xl bg-purple-50 px-4 py-3 text-[13px] leading-6 text-ink-sub">
           <span className="mr-1 font-bold text-ink">장학 취지</span>{scholarship.purpose}
         </p>
       )}
@@ -308,7 +308,7 @@ function WritingSummary({ scholarship, studentId }: { scholarship: ScholarshipDe
           ))}
         </ul>
       ) : (
-        <p className="flex items-start gap-2 rounded-xl bg-sunken px-4 py-3 text-[13px] leading-6 text-ink-sub">
+        <p className="flex items-start gap-2 rounded-xl bg-purple-50 px-4 py-3 text-[13px] leading-6 text-ink-sub">
           <Info className="mt-0.5 h-4 w-4 shrink-0" />
           {/* 문항이 아예 없는 공고는 이 칸 자체를 띄우지 않아서, 여기 오면 첨부 양식만 있는 경우다 */}
           {`공고 본문에는 문항이 없어요. 첨부 양식(${writingForms.map((f) => f.name).join(", ")})의 문항을 보며 쓸 수 있어요.`}
@@ -330,7 +330,7 @@ function WritingSummary({ scholarship, studentId }: { scholarship: ScholarshipDe
         </p>
       )}
 
-      <p className="flex items-start gap-2 rounded-xl bg-slate-100 px-3.5 py-3 text-[13px] text-ink-sub">
+      <p className="flex items-start gap-2 rounded-xl bg-purple-100 px-3.5 py-3 text-[13px] text-ink-sub">
         <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0" />
         SSA는 지원서를 대신 써 드리지 않아요. 소재를 함께 찾고, 직접 쓴 초안이 평가 요소를 보여 주는지만 알려 드려요.
       </p>

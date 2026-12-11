@@ -1,5 +1,7 @@
 import type { ExtraNote } from "@/api/client";
-import { DetailCard, DetailRow, DetailSection } from "./DetailParts";
+import { cn } from "@/lib/utils";
+import { Info } from "lucide-react";
+import { DetailCard, DetailItem, DetailSection, ITEM_TEXT } from "./DetailParts";
 
 export function ExtraNotesSection({ notes }: { notes?: ExtraNote[] | null }) {
   if (!notes || notes.length === 0) return null;
@@ -8,9 +10,9 @@ export function ExtraNotesSection({ notes }: { notes?: ExtraNote[] | null }) {
       <DetailCard>
         <ul className="divide-y divide-slate-100">
           {notes.map((note, i) => (
-            <DetailRow key={i} label={note.kind}>
-              <p className="text-wrap-ko whitespace-pre-line break-words text-sm leading-6 text-slate-800">{note.text}</p>
-            </DetailRow>
+            <DetailItem key={i} icon={<Info className="h-5 w-5" />} title={note.kind}>
+              <p className={cn(ITEM_TEXT, "whitespace-pre-line break-words")}>{note.text}</p>
+            </DetailItem>
           ))}
         </ul>
       </DetailCard>

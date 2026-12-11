@@ -1,10 +1,15 @@
 import { Count } from "@/components/common/SectionTitle";
-import { ArrowUpRight, Clock } from "lucide-react";
+import { Clock, FileText } from "lucide-react";
 import type { DocumentItem, DocumentsResult } from "@/api/client";
-import { DetailCard, DetailSection } from "@/components/common/DetailParts";
+import { DetailCard, DetailItem, DetailSection, ItemFact, TextLink } from "@/components/common/DetailParts";
 import { formatKoreanDate, isPlaceholderDocument, safeUrl } from "@/lib/format";
 
 function splitName(name: string): { title: string; detail: string | null } {
+  const [head, ...tail] = name.trim().split(" / ");
+  if (tail.length === 1 && head.split("(").length === head.split(")").length) {
+    const inner = splitName(head);
+    return { title: inner.title, detail: [inner.detail, tail[0]].filter(Boolean).join(" · ") };
+  }
   const match = name.trim().match(/^([^()]+?)\s*\((.+)\)$/);
   if (!match) return { title: name, detail: null };
   let depth = 0;
@@ -49,41 +54,26 @@ function groupByDate(items: DocumentItem[]): DateGroup[] {
   return groups;
 }
 
-function sourceText(item: DocumentItem): string {
-  if (item.kind === "self") return "직접 준비";
-  if (item.kind === "issuer" && item.issuer) return `${item.issuer.where} 발급`;
-  return "발급처 확인";
+function howText(item: DocumentItem): string {
+  if (item.kind === "issuer" && item.issuer) return item.issuer.how || `${item.issuer.where} 발급`;
+  return "공고 원문에서 확인해 주세요";
 }
 
-/** 서류 한 줄: 체크 상자 모양 + 이름·조건 칩 + 발급 방법(작은 글씨) + 발급처 버튼 */
 function DocumentRow({ item }: { item: DocumentItem }) {
   const { title, detail } = splitName(item.name);
-  const issuer = item.kind === "issuer" ? item.issuer : null;
-  const url = safeUrl(issuer?.url);
+  const url = item.kind === "issuer" ? safeUrl(item.issuer?.url) : null;
   return (
-    <li className="flex items-start gap-3 px-4 py-3.5 sm:px-5">
-      <div className="min-w-0 flex-1">
-        <p className="text-wrap-ko text-[15px] font-bold leading-7 text-slate-900">
-          {title}
-          {detail && <span className="ml-1.5 inline-block rounded-md bg-slate-100 px-2 py-0.5 align-middle text-xs font-semibold leading-4 text-slate-700">{detail}</span>}
-          <span className="ml-1.5 align-middle text-xs font-medium text-slate-500">{sourceText(item)}</span>
-        </p>
-        {issuer?.how && <p className="text-wrap-ko text-[13px] leading-5 text-slate-500">{issuer.how}</p>}
-        {item.kind === "unknown_issuer" && <p className="text-[13px] leading-5 text-slate-500">발급 방법은 공고 원문에서 확인해 주세요</p>}
-      </div>
-      {url && (
-        <a href={url} target="_blank" rel="noreferrer" className="inline-flex h-9 shrink-0 items-center gap-0.5 whitespace-nowrap rounded-lg bg-purple-50 px-3 text-[13px] font-bold text-primary hover:underline">
-          발급처<ArrowUpRight className="h-3.5 w-3.5" aria-hidden />
-        </a>
-      )}
-    </li>
+    <DetailItem icon={<FileText className="h-5 w-5" />} title={title} side={url && <TextLink href={url}>발급처</TextLink>}>
+      {detail && <ItemFact label="안내">{detail}</ItemFact>}
+      {item.kind !== "self" && <ItemFact label="발급">{howText(item)}</ItemFact>}
+    </DetailItem>
   );
 }
 
 function DocumentGroup({ label, items }: { label?: string; items: DocumentItem[] }) {
   return (
     <div>
-      {label && <h3 className="border-b border-slate-100 bg-slate-50 px-4 py-2 text-[13px] font-bold text-slate-700 sm:px-5">{label}</h3>}
+      {label && <h3 className="border-b border-slate-100 bg-purple-100 px-4 py-2 text-[13px] font-bold text-primary sm:px-5">{label}</h3>}
       {groupByDate(items).map(({ title, items: group }) => (
         <div key={title ?? "all"}>
           {title && (

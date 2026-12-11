@@ -35,11 +35,56 @@ export function Deadline({ dday, rolling }: { dday: DdayResult; rolling: boolean
   );
 }
 
-export function Amount({ value }: { value?: string | null }) {
+const PART_BREAK = / \/ |, | (?=또는 )/g;
+const INLINE_LABEL = 6;
+const LINE_WIDTH = 15.5;
+
+type FactPart = { label: string | null; main: string; note: string | null };
+
+function textWidth(text: string): number {
+  return [...text].reduce((sum, char) => sum + (/[가-힣]/.test(char) ? 0.9 : /[0-9A-Za-z%~+]/.test(char) ? 0.6 : 0.35), 0);
+}
+
+function splitParts(value: string): string[] {
+  const parts: string[] = [];
+  let start = 0;
+  for (const found of value.matchAll(PART_BREAK)) {
+    const before = value.slice(0, found.index);
+    if (before.split("(").length !== before.split(")").length) continue;
+    parts.push(value.slice(start, found.index));
+    start = found.index + found[0].length;
+  }
+  return [...parts, value.slice(start)];
+}
+
+function readPart(part: string): FactPart {
+  const labelled = part.match(/^([^:()]+): (.+)$/);
+  const splitLabel = labelled !== null && labelled[1].length > INLINE_LABEL;
+  const text = splitLabel ? labelled[2] : part;
+  const label = splitLabel ? labelled[1] : null;
+  const plus = text.indexOf(" + ");
+  if (plus > 0) return { label, main: text.slice(0, plus), note: text.slice(plus + 1) };
+  const note = text.match(/^([^()]+?)\s*(\((?:[^()]|\([^()]*\))+\))$/);
+  if (note && textWidth(text) > LINE_WIDTH) return { label, main: note[1], note: note[2] };
+  return { label, main: text, note: null };
+}
+
+export function FactText({ value }: { value?: string | null }) {
   if (!value) return <>공고 확인 필요</>;
-  const at = value.indexOf(" + ");
-  if (at < 0) return <>{value}</>;
-  return <>{value.slice(0, at)}<span className="font-normal text-slate-600">{value.slice(at)}</span></>;
+  return (
+    <span className="grid gap-1 [text-wrap:balance]">
+      {splitParts(value).map((part, index) => {
+        const { label, main, note } = readPart(part);
+        return (
+          <span key={index} className="block">
+            {label && <span className="block text-[13px] font-medium leading-5 text-slate-600">{label}</span>}
+            <span className="block">{main}</span>
+            {note && <span className="block text-[13px] font-medium leading-5 text-slate-600">{note}</span>}
+          </span>
+        );
+      })}
+    </span>
+  );
 }
 
 export function recommendationText(scholarship: ScholarshipDetail): string {
@@ -70,9 +115,9 @@ export function SummaryCard({ scholarship, dday }: { scholarship: ScholarshipDet
     <DetailCard className="mb-9">
       <dl className="-mb-px grid px-4 pt-1 sm:grid-cols-2 sm:gap-x-8 sm:px-5">
         <Fact label="마감"><Deadline dday={dday} rolling={scholarship.rolling ?? false} /></Fact>
-        <Fact label="선발 규모">{scholarship.quota || "공고 확인 필요"}</Fact>
-        <Fact label="지원 금액" wide><Amount value={scholarship.amount} /></Fact>
-        <Fact label="추천서">{recommendationText(scholarship)}</Fact>
+        <Fact label="선발 규모"><FactText value={scholarship.quota} /></Fact>
+        <Fact label="지원 금액" wide><FactText value={scholarship.amount} /></Fact>
+        <Fact label="추천서"><FactText value={recommendationText(scholarship)} /></Fact>
         <Fact label="유형">{scholarship.category} 장학금</Fact>
         <Fact label="기관" wide={!email && !phone}>{scholarship.organization}</Fact>
         {(email || phone) && (

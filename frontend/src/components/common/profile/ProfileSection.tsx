@@ -91,7 +91,7 @@ export function ProfileSection({ title, icon: Icon, variant, toggle, editable = 
   }
   return (
     <section className="surface overflow-hidden">
-      <div className={cn("flex items-center gap-3 border-b bg-slate-50/70", variant === "compact" ? "px-4 py-3" : "px-5 py-4")}>
+      <div className={cn("flex items-center gap-3 border-b bg-purple-50", variant === "compact" ? "px-4 py-3" : "px-5 py-4")}>
         <Icon className="h-4 w-4 text-primary" />
         <SectionTitle>{title}</SectionTitle>
       </div>
