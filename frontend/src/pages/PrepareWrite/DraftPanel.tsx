@@ -69,7 +69,6 @@ export function DraftPanel(props: Props) {
   const used = props.masters.filter((m) => !props.masterOff.includes(m.id));
   const hasExperiences = props.composedChars > 0;
   const noMaterials = used.length === 0 && !hasExperiences;
-  const fileOnly = used.length === 0 && props.profileFilesUsed === 0;
   const fileRef = useRef<HTMLInputElement>(null);
   const [converting, setConverting] = useState(false);
   const [fileNote, setFileNote] = useState<string | null>(null);
@@ -110,9 +109,6 @@ export function DraftPanel(props: Props) {
     <section aria-label="내 자료로 초안 만들기" className="flex flex-col gap-3 rounded-2xl border border-brand-line bg-brand-soft/30 p-4">
       <div className="flex flex-col gap-1">
         <p className="flex items-center gap-1.5 text-sm font-extrabold text-ink"><Sparkles className="h-4 w-4 text-brand" />내 자료로 초안 만들기 <span className="text-xs font-normal text-ink-muted">(선택)</span></p>
-        <p className="text-wrap-ko text-xs leading-5 text-ink-sub">
-          프로필의 마스터 자소서와 경험 목록에 <b>내가 쓴 내용만</b> 재료로 {props.essayTitle}의 초안을 써 줘요. 없는 경험은 지어내지 않고, 문단마다 어느 자료에서 가져왔는지 근거를 보여 줘요. 꼭 직접 읽고 고쳐서 쓰세요.
-        </p>
       </div>
 
       {/* 재료: 프로필의 마스터 자소서(이 공고에서 뺄 수 있음) + 경험 목록 */}
@@ -122,7 +118,6 @@ export function DraftPanel(props: Props) {
           <p className="text-wrap-ko text-xs leading-5 text-ink-sub">프로필에 쓴 마스터 자소서가 아직 없어요. <Link to="/profile" className="font-semibold text-brand hover:underline">프로필에서 쓰기</Link></p>
         ) : (
           <>
-            <p className="text-xs text-ink-sub">체크를 풀면 이 공고에서만 빠져요. 프로필의 원본은 그대로예요.</p>
             <ul className="flex flex-wrap gap-x-4 gap-y-1">
               {props.masters.map((m) => (
                 <li key={m.id}>
@@ -138,11 +133,6 @@ export function DraftPanel(props: Props) {
         <p className="text-xs text-ink-sub">
           경험 목록: {hasExperiences ? `프로필 이력 ${props.profileFilesUsed}개${props.extraText.trim() ? "와 이 공고에서 더한 경험" : ""}을 써요. (${props.composedChars.toLocaleString()}자)` : "아직 없어요."}
         </p>
-        {fileOnly && (
-          <p className="text-wrap-ko rounded-lg bg-brand-soft/50 px-3 py-2 text-xs leading-5 text-ink-sub">
-            <b className="text-ink">마스터 자소서 없이 이력 파일만으로도 초안을 만들 수 있어요.</b> 아래에서 활동·경험을 정리한 파일(엑셀·CSV·마크다운·텍스트·워드·PDF)을 불러오거나 표를 붙여 넣으세요. 이 공고에서만 쓰고 프로필에는 저장되지 않아요.
-          </p>
-        )}
         <div className="flex flex-wrap items-center gap-2">
           <input ref={fileRef} type="file" accept=".xlsx,.xls,.csv,.tsv,.md,.txt,.docx,.pdf,.hwp,.hwpx" className="hidden" onChange={(e) => void loadFile(e.target.files?.[0])} />
           <Button type="button" size="sm" variant="outline" disabled={converting} onClick={() => fileRef.current?.click()}>
@@ -167,7 +157,6 @@ export function DraftPanel(props: Props) {
             placeholder={"표를 복사해 붙여 넣거나, 한 줄에 경험 하나씩 적어 주세요.\n예) 2025.03~12 | 본당 청년회 | 총무 | 수련회 2회 기획"}
             className="text-wrap-ko mt-2 max-h-[300px] min-h-[140px] w-full resize-y rounded-lg border border-slate-300 bg-white px-3 py-2 text-[13px] leading-6 text-ink outline-none focus:border-brand"
           />
-          <p className="mt-1 text-xs text-ink-muted">이름·학번·연락처는 지우고 쓰세요. 파일 자체는 저장하지 않고, 이 내용은 이 브라우저에만 저장돼요.</p>
         </details>
         {props.truncated && (
           <p className="text-wrap-ko text-xs leading-5 text-check">합친 경험이 {EXPERIENCES_MAX.toLocaleString()}자를 넘어서 뒷부분은 초안에 쓰이지 않아요. 덜 중요한 자료나 줄을 빼 주세요.</p>
@@ -184,7 +173,7 @@ export function DraftPanel(props: Props) {
       </div>
 
       {props.planUsed && (
-        <p className="text-wrap-ko text-xs leading-5 text-ink-sub">소재 찾기에서 정리한 소재와 글의 구성을 이 초안에 반영해요. 반영하지 않으려면 편집기 아래의 체크를 풀어 주세요.</p>
+        <p className="text-wrap-ko text-xs leading-5 text-ink-sub">소재 찾기에서 정리한 소재·구성을 반영해요.</p>
       )}
       <div className="flex flex-wrap items-center gap-2">
         <Button onClick={props.onGenerate} disabled={props.generating || noMaterials || !props.hasEssay}>
@@ -277,7 +266,6 @@ export function DraftPanel(props: Props) {
                       <li key={i} className="text-wrap-ko text-xs leading-5 text-ink-sub"><b className="text-ink">{u.topic}</b>{u.ask && <> · {u.ask}</>}</li>
                     ))}
                   </ul>
-                  <p className="mt-1.5 text-xs text-ink-muted">오른쪽 소재 찾기에서 이 부분의 경험을 떠올려 보고, 프로필 자료에 더하면 다음 초안에 반영돼요.</p>
                 </div>
               )}
             </>

@@ -47,9 +47,6 @@ export function FitCard(props: Props) {
     <section aria-label="내 자료가 이 공고에 맞는지 보기" className="flex flex-col gap-3 rounded-2xl border border-line bg-white p-4">
       <div className="flex flex-col gap-1">
         <p className="flex items-center gap-1.5 text-sm font-extrabold text-ink"><Search className="h-4 w-4 text-brand" />내 자료가 이 공고에 얼마나 맞는지 보기 <span className="text-xs font-normal text-ink-muted">(선택)</span></p>
-        <p className="text-wrap-ko text-xs leading-5 text-ink-sub">
-          공고의 평가 요소마다 내 마스터 자소서·경험이 얼마나 받쳐 주는지 보여 줘요. 글은 쓰지 않고, 점수나 합격 가능성은 말하지 않아요. 비어 있는 곳을 먼저 보고 쓰고 싶을 때 써 보세요.
-        </p>
       </div>
 
       <div className="flex flex-wrap items-center gap-2">
@@ -97,7 +94,6 @@ export function FitCard(props: Props) {
                   );
                 })}
               </ul>
-              <p className="text-xs text-ink-muted">자료를 바꿨다면 「다시 보기」를 눌러 주세요. 분석 결과는 저장되지 않아요.</p>
             </>
           )}
         </div>

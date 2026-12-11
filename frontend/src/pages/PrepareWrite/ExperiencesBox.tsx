@@ -1,4 +1,4 @@
-import { BookmarkCheck, ClipboardList, FileText, LoaderCircle, MessageCircleQuestion, PencilLine, Upload, X } from "lucide-react";
+import { BookmarkCheck, ClipboardList, FileText, LoaderCircle, PencilLine, Upload, X } from "lucide-react";
 import { useRef, useState, type ClipboardEvent } from "react";
 import { Link } from "react-router-dom";
 import { feedbackApi } from "@/api/client";
@@ -19,8 +19,6 @@ type Props = {
   /** 코치에 실제로 보내는 글자 수(프로필 이력 + 더한 경험)와 한도 초과로 잘렸는지 */
   composedChars: number;
   truncated: boolean;
-  /** 주면 이력 섹션 맨 아래에 소재 찾기 시작 버튼을 둔다 (입력하고 바로 시작하게) */
-  onStart?: () => void;
 };
 
 // 입력 예시: 어떤 모양이든 한 줄에 경험 하나씩 알아본다
@@ -41,14 +39,13 @@ const EXAMPLES: { title: string; text: string }[] = [
 
 /** 경험 목록: 프로필에 올려 둔 이력(기본 포함, 이 공고에서 파일·줄 단위로 제외 가능) + 이 공고에서만 더할 경험(파일 불러오기·붙여넣기).
  *  모든 문항 탭이 같이 쓰고, 이 공고의 빼기 설정과 더한 경험은 이 브라우저에 작성 내용과 함께 저장한다. 프로필의 원본과 파일 자체는 건드리지 않는다. */
-export function ExperiencesBox({ value, fileName, onChange, profileFiles, profileOff, profileLinesOff, onToggleProfileFile, onToggleProfileLine, composedChars, truncated, onStart }: Props) {
+export function ExperiencesBox({ value, fileName, onChange, profileFiles, profileOff, profileLinesOff, onToggleProfileFile, onToggleProfileLine, composedChars, truncated }: Props) {
   const [note, setNote] = useState<string | null>(null);
   const [converting, setConverting] = useState(false);
   const [openFile, setOpenFile] = useState<number | null>(null);
   const fileRef = useRef<HTMLInputElement>(null);
   const areaRef = useRef<HTMLTextAreaElement>(null);
   const usedCount = profileFiles.filter((f) => !profileOff.includes(f.id)).length;
-  const hasAny = composedChars > 0;
 
   const loadFile = async (file: File | undefined) => {
     if (!file) return;
@@ -101,9 +98,6 @@ export function ExperiencesBox({ value, fileName, onChange, profileFiles, profil
           내 경험 목록
           <span className="font-normal text-ink-muted">(선택)</span>
         </p>
-        <p className="text-wrap-ko text-xs leading-5 text-ink-sub">
-          프로필에 올려 둔 이력이 기본으로 들어가고, 이 공고에서만 더하고 싶은 경험은 아래에 추가할 수 있어요. 소재 찾기가 이 목록에서 문항에 맞는 경험을 먼저 골라 드려요. 비워 두고 시작해도 돼요.
-        </p>
       </div>
 
       {/* 프로필에서 불러온 이력 */}
@@ -119,7 +113,6 @@ export function ExperiencesBox({ value, fileName, onChange, profileFiles, profil
           <p className="text-wrap-ko text-xs leading-5 text-ink-sub">아직 올려 둔 이력이 없어요. 프로필에 이력 파일을 올려 두면 지원서를 쓸 때마다 다시 입력하지 않고 여기서 바로 불러와요.</p>
         ) : (
           <>
-            <p className="text-wrap-ko text-xs leading-5 text-ink-sub">체크를 풀면 이 공고에서만 빠져요. 자료를 열어 줄 단위로 뺄 수도 있어요. 프로필의 원본은 그대로예요.</p>
             <ul className="flex flex-col gap-1.5">
               {profileFiles.map((file) => {
                 const off = profileOff.includes(file.id);
@@ -168,7 +161,6 @@ export function ExperiencesBox({ value, fileName, onChange, profileFiles, profil
           <p className="flex items-center gap-1.5 text-[13px] font-bold text-ink">
             <span className="grid h-5 w-5 place-items-center rounded-full bg-brand-soft text-xs text-brand">1</span>파일로 불러오기
           </p>
-          <p className="text-wrap-ko text-xs leading-5 text-ink-sub">엑셀(.xlsx)·CSV·노션 마크다운(.md)·텍스트·워드·PDF, 2MB까지. 불러온 내용은 아래 칸에서 고칠 수 있어요.</p>
           <input
             ref={fileRef}
             type="file"
@@ -186,7 +178,6 @@ export function ExperiencesBox({ value, fileName, onChange, profileFiles, profil
           <p className="flex items-center gap-1.5 text-[13px] font-bold text-ink">
             <span className="grid h-5 w-5 place-items-center rounded-full bg-brand-soft text-xs text-brand">2</span>직접 입력·붙여넣기
           </p>
-          <p className="text-wrap-ko text-xs leading-5 text-ink-sub">엑셀·시트·노션의 표를 복사해 붙여 넣거나, 한 줄에 경험 하나씩 적어 주세요. 표는 자동으로 한 줄씩 정리돼요.</p>
           <Button type="button" size="sm" variant="outline" onClick={() => areaRef.current?.focus()}>
             <PencilLine className="h-3.5 w-3.5" />아래 칸에 입력
           </Button>
@@ -202,7 +193,6 @@ export function ExperiencesBox({ value, fileName, onChange, profileFiles, profil
               <pre className="text-wrap-ko overflow-x-auto whitespace-pre-wrap rounded-lg bg-sunken px-3 py-2 text-xs leading-5 text-ink-sub">{ex.text}</pre>
             </div>
           ))}
-          <p className="text-xs text-ink-muted">언제·무엇을·내 역할·결과를 함께 적으면 소재 찾기가 더 구체적인 질문을 해요. 이름·학번·연락처는 빼고 넣어 주세요.</p>
         </div>
       </details>
 
@@ -243,17 +233,7 @@ export function ExperiencesBox({ value, fileName, onChange, profileFiles, profil
       {truncated && (
         <p className="text-wrap-ko text-xs leading-5 text-check">합친 이력이 {EXPERIENCES_MAX.toLocaleString()}자를 넘어서 뒷부분은 소재 찾기에 보내지지 않아요. 위에서 덜 중요한 자료나 줄의 체크를 풀어 주세요.</p>
       )}
-      <span className="text-xs text-ink-muted">모든 문항이 이 목록을 같이 써요. 이 공고의 설정과 더한 경험은 초안과 함께 이 브라우저에만 저장돼요(파일 자체는 저장하지 않아요).</span>
 
-      {onStart && (
-        <div className="flex flex-wrap items-center gap-2 border-t border-line pt-3">
-          <Button type="button" onClick={onStart}>
-            <MessageCircleQuestion className="h-4 w-4" />
-            대화로 소재 찾기 시작
-          </Button>
-          <span className="text-xs text-ink-muted">{hasAny ? "목록에서 문항에 맞는 경험을 먼저 추천해 드려요." : "목록 없이도 질문으로 소재를 찾아 드려요."}</span>
-        </div>
-      )}
     </div>
   );
 }

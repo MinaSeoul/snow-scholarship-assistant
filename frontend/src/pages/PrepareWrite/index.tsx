@@ -473,7 +473,6 @@ function Writer({
               <span className={cn("ml-1 font-bold", totalNote.tone === "ineligible" ? "text-ineligible" : totalNote.tone === "check" ? "text-check" : "text-eligible")}>({totalNote.text})</span>
             )}
           </span>
-          {essays.length > 1 && <span className="text-xs text-ink-muted">문항별 분량은 정해져 있지 않아요. 나누는 건 직접 정하면 돼요.</span>}
         </div>
       )}
 
@@ -577,10 +576,7 @@ function Writer({
         )}
       </div>
 
-      <p className="mt-6 text-xs text-ink-muted">
-        소재 찾기와 점검은 지원서를 대신 써 드리지 않아요. 「내 자료로 초안 만들기」는 내가 쓴 마스터 자소서·경험만 재료로 한 초안이라, 직접 읽고 고쳐 쓴 글만 제출하세요. 초안은 서버에 저장하지 않고 이 브라우저에만 남아요.
-        {app?.ai_policy && <span className="mt-1 block font-semibold text-check">AI 활용 규정(공고 원문): {app.ai_policy}</span>}
-      </p>
+      {app?.ai_policy && <p className="mt-6 text-[13px] font-semibold text-check">AI 활용 규정(공고 원문): {app.ai_policy}</p>}
     </>
   );
 }

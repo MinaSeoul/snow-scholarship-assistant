@@ -143,7 +143,7 @@ export function EssayEditor(props: Props) {
           onChange={(e) => onChange({ draft: e.target.value.slice(0, DRAFT_MAX) })}
           rows={14}
           aria-label={`${props.title} 초안`}
-          placeholder="직접 쓴 초안을 입력하세요. 이 브라우저에만 자동저장되고 서버에는 저장하지 않아요."
+          placeholder="직접 쓴 초안을 입력하세요."
           className="text-wrap-ko min-h-[320px] w-full resize-y rounded-t-2xl bg-transparent px-5 py-4 text-[15px] leading-8 text-ink outline-none placeholder:text-ink-muted"
         />
         <div className="flex flex-wrap items-center justify-end gap-x-3 gap-y-2 border-t border-line px-4 py-2.5">
@@ -188,7 +188,6 @@ export function EssayEditor(props: Props) {
                 소재 찾기에서 정리한 소재·구성을 초안 만들기와 점검에 반영해요
               </label>
             )}
-            {props.otherTitles.length > 0 && <span>다른 문항 초안({props.otherTitles.join(", ")})과 겹치거나 어긋나는 곳도 함께 봐요.</span>}
           </div>
         )}
         <div className="flex flex-wrap items-center gap-2">
