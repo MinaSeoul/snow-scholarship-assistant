@@ -52,9 +52,12 @@ export function ReviewResult({ result, essayTitle, stale }: { result: ReviewResp
             {result.question_fit.advice}
           </p>
         )}
-        <p className={cn("text-xs tabular-nums text-ink-muted", count.limit_status && count.limit_status !== "ok" && "font-bold text-ineligible")}>
-          공백 포함 {count.chars_with_spaces.toLocaleString()}자 · 공백 제외 {count.chars_without_spaces.toLocaleString()}자 · {count.bytes_cp949.toLocaleString()}바이트
-          {count.limit ? ` (분량 ${count.limit}${count.limit_source === "직접 입력" ? ", 직접 입력" : ""})` : ""}{limitNote}
+        <p
+          className={cn("text-xs tabular-nums text-ink-muted", count.limit_status && count.limit_status !== "ok" && "font-bold text-ineligible")}
+          title={`공백 포함 기준 · 공백 제외 ${count.chars_without_spaces.toLocaleString()}자`}
+        >
+          내 초안 {count.chars_with_spaces.toLocaleString()}자
+          {count.limit ? ` · 분량 ${count.limit}` : ""}{limitNote}
         </p>
       </div>
 

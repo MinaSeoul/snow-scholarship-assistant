@@ -4,7 +4,7 @@ import { Link } from "react-router-dom";
 import { feedbackApi, type EssayDraftParagraph, type EssayDraftResponse } from "@/api/client";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
-import { EXPERIENCES_MAX, errorText, tidyExperiences } from "@/pages/Prepare/writing";
+import { EXPERIENCES_MAX, errorText, normalizeLimitInput, tidyExperiences } from "@/pages/Prepare/writing";
 
 export type MasterChoice = { id: string; title: string };
 
@@ -171,6 +171,7 @@ export function DraftPanel(props: Props) {
             <input
               value={props.limitOverride ?? ""}
               onChange={(e) => props.onLimitChange?.(e.target.value.slice(0, 40))}
+              onBlur={(e) => props.onLimitChange?.(normalizeLimitInput(e.target.value))}
               placeholder="예: 1,000자 이내 · 비우면 기본 분량"
               aria-label="분량"
               className="h-8 w-60 rounded-lg border border-slate-300 bg-white px-2.5 text-[13px] text-ink outline-none focus:border-brand"
@@ -257,7 +258,7 @@ export function DraftPanel(props: Props) {
 
               {result.count && (
                 <p className="text-xs tabular-nums text-ink-sub">
-                  이 초안 {result.count.chars_with_spaces.toLocaleString()}자(공백 포함){result.count.limit ? ` · 분량 ${result.count.limit}` : ""}
+                  이 초안 {result.count.chars_with_spaces.toLocaleString()}자{result.count.limit ? ` · 분량 ${result.count.limit}` : ""}
                   {result.retried ? " · 분량을 맞추려고 한 번 다시 썼어요" : ""}
                 </p>
               )}

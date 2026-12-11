@@ -60,6 +60,12 @@ export function parseLimit(text: string | null | undefined): Limit | null {
   return { min: null, max: n, unit };
 }
 
+/** 학생이 분량 칸에 "600"처럼 숫자만 적으면 "600자 이내"로 읽는다 (단위가 없으면 분량으로 해석되지 않아 칩에 숫자만 남는다). */
+export function normalizeLimitInput(text: string | null | undefined): string {
+  const t = (text ?? "").trim();
+  return /^\d[\d,]*$/.test(t) ? `${t}자 이내` : t;
+}
+
 export type TotalLimit = Limit & { doc: string; text: string; source: string };
 
 /** 작성 규칙에서 자기소개서·학업계획서 "전체" 분량을 찾는다 (예: "자기소개서: 총 1,500자 이상, 10pt …").

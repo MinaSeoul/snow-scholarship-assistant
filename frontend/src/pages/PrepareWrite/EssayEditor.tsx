@@ -13,6 +13,7 @@ import {
   measure,
   parseLimit,
   essayTopic,
+  normalizeLimitInput,
   shortEssayTitle,
   type WritingEssay,
 } from "@/pages/Prepare/writing";
@@ -52,12 +53,26 @@ export function EssayEditor(props: Props) {
       setCopiedNote(false);
     }
   };
-  const limitText = announcedLimit ?? (essay.limitOverride.trim() || null);
+  const limitText = announcedLimit ?? (normalizeLimitInput(essay.limitOverride) || null);
   const limit = parseLimit(limitText);
   const unitWord = limit?.unit === "bytes" ? "바이트" : "자";
   const length = limit ? measure(essay.draft, limit.unit) : countChars(essay.draft);
   const state = limitState(length, limit);
-  const target = limit?.max ?? limit?.min ?? null;
+  // 분량 안내는 말로: "718자 · 최소 분량을 채웠어요", "718자 · 282자 남았어요"처럼 숫자 둘을 나란히 두지 않는다
+  const remainText =
+    !limit || length === 0
+      ? null
+      : state === "over" && limit.max != null
+        ? `${(length - limit.max).toLocaleString()}${unitWord} 넘었어요`
+        : state === "under" && limit.min != null
+          ? `${(limit.min - length).toLocaleString()}${unitWord} 더 필요해요`
+          : limit.min != null && limit.max != null
+            ? "분량 안이에요"
+            : limit.min != null
+              ? "최소 분량을 채웠어요"
+              : limit.max != null
+                ? `${(limit.max - length).toLocaleString()}${unitWord} 남았어요`
+                : null;
   const feedback = new Map((essay.review?.criteria ?? []).map((c: CriterionFeedback) => [c.criterion, c]));
   const stale = !!essay.review && essay.reviewedDraft !== essay.draft;
 
@@ -156,19 +171,18 @@ export function EssayEditor(props: Props) {
           className="text-wrap-ko min-h-[320px] w-full resize-y rounded-t-2xl bg-transparent px-5 py-4 text-[15px] leading-8 text-ink outline-none placeholder:text-ink-muted"
         />
         <div className="flex flex-wrap items-center justify-end gap-x-3 gap-y-2 border-t border-line px-4 py-2.5">
-          <span className="text-xs tabular-nums text-ink-muted">
-            공백 제외 {countCharsNoSpace(essay.draft).toLocaleString()}자 · {countBytes(essay.draft).toLocaleString()}바이트
-          </span>
-          <span className={cn("text-base font-bold tabular-nums", state === "over" ? "text-ineligible" : state === "under" ? "text-check" : "text-ink")}>
-            {length.toLocaleString()}{unitWord}
-            {target != null && <span className="font-medium text-ink-sub">/{target.toLocaleString()}{unitWord}</span>}
-          </span>
-          <span className="text-xs text-ink-muted">
-            {limit ? `(${limit.unit === "bytes" ? "바이트" : "공백 포함"}${limit.min != null ? " · 이상" : ""})` : "(공백 포함)"}
-          </span>
-          {limitText && (
-            <span className="rounded-full bg-brand-soft px-2 py-0.5 text-xs font-bold text-brand" title={announcedLimit ? "공고에 적힌 분량" : "내가 정한 분량"}>{limitText}</span>
-          )}
+          {/* 현재 글자 수 / 분량. 넘치면 빨강, 최소에 못 미치면 노랑 */}
+          <div
+            className="flex items-center gap-3"
+            title={[remainText, limit?.unit === "bytes" ? "바이트 기준" : `공백 포함 · 공백 제외 ${countCharsNoSpace(essay.draft).toLocaleString()}자`].filter(Boolean).join(" · ")}
+          >
+            <span className="flex items-baseline gap-1 tabular-nums">
+              <span className={cn("text-lg font-extrabold", state === "over" ? "text-ineligible" : state === "under" ? "text-check" : "text-ink")}>
+                {length.toLocaleString()}
+              </span>
+              <span className="text-sm text-ink-sub">{limitText ? `/ ${limitText}` : unitWord}</span>
+            </span>
+          </div>
         </div>
       </div>
 

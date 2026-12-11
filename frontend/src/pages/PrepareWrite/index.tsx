@@ -27,6 +27,7 @@ import {
   parseAllocation,
   shortEssayTitle,
   essayTopic,
+  normalizeLimitInput,
   totalLimitLabel,
   totalProgressNote,
   type ProfileFile,
@@ -294,7 +295,7 @@ function Writer({
     updateEssay(active, { draft: value });
     setInsertNotice(cut ? `초안은 ${DRAFT_MAX.toLocaleString()}자까지 쓸 수 있어서 들어가는 만큼만 넣었어요. 나머지는 직접 줄여서 넣어 주세요.` : null);
   };
-  const limitTextOf = (i: number) => essays[i]?.limit ?? (essayOf(i).limitOverride.trim() || null);
+  const limitTextOf = (i: number) => essays[i]?.limit ?? (normalizeLimitInput(essayOf(i).limitOverride) || null);
   const titleOf = (i: number) => (essays[i] ? shortEssayTitle(essays[i].title, i) : "지원서");
 
   const onAnswer = (key: TabKey) => (answer: string) => {
@@ -325,7 +326,7 @@ function Writer({
         student_id: studentId,
         exclude_items: masterOff,
         experiences: composed.text || null,
-        limit_override: !essays[index]?.limit && essay.limitOverride.trim() ? essay.limitOverride.trim() : null,
+        limit_override: !essays[index]?.limit && essay.limitOverride.trim() ? normalizeLimitInput(essay.limitOverride) : null,
         other_drafts: otherDrafts(index),
         plan: withPlan ? (essay.plan ?? essay.carryOver ?? null) : null,
       });
@@ -368,7 +369,7 @@ function Writer({
         scholarship_id: scholarship.id,
         essay_index: essays.length ? index : null,
         draft: essay.draft,
-        limit_override: !essays[index]?.limit && essay.limitOverride.trim() ? essay.limitOverride.trim() : null,
+        limit_override: !essays[index]?.limit && essay.limitOverride.trim() ? normalizeLimitInput(essay.limitOverride) : null,
         plan: usePlan && essay.plan ? essay.plan : null,
         other_answers: others,
       });
