@@ -276,11 +276,11 @@ export function ChatLauncher({ studentId, entry, scholarship, open: openProp, on
               type="button"
               onClick={reset}
               disabled={messages.length === 0 && pending === null}
-              className="ml-auto min-h-9 shrink-0 whitespace-nowrap rounded-[10px] border border-line bg-white px-3 text-xs font-medium text-ink-sub hover:bg-sunken disabled:opacity-50"
+              className="ml-auto min-h-9 shrink-0 whitespace-nowrap rounded-[10px] border border-line bg-white px-3 text-xs font-medium text-ink-sub hover:bg-purple-100 disabled:opacity-50"
             >
               새 상담
             </button>
-            <button type="button" onClick={() => setOpen(false)} aria-label="상담 닫기" className="grid h-9 w-9 shrink-0 place-items-center rounded-[10px] text-ink-sub hover:bg-sunken">
+            <button type="button" onClick={() => setOpen(false)} aria-label="상담 닫기" className="grid h-9 w-9 shrink-0 place-items-center rounded-[10px] text-ink-sub hover:bg-purple-100">
               <X className="h-4 w-4" />
             </button>
           </header>

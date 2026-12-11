@@ -33,7 +33,7 @@ export function CategoryTabs({ options, value, onChange }: {
           onClick={() => onChange(option)}
           className={cn(
             "h-8 whitespace-nowrap rounded-lg px-3.5 text-sm transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-purple-300",
-            value === option ? "bg-purple-100 font-bold text-primary" : "font-medium text-slate-600 hover:bg-slate-50",
+            value === option ? "bg-purple-100 font-bold text-primary" : "font-medium text-slate-600 hover:bg-purple-100",
           )}
         >
           <FixedWidthLabel>{option ?? "전체"}</FixedWidthLabel>

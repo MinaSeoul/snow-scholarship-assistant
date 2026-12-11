@@ -60,7 +60,7 @@ export function CheckButtons({ kind, value, busy, onChoose, className }: {
             "rounded-lg border px-3 py-1.5 text-sm font-bold transition disabled:opacity-50",
             v === "met"
               ? "border-brand bg-brand text-white hover:bg-brand-deep"
-              : "border-slate-300 bg-white text-slate-700 hover:bg-slate-50",
+              : "border-slate-300 bg-white text-slate-700 hover:bg-purple-100",
           )}
         >
           {labels[v].button}

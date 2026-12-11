@@ -1889,6 +1889,11 @@ export interface components {
              */
             announce_at: string;
             /**
+             * Rolling
+             * @description 연중 수시 모집. 비우면 기본 공고 값을 그대로 씀
+             */
+            rolling?: boolean | null;
+            /**
              * Submit Url
              * @default
              */
@@ -2947,7 +2952,7 @@ export interface components {
             id: number;
             /**
              * Kind
-             * @description 변경 알림: deadline_shortened / condition_changed / deadline_extended / info_changed. 마감 알림: deadline_d7 / deadline_d1
+             * @description 변경 알림: deadline_set / deadline_shortened / condition_changed / deadline_extended / info_changed. 마감 알림: deadline_d7 / deadline_d1
              */
             kind: string;
             /** Scholarship Id */

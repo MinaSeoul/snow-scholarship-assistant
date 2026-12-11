@@ -204,7 +204,7 @@ export default function ProfileImportPage() {
               onClick={() => setConsent(o.value)}
               className={cn(
                 "rounded-xl border p-4 text-left transition-colors",
-                consent === o.value ? "border-brand bg-brand-soft" : "border-slate-200 bg-white hover:bg-slate-50",
+                consent === o.value ? "border-brand bg-brand-soft" : "border-slate-200 bg-white hover:bg-purple-100",
               )}
             >
               <p className={cn("font-bold", consent === o.value ? "text-brand" : "text-slate-800")}>{o.title}</p>

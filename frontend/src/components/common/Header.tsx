@@ -7,6 +7,7 @@ import { cn } from "@/lib/utils";
 const navigation = [
   { to: "/scholarships", label: "내 맞춤 리스트" },
   { to: "/saved", label: "관심 공고" },
+  { to: "/timing", label: "작년 이맘때" },
   { to: "/chat", label: "AI 자격 진단" },
   { to: "/prepare", label: "지원 준비" },
 ];

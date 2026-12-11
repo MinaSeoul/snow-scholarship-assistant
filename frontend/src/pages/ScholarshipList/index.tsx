@@ -16,8 +16,8 @@ import { Loading } from "@/components/common/Loading";
 import { ListItemCard } from "@/components/common/ListItemCard";
 import { Pagination } from "@/components/common/Pagination";
 import { ViewToggle } from "@/components/common/ViewToggle";
-import { CATEGORIES, CategoryTabs, RegularSemesterNote, type Category } from "@/components/common/ListFilters";
-import { FilterPanel, LIST_AREA, ResultBar, StatusFilterChips } from "@/components/common/FilterPanel";
+import { CATEGORIES, RegularSemesterNote, type Category } from "@/components/common/ListFilters";
+import { FilterPanel, LIST_AREA, ResultBar, StatusTabs } from "@/components/common/FilterPanel";
 import { FilterSelect, readPeriod, readSource, type PeriodFilter, type SourceFilter } from "@/components/admin/QueueFilters";
 import { nextDeadline } from "@/lib/deadline";
 import { STATUS_ORDER, type ScholarshipStatus } from "@/lib/constants";
@@ -233,20 +233,10 @@ export default function ScholarshipListPage() {
       {!error && data && (
         <>
         <FilterPanel
-          tabs={
-            // 판정 버튼(왼쪽)과 장학 유형(오른쪽 끝)을 한 줄에
-            <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-3 px-4 pt-4 sm:px-6">
-              <StatusFilterChips counts={statusCounts} total={all.length} value={filter} onChange={setFilter} />
-              <div className="flex min-w-0 items-center gap-3 sm:ml-auto">
-                <span className="shrink-0 text-sm text-slate-500" aria-hidden>장학 유형</span>
-                <div className="min-w-0 overflow-x-auto">
-                  <CategoryTabs options={categories} value={category} onChange={setCategory} />
-                </div>
-              </div>
-            </div>
-          }
+          tabs={<StatusTabs counts={statusCounts} total={all.length} value={filter} onChange={setFilter} />}
           search={{ value: q, onSearch: setQuery }}
           filters={{ source, period, onSource: setSource, onPeriod: setPeriod }}
+          category={{ options: categories, value: category, onChange: setCategory }}
         />
         <ResultBar total={total} query={q}>
               <FilterSelect label="장학 공고 정렬" value={sortOrder} options={SORTS} onChange={setSortOrder} className="rounded-md border-0 bg-transparent pl-0 font-medium [field-sizing:content] !bg-[position:right_0.125rem_center] !pr-5" />

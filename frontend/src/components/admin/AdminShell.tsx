@@ -38,7 +38,7 @@ export function AdminShell({ view, children }: { view: View; children: ReactNode
                 leaveAdmin();
                 navigate("/login?role=admin");
               }}
-              className="inline-flex h-9 items-center gap-1.5 whitespace-nowrap rounded-full border bg-white px-3 text-xs font-semibold text-slate-600 hover:bg-slate-50"
+              className="inline-flex h-9 items-center gap-1.5 whitespace-nowrap rounded-full border bg-white px-3 text-xs font-semibold text-slate-600 hover:bg-purple-100"
             >
               <LogOut className="h-4 w-4" />로그아웃
             </button>

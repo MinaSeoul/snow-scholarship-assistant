@@ -15,6 +15,7 @@ type KindStyle = { icon: typeof Bell; className: string };
 const KIND_STYLE: Record<NotificationKind, KindStyle> = {
   deadline_d1: { icon: CalendarClock, className: "bg-urgent-soft text-urgent" },
   deadline_d7: { icon: CalendarClock, className: "bg-soon-soft text-soon" },
+  deadline_set: { icon: CalendarPlus, className: "bg-brand-soft text-brand" },
   deadline_shortened: { icon: CalendarMinus, className: "bg-urgent-soft text-urgent" },
   condition_changed: { icon: ListChecks, className: "bg-check-soft text-check" },
   deadline_extended: { icon: CalendarPlus, className: "bg-brand-soft text-brand" },
@@ -129,7 +130,7 @@ export function NotificationBell() {
                         setOpen(false);
                         navigate(`/scholarships/${encodeURIComponent(n.scholarship_id)}`);
                       }}
-                      className={cn("flex w-full gap-3 px-4 py-3 text-left hover:bg-slate-50", !isRead && "bg-purple-50/40")}
+                      className={cn("flex w-full gap-3 px-4 py-3 text-left hover:bg-purple-100", !isRead && "bg-purple-50/40")}
                     >
                       <span className={cn("mt-0.5 grid h-7 w-7 shrink-0 place-items-center rounded-full", style.className)}><Icon className="h-3.5 w-3.5" /></span>
                       <span className="min-w-0 flex-1">
@@ -155,7 +156,7 @@ export function NotificationBell() {
             </ul>
           )}
 
-          <Link to="/saved" onClick={() => setOpen(false)} className="block border-t px-4 py-2.5 text-center text-xs font-semibold text-slate-500 hover:bg-slate-50">
+          <Link to="/saved" onClick={() => setOpen(false)} className="block border-t px-4 py-2.5 text-center text-xs font-semibold text-slate-500 hover:bg-purple-100">
             관심 공고에서 알림 설정하기
           </Link>
         </div>

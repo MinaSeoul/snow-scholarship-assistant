@@ -15,7 +15,7 @@ export function pageWindow(page: number, totalPages: number): (number | "gap")[]
 
 const PAGE_BUTTON =
   "inline-flex h-9 min-w-9 items-center justify-center rounded-lg border px-2 text-sm font-bold transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-purple-300 disabled:cursor-not-allowed disabled:opacity-40";
-const PAGE_OFF = "border-slate-200 bg-white text-ink-sub hover:bg-slate-50";
+const PAGE_OFF = "border-slate-200 bg-white text-ink-sub hover:bg-purple-100";
 const PAGE_ON = "border-primary bg-primary text-white";
 
 export function Pagination({ page, totalPages, onChange, className }: {

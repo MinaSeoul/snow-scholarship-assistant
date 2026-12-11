@@ -15,6 +15,7 @@ export const STATUS_DOT: Record<ScholarshipStatus, string> = {
   needs_check: "bg-check-solid",
   ineligible: "bg-ineligible-solid",
 };
+export const CHIP_BASE = "block w-full truncate rounded border px-1.5 py-0.5 text-[11px] leading-4";
 
 export function addDays(isoDate: string, days: number): string {
   const [y, m, d] = isoDate.split("-").map(Number);

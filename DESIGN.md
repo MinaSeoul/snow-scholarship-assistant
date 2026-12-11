@@ -27,8 +27,8 @@ Tailwind 기본 `blue-*` 자리를 이 단계로 바꿔요. 팔레트 6색 중 5
 
 | 단계 | HEX | 비고 |
 | --- | --- | --- |
-| 50 | `#F7F3F9` | 선택된 칩·메뉴 배경 (`brand-soft`) |
-| 100 | `#EDE5F2` | 내 말풍선 배경, 포커스 링 바탕 |
+| 50 | `#FAF5FE` | 선택된 칩·메뉴 배경 (`brand-soft`) |
+| 100 | `#F6EDFD` | 내 말풍선 배경, 포커스 링 바탕 |
 | 200 | `#D2BFDD` | 팔레트 · `brand-line` |
 | 300 | `#B499C1` | 팔레트 |
 | 400 | `#9775AA` | 팔레트 |
@@ -62,11 +62,12 @@ Tailwind 기본 `slate-*` 자리를 이 단계로 바꿔요. 글씨 회색은 �
 | 용도 | HEX | Tailwind |
 | --- | --- | --- |
 | 페이지 배경 | `#F8F7FA` (연한 회색 + 아주 옅은 연보라, 흐린 글씨 5.3:1) | `bg-page` |
-| 카드 | `#FFFFFF` · 테두리 `#D2BFDD` (모든 테두리·구분선 공통, 카드 안 옅은 줄은 `#EDE5F2`) | `surface` 클래스, `border-line` |
+| 카드 | `#FFFFFF` · 테두리 `#D2BFDD` (모든 테두리·구분선 공통, 카드 안 옅은 줄은 `#EBDDF5`) | `surface` 클래스, `border-line` |
 | 들어간 영역 (대화창 등) | `#F7F5F2` | `bg-sunken` |
 | 본문 / 보조 / 흐린 글씨 | `#26231F` / `#4F4A45` / `#6B665F` | `text-ink` / `text-ink-sub` / `text-ink-muted` |
 | 기본 버튼 / 마우스 올렸을 때 | `#5F0080` / `#4C0066`, 글씨 흰색 | `bg-primary` / `hover:bg-brand-deep` |
-| 선택된 칩·메뉴 | 배경 `#F7F3F9`, 테두리 `#D2BFDD`, 글씨 `#5F0080` | `bg-brand-soft border-brand-line text-brand` |
+| 선택된 칩·메뉴 | 배경 `#FAF5FE`, 테두리 `#D2BFDD`, 글씨 `#5F0080` | `bg-brand-soft border-brand-line text-brand` |
+| 카드 아래 띠·달력 요일 줄 / 마우스 올렸을 때 | `#FAF5FE` / `#F6EDFD` | `bg-purple-50` / `hover:bg-purple-100` |
 | 포커스 링 | `#B499C1` | `ring-purple-300` |
 
 - 흐린 글씨(`#6B665F`)는 흰 카드와 페이지 배경 어디에 올려도 4.5:1을 넘어요. 이보다 연한 회색(`slate-400` 이하)은 글씨에 쓰지 마세요.
@@ -106,7 +107,7 @@ Tailwind 기본 `slate-*` 자리를 이 단계로 바꿔요. 글씨 회색은 �
 | 30일 이내 (`normal`) | `#F9F3FC` + 테두리 `#D2BFDD` | 로고 보라 `#5F0080` (10.7:1) | `bg-normal-soft border-normal-line text-normal` |
 | 한 달 이상 (`later`) | `#FFFFFF` + 테두리 `#D2BFDD` | 로고 보라 `#5F0080` (11.7:1) | `bg-later-soft border-later-line text-later` |
 | 상시 (`rolling`) | 채우지 않음: 흰 바탕 + 테두리 `#D2BFDD` (마감 단계가 아니라서) | 보라 600 (8.7:1) | `bg-rolling-soft border-rolling-line text-rolling` |
-| 마감 | 회색 `#F2F1F4` | `#6B665F` | `bg-slate-100 text-slate-500` |
+| 마감 | 연보라 `#FAF5FE` | 보라 500 `#7E5593` | `bg-purple-50 border-purple-200 text-purple-500` |
 
 - 알림함의 "오늘·내일 마감" 아이콘도 `urgent`를 써요. 읽지 않은 알림 개수와 점은 `brand`예요.
 - 마감과 상관없는 빨강(불이익 경고, 캘린더 일요일)은 판정 `ineligible` 색을 써요. `urgent`는 보라라서 빨강 대신 쓰면 안 돼요.
@@ -123,7 +124,7 @@ Tailwind 기본 `slate-*` 자리를 이 단계로 바꿔요. 글씨 회색은 �
 | `--sm-royal-yellow` | `#FFB81C` | `#D89E0B` |
 | `--sm-royal-orange` | `#E57200` | `#CE3C2C` |
 | `--sm-dark-gray` / `--sm-gray` / `--sm-light-gray` | Cool Gray | `#5D5852` / `#A29C93` / `#DDD8D0` |
-| `--sm-blue-soft` / `--sm-blue-ring` | `#EEF4FB` / `#DCE8F7` | `#F7F3F9` / `#EDE5F2` |
+| `--sm-blue-soft` / `--sm-blue-ring` | `#EEF4FB` / `#DCE8F7` | `#FAF5FE` / `#F6EDFD` |
 | `--sm-page-gray` | `#F3F4F5` | `#F8F7FA` |
 | `--sm-login-gradient` | 파랑 그라데이션 | `linear-gradient(135deg, #4C0066 0%, #5F0080 48%, #7E5593 100%)` |
 

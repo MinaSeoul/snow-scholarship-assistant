@@ -277,6 +277,7 @@ export const scrapApi = {
 
 /** /notifications 응답 (서버 app/routers/notifications.py) */
 export type NotificationKind =
+  | "deadline_set"
   | "deadline_d7"
   | "deadline_d1"
   | "deadline_shortened"

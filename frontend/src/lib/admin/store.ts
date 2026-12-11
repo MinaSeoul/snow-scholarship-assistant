@@ -45,6 +45,7 @@ export interface EditableFields {
   deadline_school: string;
   deadline_foundation: string;
   announce_at: string;
+  rolling?: boolean | null;
   submit_url: string;
   contact_email: string;
   contact_phone: string;
@@ -116,6 +117,7 @@ export function fieldsFromScholarship(s: ScholarshipDetail): EditableFields {
     deadline_school: toLocalInput(s.deadlines?.school, true),
     deadline_foundation: toLocalInput(s.deadlines?.foundation, true),
     announce_at: toLocalInput(s.announce_at, false),
+    rolling: s.rolling ?? false,
     submit_url: s.application?.submit_url ?? "",
     contact_email: s.contact_email ?? "",
     contact_phone: s.contact_phone ?? "",
@@ -144,7 +146,7 @@ export function conditionLabel(s: ScholarshipDetail, index: number): string {
   return field;
 }
 
-const SCALAR_LABELS: Record<Exclude<keyof EditableFields, "conditions" | "extra_notes">, string> = {
+const SCALAR_LABELS: Record<Exclude<keyof EditableFields, "conditions" | "extra_notes" | "rolling">, string> = {
   name: "공고명",
   organization: "기관",
   amount: "지원 금액",
@@ -169,6 +171,11 @@ export function diffFields(before: EditableFields, after: EditableFields, schola
     if (before[key].trim() !== after[key].trim()) {
       changes.push({ key, label: SCALAR_LABELS[key], before: before[key], after: after[key] });
     }
+  }
+  const oldRolling = before.rolling ?? scholarship.rolling ?? false;
+  const newRolling = after.rolling ?? scholarship.rolling ?? false;
+  if (oldRolling !== newRolling) {
+    changes.push({ key: "rolling", label: "연중 수시 모집", before: conditionValueText(oldRolling), after: conditionValueText(newRolling) });
   }
   const oldNotes = notesText(before.extra_notes);
   const newNotes = notesText(after.extra_notes);

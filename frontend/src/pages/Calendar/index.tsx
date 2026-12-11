@@ -4,8 +4,8 @@ import { useSearchParams } from "react-router-dom";
 import { scholarshipApi, type ScholarshipDetail } from "@/api/client";
 import { readPeriod, readSource, type PeriodFilter, type SourceFilter } from "@/components/admin/QueueFilters";
 import { EmptyState } from "@/components/common/EmptyState";
-import { FilterPanel, StatusFilterChips } from "@/components/common/FilterPanel";
-import { CATEGORIES, CategoryTabs, type Category } from "@/components/common/ListFilters";
+import { FilterPanel, StatusTabs } from "@/components/common/FilterPanel";
+import { CATEGORIES, type Category } from "@/components/common/ListFilters";
 import { Layout } from "@/components/common/Layout";
 import { ChatLauncher } from "@/components/chat/ChatLauncher";
 import { PageTitle } from "@/components/common/PageTitle";
@@ -21,6 +21,7 @@ import {
   monthGrid,
   monthOf,
   shiftMonth,
+  CHIP_BASE,
   STATUS_CHIP,
   STATUS_DOT,
   type CalendarEvent,
@@ -35,8 +36,6 @@ import { cn } from "@/lib/utils";
 
 const WEEKDAYS = ["일", "월", "화", "수", "목", "금", "토"];
 
-const CHIP = STATUS_CHIP;
-const DOT = STATUS_DOT;
 const SHORT_KIND: Record<CalendarEventKind, string> = {
   deadline_school: "마감",
   deadline_foundation: "마감",
@@ -44,7 +43,19 @@ const SHORT_KIND: Record<CalendarEventKind, string> = {
   announce: "발표",
 };
 const isDeadline = (kind: CalendarEventKind) => kind === "deadline_school" || kind === "deadline_foundation";
-const MAX_CHIPS = 3;
+
+function chipGroups(events: CalendarEvent[]) {
+  const groups = new Map<string, { key: string; label: string; status: ScholarshipStatus; deadline: boolean; events: CalendarEvent[] }>();
+  for (const e of events) {
+    const label = SHORT_KIND[e.kind];
+    const status = e.item.status as ScholarshipStatus;
+    const key = `${label}-${status}`;
+    const group = groups.get(key) ?? { key, label, status, deadline: isDeadline(e.kind), events: [] };
+    group.events.push(e);
+    groups.set(key, group);
+  }
+  return [...groups.values()];
+}
 
 /** 검색어 비교용: 공백을 빼고 대소문자 구분 없이 (서버 목록 검색과 같은 규칙) */
 const fold = (text: string) => text.replace(/\s+/g, "").toLowerCase();
@@ -100,7 +111,7 @@ export default function CalendarPage() {
   const savedIds = useMemo(() => new Set(scraps.map((s) => s.scholarship_id)), [scraps]);
   const inScope = visible.filter((item) => scope === "all" || savedIds.has(item.scholarship_id));
   const folded = fold(q);
-  // 판정을 뺀 나머지 필터(검색어 포함). 판정 버튼 숫자는 여기서 센다 (리스트와 같음)
+  // 판정을 뺀 나머지 필터(검색어 포함). 판정 탭 숫자는 여기서 센다 (리스트와 같음)
   const base = inScope.filter(
     (item) =>
       (!folded || fold(item.name).includes(folded) || fold(details.get(item.scholarship_id)?.organization ?? "").includes(folded))
@@ -127,7 +138,7 @@ export default function CalendarPage() {
     <Layout>
       <PageTitle
         eyebrow="CALENDAR"
-        title="장학 캘린더"
+        title={scope === "saved" ? "관심 공고 캘린더" : "장학 캘린더"}
         description="모집 시작·마감·발표 날짜를 내 자격 판정 색으로 보여 드려요."
         action={<ViewToggle current="calendar" listHref={scope === "saved" ? "/saved" : "/scholarships"} calendarHref={`/calendar${scope === "saved" ? "?scope=saved" : ""}`} />}
       />
@@ -136,37 +147,9 @@ export default function CalendarPage() {
 
       {list && (
         <>
-          <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
-            <div className="flex flex-wrap items-center gap-2">
-              <div role="group" aria-label="보는 공고" className="inline-flex rounded-lg border bg-slate-100 p-0.5">
-                {([["all", "전체 공고"], ["saved", `관심 공고 ${savedIds.size}`]] as const).map(([key, label]) => (
-                  <button
-                    key={key}
-                    type="button"
-                    aria-pressed={scope === key}
-                    onClick={() => setParam("scope", key === "saved" ? "saved" : null)}
-                    className={cn("h-8 whitespace-nowrap rounded-md px-3 text-sm font-bold", scope === key ? "bg-white text-brand shadow-sm" : "text-slate-500 hover:text-slate-800")}
-                  >
-                    {label}
-                  </button>
-                ))}
-              </div>
-            </div>
-          </div>
-
           {/* 리스트와 같은 필터 (정렬만 없음: 캘린더는 날짜 순서) */}
           <FilterPanel
-            tabs={
-              <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-3 px-4 pt-4 sm:px-6">
-                <StatusFilterChips counts={statusCounts} total={base.length} value={status} onChange={(v) => setParam("status", v === "all" ? null : v)} />
-                <div className="flex min-w-0 items-center gap-3 sm:ml-auto">
-                  <span className="shrink-0 text-sm text-slate-500" aria-hidden>장학 유형</span>
-                  <div className="min-w-0 overflow-x-auto">
-                    <CategoryTabs options={categories} value={category} onChange={(v) => setParam("category", v)} />
-                  </div>
-                </div>
-              </div>
-            }
+            tabs={<StatusTabs counts={statusCounts} total={base.length} value={status} onChange={(v) => setParam("status", v === "all" ? null : v)} />}
             search={{ value: q, onSearch: (v) => setParam("q", v.trim() || null) }}
             filters={{
               source,
@@ -174,23 +157,24 @@ export default function CalendarPage() {
               onSource: (v: SourceFilter) => setParam("source", v === "all" ? null : v),
               onPeriod: (v: PeriodFilter) => setParam("period", v === "all" ? null : v),
             }}
+            category={{ options: categories, value: category, onChange: (v) => setParam("category", v) }}
           />
 
           {scope === "saved" && savedIds.size === 0 ? (
             <EmptyState title="아직 저장한 공고가 없어요" description="리스트에서 책갈피를 누르면 관심 공고의 날짜만 모아 볼 수 있어요." />
           ) : (
-            <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_360px]">
-              <div className="surface overflow-hidden">
+            <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_440px]">
+              <div className="surface self-start overflow-hidden">
                 {/* 달 이동은 달력 바로 위에: 「‹ 2026년 12월 ›」 왼쪽, 「오늘」 오른쪽 */}
                 <div className="flex items-center justify-between gap-3 border-b px-3 py-2.5 sm:px-4">
                   <div className="flex items-center gap-1">
-                    <button type="button" onClick={() => setMonth((m) => shiftMonth(m, -1))} aria-label="이전 달" className="grid h-9 w-9 place-items-center rounded-lg text-slate-600 hover:bg-slate-100"><ChevronLeft className="h-5 w-5" /></button>
+                    <button type="button" onClick={() => setMonth((m) => shiftMonth(m, -1))} aria-label="이전 달" className="grid h-9 w-9 place-items-center rounded-lg text-slate-600 hover:bg-purple-100"><ChevronLeft className="h-5 w-5" /></button>
                     <p className="min-w-[7.5rem] text-center text-lg font-extrabold tabular-nums text-slate-900" aria-live="polite">{month.year}년 {month.month}월</p>
-                    <button type="button" onClick={() => setMonth((m) => shiftMonth(m, 1))} aria-label="다음 달" className="grid h-9 w-9 place-items-center rounded-lg text-slate-600 hover:bg-slate-100"><ChevronRight className="h-5 w-5" /></button>
+                    <button type="button" onClick={() => setMonth((m) => shiftMonth(m, 1))} aria-label="다음 달" className="grid h-9 w-9 place-items-center rounded-lg text-slate-600 hover:bg-purple-100"><ChevronRight className="h-5 w-5" /></button>
                   </div>
-                  <button type="button" onClick={goToday} className="h-8 rounded-lg border bg-white px-3 text-sm font-bold text-slate-600 hover:bg-slate-50">오늘</button>
+                  <button type="button" onClick={goToday} className="h-8 rounded-lg border bg-white px-3 text-sm font-bold text-slate-600 hover:bg-purple-100">오늘</button>
                 </div>
-                <div className="grid grid-cols-7 border-b bg-slate-50 text-center text-xs font-bold text-slate-500">
+                <div className="grid grid-cols-7 border-b bg-purple-50 text-center text-xs font-bold text-slate-500">
                   {WEEKDAYS.map((d, i) => <div key={d} className={cn("py-2", i === 0 && "text-ineligible", i === 6 && "text-purple-600")}>{d}</div>)}
                 </div>
                 <div role="grid" aria-label={`${month.year}년 ${month.month}월`}>
@@ -209,9 +193,9 @@ export default function CalendarPage() {
                             aria-label={`${cell.date}${cellEvents.length ? `, 일정 ${cellEvents.length}개` : ""}`}
                             onClick={() => setSelected(cell.date)}
                             className={cn(
-                              "flex min-h-[4.5rem] flex-col gap-1 border-r p-1 text-left align-top last:border-r-0 sm:min-h-[6.5rem] sm:p-1.5",
-                              !cell.inMonth && "bg-slate-50/60",
-                              isSelected ? "bg-brand-soft/60 ring-2 ring-inset ring-brand" : "hover:bg-slate-50",
+                              "flex min-h-[4.5rem] flex-col gap-1 border-r p-1 text-left align-top last:border-r-0 sm:min-h-[5rem] sm:p-1.5",
+                              !cell.inMonth && "bg-purple-50",
+                              isSelected ? "bg-brand-soft/60 ring-2 ring-inset ring-brand" : "hover:bg-purple-50",
                             )}
                           >
                             <span className={cn(
@@ -221,24 +205,23 @@ export default function CalendarPage() {
                               {cell.day}
                             </span>
                             <span className="hidden w-full flex-col gap-0.5 sm:flex">
-                              {cellEvents.slice(0, MAX_CHIPS).map((e) => (
+                              {chipGroups(cellEvents).map((g) => (
                                 <span
-                                  key={e.key}
-                                  title={`${EVENT_KIND_LABELS[e.kind]} · ${e.item.name}`}
+                                  key={g.key}
+                                  title={g.events.map((e) => `${EVENT_KIND_LABELS[e.kind]} · ${e.item.name}`).join("\n")}
                                   className={cn(
-                                    "truncate rounded border px-1 py-px text-[11px] leading-4",
-                                    CHIP[e.item.status as ScholarshipStatus],
-                                    isDeadline(e.kind) ? "font-bold" : "border-dashed bg-white font-semibold",
-                                    cell.date < today && "opacity-50",
+                                    CHIP_BASE,
+                                    STATUS_CHIP[g.status],
+                                    g.deadline ? "font-bold" : "border-dashed bg-white font-semibold",
+                                    cell.date < today && "opacity-60",
                                   )}
                                 >
-                                  {SHORT_KIND[e.kind]} {e.item.name}
+                                  {g.label} {g.events.length}
                                 </span>
                               ))}
-                              {cellEvents.length > MAX_CHIPS && <span className="px-1 text-[11px] font-semibold text-slate-500">+{cellEvents.length - MAX_CHIPS}개</span>}
                             </span>
                             <span className="flex flex-wrap gap-0.5 sm:hidden">
-                              {cellEvents.slice(0, 6).map((e) => <span key={e.key} className={cn("h-1.5 w-1.5 rounded-full", DOT[e.item.status as ScholarshipStatus])} />)}
+                              {cellEvents.slice(0, 6).map((e) => <span key={e.key} className={cn("h-1.5 w-1.5 rounded-full", STATUS_DOT[e.item.status as ScholarshipStatus])} />)}
                             </span>
                           </button>
                         );
@@ -248,7 +231,7 @@ export default function CalendarPage() {
                 </div>
               </div>
 
-              <aside className="surface self-start p-4 lg:sticky lg:top-24">
+              <aside className="surface self-start p-3 lg:sticky lg:top-24">
                 <h2 className="font-bold">{formatMonthDay(selected)}{selected === today && <span className="ml-1.5 text-xs font-semibold text-brand">오늘</span>}</h2>
                 {dayEvents.length === 0 ? (
                   <p className="mt-3 text-sm text-slate-500">이날은 일정이 없어요.</p>
@@ -262,9 +245,6 @@ export default function CalendarPage() {
                     ))}
                   </ul>
                 )}
-                <p className="mt-4 border-t pt-3 text-[11px] leading-5 text-slate-400">
-                  진한 칸은 마감, 점선 칸은 모집 시작·결과 발표예요. 상시 모집 공고는 달력에 표시하지 않아요.
-                </p>
               </aside>
             </div>
           )}
