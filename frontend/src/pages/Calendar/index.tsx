@@ -114,14 +114,14 @@ export default function CalendarPage() {
         <>
           <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
             <div className="flex flex-wrap items-center gap-2">
-              <div role="group" aria-label="보는 공고" className="inline-flex rounded-full border bg-slate-100 p-0.5">
+              <div role="group" aria-label="보는 공고" className="inline-flex rounded-lg border bg-slate-100 p-0.5">
                 {([["all", "전체 공고"], ["saved", `관심 공고 ${savedIds.size}`]] as const).map(([key, label]) => (
                   <button
                     key={key}
                     type="button"
                     aria-pressed={scope === key}
                     onClick={() => setSearchParams(key === "saved" ? { scope: "saved" } : {}, { replace: true })}
-                    className={cn("h-8 whitespace-nowrap rounded-full px-3 text-xs font-bold", scope === key ? "bg-white text-brand shadow-sm" : "text-slate-500 hover:text-slate-800")}
+                    className={cn("h-8 whitespace-nowrap rounded-md px-3 text-sm font-bold", scope === key ? "bg-white text-brand shadow-sm" : "text-slate-500 hover:text-slate-800")}
                   >
                     {label}
                   </button>
@@ -135,7 +135,7 @@ export default function CalendarPage() {
                     aria-pressed={!hidden.has(s)}
                     onClick={() => toggleStatus(s)}
                     className={cn(
-                      "inline-flex h-8 items-center gap-1.5 whitespace-nowrap rounded-full border px-3 text-xs font-bold transition-opacity",
+                      "inline-flex h-8 items-center gap-1.5 whitespace-nowrap rounded-lg border px-3 text-sm font-bold transition-opacity",
                       CHIP[s],
                       hidden.has(s) && "opacity-40",
                     )}
@@ -146,12 +146,6 @@ export default function CalendarPage() {
                 ))}
               </div>
             </div>
-            <div className="flex items-center gap-1.5">
-              <button type="button" onClick={() => setMonth((m) => shiftMonth(m, -1))} aria-label="이전 달" className="grid h-8 w-8 place-items-center rounded-full border bg-white hover:bg-slate-50"><ChevronLeft className="h-4 w-4" /></button>
-              <p className="min-w-[6.5rem] text-center font-extrabold" aria-live="polite">{month.year}년 {month.month}월</p>
-              <button type="button" onClick={() => setMonth((m) => shiftMonth(m, 1))} aria-label="다음 달" className="grid h-8 w-8 place-items-center rounded-full border bg-white hover:bg-slate-50"><ChevronRight className="h-4 w-4" /></button>
-              <button type="button" onClick={goToday} className="ml-1 h-8 rounded-full border bg-white px-3 text-xs font-bold text-slate-600 hover:bg-slate-50">오늘</button>
-            </div>
           </div>
 
           {scope === "saved" && savedIds.size === 0 ? (
@@ -159,6 +153,15 @@ export default function CalendarPage() {
           ) : (
             <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_320px]">
               <div className="surface overflow-hidden">
+                {/* 달 이동은 달력 바로 위에: 「‹ 2026년 12월 ›」 왼쪽, 「오늘」 오른쪽 */}
+                <div className="flex items-center justify-between gap-3 border-b px-3 py-2.5 sm:px-4">
+                  <div className="flex items-center gap-1">
+                    <button type="button" onClick={() => setMonth((m) => shiftMonth(m, -1))} aria-label="이전 달" className="grid h-9 w-9 place-items-center rounded-lg text-slate-600 hover:bg-slate-100"><ChevronLeft className="h-5 w-5" /></button>
+                    <p className="min-w-[7.5rem] text-center text-lg font-extrabold tabular-nums text-slate-900" aria-live="polite">{month.year}년 {month.month}월</p>
+                    <button type="button" onClick={() => setMonth((m) => shiftMonth(m, 1))} aria-label="다음 달" className="grid h-9 w-9 place-items-center rounded-lg text-slate-600 hover:bg-slate-100"><ChevronRight className="h-5 w-5" /></button>
+                  </div>
+                  <button type="button" onClick={goToday} className="h-8 rounded-lg border bg-white px-3 text-sm font-bold text-slate-600 hover:bg-slate-50">오늘</button>
+                </div>
                 <div className="grid grid-cols-7 border-b bg-slate-50 text-center text-xs font-bold text-slate-500">
                   {WEEKDAYS.map((d, i) => <div key={d} className={cn("py-2", i === 0 && "text-ineligible", i === 6 && "text-purple-600")}>{d}</div>)}
                 </div>
