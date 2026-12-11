@@ -6,7 +6,7 @@
   "organization": "옥한흠장학회(사랑의교회)",
   "category": "성적",
   "quota": null,
-  "amount": "원문 미기재",
+  "amount": null,
   "purpose": "고 옥한흠 목사님의 목회철학인 한 영혼의 가치를 소중히 생각하며, 한 사람 한 사람을 주 예수 그리스도의 참 제자로 세우는「한 사람 철학」을 통해, 영혼을 구원하고 사람을 키우는 일과, 교회 공동체로서의「사랑의 실천」이라는 취지",
   "evaluation_points": [
     "한국교회와 한국사회 나아가 세계교회와 인류사회에 기여할 장학생(인재상, 원문: 제22기 장학생 공모 취지)"
@@ -164,6 +164,7 @@
     },
     "essays": []
   },
+  "contact_phone": "02-3489-4200",
   "source_url": "https://scholarship.sarang.org/howto/howto_jiwon_01.asp",
   "raw_files": [
     "data/raw/originals/EX-2026-018_notice_1.pdf",

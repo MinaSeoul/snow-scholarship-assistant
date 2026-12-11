@@ -5,7 +5,7 @@
   "group_id": "PARK-SHINYANG-FUN-SCHOLARSHIP",
   "organization": "박신양FUN장학회",
   "category": "활동",
-  "quota": null,
+  "quota": "00명",
   "amount": "100만원",
   "purpose": "연기와 극작을 포함해 공연과 영상예술, 미술과 예술 분야의 인재를 선발하고 응원하는 취지로 설립되었으며, 연극, 영화, 드라마 그리고 미술과 예술 '전문가'로 성장할 수 있도록 응원하고자 함",
   "evaluation_points": [],
@@ -80,9 +80,13 @@
       "required": true,
       "note": "2차 동영상 오디션: 1차 심사 통과자 대상, 개별 통보(이메일 또는 문자), 2027년 1월경. 3차 오디션: 2차 통과자 대상, 선배 장학생 및 장학회 운영진 심사, 2027년 2월경. 상황에 따라 4차 오디션 진행 가능"
     },
-    "recommendation": null,
+    "recommendation": {
+      "required": false,
+      "from": null
+    },
     "essays": []
   },
+  "contact_email": "parkshinyangfun@gmail.com",
   "source_url": "https://fund.korea.ac.kr/bbs/cwms/507/274060/artclView.do | https://uds.korea.ac.kr/bbs/cwms/507/183808/download.do",
   "raw_files": [
     "data/raw/originals/EX-2026-015_notice.pdf"

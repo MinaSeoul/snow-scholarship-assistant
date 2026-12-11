@@ -131,9 +131,13 @@
     "ai_policy": null,
     "evaluation": [],
     "interview": null,
-    "recommendation": null,
+    "recommendation": {
+      "required": false,
+      "from": null
+    },
     "essays": []
   },
+  "contact_phone": "043-641-5302",
   "source_url": "https://www.bokjiro.go.kr/ssis-tbu/twataa/wlfareInfo/moveTWAT52011M.do?wlfareInfoId=WLF00005464&wlfareInfoReldBztpCd=02, http://www.jbjn.kr/news/view.php?no=10871#none;",
   "raw_files": [
     "data/raw/originals/EX-2026-008_notice_1.pdf",

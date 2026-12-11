@@ -5,7 +5,7 @@
   "group_id": "TONGYEONG-LOW-INCOME-STUDENT-SCHOLARSHIP",
   "organization": "경상남도 통영시청",
   "category": "생활",
-  "quota": "선발결과에 따라 조정",
+  "quota": "00명",
   "amount": "상한액 100만원 (선발결과에 따라 지원인원·금액 조정 가능)",
   "purpose": "균등한 교육기회 제공으로 균형 있는 인재양성",
   "evaluation_points": [
@@ -200,6 +200,7 @@
     },
     "essays": []
   },
+  "contact_phone": "055-650-2622",
   "source_url": "https://snowe.sookmyung.ac.kr/bbs5/boards/notice/1207513?boardKey=1&sort=sequence&order=desc&rows=20&messageCategoryKey=3&pageNumber=1&viewType=noticeGeneric&targetType=12&targetKey=1&status=&period=&startdt=&enddt=&queryField=&query=&validDateType=&processStatusType=&boardDiv=",
   "raw_files": [
     "data/raw/originals/EX-2026-011_notice.pdf"

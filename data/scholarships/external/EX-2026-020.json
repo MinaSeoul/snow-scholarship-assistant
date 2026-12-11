@@ -5,7 +5,7 @@
   "group_id": "NADAUM-EDUCATION-SUPPORT",
   "organization": "아름다운재단·(사)푸른고래리커버리센터",
   "category": "생활",
-  "quota": null,
+  "quota": "35명(기존 장학생 포함)",
   "amount": "연 최대 500만원",
   "purpose": "대학 재학 중인 자립준비청년들이 안정적인 학업유지 및 다양한 커뮤니티 활동을 통해 '나다움'을 발견하고 진로선택의 폭이 확장되길 기대합니다.",
   "evaluation_points": [
@@ -205,9 +205,14 @@
       "required": true,
       "note": "2026년 12월 12일(토), 장소: 아름다운재단"
     },
-    "recommendation": null,
+    "recommendation": {
+      "required": false,
+      "from": null
+    },
     "essays": []
   },
+  "contact_email": "recovery.leeyc@gmail.com",
+  "contact_phone": "02-6494-2031",
   "source_url": "https://change.beautifulfund.org/13592/",
   "raw_files": [
     "data/raw/originals/EX-2026-020_notice.pdf"

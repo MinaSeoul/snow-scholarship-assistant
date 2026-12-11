@@ -56,6 +56,18 @@
       "evidence": "기악 및 성악 전공자",
       "page": 1,
       "file": "EX-2026-016_notice.pdf"
+    },
+    {
+      "type": "exclude",
+      "field": "other",
+      "op": "manual",
+      "value": "다른 학자금을 전액 받고 있는 사람",
+      "unit": null,
+      "exception": "일부만 받고 있으면 증빙을 내고 신청할 수 있고, 학자금 대출은 괜찮음",
+      "judgeable": false,
+      "evidence": "타 학자금 전액 수혜자는 신청 불가, 부분 지원 수혜자는 증빙자료 제출 필수 (학자금 대출자도 신청가능)",
+      "page": 1,
+      "file": "EX-2026-016_guide.pdf"
     }
   ],
   "duplicate_policy": {
@@ -135,7 +147,10 @@
       }
     ],
     "interview": null,
-    "recommendation": null,
+    "recommendation": {
+      "required": false,
+      "from": null
+    },
     "essays": [
       {
         "title": "지정양식 자기소개서",
@@ -144,6 +159,7 @@
       }
     ]
   },
+  "contact_email": "ilshin.scholarship@gmail.com",
   "source_url": "https://music.snu.ac.kr/notice/14159",
   "raw_files": [
     "data/raw/originals/EX-2026-016_notice.pdf",

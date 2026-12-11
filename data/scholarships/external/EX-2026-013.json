@@ -5,7 +5,7 @@
   "group_id": "STX-SCHOLARSHIP",
   "organization": "재단법인 STX장학재단",
   "category": "성적",
-  "quota": null,
+  "quota": "20명 이내",
   "amount": "학기 등록금 300만원 한도 + 월 50만원(최대 2년)",
   "purpose": "창의와 도전정신이 투철한 인재들의 지원 및 육성",
   "evaluation_points": [
@@ -54,18 +54,6 @@
       "judgeable": false,
       "evidence": "예체능계, 의대, 약대, 간호대, 사범대 등 특수.전문계열 및 전공 제외",
       "page": 1,
-      "file": "EX-2026-013_notice.pdf"
-    },
-    {
-      "type": "required",
-      "field": "other",
-      "op": "manual",
-      "value": "증서수여식 등 재단 행사 필수 참석",
-      "unit": null,
-      "exception": "선발학기 장학생은 증서수여식 불참시 선발취소",
-      "judgeable": false,
-      "evidence": "증서수여식, 워크샵, 하계행사 등 재단 행사에 필수 참석해야 하며, 불참시 불이익을 당할수도 있음.",
-      "page": 2,
       "file": "EX-2026-013_notice.pdf"
     }
   ],
@@ -127,9 +115,14 @@
       "required": true,
       "note": "2027년 1월 7일(목) 예정, 화상면접(ZOOM), 면접시간은 서류심사 합격자 발표 후 개별 공지"
     },
-    "recommendation": null,
+    "recommendation": {
+      "required": false,
+      "from": null
+    },
     "essays": []
   },
+  "contact_email": "foundation@stxfoundation.or.kr",
+  "contact_phone": "02-2271-9351",
   "source_url": "https://www.skku.edu/skku/campus/skk_comm/notice06.do?mode=view&articleNo=140524",
   "raw_files": [
     "data/raw/originals/EX-2026-013_notice.pdf",

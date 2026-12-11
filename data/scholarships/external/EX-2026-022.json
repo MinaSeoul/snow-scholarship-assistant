@@ -152,9 +152,14 @@
       "required": true,
       "note": "2단계 면접심사, 11.27.(금) 예정. 서류심사 통과자에 한해 일정 개별통보"
     },
-    "recommendation": null,
+    "recommendation": {
+      "required": false,
+      "from": null
+    },
     "essays": []
   },
+  "contact_email": "dsa@dsa.or.kr",
+  "contact_phone": "02-922-1600",
   "source_url": "https://www.dongseo.ac.kr/kr/index.php?idx=103373&mode=view&pCode=MN2000195",
   "raw_files": [
     "data/raw/originals/EX-2026-022_notice.pdf",

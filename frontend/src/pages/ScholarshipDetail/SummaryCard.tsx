@@ -25,7 +25,7 @@ function DeadlineLine({ name, info }: { name?: string; info: Dday }) {
 
 export function Deadline({ dday, rolling }: { dday: DdayResult; rolling: boolean }) {
   const { school, foundation } = dday;
-  if (!school && !foundation) return <>{rolling ? "상시 모집" : "공고 확인 필요"}</>;
+  if (!school && !foundation) return <>{rolling ? "상시 모집" : "문의 필요"}</>;
   const both = Boolean(school && foundation);
   return (
     <>
@@ -70,7 +70,7 @@ function readPart(part: string): FactPart {
 }
 
 export function FactText({ value }: { value?: string | null }) {
-  if (!value) return <>공고 확인 필요</>;
+  if (!value) return <>문의 필요</>;
   return (
     <span className="grid gap-1 [text-wrap:balance]">
       {splitParts(value).map((part, index) => {
@@ -90,7 +90,7 @@ export function FactText({ value }: { value?: string | null }) {
 export function recommendationText(scholarship: ScholarshipDetail): string {
   const recommendation = scholarship.application?.recommendation;
   if (recommendation?.required === false) return "필요 없음";
-  if (!recommendation?.required) return "공고 확인 필요";
+  if (!recommendation?.required) return "문의 필요";
   return `필요${recommendation.from ? ` · ${recommendation.from}` : ""}`;
 }
 
@@ -122,9 +122,9 @@ export function SummaryCard({ scholarship, dday }: { scholarship: ScholarshipDet
         <Fact label="기관" wide={!email && !phone}>{scholarship.organization}</Fact>
         {(email || phone) && (
           <Fact label="제출·문의">
-            <span className="flex flex-wrap gap-x-3">
-              {email && <a href={`mailto:${email}`} className="break-all text-primary hover:underline">{email}</a>}
+            <span className="grid justify-items-start">
               {phone && <span>{phone}</span>}
+              {email && <a href={`mailto:${email}`} className="break-all text-primary hover:underline">{email}</a>}
             </span>
           </Fact>
         )}

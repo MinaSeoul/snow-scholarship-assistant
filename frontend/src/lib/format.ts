@@ -73,6 +73,10 @@ export function isPlaceholderDocument(name: string): boolean {
   return /^없음/.test(name.trim());
 }
 
+export function documentLabel(name: string): string {
+  return name.replace(/\s*\([^()]*세부 목록은 원문[^()]*\)/g, "").trim();
+}
+
 export function formatKoreanDate(iso: string): string {
   const [y, m, d] = iso.slice(0, 10).split("-").map(Number);
   if (!y || !m || !d) return iso;

@@ -107,9 +107,13 @@
     "ai_policy": null,
     "evaluation": [],
     "interview": null,
-    "recommendation": null,
+    "recommendation": {
+      "required": false,
+      "from": null
+    },
     "essays": []
   },
+  "contact_phone": "033-680-3314",
   "source_url": "https://www.gwgs.go.kr/prog/bbsArticle/BBSMSTR_000000000412/view.do?nttId=B000000076178Ek7xK9q",
   "raw_files": [
     "data/raw/originals/EX-2026-007_notice.pdf"

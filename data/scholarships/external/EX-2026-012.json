@@ -5,7 +5,7 @@
   "group_id": "GANGNAM-SCHOLARSHIP",
   "organization": "강남장학회(원불교 강남교당 주관)",
   "category": "활동",
-  "quota": null,
+  "quota": "8명",
   "amount": "사립대 학기당 등록금 50%(최대 250만원)",
   "purpose": "마음공부를 기반으로 청년들이 스스로 성장하고, 다양한 청년 활동에 주도적으로 참여할 수 있도록 설계된 연간 과정",
   "evaluation_points": [
@@ -47,18 +47,6 @@
       "evidence": "재학증명서",
       "page": 2,
       "file": "EX-2026-012_notice.pdf"
-    },
-    {
-      "type": "required",
-      "field": "activities",
-      "op": "manual",
-      "value": "2027년 장학 활동(2027 겨울청년마음훈련, 2027 여름청년마음훈련, 장학생 독서모임 및 마음공부, 청년법회 월 1회 이상 참석)에 성실히 참여",
-      "unit": null,
-      "exception": null,
-      "judgeable": false,
-      "evidence": "최종 합격자는 2027 겨울청년마음훈련을 시작으로, 안내된 활동내용에 성실히 참여해야 합니다.",
-      "page": 1,
-      "file": "EX-2026-012_guide.pdf"
     }
   ],
   "duplicate_policy": null,
@@ -114,9 +102,14 @@
       "required": true,
       "note": "2026년 12월 21일(월) 18:00 ~ 22:00 / 원불교 강남교당 (서울시 강남구 자곡로 204-19)"
     },
-    "recommendation": null,
+    "recommendation": {
+      "required": false,
+      "from": null
+    },
     "essays": []
   },
+  "contact_email": "won204-19@naver.com",
+  "contact_phone": "02-574-6282",
   "source_url": "https://www.yonsei.ac.kr/bbs/sc/58/944647/artclView.do",
   "raw_files": [
     "data/raw/originals/EX-2026-012_notice.pdf",

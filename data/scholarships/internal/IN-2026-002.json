@@ -5,8 +5,8 @@
   "group_id": "KYEONGSANG-SCHOLARSHIP-BUSINESS",
   "organization": "경영학부",
   "category": "생활",
-  "quota": null,
-  "amount": null,
+  "quota": "○명",
+  "amount": "180만원(6개월간 월 30만원)",
   "purpose": "재직 중인 교수님들과 외부 인사들의 지원으로, 가정형편이 어려운 경상대학(경제학부, 경영학부) 재학생에게 학업에 힘이 되도록 장학금을 지급함",
   "evaluation_points": [
     "가정형편(성적이나 기존 장학금 수혜 여부와 무관하게 가정형편에 따라 선정)"
@@ -107,7 +107,10 @@
       "required": null,
       "note": "필요 시 면접심사가 있을 수 있으며, 면접심사 대상자는 개별 통지함"
     },
-    "recommendation": null,
+    "recommendation": {
+      "required": false,
+      "from": null
+    },
     "essays": []
   },
   "source_url": "https://snowe.sookmyung.ac.kr/bbs5/boards/notice/1208121?boardKey=1&sort=sequence&order=desc&rows=20&messageCategoryKey=3&pageNumber=1&viewType=noticeGeneric&targetType=12&targetKey=1&status=&period=&startdt=&enddt=&queryField=&query=&validDateType=1&processStatusType=&boardDiv=",

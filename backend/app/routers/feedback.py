@@ -21,6 +21,7 @@ from __future__ import annotations
 
 import json
 import re
+from dataclasses import replace
 from typing import Literal
 
 from fastapi import APIRouter, Depends, File, HTTPException, UploadFile
@@ -113,7 +114,7 @@ class TextCountInfo(BaseModel):
     chars_without_spaces: int
     bytes_cp949: int = Field(description="한글 2바이트(CP949) 기준 바이트 수")
     limit: str | None = Field(default=None, description="분량 표현 그대로 (공고 원문 또는 학생 입력)")
-    limit_source: Literal["공고", "직접 입력"] | None = None
+    limit_source: Literal["공고", "직접 입력", "합계 배분", "기본 목표"] | None = None
     limit_unit: Literal["chars", "bytes"] | None = Field(default=None, description="chars: 공백 포함 글자 수 기준, bytes: CP949 바이트 기준")
     limit_status: Literal["over", "under", "ok"] | None = Field(default=None, description="제한을 읽을 수 없으면 null")
 
@@ -223,6 +224,10 @@ class EssayDraftRequest(BaseModel):
     )
     memo: str | None = Field(default=None, max_length=300, description="이번 초안에서 강조하고 싶은 점 (선택)")
     limit_override: str | None = Field(default=None, max_length=40, description="공고에 분량이 없을 때 학생이 입력한 분량. 공고 분량이 있으면 무시")
+    other_drafts: list[str] = Field(
+        default_factory=list, max_length=8,
+        description="같은 지원서의 다른 문항에 이미 쓴 글(편집기 글 또는 받은 초안). 같은 경험을 되풀이하지 않게 AI에 알린다. 저장하지 않음",
+    )
 
 
 class EssayDraftSource(BaseModel):
@@ -692,6 +697,55 @@ def _off_by(status: str | None, current: int, limit: Limit | None) -> int:
     return current - limit.max_chars if status == "over" else limit.min_chars - current
 
 
+DEFAULT_DRAFT_TARGET = "공백 포함 700~1,000자"  # 공고에 분량이 없을 때 초안이 겨냥하는 기본 목표 (공고가 정한 값이 아님)
+_DOC_WORDS = ("자기소개서", "학업계획서", "지원서")
+
+
+def _split_total_limit(rules: list[str], essays: list, essay_index: int) -> tuple[str, Limit] | None:
+    """「자기소개서 총 1,500자 이상」처럼 문서 전체 분량만 있으면 같은 문서의 문항 수로 나눈 문항별 분량을 돌려준다."""
+    title = (essays[essay_index].title or "").replace(" ", "")
+    for rule in rules:
+        flat = rule.replace(" ", "")
+        word = next((w for w in _DOC_WORDS if w in flat), None)
+        if word is None or word not in title:
+            continue
+        m = re.search(r"(\d[\d,]*)\s*(자(?!기)|바이트|bytes?)\s*(이내|이하|이상|내외|미만)?", rule, re.IGNORECASE)
+        total = parse_limit(m.group(0)) if m else None
+        if total is None:
+            continue
+        count = sum(1 for e in essays if word in (e.title or "").replace(" ", "")) or 1
+        part = Limit(
+            min_chars=total.min_chars // count if total.min_chars is not None else None,
+            max_chars=total.max_chars // count if total.max_chars is not None else None,
+            unit=total.unit, count_spaces=total.count_spaces,
+        )
+        return f"{m.group(0).strip()} ÷ {count}문항", part
+    return None
+
+
+def _spread_note(essays: list, essay_index: int, others: list[str]) -> str | None:
+    """같은 지원서의 다른 문항 제목과 이미 쓴 글을 알려 문항마다 다른 경험·이력을 고르게 한다."""
+    titles = [(e.title or f"문항 {i + 1}") for i, e in enumerate(essays) if i != essay_index]
+    written = [t.strip()[:500] for t in others if t and t.strip()]
+    if not titles and not written:
+        return None
+    head = ("같은 지원서에는 다른 문항도 있어요: " + ", ".join(titles) + ". ") if titles else ""
+    head += "문항마다 서로 다른 경험과 이력을 골라 쓰고, 같은 활동·사실·숫자를 이 글에서 되풀이하지 마세요."
+    if not written:
+        return head
+    lines = [head, "다른 문항에 이미 쓴 글(여기에 나온 경험은 이 문항에서 빼고, 재료에서 아직 쓰지 않은 경험을 쓰세요):"]
+    return "\n".join(lines + [f"- {t}" for t in written])
+
+
+def _writing_target(limit: Limit) -> Limit:
+    """초안이 겨냥할 범위. 최대만 있으면 최대의 80% 이상, 최소만 있으면 최소의 1.4배 이내로 잡는다. 둘 다 있으면 그대로."""
+    if limit.min_chars is None and limit.max_chars is not None:
+        return replace(limit, min_chars=int(limit.max_chars * 0.8))
+    if limit.max_chars is None and limit.min_chars is not None:
+        return replace(limit, max_chars=int(limit.min_chars * 1.4))
+    return limit
+
+
 # ---------- 엔드포인트 ----------
 
 @router.post("/review", response_model=ReviewResponse, dependencies=[Depends(ai_guard)])
@@ -872,14 +926,24 @@ def draft(body: EssayDraftRequest, client: SnowchatClient = Depends(get_draft_cl
 
     limit_text = essay.limit or (body.limit_override or "").strip() or None
     limit: Limit | None = parse_limit(limit_text)
+    limit_source = ("공고" if essay.limit else "직접 입력") if limit is not None else None
+    if limit is None:
+        split = _split_total_limit(app_info.writing_rules, essays, essay_index) if app_info is not None else None
+        if split is not None:
+            (limit_text, limit), limit_source = split, "합계 배분"
+        else:
+            limit_text, limit, limit_source = DEFAULT_DRAFT_TARGET, parse_limit(DEFAULT_DRAFT_TARGET), "기본 목표"
+    limit = _writing_target(limit)
     dday = read_dday(scholarship.id)
     context = build_application_context(scholarship, essay_index, dday.school, dday.foundation)
     bot_id = get_settings().snowchat_draft_chatbot_id
 
+    spread = _spread_note(essays, essay_index, body.other_drafts)
+
     def write(adjust: str | None):
         messages = build_draft_messages(
             context, masters, experiences, body.memo, _limit_phrase(limit) if limit else None, adjust,
-            notes=extra_notes_block(scholarship),
+            notes=extra_notes_block(scholarship), others=spread,
         )
         request_id, result = _call(client, bot_id, "feedback_draft", scholarship.id, messages)
         try:
@@ -937,7 +1001,7 @@ def draft(body: EssayDraftRequest, client: SnowchatClient = Depends(get_draft_cl
             chars_without_spaces=count.chars_without_spaces,
             bytes_cp949=count.bytes_cp949,
             limit=limit_text,
-            limit_source=("공고" if essay.limit else "직접 입력") if limit is not None else None,
+            limit_source=limit_source,
             limit_unit=limit.unit if limit is not None else None,
             limit_status=status,
         ),

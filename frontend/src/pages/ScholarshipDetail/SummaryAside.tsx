@@ -12,7 +12,7 @@ import { formatKoreanDate, safeUrl } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import { Deadline, FactText, recommendationText } from "./SummaryCard";
 
-const UNKNOWN = "공고 확인 필요";
+const UNKNOWN = "문의 필요";
 /** lg:top-24 (위 메뉴 바 아래) */
 const STICKY_TOP = 96;
 
@@ -57,9 +57,9 @@ export function SummaryAside({ scholarship, dday, onAsk, onPrepare, chatOpen = f
         <Fact label="추천서" muted={recommendation === UNKNOWN}><FactText value={recommendation} /></Fact>
         {(email || phone) && (
           <Fact label="제출·문의">
-            <span className="flex flex-wrap gap-x-3 font-medium">
-              {email && <a href={`mailto:${email}`} className="break-all text-primary hover:underline">{email}</a>}
+            <span className="grid justify-items-start font-medium">
               {phone && <span>{phone}</span>}
+              {email && <a href={`mailto:${email}`} className="break-all text-primary hover:underline">{email}</a>}
             </span>
           </Fact>
         )}

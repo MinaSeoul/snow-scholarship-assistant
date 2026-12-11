@@ -215,7 +215,7 @@ def edit(auth, **changes):
 
 def test_extra_notes_reach_student_and_ai_only_after_approval(auth):
     body = edit(auth, extra_notes=[{"kind": "일정 변경", "text": " 마감이\n연장됐어요 "}, {"kind": "기타", "text": " "}],
-                contact_email="new@sookmyung.ac.kr").json()
+                contact_email="new@sookmyung.ac.kr", contact_phone="").json()
     assert body["changed"]
     assert client.get(f"/scholarships/{SID}").json()["extra_notes"] == []
     assert "[기타 확인 사항]" not in counsel_context(SID)
@@ -256,7 +256,7 @@ def test_notification_text_keeps_the_letter_t_and_shortens_long_values():
 def test_contacts_list_used_emails(auth):
     register(auth, contact_email="used@sookmyung.ac.kr")
     items = client.get("/admin/contacts", headers=auth).json()["items"]
-    assert [c["email"] for c in items] == ["used@sookmyung.ac.kr"]
+    assert [c["email"] for c in items].count("used@sookmyung.ac.kr") == 1
     assert client.get("/admin/contacts").status_code == 401
 
 

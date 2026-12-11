@@ -2001,6 +2001,11 @@ export interface components {
              * @description 공고에 분량이 없을 때 학생이 입력한 분량. 공고 분량이 있으면 무시
              */
             limit_override?: string | null;
+            /**
+             * Other Drafts
+             * @description 같은 지원서의 다른 문항에 이미 쓴 글(편집기 글 또는 받은 초안). 같은 경험을 되풀이하지 않게 AI에 알린다. 저장하지 않음
+             */
+            other_drafts?: string[];
         };
         /** EssayDraftResponse */
         EssayDraftResponse: {
@@ -3750,7 +3755,7 @@ export interface components {
              */
             limit?: string | null;
             /** Limit Source */
-            limit_source?: ("공고" | "직접 입력") | null;
+            limit_source?: ("공고" | "직접 입력" | "합계 배분" | "기본 목표") | null;
             /**
              * Limit Unit
              * @description chars: 공백 포함 글자 수 기준, bytes: CP949 바이트 기준

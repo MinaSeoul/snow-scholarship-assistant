@@ -5,8 +5,8 @@
   "group_id": "DR-BEN-KIM-SCHOLARSHIP",
   "organization": "학생지원센터",
   "category": "생활",
-  "quota": null,
-  "amount": null,
+  "quota": "11명",
+  "amount": "100만원",
   "purpose": null,
   "evaluation_points": [],
   "recruit_start": "2026-11-09T00:00:00+09:00",
@@ -126,6 +126,8 @@
     },
     "essays": []
   },
+  "contact_email": "scholarship@sookmyung.ac.kr",
+  "contact_phone": "02-710-9811",
   "source_url": "https://snowe.sookmyung.ac.kr/bbs5/boards/notice/1207879?boardKey=1&sort=sequence&order=desc&rows=20&messageCategoryKey=3&pageNumber=1&viewType=noticeGeneric&targetType=12&targetKey=1&status=&period=&startdt=&enddt=&queryField=&query=&validDateType=1&processStatusType=&boardDiv=",
   "raw_files": [
     "data/raw/originals/IN-2026-004_notice.pdf",
