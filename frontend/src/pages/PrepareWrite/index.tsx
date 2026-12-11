@@ -242,6 +242,7 @@ function Writer({
   // 문항 탭 안에서 소재 찾기(대화)와 초안 받기 중 무엇을 볼지. 둘 다 화면에 두고 숨기기만 해 대화가 끊기지 않는다
   const [coachOpen, setCoachOpen] = useState(false);
   const [coachStart, setCoachStart] = useState(0);
+  const [coachReset, setCoachReset] = useState(0);
   const experiencesBox = (
     <ExperiencesBox
       value={experiences}
@@ -411,7 +412,7 @@ function Writer({
   const essayKey = active === "all" ? "all" : String(active);
   const coach = (
     <CoachPanel
-      key={essayKey}
+      key={`${essayKey}-${coachReset}`}
       scholarshipId={scholarship.id}
       scope={active === "all" ? "all" : "essay"}
       essayIndex={active === "all" || !essays.length ? null : active}
@@ -565,11 +566,24 @@ function Writer({
           if (multi && (turns[essayKey] ?? []).length === 0) setCoachStart((n) => n + 1);
         }}
       />
-      <CoachWindow open={coachOpen} onClose={() => setCoachOpen(false)} title={active === "all" ? "지원서 전체 소재 찾기" : "대화로 소재 찾기"}>
+      <CoachWindow
+        open={coachOpen}
+        onClose={() => setCoachOpen(false)}
+        title={active === "all" ? "지원서 전체 소재 찾기" : "대화로 소재 찾기"}
+        subtitle={active === "all" ? "경험을 모아 문항마다 나눠 줘요 · 글은 대신 써 주지 않아요" : `${titleOf} · 글은 대신 써 주지 않아요`}
+        canReset={(turns[essayKey] ?? []).length > 0}
+        onReset={() => {
+          setTurns((prev) => ({ ...prev, [essayKey]: [] }));
+          setInserted((prev) => ({ ...prev, [essayKey]: [] }));
+          setCoachReset((n) => n + 1);
+        }}
+        footer={
+          active !== "all" && (essayOf(active).plan || essayOf(active).carryOver) ? (
+            <Button className="w-full" onClick={() => setCoachOpen(false)}>이 소재로 초안 받으러 가기</Button>
+          ) : undefined
+        }
+      >
         {coach}
-        {active !== "all" && (essayOf(active).plan || essayOf(active).carryOver) && (
-          <Button className="mt-3 w-full" onClick={() => setCoachOpen(false)}>이 소재로 초안 받으러 가기</Button>
-        )}
       </CoachWindow>
 
       {app?.ai_policy && <p className="mt-6 text-[13px] font-semibold text-check">AI 활용 규정(공고 원문): {app.ai_policy}</p>}

@@ -1,5 +1,6 @@
 import { MessageCircleQuestion, X } from "lucide-react";
 import type { ReactNode } from "react";
+import { BotAvatar } from "@/components/chat/ChatParts";
 import { cn } from "@/lib/utils";
 
 /** 오른쪽 아래에 떠 있는 버튼(「내 맞춤 리스트」 상담 버튼과 같은 자리). 글자를 같이 둬서 무엇을 하는 대화인지 누르기 전에 알 수 있다. */
@@ -30,7 +31,7 @@ export function CoachLauncher({ whole, chatting, open, onOpen }: { whole: boolea
  * 화면을 막지 않고 오른쪽 아래에 떠 있는 소재 찾기 대화 창. 열어 둔 채로 편집기와 초안 받기를 계속 쓸 수 있다.
  * 닫아도 안의 대화는 지워지지 않는다(창만 숨긴다). 좁은 화면에서는 전체 폭으로 열린다.
  */
-export function CoachWindow({ open, onClose, title, children }: { open: boolean; onClose: () => void; title: string; children: ReactNode }) {
+export function CoachWindow({ open, onClose, title, subtitle, onReset, canReset, children, footer }: { open: boolean; onClose: () => void; title: string; subtitle: string; onReset: () => void; canReset: boolean; children: ReactNode; footer?: ReactNode }) {
   return (
     <section
       role="dialog"
@@ -43,13 +44,25 @@ export function CoachWindow({ open, onClose, title, children }: { open: boolean;
       )}
     >
       <header className="flex items-center gap-2.5 border-b border-slate-100 px-4 py-3">
-        <span className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-brand-soft text-brand"><MessageCircleQuestion className="h-4 w-4" /></span>
-        <span className="min-w-0 flex-1 truncate text-[15px] font-bold text-ink">{title}</span>
+        <BotAvatar size="md" />
+        <div className="flex min-w-0 flex-col leading-tight">
+          <span className="text-[15px] font-bold text-ink">{title}</span>
+          <span className="truncate text-xs text-ink-muted">{subtitle}</span>
+        </div>
+        <button
+          type="button"
+          onClick={onReset}
+          disabled={!canReset}
+          className="ml-auto min-h-9 shrink-0 whitespace-nowrap rounded-[10px] border border-line bg-white px-3 text-xs font-medium text-ink-sub hover:bg-purple-50 disabled:opacity-50"
+        >
+          새 대화
+        </button>
         <button type="button" onClick={onClose} aria-label="소재 찾기 창 닫기" className="grid h-9 w-9 shrink-0 place-items-center rounded-[10px] text-ink-sub hover:bg-purple-50">
           <X className="h-4 w-4" />
         </button>
       </header>
-      <div className="min-h-0 flex-1 overflow-y-auto bg-white px-4 py-3">{children}</div>
+      <div className="flex min-h-0 flex-1 flex-col bg-sunken">{children}</div>
+      {footer && <div className="shrink-0 border-t border-slate-100 bg-white px-3 py-2">{footer}</div>}
     </section>
   );
 }
