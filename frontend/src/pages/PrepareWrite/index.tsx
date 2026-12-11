@@ -503,7 +503,6 @@ function Writer({
               setTurns({});
             }}
           />
-          <CoachLauncher whole chatting={(turns.all ?? []).length > 0} onOpen={() => setCoachOpen(true)} />
           </>
         ) : (
           <EssayEditor
@@ -524,7 +523,6 @@ function Writer({
             essayTitle={titleOf}
             draftPanel={
               <div className="flex flex-col gap-4">
-              <CoachLauncher whole={false} chatting={(turns[essayKey] ?? []).length > 0} onOpen={() => setCoachOpen(true)} />
               <DraftPanel
                 essayTitle={titleOf(active)}
                 aiPolicy={app?.ai_policy ?? null}
@@ -555,6 +553,12 @@ function Writer({
         )}
       </div>
 
+      <CoachLauncher
+        whole={active === "all"}
+        chatting={(turns[active === "all" ? "all" : essayKey] ?? []).length > 0}
+        open={coachOpen}
+        onOpen={() => setCoachOpen(true)}
+      />
       <CoachWindow open={coachOpen} onClose={() => setCoachOpen(false)} title={active === "all" ? "지원서 전체 소재 찾기" : "대화로 소재 찾기"}>
         {coach}
         {active !== "all" && (essayOf(active).plan || essayOf(active).carryOver) && (

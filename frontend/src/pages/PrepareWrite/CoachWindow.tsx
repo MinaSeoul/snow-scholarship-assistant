@@ -1,26 +1,28 @@
 import { MessageCircleQuestion, X } from "lucide-react";
 import type { ReactNode } from "react";
-import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 
-/** 소재 찾기를 열기 전에 무엇을 하는 기능인지 알려 주는 한 줄 카드. 눌러서 떠 있는 대화 창을 연다. */
-export function CoachLauncher({ whole, chatting, onOpen }: { whole: boolean; chatting: boolean; onOpen: () => void }) {
+/** 오른쪽 아래에 떠 있는 버튼(「내 맞춤 리스트」 상담 버튼과 같은 자리). 글자를 같이 둬서 무엇을 하는 대화인지 누르기 전에 알 수 있다. */
+export function CoachLauncher({ whole, chatting, open, onOpen }: { whole: boolean; chatting: boolean; open: boolean; onOpen: () => void }) {
+  const title = whole ? "지원서 전체 소재 찾기" : "대화로 소재 찾기";
+  const hint = whole ? "경험을 문항마다 나눠 줘요" : "쓸 경험을 고르고 구성을 정리해요";
   return (
-    <section
-      aria-label={whole ? "지원서 전체 소재 찾기" : "대화로 소재 찾기"}
-      className="flex flex-wrap items-center gap-x-4 gap-y-2 rounded-2xl border border-line bg-white px-4 py-3"
+    <button
+      type="button"
+      onClick={onOpen}
+      aria-label={`${title} 열기. ${hint}. 글은 대신 써 주지 않아요.`}
+      title="글은 대신 써 주지 않아요"
+      className={cn(
+        "fixed bottom-6 right-6 z-40 flex items-center gap-3 rounded-full bg-brand py-2.5 pl-3.5 pr-5 text-left text-white shadow-lg shadow-purple-900/25 transition hover:bg-brand-deep",
+        open && "hidden",
+      )}
     >
-      <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-brand-soft text-brand"><MessageCircleQuestion className="h-4 w-4" /></span>
-      <div className="min-w-0 flex-1">
-        <p className="text-sm font-extrabold text-ink">{whole ? "지원서 전체 소재 찾기" : "대화로 소재 찾기"}</p>
-        <p className="text-wrap-ko text-xs leading-5 text-ink-sub">
-          {whole
-            ? "질문에 답하면 쓸 경험을 모아 문항마다 나눠 줘요. 글은 대신 써 주지 않아요."
-            : "질문에 답하며 이 문항에 쓸 경험을 고르고 글의 구성까지 정리해요. 글은 대신 써 주지 않아요."}
-        </p>
-      </div>
-      <Button variant="outline" size="sm" onClick={onOpen}>{chatting ? "대화 이어 보기" : "대화 시작하기"}</Button>
-    </section>
+      <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-white/20"><MessageCircleQuestion className="h-5 w-5" /></span>
+      <span className="flex flex-col leading-tight">
+        <span className="text-sm font-extrabold">{title}{chatting ? " · 대화 중" : ""}</span>
+        <span className="text-xs text-white/80">{hint}</span>
+      </span>
+    </button>
   );
 }
 
