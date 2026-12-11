@@ -21,7 +21,7 @@ from app.db import repository
 from app.db.session import db_enabled, get_engine
 from app.models import Scholarship
 from app.services import mail, mail_templates
-from app.services.dates import dday_pair, deadline_text, now_kst, parse_deadline
+from app.services.dates import dday_pair, deadline_text, is_past_deadline, now_kst, parse_deadline
 from app.services.mock_portal import get_student
 from app.services.scholarships import get_scholarship
 
@@ -115,7 +115,7 @@ def generate_all(now: datetime | None = None) -> int:
 
 def _expired(deadline: str, now: datetime) -> bool:
     try:
-        return parse_deadline(deadline)[1] < now
+        return is_past_deadline(parse_deadline(deadline)[1], now)
     except Exception:
         return False
 
