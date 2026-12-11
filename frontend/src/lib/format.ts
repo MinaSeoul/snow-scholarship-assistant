@@ -72,3 +72,8 @@ export function sourceLabel(file: string | null | undefined): string {
 export function isPlaceholderDocument(name: string): boolean {
   return /^없음/.test(name.trim());
 }
+
+export function cardText(value?: string | null): string {
+  const text = (value ?? "").replace(/\s*\([^()]*원문 미기재[^()]*\)/g, "").trim();
+  return text === "원문 미기재" ? "" : text;
+}
