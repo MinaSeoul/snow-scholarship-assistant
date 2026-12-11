@@ -28,6 +28,8 @@ export function AcademicProfileSection({ student, variant = "full", sources }: S
       <ProfileField label="전공 계열" value={academicFields} variant={variant} source={sources?.academic_fields} />
       <ProfileField label="직전 학기 평점" value={formatGpa(student.gpa_prev)} variant={variant} source={sources?.gpa_prev} />
       <ProfileField label="전체 평점" value={formatGpa(student.gpa_total)} variant={variant} source={sources?.gpa_total} />
+      <ProfileField label="직전 학기 평점(4.3 만점)" value={formatGpa(student.gpa_prev_43, 4.3)} variant={variant} source={sources?.gpa_prev_43} />
+      <ProfileField label="전체 평점(4.3 만점)" value={formatGpa(student.gpa_total_43, 4.3)} variant={variant} source={sources?.gpa_total_43} />
       <ProfileField label="직전 학기 이수학점" value={formatNumber(student.prev_semester_credits, "학점")} variant={variant} source={sources?.prev_semester_credits} />
       <ProfileField label="이번 학기 수강 학점" value={formatNumber(student.current_semester_credits, "학점")} variant={variant} source={sources?.current_semester_credits} />
       <ProfileField label="졸업학기 여부" value={formatBoolean(student.is_graduating_semester)} variant={variant} source={sources?.is_graduating_semester} />

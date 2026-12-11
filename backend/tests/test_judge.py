@@ -268,3 +268,16 @@ def test_message_particles_and_number_format():
 def test_message_for_empty_list_value():
     res = run([cond("special_status", "in", ["차상위"], type="preferred")], special_status=[])
     assert res.reasons[0].message == "특수 자격 해당 없음은 우대 조건(차상위 중 하나)에 해당하지 않아요."
+
+
+@pytest.mark.parametrize("value, result", [(3.8, "met"), (3.6, "unmet"), (None, "missing")])
+def test_gpa_on_4_3_scale_uses_its_own_field(value, result):
+    """4.3 만점 조건은 gpa_total_43으로 판정하고, 4.5 만점 값(gpa_total)을 쓰지 않는다."""
+    res = run([cond("gpa_total_43", ">=", 3.8)], gpa_total=4.0, gpa_total_43=value)
+    assert results(res) == [result]
+
+
+def test_ex_2026_026_gpa_is_judged_on_4_3_scale():
+    body = client.get("/judge", params={"student_id": "VS-0001", "scholarship_id": "EX-2026-026"}).json()
+    gpa = [r for r in body["reasons"] if r["field"] == "gpa_total_43"]
+    assert len(gpa) == 1 and gpa[0]["result"] == "unmet"  # VS-0001 전체 평점 3.54/4.3 < 3.8

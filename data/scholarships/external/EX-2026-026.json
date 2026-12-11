@@ -33,12 +33,12 @@
     },
     {
       "type": "required",
-      "field": "other",
-      "op": "manual",
-      "value": "1~3학기 총 평점평균 3.8/4.3 이상",
+      "field": "gpa_total_43",
+      "op": ">=",
+      "value": 3.8,
       "unit": "4.3 만점",
       "exception": null,
-      "judgeable": false,
+      "judgeable": true,
       "evidence": "1~3학기 총 평점평균 3.8/4.3이상",
       "page": 1,
       "file": "EX-2026-026_notice.pdf"

@@ -68,6 +68,8 @@ FIELD_LABELS: dict[str, str] = {
     "academic_fields": "전공 계열",
     "gpa_prev": "직전 학기 평점",
     "gpa_total": "전체 평점",
+    "gpa_prev_43": "직전 학기 평점(4.3 만점)",
+    "gpa_total_43": "전체 평점(4.3 만점)",
     "prev_semester_credits": "직전 학기 이수 학점",
     "current_semester_credits": "이번 학기 수강 학점",
     "is_graduating_semester": "졸업 학기 여부",

@@ -22,7 +22,7 @@ from app.services.listing import build_list
 
 # 학생마다 값이 다른 조건 (이게 맞으면 "나에게 맞는 공고"의 근거가 된다)
 PERSONAL_FIELDS = frozenset({
-    "special_status", "income_bracket", "gpa_prev", "gpa_total", "activities", "volunteer_hours",
+    "special_status", "income_bracket", "gpa_prev", "gpa_total", "gpa_prev_43", "gpa_total_43", "activities", "volunteer_hours",
     "college", "department", "majors", "academic_fields", "current_year", "employed", "housing_type",
     "hometown_region", "residence_region",
 })

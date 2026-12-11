@@ -208,6 +208,10 @@ def test_bad_number_is_rejected(auth):
 @pytest.mark.parametrize("field, op, value, unit, ok", [
     ("gpa_total", ">=", 3.0, None, True),
     ("gpa_total", ">=", 80.0, "100점 만점", False),
+    ("gpa_total", ">=", 3.3, "4.3 만점", False),
+    ("gpa_total_43", ">=", 3.3, "4.3 만점", True),
+    ("gpa_total_43", ">=", 3.5, "4.5 만점", False),
+    ("gpa_prev_43", ">=", 4.4, None, False),
     ("current_year", ">=", "2학년", None, False),
     ("current_year", "in", [2, 3], None, True),
     ("degree", "in", "학부", None, False),

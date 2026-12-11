@@ -63,6 +63,8 @@ class PortalRecord(BaseModel):
     residence_address: str | None = Field(default=None, description="현재 거주지 주소. 시·도와 시·군·구까지만 남기고 나머지는 버려요")
     gpa_prev: float | None = Field(default=None, description="직전 학기 평점 (4.5 만점)")
     gpa_total: float | None = Field(default=None, description="전체 평점 (4.5 만점)")
+    gpa_prev_43: float | None = Field(default=None, description="직전 학기 평점 (4.3 만점)")
+    gpa_total_43: float | None = Field(default=None, description="전체 평점 (4.3 만점)")
     prev_semester_credits: float | None = Field(default=None, description="직전 학기 이수 학점")
     current_semester_credits: float | None = Field(default=None, description="현재 수강 중인 강의의 학점 합")
     volunteer_hours: float | None = Field(default=None, description="사회봉사 이력 시간 합")
@@ -202,6 +204,8 @@ def convert(record: PortalRecord, *, today: date) -> ImportOutcome:
         "academic_fields": fields,
         "gpa_prev": record.gpa_prev,
         "gpa_total": record.gpa_total,
+        "gpa_prev_43": record.gpa_prev_43,
+        "gpa_total_43": record.gpa_total_43,
         "prev_semester_credits": record.prev_semester_credits,
         "current_semester_credits": record.current_semester_credits,
         "is_graduating_semester": graduating,
@@ -240,6 +244,8 @@ def to_portal_record(student: VirtualStudent, *, today: date) -> PortalRecord:
         residence_address=student.residence_region,
         gpa_prev=student.gpa_prev,
         gpa_total=student.gpa_total,
+        gpa_prev_43=student.gpa_prev_43,
+        gpa_total_43=student.gpa_total_43,
         prev_semester_credits=student.prev_semester_credits,
         current_semester_credits=student.current_semester_credits,
         volunteer_hours=student.volunteer_hours,

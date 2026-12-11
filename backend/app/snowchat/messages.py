@@ -283,7 +283,7 @@ def _cut(text: str, limit: int) -> str:
     return text if len(text) <= limit else text[:limit] + "…"
 
 
-def _overview_label(item: OverviewItem) -> str:
+def overview_label(item: OverviewItem) -> str:
     if item.status == "needs_check" and item.summary.auto_cleared:
         return f"{item.label} · 내 조건 충족"
     return item.label
@@ -444,11 +444,11 @@ def build_overview_context(
     lines = [f"[상담 범위] {scope}", f"[기준일] {today}", f"[내 판정 요약] {summary or '없음'}"]
     imminent = overview_imminent(open_items, today)
     lines.append(f"[마감 임박] {OVERVIEW_IMMINENT_DAYS}일 안, 마감 빠른 순" if imminent else "[마감 임박] 없음")
-    lines += [f"- {i.name} | {i.scholarship_id} | {_overview_label(i)} | {_overview_deadline(i)}" for i in imminent]
+    lines += [f"- {i.name} | {i.scholarship_id} | {overview_label(i)} | {_overview_deadline(i)}" for i in imminent]
     prep = prep or {}
     lines.append("[장학금 목록]" + ("" if open_items else " 없음"))
     lines += [
-        f"- {i.name} | {i.scholarship_id} | {_overview_label(i)} | {_overview_deadline(i)} | "
+        f"- {i.name} | {i.scholarship_id} | {overview_label(i)} | {_overview_deadline(i)} | "
         f"{_cut(i.amount, _MAX_AMOUNT_CHARS) if i.amount else '-'} | {prep.get(i.scholarship_id, '-')} | {_overview_checks(i)}"
         for i in open_items
     ]

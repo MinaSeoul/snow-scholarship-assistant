@@ -60,7 +60,7 @@ BODY_PROMPT = """너는 장학 공고를 글로 옮겨 적는 도구야. [원문
 """
 
 NUMBER_FIELDS = {
-    "current_year", "current_semester", "completed_semesters", "gpa_prev", "gpa_total", "prev_semester_credits",
+    "current_year", "current_semester", "completed_semesters", "gpa_prev", "gpa_total", "gpa_prev_43", "gpa_total_43", "prev_semester_credits",
     "current_semester_credits", "income_bracket", "volunteer_hours", "program_length_years",
 }
 BOOL_FIELDS = {"employed", "is_graduating_semester"}
@@ -186,6 +186,14 @@ def _text(value: Any, limit: int = 200) -> str:
     return value.strip()[:limit] if isinstance(value, str) else ""
 
 
+def gpa_scale_ok(field: str, values: list[Any], unit: str | None) -> bool:
+    """평점 척도가 필드와 맞는지: gpa_*_43은 4.3 만점, 나머지 gpa는 4.5 만점. 척도를 바꿔 계산하지 않는다."""
+    top, other = ("4.3", "4.5") if field.endswith("_43") else ("4.5", "4.3")
+    if unit and (top not in unit or other in unit):
+        return False
+    return all(v <= float(top) for v in values)
+
+
 def is_usable(field: str, op: str, value: Any, unit: str | None) -> bool:
     values = value if isinstance(value, list) else [value]
     if field == "other" or op == "manual" or not values:
@@ -193,7 +201,7 @@ def is_usable(field: str, op: str, value: Any, unit: str | None) -> bool:
     if field in NUMBER_FIELDS:
         if not all(isinstance(v, (int, float)) and not isinstance(v, bool) for v in values):
             return False
-        if field.startswith("gpa") and ((unit and "4.5" not in unit) or any(v > 4.5 for v in values)):
+        if field.startswith("gpa") and not gpa_scale_ok(field, values, unit):
             return False
         return op in ("in", "not_in") if isinstance(value, list) else op in (">=", "<=", "==")
     if field in BOOL_FIELDS:

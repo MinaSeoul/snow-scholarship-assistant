@@ -43,6 +43,8 @@ const FIELDS: FieldSpec[] = [
   { key: "completed_semesters", label: "이수 학기", kind: "number" },
   { key: "gpa_prev", label: "직전 학기 평점", kind: "number", hint: "4.5 만점" },
   { key: "gpa_total", label: "전체 평점", kind: "number", hint: "4.5 만점" },
+  { key: "gpa_prev_43", label: "직전 학기 평점(4.3 만점)", kind: "number", hint: "4.3 만점" },
+  { key: "gpa_total_43", label: "전체 평점(4.3 만점)", kind: "number", hint: "4.3 만점" },
   { key: "prev_semester_credits", label: "직전 학기 이수 학점", kind: "number" },
   { key: "current_semester_credits", label: "이번 학기 수강 학점", kind: "number" },
   { key: "volunteer_hours", label: "봉사활동 시간", kind: "number" },
