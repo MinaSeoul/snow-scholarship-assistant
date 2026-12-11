@@ -198,6 +198,7 @@ export function EssayEditor(props: Props) {
           </Button>
           <Button
             variant="outline"
+            size="lg"
             onClick={() => {
               if (window.confirm("이 문항의 초안과 점검 결과를 지울까요?")) onChange({ draft: "", review: null, reviewedDraft: null });
             }}
