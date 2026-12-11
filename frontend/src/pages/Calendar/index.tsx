@@ -2,7 +2,10 @@ import { ChevronLeft, ChevronRight } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { scholarshipApi, type ScholarshipDetail } from "@/api/client";
+import { readPeriod, readSource, type PeriodFilter, type SourceFilter } from "@/components/admin/QueueFilters";
 import { EmptyState } from "@/components/common/EmptyState";
+import { FilterPanel, StatusFilterChips } from "@/components/common/FilterPanel";
+import { CATEGORIES, CategoryTabs, type Category } from "@/components/common/ListFilters";
 import { Layout } from "@/components/common/Layout";
 import { ChatLauncher } from "@/components/chat/ChatLauncher";
 import { PageTitle } from "@/components/common/PageTitle";
@@ -42,6 +45,10 @@ const SHORT_KIND: Record<CalendarEventKind, string> = {
 const isDeadline = (kind: CalendarEventKind) => kind === "deadline_school" || kind === "deadline_foundation";
 const MAX_CHIPS = 3;
 
+/** 검색어 비교용: 공백을 빼고 대소문자 구분 없이 (서버 목록 검색과 같은 규칙) */
+const fold = (text: string) => text.replace(/\s+/g, "").toLowerCase();
+const readStatus = (value: string | null): "all" | ScholarshipStatus => (STATUS_ORDER.includes(value as ScholarshipStatus) ? (value as ScholarshipStatus) : "all");
+
 export default function CalendarPage() {
   const { studentId } = useStudent();
   const list = useStudentList(studentId);
@@ -51,7 +58,21 @@ export default function CalendarPage() {
   const today = kstToday();
   const [month, setMonth] = useState(() => monthOf(today));
   const [selected, setSelected] = useState(today);
-  const [hidden, setHidden] = useState<Set<ScholarshipStatus>>(() => new Set());
+  // 필터는 리스트와 같게 주소(?q=&status=&source=&category=&period=)에 둔다 → 상세에 갔다 와도 그대로
+  const q = searchParams.get("q") ?? "";
+  const status = readStatus(searchParams.get("status"));
+  const source = readSource(searchParams.get("source"));
+  const categoryParam = searchParams.get("category");
+  const category = CATEGORIES.includes(categoryParam as Category) ? (categoryParam as Category) : null;
+  const period = readPeriod(searchParams.get("period"));
+  function setParam(key: string, value: string | null) {
+    setSearchParams((prev) => {
+      const next = new URLSearchParams(prev);
+      if (value) next.set(key, value);
+      else next.delete(key);
+      return next;
+    }, { replace: true });
+  }
   const [details, setDetails] = useState<Map<string, ScholarshipDetail>>(() => new Map());
 
   const visible = useMemo(() => [...(list?.items ?? [])], [list]);
@@ -77,23 +98,25 @@ export default function CalendarPage() {
 
   const savedIds = useMemo(() => new Set(scraps.map((s) => s.scholarship_id)), [scraps]);
   const inScope = visible.filter((item) => scope === "all" || savedIds.has(item.scholarship_id));
+  const folded = fold(q);
+  // 판정을 뺀 나머지 필터(검색어 포함). 판정 버튼 숫자는 여기서 센다 (리스트와 같음)
+  const base = inScope.filter(
+    (item) =>
+      (!folded || fold(item.name).includes(folded) || fold(details.get(item.scholarship_id)?.organization ?? "").includes(folded))
+      && (source === "all" || item.source === source)
+      && (!category || item.category === category)
+      && (period === "all" || item.closed === (period === "closed")),
+  );
+  const shown = status === "all" ? base : base.filter((item) => item.status === status);
+  const categories = CATEGORIES.filter((option) => inScope.some((item) => item.category === option));
   const events = useMemo(
-    () => buildEvents(inScope.filter((item) => !hidden.has(item.status as ScholarshipStatus)), details),
-    [inScope.map((i) => i.scholarship_id).join(","), hidden, details],
+    () => buildEvents(shown, details),
+    [shown.map((i) => i.scholarship_id).join(","), details],
   );
   const byDate = useMemo(() => groupByDate(events), [events]);
   const grid = monthGrid(month);
   const dayEvents = byDate.get(selected) ?? [];
-  const statusCounts = STATUS_ORDER.map((s) => ({ s, n: inScope.filter((i) => i.status === s).length }));
-
-  function toggleStatus(status: ScholarshipStatus) {
-    setHidden((prev) => {
-      const next = new Set(prev);
-      if (next.has(status)) next.delete(status);
-      else next.add(status);
-      return next;
-    });
-  }
+  const statusCounts = Object.fromEntries(STATUS_ORDER.map((s) => [s, base.filter((i) => i.status === s).length])) as Record<ScholarshipStatus, number>;
   function goToday() {
     setMonth(monthOf(today));
     setSelected(today);
@@ -120,33 +143,37 @@ export default function CalendarPage() {
                     key={key}
                     type="button"
                     aria-pressed={scope === key}
-                    onClick={() => setSearchParams(key === "saved" ? { scope: "saved" } : {}, { replace: true })}
+                    onClick={() => setParam("scope", key === "saved" ? "saved" : null)}
                     className={cn("h-8 whitespace-nowrap rounded-md px-3 text-sm font-bold", scope === key ? "bg-white text-brand shadow-sm" : "text-slate-500 hover:text-slate-800")}
                   >
                     {label}
                   </button>
                 ))}
               </div>
-              <div role="group" aria-label="판정 색 필터" className="flex flex-wrap gap-1.5">
-                {statusCounts.map(({ s, n }) => (
-                  <button
-                    key={s}
-                    type="button"
-                    aria-pressed={!hidden.has(s)}
-                    onClick={() => toggleStatus(s)}
-                    className={cn(
-                      "inline-flex h-8 items-center gap-1.5 whitespace-nowrap rounded-lg border px-3 text-sm font-bold transition-opacity",
-                      CHIP[s],
-                      hidden.has(s) && "opacity-40",
-                    )}
-                  >
-                    <span className={cn("h-2 w-2 rounded-full", DOT[s])} />
-                    {STATUS_LABELS[s]} {n}
-                  </button>
-                ))}
-              </div>
             </div>
           </div>
+
+          {/* 리스트와 같은 필터 (정렬만 없음: 캘린더는 날짜 순서) */}
+          <FilterPanel
+            tabs={
+              <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-3 px-4 pt-4 sm:px-6">
+                <StatusFilterChips counts={statusCounts} total={base.length} value={status} onChange={(v) => setParam("status", v === "all" ? null : v)} />
+                <div className="flex min-w-0 items-center gap-3 sm:ml-auto">
+                  <span className="shrink-0 text-sm text-slate-500" aria-hidden>장학 유형</span>
+                  <div className="min-w-0 overflow-x-auto">
+                    <CategoryTabs options={categories} value={category} onChange={(v) => setParam("category", v)} />
+                  </div>
+                </div>
+              </div>
+            }
+            search={{ value: q, onSearch: (v) => setParam("q", v.trim() || null) }}
+            filters={{
+              source,
+              period,
+              onSource: (v: SourceFilter) => setParam("source", v === "all" ? null : v),
+              onPeriod: (v: PeriodFilter) => setParam("period", v === "all" ? null : v),
+            }}
+          />
 
           {scope === "saved" && savedIds.size === 0 ? (
             <EmptyState title="아직 저장한 공고가 없어요" description="리스트에서 책갈피를 누르면 관심 공고의 날짜만 모아 볼 수 있어요." />
