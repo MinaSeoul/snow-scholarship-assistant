@@ -308,3 +308,19 @@ def test_evidence_numbered_file_uses_comma():
 def test_evidence_without_page():
     r = _reason(quote="재학생", page=None, file=None)
     assert _evidence(r) == '근거 "재학생" (공고문)'
+
+
+def test_trim_history_drops_oldest_turns_when_the_character_total_is_too_long():
+    from app.snowchat.messages import MAX_COACH_HISTORY_CHARS, trim_history
+
+    class T:
+        def __init__(self, role, content):
+            self.role, self.content = role, content
+
+    turns = [T("user" if i % 2 == 0 else "assistant", "가" * 4000) for i in range(10)]
+    kept = trim_history(turns, limit=30, max_chars=MAX_COACH_HISTORY_CHARS)
+    assert sum(len(t["content"]) for t in kept) <= MAX_COACH_HISTORY_CHARS
+    assert kept and kept[0]["role"] == "user"  # 맨 앞은 user
+    assert kept[-1]["content"] == turns[-1].content or kept[-1]["role"] == "assistant"  # 가장 최근 쪽이 남는다
+    short = [T("user", "안녕"), T("assistant", "네")]
+    assert len(trim_history(short, limit=30, max_chars=MAX_COACH_HISTORY_CHARS)) == 2  # 정상 대화는 그대로

@@ -30,6 +30,7 @@ from app.routers.chat import ERROR_RESPONSES, ChatTurn
 from app.routers.judge import read_dday
 from app.routers.scraps import _require_student
 from app.services import profile_materials as materials
+from app.services.guards import ai_guard
 from app.services.experience_file import MAX_FILE_BYTES, ExperienceFileError, convert_experience_file
 from app.services.scholarships import get_scholarship
 from app.services.text_count import (
@@ -675,7 +676,7 @@ def parse_fit(content: str, sources: dict[str, str], labels: dict[str, str], cri
 
 
 def _limit_phrase(limit: Limit) -> str:
-    unit = "CP949 바이트" if limit.unit == "bytes" else "공백 포함 글자"
+    unit = "CP949 바이트" if limit.unit == "bytes" else ("공백 포함 글자" if limit.count_spaces else "공백 제외 글자")
     word = "바이트" if limit.unit == "bytes" else "자"
     if limit.min_chars is not None and limit.max_chars is not None:
         return f"{unit} {limit.min_chars:,}~{limit.max_chars:,}{word}"
@@ -693,7 +694,7 @@ def _off_by(status: str | None, current: int, limit: Limit | None) -> int:
 
 # ---------- 엔드포인트 ----------
 
-@router.post("/review", response_model=ReviewResponse)
+@router.post("/review", response_model=ReviewResponse, dependencies=[Depends(ai_guard)])
 def review(body: ReviewRequest, client: SnowchatClient = Depends(get_snowchat_client)) -> ReviewResponse:
     """초안을 공고 평가 요소별로 점검한다. 고쳐 쓴 문장은 돌려주지 않는다.
 
@@ -799,7 +800,7 @@ def review(body: ReviewRequest, client: SnowchatClient = Depends(get_snowchat_cl
     )
 
 
-@router.post("/coach", response_model=CoachResponse)
+@router.post("/coach", response_model=CoachResponse, dependencies=[Depends(ai_guard)])
 def coach(body: CoachRequest, client: SnowchatClient = Depends(get_snowchat_client)) -> CoachResponse:
     """깔때기 질문으로 학생의 소재를 끌어내고, 끝에 학생 답을 인용한 소재 메모와 글의 구성을 제안한다.
 
@@ -848,7 +849,7 @@ def _collect_materials(student_id: str | None, exclude_items: list[str], experie
     return masters, experiences, sources, labels
 
 
-@router.post("/draft", response_model=EssayDraftResponse)
+@router.post("/draft", response_model=EssayDraftResponse, dependencies=[Depends(ai_guard)])
 def draft(body: EssayDraftRequest, client: SnowchatClient = Depends(get_draft_client)) -> EssayDraftResponse:
     """마스터 자소서와 경험 목록을 재료로 문항 하나의 초안을 쓴다. 학생이 읽고 고쳐 쓰는 글이다.
 
@@ -948,7 +949,7 @@ def draft(body: EssayDraftRequest, client: SnowchatClient = Depends(get_draft_cl
     )
 
 
-@router.post("/fit", response_model=FitResponse)
+@router.post("/fit", response_model=FitResponse, dependencies=[Depends(ai_guard)])
 def fit(body: FitRequest, client: SnowchatClient = Depends(get_draft_client)) -> FitResponse:
     """내 자료가 공고의 평가 요소에 얼마나 맞는지 요소별로 본다. 글을 쓰지 않고, 학생을 평가·점수화하지도 않는다.
 

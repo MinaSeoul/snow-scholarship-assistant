@@ -218,9 +218,15 @@ def build_context(
     return "\n".join(lines)
 
 
-def trim_history(history: Iterable[Turn], limit: int = MAX_HISTORY_MESSAGES) -> list[dict[str, str]]:
-    """최근 limit개만 남기고, 맨 앞이 assistant면 user가 나올 때까지 버린다."""
+def trim_history(
+    history: Iterable[Turn], limit: int = MAX_HISTORY_MESSAGES, max_chars: int | None = None,
+) -> list[dict[str, str]]:
+    """최근 limit개만 남기고, max_chars가 있으면 글자 수 합계가 그 안에 들 때까지 오래된 것부터 버린다.
+    맨 앞이 assistant면 user가 나올 때까지 버린다."""
     turns = [{"role": t.role, "content": t.content} for t in history][-limit:] if limit > 0 else []
+    if max_chars is not None:
+        while turns and sum(len(t["content"]) for t in turns) > max_chars:
+            turns.pop(0)
     while turns and turns[0]["role"] != "user":
         turns.pop(0)
     return turns
@@ -231,12 +237,13 @@ def build_counsel_messages(
     question: str,
     history: Iterable[Turn] = (),
     limit: int = MAX_HISTORY_MESSAGES,
+    max_chars: int | None = None,
 ) -> list[dict[str, str]]:
     """Studio API에 보낼 messages. 서버가 대화를 저장하지 않으므로 이전 대화를 함께 보낸다.
 
     맥락 블록은 보내는 목록의 첫 user 메시지 앞에 한 번만 붙인다.
     """
-    messages = trim_history(history, limit) + [{"role": "user", "content": question}]
+    messages = trim_history(history, limit, max_chars) + [{"role": "user", "content": question}]
     first = messages[0]
     first["content"] = f"{context}\n\n[학생 질문] {first['content']}"
     return messages
@@ -468,6 +475,8 @@ def build_overview_context(
 # 한 번 호출에 보내는 이전 대화 수 (소재 찾기). 질문 7개 + 정리 + 문단 쓰기(구성 3~4단계)까지 담을 수 있게.
 # 맥락 블록은 남은 대화의 첫 학생 메시지에 다시 붙으므로 잘려도 공고 정보는 잃지 않는다.
 MAX_COACH_HISTORY_MESSAGES = 30
+# 이전 대화 글자 수 합계 상한. 넘으면 오래된 것부터 버린다 (한 번 호출에 보내는 양이 끝없이 커지지 않게. 정상 대화는 이보다 훨씬 짧다)
+MAX_COACH_HISTORY_CHARS = 16000
 
 
 def _weighted_evaluation(scholarship: Any) -> list[Any]:
@@ -662,4 +671,4 @@ def build_coach_messages(
         + "\n[경험 목록]" + (("\n" + formatted) if formatted else " 없음")
         + "\n[이전 정리]" + (("\n" + carried) if carried else " 없음")
     )
-    return build_counsel_messages(context, message, history, limit=MAX_COACH_HISTORY_MESSAGES)
+    return build_counsel_messages(context, message, history, limit=MAX_COACH_HISTORY_MESSAGES, max_chars=MAX_COACH_HISTORY_CHARS)

@@ -13,7 +13,7 @@ import queue
 import threading
 from typing import Literal
 
-from fastapi import APIRouter, Depends, File, Form, Header, HTTPException, Path, Query, UploadFile
+from fastapi import APIRouter, Depends, File, Form, Header, HTTPException, Path, Query, Request, UploadFile
 from fastapi.responses import Response, StreamingResponse
 from pydantic import BaseModel, Field, ValidationError
 
@@ -27,7 +27,7 @@ from app.services.notice_files import Attachment, FileError
 from app.services.notice_extract import ExtractResult
 from app.services.notice_register import NewNotice
 from app.services.notifications import process_pending
-from app.services import admin_edits, contacts, deadline_alerts, mail, mail_templates, notice_extract, notice_files, notice_register, recipients
+from app.services import admin_edits, contacts, guards, deadline_alerts, mail, mail_templates, notice_extract, notice_files, notice_register, recipients
 from app.services.dates import dday, dday_pair, deadline_text, now_kst
 from app.services.listing import matches_scholarship, matches_text, normalize_query, organization_names
 from app.services.scholarships import get_base_scholarship, load_base_scholarships
@@ -192,13 +192,16 @@ def _guard(fn):
 
 
 @router.post("/login", response_model=LoginResponse)
-def login(request: LoginRequest) -> LoginResponse:
+def login(request: LoginRequest, http: Request) -> LoginResponse:
+    guards.login_check(http)  # 실패가 너무 많이 쌓였으면 비밀번호를 보기 전에 거절
     try:
         ok = check_login(request.admin_id, request.password)
     except AdminAuthDisabled as exc:
         raise HTTPException(status_code=503, detail=str(exc)) from exc
     if not ok:
+        guards.login_failed(http)
         raise HTTPException(status_code=401, detail="관리자 아이디 또는 비밀번호가 올바르지 않습니다.")
+    guards.login_succeeded(http)
     token, expires = issue_token()
     return LoginResponse(token=token, admin_id=admin_id(), name=ADMIN_NAME, expires_at=expires)
 
