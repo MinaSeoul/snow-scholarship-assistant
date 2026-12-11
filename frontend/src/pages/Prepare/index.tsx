@@ -486,14 +486,14 @@ export default function PreparePage() {
             back={{ to: `/scholarships/${encodeURIComponent(scholarshipId)}`, label: "결과 상세로" }}
             action={<>
               {scholarship.rolling ? (
-                <span className="rounded-xl bg-brand-deep px-4 py-2.5 text-sm font-bold text-white">상시 모집</span>
+                <span className="inline-flex h-12 items-center rounded-xl bg-brand-deep px-4 text-sm font-bold text-white">상시 모집</span>
               ) : deadline ? (
-                <span className="inline-flex items-baseline gap-2 rounded-xl bg-brand-deep px-4 py-2.5 text-white">
+                <span className="inline-flex h-12 items-center gap-2 rounded-xl bg-brand-deep px-4 text-white">
                   <span className="font-display text-xl font-bold tabular-nums text-brand-ink">{deadline.closed ? "마감" : deadline.label}</span>
                   <span className="text-[13px] text-purple-100">{deadlineTitle} {formatDeadline(deadline.deadline)}</span>
                 </span>
               ) : null}
-              <Button variant="outline" className="min-h-11" onClick={() => void copyChecklist()} disabled={!documents?.documents.some((d) => !isPlaceholderDocument(d.name))}>
+              <Button variant="outline" className="h-12 rounded-xl border-brand-deep px-4 text-sm font-bold text-brand-deep hover:bg-purple-50" onClick={() => void copyChecklist()} disabled={!documents?.documents.some((d) => !isPlaceholderDocument(d.name))}>
                 {copied ? <Check className="h-4 w-4" /> : <ClipboardCopy className="h-4 w-4" />}
                 {copied ? "복사했어요" : "체크리스트 복사"}
               </Button>
