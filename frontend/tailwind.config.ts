@@ -19,6 +19,8 @@ export default {
         ineligible: status.ineligible,
         urgent: deadline.urgent,
         soon: deadline.soon,
+        normal: deadline.normal,
+        later: deadline.later,
         rolling: deadline.rolling,
         page: surface.page,
         sunken: surface.sunken,

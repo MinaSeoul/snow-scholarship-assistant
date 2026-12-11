@@ -56,7 +56,7 @@ export function NotificationBell() {
   }, [open]);
 
   if (!studentId) {
-    return <span className="grid h-9 w-9 place-items-center rounded-full border text-slate-300" aria-hidden><Bell className="h-4 w-4" /></span>;
+    return <span className="grid h-9 w-9 place-items-center rounded-full text-slate-300" aria-hidden><Bell className="h-5 w-5" /></span>;
   }
 
   return (
@@ -69,9 +69,9 @@ export function NotificationBell() {
         }}
         aria-label={unread > 0 ? `알림 ${unread}개 읽지 않음` : "알림"}
         aria-expanded={open}
-        className={cn("relative grid h-9 w-9 place-items-center rounded-full border text-slate-500 hover:bg-slate-50", open && "border-brand text-brand")}
+        className={cn("relative grid h-9 w-9 place-items-center rounded-full text-slate-500 hover:bg-purple-50", open && "bg-purple-50 text-brand")}
       >
-        <Bell className="h-4 w-4" />
+        <Bell className="h-5 w-5" />
         {unread > 0 && (
           <span className="absolute -right-1 -top-1 grid h-[18px] min-w-[18px] place-items-center rounded-full bg-brand px-1 text-[10px] font-bold text-white">
             {unread > 9 ? "9+" : unread}

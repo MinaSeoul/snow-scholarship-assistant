@@ -20,7 +20,7 @@ export function ChangedBadge({ changedAt, className }: { changedAt?: string | nu
   return (
     <span
       title={`장학팀이 ${formatStamp(changedAt)}에 공고 내용을 고쳤어요. 원문도 함께 확인해 주세요.`}
-      className={cn("inline-flex items-center gap-1 rounded-full border border-brand-line bg-brand-soft px-2 py-0.5 text-xs font-bold text-brand", className)}
+      className={cn("inline-flex items-center gap-1 rounded-lg border border-brand-line bg-brand-soft px-2 py-0.5 text-xs font-bold text-brand", className)}
     >
       <PencilLine className="h-3.5 w-3.5 shrink-0" />
       변경됨

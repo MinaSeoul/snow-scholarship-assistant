@@ -68,16 +68,18 @@ export const status = {
 
 /**
  * 마감 임박도 색 (D-day 배지). 판정 3색(초록·노랑·빨강)과 겹치지 않게 보라 진하기로만 나타낸다.
- * 박스를 보라로 채우고, 마감이 가까울수록 진하다. 글씨는 모두 보라 (soft = 채움색, DEFAULT = 글씨색)
- * - urgent: 3일 이내, 보라 300 채움 + 400 테두리 + 900 글씨 (6.5:1)
- * - soon: 7일 이내, 보라 200 채움 + 800 글씨 (8.2:1)
- * - 30일 이내: 보라 100 채움 + 700 글씨, 한 달 이상: 보라 50 채움 + 600 글씨 (DdayBadge에서 purple 단계로 직접 씀)
+ * 글씨는 모두 로고 보라(700), 테두리는 모두 보라 200. 마감이 가까울수록 바탕이 진하다 (soft = 바탕색, line = 테두리색, DEFAULT = 글씨색)
+ * - urgent: 3일 이내
+ * - soon: 7일 이내
+ * - normal: 30일 이내 / later: 한 달 이상, 흰 바탕
  * - rolling: 상시, 채우지 않고 흰 바탕 + 보라 200 테두리 + 600 글씨 (마감 단계가 아니라서)
  * 마감은 slate
  */
 export const deadline = {
-  urgent: { DEFAULT: purple[900], solid: purple[400], soft: purple[300], line: purple[400] },
-  soon: { DEFAULT: purple[800], solid: purple[300], soft: purple[200], line: purple[200] },
+  urgent: { DEFAULT: purple[700], solid: purple[400], soft: "#EAD6F5", line: purple[200] },
+  soon: { DEFAULT: purple[700], solid: purple[300], soft: "#F2E5F9", line: purple[200] },
+  normal: { DEFAULT: purple[700], solid: purple[200], soft: "#F9F3FC", line: purple[200] },
+  later: { DEFAULT: purple[700], solid: purple[100], soft: "#FFFFFF", line: purple[200] },
   rolling: { DEFAULT: purple[600], solid: purple[200], soft: "#FFFFFF", line: purple[200] },
 } as const;
 

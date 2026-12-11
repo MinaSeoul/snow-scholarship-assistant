@@ -97,14 +97,14 @@ Tailwind 기본 `slate-*` 자리를 이 단계로 바꿔요. 글씨 회색은 �
 
 **판정 3색(초록·노랑·빨강)은 판정 전용이에요.** 마감은 보라 한 가지 색의 진하기로만 나타내요. 마감이 가까울수록 진해요. 그래서 카드 한 장에서 "무슨 색이냐"는 자격, "얼마나 진하냐"는 마감으로 읽혀요.
 
-박스를 보라로 **채우고**, 마감이 가까울수록 진한 보라를 써요. 글씨는 모두 보라예요. 화면 범례에도 아래 구간 이름을 그대로 적어요.
+글씨는 모두 로고 보라, 테두리는 모두 `#D2BFDD`예요. 마감이 가까울수록 **바탕**이 진해요. 화면 범례에도 아래 구간 이름을 그대로 적어요.
 
-| 구간 (범례 이름) | 채움 | 글씨 | Tailwind |
+| 구간 (범례 이름) | 바탕·테두리 | 글씨 | Tailwind |
 | --- | --- | --- | --- |
-| 3일 이내 (`urgent`) | 보라 300 `#B499C1` + 테두리 400 | 보라 900 `#38004B` (6.5:1) | `bg-urgent-soft border-urgent-line text-urgent` |
-| 7일 이내 (`soon`) | 보라 200 `#D2BFDD` | 보라 800 `#4C0066` (8.2:1) | `bg-soon-soft text-soon` |
-| 30일 이내 | 보라 100 `#EDE5F2` | 보라 700 `#5F0080` (9.5:1) | `bg-purple-100 text-purple-700` |
-| 한 달 이상 | 보라 50 `#F7F3F9` + 테두리 100 | 보라 600 `#6E2D8A` (8.0:1) | `bg-purple-50 text-purple-600` |
+| 3일 이내 (`urgent`) | `#EAD6F5` + 테두리 `#D2BFDD` | 로고 보라 `#5F0080` (8.6:1) | `bg-urgent-soft border-urgent-line text-urgent` |
+| 7일 이내 (`soon`) | `#F2E5F9` + 테두리 `#D2BFDD` | 로고 보라 `#5F0080` (9.6:1) | `bg-soon-soft border-soon-line text-soon` |
+| 30일 이내 (`normal`) | `#F9F3FC` + 테두리 `#D2BFDD` | 로고 보라 `#5F0080` (10.7:1) | `bg-normal-soft border-normal-line text-normal` |
+| 한 달 이상 (`later`) | `#FFFFFF` + 테두리 `#D2BFDD` | 로고 보라 `#5F0080` (11.7:1) | `bg-later-soft border-later-line text-later` |
 | 상시 (`rolling`) | 채우지 않음: 흰 바탕 + 테두리 `#D2BFDD` (마감 단계가 아니라서) | 보라 600 (8.7:1) | `bg-rolling-soft border-rolling-line text-rolling` |
 | 마감 | 회색 `#F2F1F4` | `#6B665F` | `bg-slate-100 text-slate-500` |
 

@@ -27,7 +27,7 @@ export function Header() {
         </nav>
         <div className="ml-auto flex items-center gap-2">
           <NotificationBell />
-          <button onClick={() => navigate(student ? "/profile" : "/login")} className="flex items-center gap-2 rounded-full border bg-white py-1.5 pl-2 pr-3 text-xs font-semibold">
+          <button onClick={() => navigate(student ? "/profile" : "/login")} className="flex items-center gap-2 rounded-full py-1.5 pl-2 pr-3 hover:bg-purple-50 text-xs font-semibold">
             <span className="grid h-6 w-6 place-items-center rounded-full bg-slate-100 text-[10px]">{student?.display_name.slice(-1) || "?"}</span>
             <span className="hidden sm:inline">{student?.display_name || "학생 선택"}</span>
             <span aria-hidden className="toggle-icon text-slate-500" />

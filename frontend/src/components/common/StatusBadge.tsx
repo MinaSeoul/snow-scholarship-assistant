@@ -11,5 +11,5 @@ const icons = { eligible: CheckCircle2, needs_check: CircleAlert, ineligible: Ci
 
 export function StatusBadge({ status, className }: { status: ScholarshipStatus; className?: string }) {
   const Icon = icons[status];
-  return <span className={cn("inline-flex items-center gap-1 rounded-full border px-2.5 py-1 text-xs font-bold", styles[status], className)}><Icon className="h-3.5 w-3.5" />{STATUS_LABELS[status]}</span>;
+  return <span className={cn("inline-flex items-center gap-1 rounded-lg border px-2.5 py-1 text-xs font-bold", styles[status], className)}><Icon className="h-3.5 w-3.5" />{STATUS_LABELS[status]}</span>;
 }
