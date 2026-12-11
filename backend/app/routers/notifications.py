@@ -22,7 +22,7 @@ router = APIRouter(prefix="/notifications", tags=["notifications"])
 
 class NotificationOut(BaseModel):
     id: int
-    kind: str = Field(description="변경 알림: deadline_shortened / condition_changed / deadline_extended / info_changed. 마감 알림: deadline_d7 / deadline_d1")
+    kind: str = Field(description="변경 알림: deadline_set / deadline_shortened / condition_changed / deadline_extended / info_changed. 마감 알림: deadline_d7 / deadline_d1")
     scholarship_id: str
     title: str
     body: str = Field(description="화면에 그대로 보여 줄 문구 (줄바꿈 포함)")

@@ -4,7 +4,7 @@ export type DeadlineTone = "closed" | "rolling" | "urgent" | "soon" | "normal" |
 
 /**
  * 남은 날에 따라 색을 고른다. 글씨는 로고 보라, 마감이 가까울수록 바탕이 진하다.
- * urgent 3일 이내 > soon 7일 이내 > normal 30일 이내 > later 한 달 이상. 마감은 회색.
+ * urgent 3일 이내 > soon 7일 이내 > normal 30일 이내 > later 한 달 이상. 마감은 연보라.
  * 기준은 src/lib/palette.ts의 deadline 설명, DESIGN.md "마감 임박도"와 같음
  */
 export function deadlineTone(label?: string | null, isClosed = false, rolling = false): DeadlineTone {
@@ -26,7 +26,7 @@ const TONE_STYLES: Record<DeadlineTone, string> = {
   later: "border-later-line bg-later-soft text-later",
   rolling: "border-rolling-line bg-rolling-soft text-rolling",
   unknown: "border-slate-300 bg-white text-ink-sub",
-  closed: "border-slate-200 bg-slate-100 text-slate-500",
+  closed: "border-purple-200 bg-purple-50 text-purple-500",
 };
 
 interface DdayBadgeProps {

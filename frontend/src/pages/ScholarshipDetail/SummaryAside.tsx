@@ -128,7 +128,7 @@ export function SummaryAside({ scholarship, dday, onAsk, onPrepare, chatOpen = f
               type="button"
               onClick={() => setExpanded((v) => !v)}
               aria-expanded={expanded}
-              className="flex min-w-0 flex-1 items-center gap-2 rounded-xl px-2.5 py-2 text-left hover:bg-slate-50"
+              className="flex min-w-0 flex-1 items-center gap-2 rounded-xl px-2.5 py-2 text-left hover:bg-purple-100"
             >
               <span className="shrink-0 text-[13px] font-bold text-slate-500">장학금 요약</span>
               {deadline && <span className="truncate text-[13px] font-bold text-primary">{deadline}</span>}

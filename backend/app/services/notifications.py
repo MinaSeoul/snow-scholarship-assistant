@@ -17,7 +17,7 @@ import re
 
 from app.db import repository
 from app.db.session import db_enabled, get_engine
-from app.services.admin_edits import ChangeItem, EditableFields, apply_fields
+from app.services.admin_edits import ChangeItem, EditableFields, apply_fields, fields_from_scholarship
 from app.services.dates import now_kst
 from app.services.condition_checks import checks_for
 from app.services.judge import FIELD_LABELS, judge
@@ -31,8 +31,9 @@ MAX_CHANGES_IN_DATA = 5
 MAX_CHANGES_IN_BODY = 3
 
 # 한 승인에 여러 종류가 섞이면 앞의 것이 알림의 제목·종류가 된다
-KIND_PRIORITY = ("deadline_shortened", "condition_changed", "deadline_extended", "info_changed")
+KIND_PRIORITY = ("deadline_set", "deadline_shortened", "condition_changed", "deadline_extended", "info_changed")
 KIND_TITLES = {
+    "deadline_set": "마감일이 생겼어요",
     "deadline_shortened": "마감이 앞당겨졌어요",
     "condition_changed": "지원 조건이 바뀌었어요",
     "deadline_extended": "마감이 연장됐어요",
@@ -43,11 +44,18 @@ DEADLINE_KEYS = ("deadline_school", "deadline_foundation")
 
 # ---------- 분류와 문구 (순수 함수) ----------
 
+def _rolling_ended(changes: list[ChangeItem]) -> bool:
+    return any(c.key == "rolling" and c.after == "아니요" for c in changes)
+
+
 def classify(changes: list[ChangeItem]) -> list[str]:
     """바뀐 항목에서 변경 종류를 뽑는다. 우선순위 순서로 중복 없이."""
     kinds: set[str] = set()
+    rolling_ended = _rolling_ended(changes)
     for change in changes:
-        if change.key in DEADLINE_KEYS:
+        if rolling_ended and change.key in (*DEADLINE_KEYS, "rolling"):
+            kinds.add("deadline_set")
+        elif change.key in DEADLINE_KEYS:
             before, after = change.before.strip(), change.after.strip()
             if before and after:
                 # "YYYY-MM-DDTHH:mm" 형식이라 글자 순서가 시간 순서와 같다
@@ -122,6 +130,16 @@ def _process_job(engine, job: dict) -> int:
     before_s = apply_fields(base, EditableFields.model_validate(payload["before"]))
     after_s = apply_fields(base, EditableFields.model_validate(payload["after"]))
     labeled = [(change_label(c, base), c.before, c.after) for c in changes]
+    if _rolling_ended(changes):
+        after_fields = fields_from_scholarship(after_s)
+        deadlines = [
+            (label, "상시", value)
+            for label, value in (("교내 마감", after_fields.deadline_school), ("재단 마감", after_fields.deadline_foundation))
+            if value
+        ]
+        shown = deadlines + [row for c, row in zip(changes, labeled) if c.key not in (*DEADLINE_KEYS, "rolling")]
+    else:
+        shown = labeled
     created = 0
     failed: list[str] = []
     now = now_kst().isoformat(timespec="seconds")
@@ -135,7 +153,7 @@ def _process_job(engine, job: dict) -> int:
             result_after = judge(student, after_s, student_id=student_id, checks=checks)
             status_changed = result_before.status != result_after.status
             title, body = build_text(
-                after_s.name, kinds, labeled, result_before.label, result_after.label, status_changed
+                after_s.name, kinds, shown, result_before.label, result_after.label, status_changed
             )
             row = {
                 "student_id": student_id,

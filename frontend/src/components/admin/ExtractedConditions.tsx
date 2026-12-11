@@ -30,7 +30,7 @@ export function ExtractedConditions({ items, onChange }: { items: ExtractedCondi
                 {Object.entries(CONDITION_TYPE_LABELS).map(([value, text]) => <option key={value} value={value}>{text}</option>)}
               </select>
               <p className="min-w-0 flex-1 text-xs text-slate-500">{c.exception && `예외: ${c.exception}`}</p>
-              <button type="button" onClick={() => onChange(items.filter((_, n) => n !== i))} className="inline-flex items-center gap-1 rounded-lg px-2 py-1.5 text-xs font-semibold text-slate-500 hover:bg-slate-100"><X className="h-3.5 w-3.5" />조건 빼기</button>
+              <button type="button" onClick={() => onChange(items.filter((_, n) => n !== i))} className="inline-flex items-center gap-1 rounded-lg px-2 py-1.5 text-xs font-semibold text-slate-500 hover:bg-purple-100"><X className="h-3.5 w-3.5" />조건 빼기</button>
             </div>
           </li>
         );

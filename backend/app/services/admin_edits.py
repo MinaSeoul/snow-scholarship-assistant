@@ -31,6 +31,7 @@ class EditableFields(BaseModel):
     deadline_school: str = ""
     deadline_foundation: str = ""
     announce_at: str = ""
+    rolling: bool | None = Field(default=None, description="연중 수시 모집. 비우면 기본 공고 값을 그대로 씀")
     submit_url: str = ""
     contact_email: str = Field(default="", description="제출·문의 이메일")
     contact_phone: str = ""
@@ -109,6 +110,7 @@ def fields_from_scholarship(s: Scholarship) -> EditableFields:
         deadline_school=_local(s.deadlines.school),
         deadline_foundation=_local(s.deadlines.foundation),
         announce_at=s.announce_at.isoformat() if s.announce_at else "",
+        rolling=s.rolling,
         submit_url=s.application.submit_url or "",
         contact_email=s.contact_email or "",
         contact_phone=s.contact_phone or "",
@@ -202,6 +204,8 @@ def apply_fields(base: Scholarship, fields: EditableFields) -> Scholarship:
         "foundation": _datetime(fields.deadline_foundation, SCALAR_LABELS["deadline_foundation"]),
     }
     data["announce_at"] = _date(fields.announce_at, SCALAR_LABELS["announce_at"])
+    if fields.rolling is not None:
+        data["rolling"] = fields.rolling
     data["application"]["submit_url"] = submit_url or None
     data["contact_email"] = fields.contact_email.strip() or None
     data["contact_phone"] = fields.contact_phone.strip() or None
@@ -226,6 +230,10 @@ def diff_fields(before: EditableFields, after: EditableFields, base: Scholarship
         old, new = getattr(before, key), getattr(after, key)
         if old.strip() != new.strip():
             changes.append(ChangeItem(key=key, label=label, before=old, after=new))
+    old_rolling = base.rolling if before.rolling is None else before.rolling
+    new_rolling = base.rolling if after.rolling is None else after.rolling
+    if old_rolling != new_rolling:
+        changes.append(ChangeItem(key="rolling", label="연중 수시 모집", before=value_text(old_rolling), after=value_text(new_rolling)))
     old_notes, new_notes = notes_text(before.extra_notes), notes_text(after.extra_notes)
     if old_notes != new_notes:
         changes.append(ChangeItem(key="extra_notes", label="기타 확인 사항", before=old_notes, after=new_notes))

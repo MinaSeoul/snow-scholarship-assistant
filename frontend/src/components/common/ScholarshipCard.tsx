@@ -38,12 +38,12 @@ interface ScholarshipCardProps {
 export function ScholarshipCard({ id, name, sourceLabel, category, amount, quota, rolling, status, dday, deadline, isClosed, showScrap = true, detailHref, footer, actionLabel = "상세 보기", changedAt, compact = false }: ScholarshipCardProps) {
   const badge = compact ? BADGE_COMPACT : BADGE;
   const facts = [
-    { label: "지원 금액", text: cardText(amount), className: "font-semibold text-ink-sub" },
-    { label: "선발 규모", text: cardText(quota), className: "" },
+    { label: compact ? "금액" : "지원 금액", text: cardText(amount), className: "font-semibold text-ink-sub" },
+    { label: compact ? "인원" : "선발 규모", text: cardText(quota), className: "" },
   ].filter(({ text }) => text);
 
   return (
-    <article className={cn("surface flex border-purple-200 h-full flex-col gap-3 p-4 sm:p-5", compact && "relative transition-colors hover:border-brand-line hover:bg-purple-50/40")}>
+    <article className={cn("surface flex border-purple-200 h-full flex-col p-4", compact ? "gap-2" : "gap-3 sm:p-5", compact && "relative transition-colors hover:border-brand-line hover:bg-purple-50/40")}>
       <div className="flex items-start justify-between gap-2">
         <div className="flex min-w-0 flex-wrap items-center gap-1.5">
           <DdayBadge label={dday} deadline={deadline} isClosed={isClosed} rolling={rolling} className={badge} />
@@ -53,7 +53,7 @@ export function ScholarshipCard({ id, name, sourceLabel, category, amount, quota
         {showScrap && <ScrapButton scholarshipId={id} scholarshipName={name} className={cn("-my-1 -mr-2", compact && "relative z-10")} />}
       </div>
       <div>
-        <h3 title={name} className={cn("line-clamp-2 break-keep sm:line-clamp-1 sm:break-all font-bold text-slate-900", compact ? "text-base leading-6" : "text-lg leading-7")}>
+        <h3 title={name} className={cn("font-bold text-slate-900", compact ? "text-wrap-ko text-sm leading-5" : "line-clamp-2 break-keep text-lg leading-7 sm:line-clamp-1 sm:break-all")}>
           {/* compact는 「상세 보기」 버튼 대신 카드 전체가 상세 링크 (링크 영역을 카드 크기로 늘림, 책갈피는 그 위에) */}
           {compact ? (
             <Link
@@ -64,16 +64,16 @@ export function ScholarshipCard({ id, name, sourceLabel, category, amount, quota
             </Link>
           ) : name}
         </h3>
-        <p className="mt-0.5 text-xs font-semibold text-slate-500">{sourceLabel} · {category}</p>
+        <p className={cn("mt-0.5 font-semibold text-slate-500", compact ? "text-[11px]" : "text-xs")}>{sourceLabel} · {category}</p>
       </div>
       <div className="relative mt-auto">
         <div className={cn("min-w-0", !compact && "min-h-[3.125rem]")}>
           {facts.length > 0 && (
             <dl className="grid gap-0.5 text-slate-600">
               {facts.map(({ label, text, className }, index) => (
-                <div key={label} title={text ?? undefined} className={cn("flex min-w-0 gap-2.5 text-sm leading-6", index > 0 && !compact && "pr-24")}>
-                  <dt className="flex h-6 shrink-0 items-center gap-2.5 font-medium text-slate-500">{label}<span aria-hidden className="h-3 w-px bg-purple-300" /></dt>
-                  <dd className={cn("min-w-0 truncate", className)}>{text}</dd>
+                <div key={label} title={text ?? undefined} className={cn("flex min-w-0", compact ? "gap-2 text-xs leading-5" : "gap-2.5 text-sm leading-6", index > 0 && !compact && "pr-24")}>
+                  <dt className={cn("flex shrink-0 items-center font-medium text-slate-500", compact ? "h-5 gap-2" : "h-6 gap-2.5")}>{label}<span aria-hidden className="h-3 w-px bg-purple-300" /></dt>
+                  <dd className={cn("min-w-0", compact ? "text-wrap-ko" : "truncate", className)}>{text}</dd>
                 </div>
               ))}
             </dl>

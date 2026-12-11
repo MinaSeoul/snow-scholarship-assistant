@@ -22,8 +22,8 @@ export const pageBg = "#F8F7FA";
 
 /** 보라 단계. 200~700 중 5칸이 팔레트 원본 값 */
 export const purple = {
-  50: "#F7F3F9",
-  100: "#EDE5F2",
+  50: "#FAF5FE",
+  100: "#F6EDFD",
   200: palette.lilacLight,
   300: palette.lilac,
   400: palette.lavender,
@@ -73,7 +73,7 @@ export const status = {
  * - soon: 7일 이내
  * - normal: 30일 이내 / later: 한 달 이상, 흰 바탕
  * - rolling: 상시, 채우지 않고 흰 바탕 + 보라 200 테두리 + 600 글씨 (마감 단계가 아니라서)
- * 마감은 slate
+ * 마감은 purple-50 바탕 + purple-500 글씨
  */
 export const deadline = {
   urgent: { DEFAULT: purple[700], solid: purple[400], soft: "#EAD6F5", line: purple[200] },
@@ -98,6 +98,7 @@ export const surface = {
   card: "#FFFFFF",
   sunken: slate[50], // 대화 영역처럼 한 단계 들어간 곳
   line: purple[200], // 카드 테두리
+  hairline: "#EBDDF5",
 } as const;
 
 export const text = {

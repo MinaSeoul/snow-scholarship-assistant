@@ -233,7 +233,7 @@ function ChatRoom({ studentId, scholarshipId }: { studentId: string; scholarship
             type="button"
             onClick={resetChat}
             disabled={messages.length === 0 && pending === null}
-            className="ml-auto min-h-10 rounded-[10px] border border-line bg-white px-3.5 text-[13px] font-medium text-ink-sub hover:bg-sunken disabled:opacity-50"
+            className="ml-auto min-h-10 rounded-[10px] border border-line bg-white px-3.5 text-[13px] font-medium text-ink-sub hover:bg-purple-100 disabled:opacity-50"
           >
             새 상담
           </button>

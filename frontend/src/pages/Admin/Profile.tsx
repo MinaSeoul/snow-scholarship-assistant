@@ -76,7 +76,7 @@ export default function AdminProfilePage() {
           <ul className="surface divide-y overflow-hidden">
             {recent.map(({ id, name, h }) => (
               <li key={`${id}-${h.id ?? h.at}`}>
-                <Link to={`/admin/scholarships/${encodeURIComponent(id)}`} className="flex flex-wrap items-center gap-x-3 gap-y-1 px-4 py-3 text-sm hover:bg-slate-50 sm:px-5">
+                <Link to={`/admin/scholarships/${encodeURIComponent(id)}`} className="flex flex-wrap items-center gap-x-3 gap-y-1 px-4 py-3 text-sm hover:bg-purple-100 sm:px-5">
                   <span className="w-32 shrink-0 text-xs text-slate-500">{formatStamp(h.at)}</span>
                   <span className="font-bold">{HISTORY_ACTION_LABELS[h.action]}{h.changes.length > 0 ? ` · ${h.changes.length}건` : ""}</span>
                   <span className="text-wrap-ko min-w-0 flex-1 truncate text-slate-700">{name}</span>

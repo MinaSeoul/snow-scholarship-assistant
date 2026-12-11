@@ -173,6 +173,9 @@ export default function AdminEditPage() {
               <DateTimeField label="교내 마감" value={fields.deadline_school} onChange={(value) => set("deadline_school", value)} />
               <DateTimeField label="재단 마감" value={fields.deadline_foundation} onChange={(value) => set("deadline_foundation", value)} />
             </div>
+            <label className="mt-3 flex w-fit cursor-pointer items-center gap-2 text-sm font-semibold text-slate-700">
+              <input type="checkbox" className="h-4 w-4 accent-brand" checked={fields.rolling ?? s.rolling ?? false} onChange={(e) => set("rolling", e.target.checked)} />연중 수시 모집
+            </label>
             {bodyOutdated && <p role="status" className="mt-3 text-xs font-semibold text-check">공고 본문의 마감일도 같이 수정해 주세요.</p>}
           </Section>
 
