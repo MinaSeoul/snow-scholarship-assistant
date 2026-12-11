@@ -3,9 +3,10 @@
 POST /chat/counsel: 결과 상세의 "AI에게 자세히 묻기" → SNOWCHAT 상담 챗봇 (공고 1건)
 POST /chat/overview: 맞춤 목록·캘린더의 챗봇 버튼 → SNOWCHAT 목록 상담 챗봇 (내 장학금 전체)
 - 서버가 판정을 다시 계산해서 맥락 블록을 만든다 (프론트가 보낸 판정은 받지 않음)
-- 챗봇은 설명만 한다. 응답의 판정(status·label·counts·changed)은 코드 판정 결과 그대로다
-- 학생이 알려 준 값(supplements, 지금은 전체 평점)은 코드가 질문에서 꺼내 검증하고, 포털 값이 빈 칸만 채워 다시 판정한다
-- 대화 기록과 보충값은 프론트가 보관하고 매 요청에 보낸다. 서버는 저장하지 않는다
+- 챗봇은 설명만 한다. 응답의 판정(status·label·counts)은 코드 판정 결과 그대로다
+- 채팅에 적은 숫자로 다시 판정하지 않는다. 포털 값(평점 등)은 포털 것 그대로, 학생이 넣는 칸(소득구간 등)은
+  내 장학 프로필 「SSA에서 직접 입력하는 정보」에서 저장해야 판정에 반영된다. 챗봇은 그 화면으로 안내만 한다
+- 대화 기록은 프론트가 보관하고 매 요청에 보낸다. 서버는 저장하지 않는다
 
 담당: ③ SNOWCHAT
 """
@@ -21,15 +22,14 @@ from app.services.judge import judge
 from app.services.listing import build_list
 from app.services.mock_portal import StudentDataError, get_student
 from app.services.scholarships import get_scholarship, load_scholarships
-from app.services.supplements import ParsedGpa, Supplements, apply_supplements, describe, merge, parse_gpa
 from app.snowchat.client import ChatCompletion, SnowchatClient, SnowchatError, get_settings, get_snowchat_client
 from app.snowchat.logs import log_llm_call, new_request_id
 from app.snowchat.messages import (
     build_context,
     build_counsel_messages,
     build_overview_context,
-    overview_label,
     overview_prep,
+    overview_profile_fields,
 )
 
 router = APIRouter(prefix="/chat", tags=["chat"])
@@ -55,14 +55,11 @@ class ChatTurn(BaseModel):
 
 
 class ChatInput(BaseModel):
-    """두 상담이 함께 쓰는 입력 (길이·개수 제한, 허용한 보충값만)."""
+    """두 상담이 함께 쓰는 입력 (길이·개수 제한)."""
 
     student_id: str
     question: str = Field(min_length=1, max_length=1000)
     history: list[ChatTurn] = Field(default_factory=list, max_length=40, description="이전 대화 (오래된 것부터)")
-    supplements: Supplements | None = Field(
-        default=None, description="이전 응답에서 받은 보충값 그대로. 서버는 저장하지 않으므로 매번 보낸다",
-    )
 
 
 class CounselRequest(ChatInput):
@@ -76,28 +73,22 @@ class OverviewRequest(ChatInput):
 class CounselResponse(BaseModel):
     request_id: str
     answer: str
-    status: JudgeStatus            # 코드 판정 그대로 (챗봇이 바꾸지 않음). 보충값이 있으면 반영한 결과
+    status: JudgeStatus            # 코드 판정 그대로 (챗봇이 바꾸지 않음)
     label: str
     missing_fields: list[str]
     reasons: list[ConditionReason] = Field(default_factory=list)
-    supplements: Supplements = Field(default_factory=Supplements, description="다음 요청에 그대로 보낼 보충값")
     credits: float | None = None
     elapsed_ms: int
-
-
-class ChangedItem(BaseModel):
-    scholarship_id: str
-    name: str
-    before: str = Field(description="보충값 반영 전 판정 (예: 확인 필요)")
-    after: str = Field(description="반영 후 판정 (예: 확인 필요 · 내 조건 충족)")
 
 
 class OverviewResponse(BaseModel):
     request_id: str
     answer: str
-    counts: dict[JudgeStatus, int] = Field(description="마감 전 공고의 판정별 개수 (보충값 반영). 맥락 블록 [내 판정 요약]과 같음")
-    changed: list[ChangedItem] = Field(description="보충값으로 판정이 바뀐 공고. 맥락 블록 [알려 준 값으로 바뀐 장학금]과 같음")
-    supplements: Supplements = Field(default_factory=Supplements, description="다음 요청에 그대로 보낼 보충값")
+    counts: dict[JudgeStatus, int] = Field(description="마감 전 공고의 판정별 개수. 맥락 블록 [내 판정 요약]과 같음")
+    profile_fields: list[str] = Field(
+        default_factory=list,
+        description="확인 필요 공고에서 비어 있는 프로필 직접 입력 칸 (많은 순). 맥락 블록 [프로필에서 입력할 정보]와 같음",
+    )
     credits: float | None = None
     elapsed_ms: int
 
@@ -117,13 +108,6 @@ def _student(student_id: str):
     if student is None:
         raise HTTPException(status_code=404, detail="가상 학생을 찾을 수 없습니다.")
     return student
-
-
-def _supplements(body: ChatInput, question: str) -> tuple[Supplements, ParsedGpa | None]:
-    """이전 보충값 + 이번 질문에서 꺼낸 평점. 바로 앞 챗봇 답이 평점을 물었으면 숫자만 답해도 평점으로 본다."""
-    last_bot = next((t.content for t in reversed(body.history) if t.role == "assistant"), "")
-    parsed = parse_gpa(question, asked="평점" in last_bot)
-    return merge(body.supplements, parsed), parsed
 
 
 def _call_bot(client: SnowchatClient, bot_id: str, messages: list[dict[str, str]], log: dict) -> ChatCompletion:
@@ -150,14 +134,9 @@ def counsel(body: CounselRequest, client: SnowchatClient = Depends(get_snowchat_
     scholarship = get_scholarship(body.scholarship_id)
     if scholarship is None:
         raise HTTPException(status_code=404, detail="장학금을 찾을 수 없습니다.")
-    supplements, parsed = _supplements(body, question)
-    student, applied = apply_supplements(student, supplements)
     result = judge(student, scholarship, student_id=body.student_id)
     dday = read_dday(body.scholarship_id)
     context = build_context(result, dday.school, dday.foundation, scholarship)
-    supplied = describe(applied, parsed)
-    if supplied:  # 보충값이 없으면 맥락 블록은 전과 같다
-        context += "\n[학생이 알려 준 값] " + ", ".join(supplied)
     messages = build_counsel_messages(context, question, body.history)
 
     request_id = new_request_id()
@@ -170,7 +149,6 @@ def counsel(body: CounselRequest, client: SnowchatClient = Depends(get_snowchat_
         label=result.label,
         missing_fields=result.missing_fields,
         reasons=result.reasons,
-        supplements=supplements,
         credits=reply.credits,
         elapsed_ms=reply.elapsed_ms,
     )
@@ -185,29 +163,18 @@ def overview(body: OverviewRequest, client: SnowchatClient = Depends(get_snowcha
         status_code, detail = ERROR_RESPONSES["not_configured"]
         raise HTTPException(status_code=status_code, detail=detail)
     student = _student(body.student_id)
-    supplements, parsed = _supplements(body, question)
-    updated, applied = apply_supplements(student, supplements)
 
     loaded = load_scholarships()
-    before = build_list(student, body.student_id, loaded.items, warnings=loaded.warnings)
-    after = build_list(updated, body.student_id, loaded.items, warnings=loaded.warnings) if applied else before
-    previous = {i.scholarship_id: overview_label(i) for i in before.items}
-    changed = [
-        ChangedItem(scholarship_id=i.scholarship_id, name=i.name, before=previous[i.scholarship_id], after=overview_label(i))
-        for i in after.items
-        if not i.closed and previous.get(i.scholarship_id, overview_label(i)) != overview_label(i)
-    ]
+    listing = build_list(student, body.student_id, loaded.items, warnings=loaded.warnings)
+    open_items = [i for i in listing.items if not i.closed]
     counts: dict[JudgeStatus, int] = {}
-    for item in after.items:
-        if not item.closed:
-            counts[item.status] = counts.get(item.status, 0) + 1
+    for item in open_items:
+        counts[item.status] = counts.get(item.status, 0) + 1
 
     context = build_overview_context(
-        after.items,
+        listing.items,
         today=now_kst().date().isoformat(),
         scope="캘린더" if body.entry == "calendar" else "맞춤 목록",
-        supplied=describe(applied, parsed),
-        changed=[f"{c.name} | {c.scholarship_id} | {c.before} → {c.after}" for c in changed],
         prep={s.id: overview_prep(s) for s in loaded.items},
     )
     messages = build_counsel_messages(context, question, body.history)
@@ -219,8 +186,7 @@ def overview(body: OverviewRequest, client: SnowchatClient = Depends(get_snowcha
         request_id=request_id,
         answer=reply.content,
         counts=counts,
-        changed=changed,
-        supplements=supplements,
+        profile_fields=[label for label, _ in overview_profile_fields(open_items)],
         credits=reply.credits,
         elapsed_ms=reply.elapsed_ms,
     )

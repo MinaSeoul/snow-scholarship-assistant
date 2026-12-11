@@ -1,7 +1,7 @@
-import { ArrowRight, LoaderCircle, MessageCircle, RotateCcw, ShieldCheck, TriangleAlert, X } from "lucide-react";
+import { ArrowRight, LoaderCircle, MessageCircle, PenLine, RotateCcw, ShieldCheck, TriangleAlert, X } from "lucide-react";
 import { useEffect, useRef, useState, type FormEvent, type KeyboardEvent } from "react";
 import { Link } from "react-router-dom";
-import { chatApi, type ChangedItem, type ChatTurn, type OverviewResponse, type Supplements } from "@/api/client";
+import { chatApi, type ChatTurn, type OverviewResponse } from "@/api/client";
 import {
   BotAvatar,
   BotBubble,
@@ -15,11 +15,10 @@ import {
 } from "@/components/chat/ChatParts";
 import { Button } from "@/components/ui/button";
 import { STATUS_LABELS, STATUS_ORDER } from "@/lib/constants";
-import { describeSupplements } from "@/lib/supplements";
 import { cn } from "@/lib/utils";
 
 // 맞춤 목록·캘린더 오른쪽 아래의 동그란 버튼 → 같은 화면 위에 뜨는 목록 상담 패널 (POST /chat/overview)
-// 대화·보충값은 이 컴포넌트 state에만 둠: 패널을 닫았다 열어도 남고, 새로고침하거나 다른 화면으로 가면 사라짐
+// 대화는 이 컴포넌트 state에만 둠: 패널을 닫았다 열어도 남고, 새로고침하거나 다른 화면으로 가면 사라짐
 
 type Entry = "list" | "calendar";
 
@@ -58,32 +57,22 @@ function ErrorLine({ error, onRetry }: { error: ChatError; onRetry: () => void }
   );
 }
 
-/** 패널 위쪽: 판정 요약 숫자 + 알려 준 값으로 바뀐 공고 (모두 서버 코드 판정 결과) */
-function Summary({ counts, changed, supplements }: { counts: OverviewResponse["counts"]; changed: ChangedItem[]; supplements: Supplements | null }) {
-  const given = describeSupplements(supplements);
+/** 패널 위쪽: 판정 요약 숫자 (서버 코드 판정 결과) + 프로필에서 채울 수 있는 빈칸 */
+function Summary({ counts, profileFields }: { counts: OverviewResponse["counts"]; profileFields: string[] }) {
   const parts = STATUS_ORDER.filter((s) => counts[s]).map((s) => `${STATUS_LABELS[s]} ${counts[s]}`);
   return (
     <div className="grid gap-2 border-b border-slate-100 bg-white px-4 py-3 text-xs">
       {parts.length > 0 && <p className="text-ink-sub">마감 전 내 장학금 · {parts.join(" · ")}</p>}
-      {given.length > 0 && (
-        <p className="rounded-lg bg-purple-50 px-2.5 py-1.5 leading-5 text-brand-deep">
-          <span className="font-bold">알려 준 정보 반영</span> · {given.join(", ")} (포털 미확인)
-        </p>
-      )}
-      {changed.length > 0 && (
-        <ul className="flex flex-wrap gap-1.5" aria-label="알려 준 정보로 판정이 바뀐 장학금">
-          {changed.map((c) => (
-            <li key={c.scholarship_id}>
-              <Link
-                to={`/scholarships/${encodeURIComponent(c.scholarship_id)}`}
-                title={`${c.before} → ${c.after}`}
-                className="block max-w-[15rem] truncate rounded-full border border-purple-200 bg-white px-2.5 py-1 text-brand-deep hover:bg-purple-50"
-              >
-                {c.name} · {c.after}
-              </Link>
-            </li>
-          ))}
-        </ul>
+      {profileFields.length > 0 && (
+        <Link
+          to="/profile"
+          className="flex items-start gap-1.5 rounded-lg bg-purple-50 px-2.5 py-1.5 leading-5 text-brand-deep hover:bg-purple-100"
+        >
+          <PenLine className="mt-0.5 h-3.5 w-3.5 shrink-0" />
+          <span>
+            <span className="font-bold">{profileFields.join(", ")}</span> 정보를 프로필에 입력하면 판정에 반영돼요
+          </span>
+        </Link>
       )}
     </div>
   );
@@ -95,9 +84,8 @@ export function ChatLauncher({ studentId, entry }: { studentId: string | null | 
   const [pending, setPending] = useState<string | null>(null);
   const [error, setError] = useState<ChatError | null>(null);
   const [input, setInput] = useState("");
-  const [supplements, setSupplements] = useState<Supplements | null>(null);
   const [counts, setCounts] = useState<OverviewResponse["counts"]>({});
-  const [changed, setChanged] = useState<ChangedItem[]>([]);
+  const [profileFields, setProfileFields] = useState<string[]>([]);
   const requestSeq = useRef(0); // 늦게 온 응답(새 상담 이전 요청)을 버리는 요청 키
   const scrollRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLTextAreaElement>(null);
@@ -133,12 +121,11 @@ export function ChatLauncher({ studentId, entry }: { studentId: string | null | 
     setInput("");
     const history = messages.slice(-HISTORY_MAX).map((m) => ({ role: m.role, content: m.content.slice(0, TURN_MAX) }));
     try {
-      const res = await chatApi.overview({ student_id: studentId, question, history, supplements, entry });
+      const res = await chatApi.overview({ student_id: studentId, question, history, entry });
       if (seq !== requestSeq.current) return;
       setMessages((prev) => [...prev, { role: "user", content: question }, { role: "assistant", content: res.answer }]);
-      setSupplements(res.supplements ?? null);
       setCounts(res.counts);
-      setChanged(res.changed);
+      setProfileFields(res.profile_fields ?? []);
       setPending(null);
     } catch (e) {
       if (seq !== requestSeq.current) return;
@@ -157,9 +144,8 @@ export function ChatLauncher({ studentId, entry }: { studentId: string | null | 
     setPending(null);
     setError(null);
     setInput("");
-    setSupplements(null);
     setCounts({});
-    setChanged([]);
+    setProfileFields([]);
   };
 
   const onSubmit = (e: FormEvent) => {
@@ -204,11 +190,11 @@ export function ChatLauncher({ studentId, entry }: { studentId: string | null | 
             </button>
           </header>
 
-          {(Object.keys(counts).length > 0 || changed.length > 0) && <Summary counts={counts} changed={changed} supplements={supplements} />}
+          {Object.keys(counts).length > 0 && <Summary counts={counts} profileFields={profileFields} />}
 
           <div ref={scrollRef} className="flex flex-1 flex-col gap-4 overflow-y-auto bg-sunken px-4 py-5" aria-live="polite">
             <BotBubble>
-              맞춤 판정 결과를 바탕으로 어떤 장학금부터 준비하면 좋을지 같이 볼게요. 전체 평점을 알려 주시면(예: 3.8/4.3) 그 값으로 다시 계산해 드려요.
+              장학금에 관한 건 무엇이든 물어보세요. 내 맞춤 판정 결과를 보고 무엇부터 준비할지, 마감이 언제인지, 「확인 필요」가 무슨 뜻인지 같은 것을 설명해 드려요.
             </BotBubble>
             {messages.length === 0 && pending === null && (
               <div className="flex flex-wrap gap-2 pl-10">
