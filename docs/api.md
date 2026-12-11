@@ -673,11 +673,11 @@
 
 `POST /chat/counsel` → SNOWCHAT 상담 챗봇(Studio 58345). 판정은 코드가 하고, 챗봇은 설명만 해요.
 
-1. 프론트가 `{student_id, scholarship_id, question, history, supplements?}`를 보내요.
+1. 프론트가 `{student_id, scholarship_id, question, history}`를 보내요.
 2. 서버가 `/judge`·`/dday`와 같은 코드로 `JudgeResult`와 D-day를 **다시 계산해요**. 프론트가 보낸 판정은 받지 않아요.
 3. `JudgeResult`를 아래 **맥락 블록**으로 바꿔서, 보내는 메시지 중 첫 user 메시지 앞에 붙여요.
 4. 응답의 `status`, `label`, `missing_fields`, `reasons`는 `JudgeResult` 값 그대로예요. 챗봇이 판정을 바꿀 수 없어요.
-5. 학생이 질문에 전체 평점을 적으면 서버가 꺼내 보충값으로 다시 판정해요. 아래 [보충값](#보충값-supplements-두-상담-공통)을 보세요.
+5. 채팅에 적은 숫자로는 다시 판정하지 않아요. 평점 같은 포털 값은 포털 것 그대로 쓰고, 학생이 넣는 칸(소득구간 등)은 내 장학 프로필 「SSA에서 직접 입력하는 정보」에 저장해야 판정에 반영돼요.
 
 ### 요청·응답
 
@@ -705,7 +705,6 @@
   "label": "확인 필요",
   "missing_fields": ["income_bracket"],
   "reasons": ["… JudgeResult.reasons와 같은 모양"],
-  "supplements": { "gpa_total": null, "gpa_total_43": null },
   "credits": 5.3,
   "elapsed_ms": 4210
 }
@@ -823,7 +822,7 @@ VS-0007 두 번째 질문 때 SNOWCHAT에 보내는 `messages`
 
 ## /chat/overview · 목록 상담 (맞춤 목록·캘린더의 챗봇 버튼)
 
-> 담당: ③ SNOWCHAT · 코드: `backend/app/routers/chat.py`, `backend/app/services/supplements.py`, `backend/app/snowchat/messages.py`(`build_overview_context`) · 프롬프트: `studio/counsel/overview_agent.md`
+> 담당: ③ SNOWCHAT · 코드: `backend/app/routers/chat.py`, `backend/app/snowchat/messages.py`(`build_overview_context`) · 프롬프트: `studio/counsel/overview_agent.md`
 
 `POST /chat/overview` → SNOWCHAT 목록 상담 챗봇(Studio 59859). 내 장학금 전체를 두고 무엇부터 준비할지, 마감이 언제인지 답해요. 판정·정렬·마감 임박·준비 칸은 코드가 계산하고 챗봇은 설명만 해요.
 
@@ -832,9 +831,8 @@ VS-0007 두 번째 질문 때 SNOWCHAT에 보내는 `messages`
 ```json
 {
   "student_id": "VS-0008",
-  "question": "전체 평점 3.8/4.3이에요",
+  "question": "이번 주에 뭐부터 준비하면 돼요?",
   "history": [],
-  "supplements": null,
   "entry": "list"
 }
 ```
@@ -849,28 +847,17 @@ VS-0007 두 번째 질문 때 SNOWCHAT에 보내는 `messages`
   "request_id": "3f9c1a2b7d4e",
   "answer": "…",
   "counts": { "eligible": 0, "needs_check": 20, "ineligible": 8 },
-  "changed": [
-    { "scholarship_id": "EX-2026-026", "name": "…", "before": "확인 필요", "after": "확인 필요 · 내 조건 충족" }
-  ],
-  "supplements": { "gpa_total": null, "gpa_total_43": 3.8 },
+  "profile_fields": [],
   "credits": 6.0,
   "elapsed_ms": 5200
 }
 ```
 
-- `counts`: 마감 전 공고의 판정별 개수(보충값 반영)예요. 맥락 블록 `[내 판정 요약]`과 같아요.
-- `changed`: 보충값 때문에 판정이 바뀐 마감 전 공고예요. 맥락 블록 `[알려 준 값으로 바뀐 장학금]`과 같은 목록이라 화면과 답이 같은 장학금을 보여 줘요.
+- `counts`: 마감 전 공고의 판정별 개수예요. 맥락 블록 `[내 판정 요약]`과 같아요.
+- `profile_fields`: 마감 전 「확인 필요」 공고에서 비어 있는 **프로필 직접 입력 칸**의 이름이에요(많은 순, 예: `["학자금 지원구간"]`). 맥락 블록 `[프로필에서 입력할 정보]`와 같아요. 패널은 이 값이 있으면 프로필로 가는 링크를 보여 줘요.
+  - 대상은 포털이 주지 않는 칸(`NOT_PROVIDED_BY_PORTAL`: 소득구간·국적·출신 지역·주거 형태·특수 자격·재직 여부·활동·입학 유형)뿐이에요. 평점·학적 같은 포털 칸은 비어 있어도 넣지 않아요. 챗봇이 묻지 않고, 학생은 포털에서 고쳐요.
+  - 채팅에 적은 값으로는 다시 판정하지 않아요. 학생이 프로필에 저장하면(`PUT /profile/edits`) 다음 요청부터 판정에 반영돼요.
 - 목록은 `/list`와 같은 추천순 전체(`build_list`, 페이지로 자르지 않음)로 만들어요.
-
-### 보충값 (supplements, 두 상담 공통)
-
-- 지금 받는 값은 **전체 평점** 하나예요. 4.5 만점은 `gpa_total`, 4.3 만점은 `gpa_total_43`이에요. 척도를 바꿔 계산하지 않아요.
-- 질문에서 숫자를 꺼내는 건 코드예요(`parse_gpa`). 질문에 평점·학점·성적이 있거나, 바로 앞 챗봇 답이 평점을 물었을 때만 꺼내요.
-  - `3.8/4.3`, `4.3 만점 기준 3.8` → `gpa_total_43`. `3.9/4.5` → `gpa_total`. 4.3보다 크고 4.5 이하인 숫자만 있으면 `gpa_total`.
-  - 숫자만 있거나("3.8이에요"), 학기 평점이거나, 숫자가 여러 개면 계산에 넣지 않아요. 맥락 블록 `[학생이 알려 준 값]`에 "계산에 넣지 않음: …. 학생에게 다시 물어봐"를 적어서 챗봇이 다시 물어요.
-- **포털 값이 있는 칸은 덮어쓰지 않아요.** 포털에 없는 칸만 채워요.
-- 서버는 저장하지 않아요. 응답의 `supplements`를 프론트가 들고 있다가 다음 요청에 그대로 보내요. 허용하지 않은 칸이 오면 422예요.
-- 공고 상담(`/chat/counsel`)에서는 보충값이 있을 때만 맥락 블록 끝에 `[학생이 알려 준 값] 전체 평점 3.8 (4.3 만점, 포털 미확인)` 줄이 붙어요. 없으면 맥락 블록은 전과 같아요.
 
 ## /feedback · 지원서 소재 찾기·초안 점검
 

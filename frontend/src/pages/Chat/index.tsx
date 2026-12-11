@@ -1,7 +1,7 @@
 import { ArrowRight, CheckCircle2, CircleAlert, CircleMinus, CircleX, LoaderCircle, RotateCcw, ShieldCheck, TriangleAlert } from "lucide-react";
 import { useCallback, useEffect, useRef, useState, type FormEvent, type KeyboardEvent } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
-import { ApiError, chatApi, scholarshipApi, type ChatTurn, type ConditionReason, type JudgeResult, type Supplements } from "@/api/client";
+import { ApiError, chatApi, scholarshipApi, type ChatTurn, type ConditionReason, type JudgeResult } from "@/api/client";
 import {
   BotAvatar,
   BotBubble,
@@ -13,7 +13,6 @@ import {
   useCountdown,
   type ChatError,
 } from "@/components/chat/ChatParts";
-import { describeSupplements } from "@/lib/supplements";
 import { EmptyState } from "@/components/common/EmptyState";
 import { Layout } from "@/components/common/Layout";
 import { PageTitle } from "@/components/common/PageTitle";
@@ -105,8 +104,6 @@ function ChatRoom({ studentId, scholarshipId }: { studentId: string; scholarship
   const [pending, setPending] = useState<string | null>(null); // 보내는 중이거나 실패한 질문
   const [error, setError] = useState<ChatError | null>(null);
   const [input, setInput] = useState("");
-  // 학생이 알려 준 값(전체 평점). 서버는 저장하지 않으므로 응답에서 받아 다음 요청에 그대로 보냄
-  const [supplements, setSupplements] = useState<Supplements | null>(null);
   const requestSeq = useRef(0);
   const scrollRef = useRef<HTMLDivElement>(null);
 
@@ -142,22 +139,8 @@ function ChatRoom({ studentId, scholarshipId }: { studentId: string; scholarship
     setInput("");
     const history = messages.slice(-HISTORY_MAX).map((m) => ({ role: m.role, content: m.content.slice(0, TURN_MAX) }));
     try {
-      const res = await chatApi.counsel({ student_id: studentId, scholarship_id: scholarshipId, question, history, supplements });
+      const res = await chatApi.counsel({ student_id: studentId, scholarship_id: scholarshipId, question, history });
       if (seq !== requestSeq.current) return; // 새 상담을 시작했으면 늦게 온 답은 버림
-      setSupplements(res.supplements ?? null);
-      if (describeSupplements(res.supplements).length > 0) {
-        // 알려 준 값으로 다시 판정한 결과로 왼쪽 카드를 바꿈 (판정은 여전히 코드)
-        const reasons = res.reasons ?? [];
-        const counted = reasons.filter((r) => !r.waived);
-        setJudge((prev) => prev && {
-          ...prev,
-          status: res.status,
-          label: res.label,
-          missing_fields: res.missing_fields,
-          reasons,
-          summary: { ...prev.summary, met: counted.filter((r) => r.result === "met").length },
-        });
-      }
       setMessages((prev) => [...prev, { role: "user", content: question }, { role: "assistant", content: res.answer }]);
       setPending(null);
     } catch (e) {
@@ -175,8 +158,6 @@ function ChatRoom({ studentId, scholarshipId }: { studentId: string; scholarship
   const resetChat = () => {
     requestSeq.current += 1;
     setMessages([]);
-    setSupplements(null);
-    void loadJudge(); // 알려 준 값 반영 전 판정으로 되돌림
     setPending(null);
     setError(null);
     setInput("");
@@ -226,11 +207,6 @@ function ChatRoom({ studentId, scholarshipId }: { studentId: string; scholarship
               {judge.summary.waived > 0 && ` · ${judge.summary.waived}개 판정 제외(택일)`}
             </span>
           </div>
-          {describeSupplements(supplements).length > 0 && (
-            <p className="mt-3 rounded-lg bg-purple-50 px-3 py-2 text-xs leading-5 text-brand-deep">
-              <span className="font-bold">알려 준 정보 반영</span> · {describeSupplements(supplements).join(", ")} (포털 미확인, 지원 전에 성적을 확인해 주세요)
-            </p>
-          )}
           {/* 판정은 코드(왼쪽), 설명은 AI(오른쪽). 원문 인용은 상세 화면에만 둠 */}
           <ul className="mt-4 divide-y divide-slate-100 border-t border-slate-100">
             {(judge.reasons ?? []).map((condition, index) => (

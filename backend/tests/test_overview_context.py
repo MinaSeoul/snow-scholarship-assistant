@@ -7,7 +7,7 @@ from app.services.scholarships import get_scholarship, load_scholarships
 from app.snowchat.messages import (
     build_counsel_messages,
     build_overview_context,
-    overview_ask,
+    overview_profile_fields,
     overview_imminent,
     overview_prep,
 )
@@ -18,11 +18,12 @@ def dday(deadline: str, label: str, closed: bool = False):
 
 
 def item(sid: str, status: str, label: str, *, checks=(), auto=False, unmet=0, school=None, foundation=None,
-         rolling=False, closed=False, amount="100만원", name=None):
+         rolling=False, closed=False, amount="100만원", name=None, missing=()):
     return SimpleNamespace(
         scholarship_id=sid, name=name or f"장학금 {sid}", status=status, label=label,
         summary=SimpleNamespace(auto_cleared=auto, unmet=unmet), rolling=rolling, closed=closed, amount=amount,
         dday_school=school, dday_foundation=foundation, check_items=list(checks),
+        missing_fields=list(missing),
     )
 
 
@@ -31,7 +32,7 @@ def test_block_lines_follow_prompt_format():
         item("A", "needs_check", "확인 필요", checks=["지도교수 추천"], auto=True,
              school=dday("2026-12-15", "D-5"), foundation=dday("2026-12-20", "D-10")),
         item("B", "needs_check", "확인 필요", checks=["전체 평점 정보 없음", "대면 연수 참여"],
-             foundation=dday("2026-12-11", "D-1")),
+             missing=["gpa_total"], foundation=dday("2026-12-11", "D-1")),
         item("C", "ineligible", "미충족", unmet=2, rolling=True, amount=None),
     ]
     block = build_overview_context(items, today="2026-12-10", prep={"A": "자소서·계획서 없음 · 추천서 필수 · 학적 재학생만"})
@@ -48,9 +49,7 @@ def test_block_lines_follow_prompt_format():
         "- 장학금 B | B | 확인 필요 | 재단 D-1 (2026-12-11) | 100만원 | - | "
         "확인할 것 2개: 정보 없음: 전체 평점, 직접 확인: 대면 연수 참여",
         "- 장학금 C | C | 미충족 | 상시 | - | - | 미충족 조건 2개",
-        "[되물을 정보] 전체 평점 (확인 필요 1건)",
-        "[학생이 알려 준 값] 없음",
-        "[알려 준 값으로 바뀐 장학금] 없음",
+        "[프로필에서 입력할 정보] 없음",  # 포털 칸(평점)은 묻지 않는다
     ]
 
 
@@ -74,25 +73,25 @@ def test_long_check_lists_are_shortened():
     assert line.count("…") == 3
 
 
-def test_ask_picks_the_most_common_missing_field_among_needs_check_only():
+def test_profile_fields_count_only_profile_inputs_of_needs_check_items():
     items = [
-        item("A", "needs_check", "확인 필요", checks=["학적 정보 없음", "전체 평점 정보 없음"]),
-        item("B", "needs_check", "확인 필요", checks=["전체 평점 정보 없음"]),
-        item("C", "ineligible", "미충족", checks=["학적 정보 없음", "학적 정보 없음"]),
+        item("A", "needs_check", "확인 필요", missing=["special_status", "income_bracket", "income_bracket"]),
+        item("B", "needs_check", "확인 필요", missing=["income_bracket", "gpa_total", "enrollment_status"]),
+        item("C", "ineligible", "미충족", missing=["housing_type"]),
     ]
-    assert overview_ask(items) == ("전체 평점", 2)
-    assert overview_ask([item("A", "needs_check", "확인 필요", checks=["추천서"])]) is None
+    # 같은 공고에서 두 번 나와도 1건, 포털 칸(평점·학적)과 미충족 공고는 세지 않는다. 많은 순
+    assert overview_profile_fields(items) == [("학자금 지원구간", 2), ("특수 자격", 1)]
+    assert overview_profile_fields([item("A", "needs_check", "확인 필요", missing=["gpa_total_43"])]) == []
 
 
-def test_supplied_values_and_changes_are_listed():
+def test_profile_fields_block_lists_every_field():
     block = build_overview_context(
-        [item("A", "needs_check", "확인 필요")], today="2026-12-10", scope="캘린더",
-        supplied=["전체 평점 3.8 (4.5 만점, 포털 미확인)"],
-        changed=["장학금 A | A | 확인 필요 → 확인 필요 · 내 조건 충족"],
+        [item("A", "needs_check", "확인 필요", missing=["income_bracket"]),
+         item("B", "needs_check", "확인 필요", missing=["income_bracket", "housing_type"])],
+        today="2026-12-10", scope="캘린더",
     )
     assert "[상담 범위] 캘린더" in block
-    assert "[학생이 알려 준 값] 전체 평점 3.8 (4.5 만점, 포털 미확인)" in block
-    assert block.endswith("[알려 준 값으로 바뀐 장학금]\n- 장학금 A | A | 확인 필요 → 확인 필요 · 내 조건 충족")
+    assert block.endswith("[프로필에서 입력할 정보] 학자금 지원구간 (확인 필요 2건), 주거 형태 (확인 필요 1건)")
 
 
 def test_imminent_keeps_only_the_next_seven_days_in_deadline_order():

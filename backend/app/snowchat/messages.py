@@ -6,7 +6,7 @@
   여기서는 데이터만 넣어서 호출마다 같은 규칙 문장을 반복해 보내지 않는다.
 - 학생 프로필 전체는 넣지 않는다. 판정에 쓰인 값만 reasons[].actual로 들어간다.
 
-이 파일은 런타임에 표준 라이브러리만 쓴다(모델은 타입 표기에만 사용).
+런타임에는 표준 라이브러리와 판정 라벨(judge.FIELD_LABELS)·포털 칸 목록만 쓴다(모델은 타입 표기에만 사용).
 
 담당: ③ SNOWCHAT
 """
@@ -17,6 +17,8 @@ from datetime import date
 from typing import TYPE_CHECKING, Any, Iterable, Literal, Mapping, Protocol
 
 from app.services.experience_file import normalize_experience_text
+from app.services.judge import FIELD_LABELS
+from app.services.portal_import import NOT_PROVIDED_BY_PORTAL
 
 if TYPE_CHECKING:
     from app.models import ConditionReason, JudgeResult
@@ -277,6 +279,11 @@ class OverviewItem(Protocol):
     dday_school: _DdayInfoLike | None
     dday_foundation: _DdayInfoLike | None
     check_items: list[str]
+    missing_fields: list[str]
+
+
+# 학생이 내 장학 프로필 「SSA에서 직접 입력하는 정보」에 넣는 칸. 포털 값(평점·학적 등)은 챗봇이 묻지 않는다
+PROFILE_FIELDS: dict[str, str] = {f: FIELD_LABELS.get(f, f) for f in NOT_PROVIDED_BY_PORTAL}
 
 
 def _cut(text: str, limit: int) -> str:
@@ -403,18 +410,19 @@ def _overview_checks(item: OverviewItem) -> str:
     return f"확인할 것 {len(item.check_items)}개: " + ", ".join(shown) + (f" 외 {rest}개" if rest else "")
 
 
-def overview_ask(items: Iterable[OverviewItem]) -> tuple[str, int] | None:
-    """확인 필요 공고에서 가장 많이 빠진 학생 정보와 그 공고 수. 없으면 None. 같으면 목록에서 먼저 나온 것."""
+def overview_profile_fields(items: Iterable[OverviewItem]) -> list[tuple[str, int]]:
+    """확인 필요 공고에서 빠진 프로필 직접 입력 칸(PROFILE_FIELDS)과 그 공고 수. 많은 순, 같으면 목록에서 먼저 나온 것.
+
+    포털이 주는 칸(평점 등)이 비어 있어도 넣지 않는다. 학생이 채팅으로 알려 줄 값이 아니라서.
+    """
     counts: dict[str, int] = {}
     for item in items:
         if item.status != "needs_check":
             continue
-        for label in dict.fromkeys(c[: -len(_MISSING_SUFFIX)] for c in item.check_items if c.endswith(_MISSING_SUFFIX)):
+        for field in dict.fromkeys(f for f in item.missing_fields if f in PROFILE_FIELDS):
+            label = PROFILE_FIELDS[field]
             counts[label] = counts.get(label, 0) + 1
-    if not counts:
-        return None
-    label = max(counts, key=lambda k: counts[k])  # dict는 넣은 순서를 지키므로 동점이면 먼저 나온 것
-    return label, counts[label]
+    return sorted(counts.items(), key=lambda kv: -kv[1])  # sorted는 안정 정렬이라 동점이면 먼저 나온 것
 
 
 def build_overview_context(
@@ -422,16 +430,11 @@ def build_overview_context(
     *,
     today: str,
     scope: Literal["맞춤 목록", "캘린더"] = "맞춤 목록",
-    supplied: Iterable[str] = (),
-    changed: Iterable[str] = (),
     prep: Mapping[str, str] | None = None,
 ) -> str:
     """추천순 ListItem 목록을 목록 상담 맥락 블록으로 바꾼다. 마감이 모두 지난 공고는 뺀다.
 
     prep: 공고 ID → 준비 칸(overview_prep). 없는 공고는 "-"
-
-    supplied: 학생이 알려 주고 서버가 검증한 값 설명 (예: "전체 평점 3.8 (4.5 만점, 포털 미확인)")
-    changed: 그 값으로 판정이 바뀐 공고 (예: "이름 | 공고 ID | 확인 필요 → 확인 필요 · 내 조건 충족")
     """
     open_items = [i for i in items if not i.closed]
     labels: dict[str, str] = {}
@@ -452,13 +455,8 @@ def build_overview_context(
         f"{_cut(i.amount, _MAX_AMOUNT_CHARS) if i.amount else '-'} | {prep.get(i.scholarship_id, '-')} | {_overview_checks(i)}"
         for i in open_items
     ]
-    ask = overview_ask(open_items)
-    lines.append("[되물을 정보] " + (f"{ask[0]} (확인 필요 {ask[1]}건)" if ask else "없음"))
-    supplied = list(supplied)
-    changed = list(changed)
-    lines.append("[학생이 알려 준 값] " + (", ".join(supplied) if supplied else "없음"))
-    lines.append("[알려 준 값으로 바뀐 장학금]" + ("" if changed else " 없음"))
-    lines += [f"- {c}" for c in changed]
+    fields = overview_profile_fields(open_items)
+    lines.append("[프로필에서 입력할 정보] " + (", ".join(f"{label} (확인 필요 {n}건)" for label, n in fields) if fields else "없음"))
     return "\n".join(lines)
 
 

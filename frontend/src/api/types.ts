@@ -1363,23 +1363,6 @@ export interface components {
             /** After */
             after: string;
         };
-        /** ChangedItem */
-        ChangedItem: {
-            /** Scholarship Id */
-            scholarship_id: string;
-            /** Name */
-            name: string;
-            /**
-             * Before
-             * @description 보충값 반영 전 판정 (예: 확인 필요)
-             */
-            before: string;
-            /**
-             * After
-             * @description 반영 후 판정 (예: 확인 필요 · 내 조건 충족)
-             */
-            after: string;
-        };
         /** ChatTurn */
         ChatTurn: {
             /**
@@ -1612,8 +1595,6 @@ export interface components {
              * @description 이전 대화 (오래된 것부터)
              */
             history?: components["schemas"]["ChatTurn"][];
-            /** @description 이전 응답에서 받은 보충값 그대로. 서버는 저장하지 않으므로 매번 보낸다 */
-            supplements?: components["schemas"]["Supplements"] | null;
             /** Scholarship Id */
             scholarship_id: string;
         };
@@ -1634,8 +1615,6 @@ export interface components {
             missing_fields: string[];
             /** Reasons */
             reasons?: components["schemas"]["ConditionReason"][];
-            /** @description 다음 요청에 그대로 보낼 보충값 */
-            supplements?: components["schemas"]["Supplements"];
             /** Credits */
             credits?: number | null;
             /** Elapsed Ms */
@@ -2957,8 +2936,6 @@ export interface components {
              * @description 이전 대화 (오래된 것부터)
              */
             history?: components["schemas"]["ChatTurn"][];
-            /** @description 이전 응답에서 받은 보충값 그대로. 서버는 저장하지 않으므로 매번 보낸다 */
-            supplements?: components["schemas"]["Supplements"] | null;
             /**
              * Entry
              * @description 챗봇을 연 화면: 맞춤 목록 / 캘린더
@@ -2975,18 +2952,16 @@ export interface components {
             answer: string;
             /**
              * Counts
-             * @description 마감 전 공고의 판정별 개수 (보충값 반영). 맥락 블록 [내 판정 요약]과 같음
+             * @description 마감 전 공고의 판정별 개수. 맥락 블록 [내 판정 요약]과 같음
              */
             counts: {
                 [key: string]: number;
             };
             /**
-             * Changed
-             * @description 보충값으로 판정이 바뀐 공고. 맥락 블록 [알려 준 값으로 바뀐 장학금]과 같음
+             * Profile Fields
+             * @description 확인 필요 공고에서 비어 있는 프로필 직접 입력 칸 (많은 순). 맥락 블록 [프로필에서 입력할 정보]와 같음
              */
-            changed: components["schemas"]["ChangedItem"][];
-            /** @description 다음 요청에 그대로 보낼 보충값 */
-            supplements?: components["schemas"]["Supplements"];
+            profile_fields?: string[];
             /** Credits */
             credits?: number | null;
             /** Elapsed Ms */
@@ -3697,22 +3672,6 @@ export interface components {
             /** Gpa Prev */
             gpa_prev: number | null;
         };
-        /**
-         * Supplements
-         * @description 학생이 알려 준 값. 허용하지 않은 칸이 오면 422.
-         */
-        Supplements: {
-            /**
-             * Gpa Total
-             * @description 전체 평점, 4.5 만점
-             */
-            gpa_total?: number | null;
-            /**
-             * Gpa Total 43
-             * @description 전체 평점, 4.3 만점
-             */
-            gpa_total_43?: number | null;
-        };
         /** TestSendRequest */
         TestSendRequest: {
             /**
@@ -4113,6 +4072,7 @@ export interface operations {
                 category?: ("성적" | "생활" | "유학" | "근로" | "활동" | "기타") | null;
                 /** @description 마감된 공고 빼기 */
                 exclude_closed?: boolean;
+                /** @description open 현재 진행, closed 지난 마감 */
                 period?: ("open" | "closed") | null;
                 /** @description recommended: 추천순 / deadline: 마감 임박순 */
                 sort?: "recommended" | "deadline";
