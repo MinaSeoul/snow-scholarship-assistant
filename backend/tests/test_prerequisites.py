@@ -40,7 +40,7 @@ def reasons_of(result):
 
 def test_ninth_semester_is_ineligible_for_internal_scholarships():
     result = judge(ninth(), INTERNAL, student_id="VS-X")
-    assert result.status == "ineligible" and result.label == "미충족"
+    assert result.status == "ineligible" and result.label == "지원 불가"
     [reason] = reasons_of(result)
     assert reason.result == "unmet" and reason.type == "required"
     assert reason.field == "current_semester" and reason.required == 8 and reason.actual == 9

@@ -66,7 +66,7 @@ def test_order_follows_list_and_table_has_header():
 
 def test_status_text_never_claims_eligible_for_needs_check():
     md = run([sch("open", UNK, school="2026-12-05")]).markdown
-    assert "확인 필요" in md and "직접 확인 1개" in md
+    assert "확인 전" in md and "직접 확인 1개" in md
     row = next(line for line in md.splitlines() if line.startswith("| D-"))
     assert "지원 가능" not in row.split(" | ")[2]  # 표의 판정 칸에는 지원 가능 단정이 없음
 

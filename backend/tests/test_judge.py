@@ -52,7 +52,7 @@ def test_response_shape():
 def test_missing_department_listed():
     body = judge(profile(majors=None), get_scholarship("IN-2026-002"), student_id="VS-0001")
     assert body.missing_fields == ["department"]
-    assert body.label == "확인 필요"
+    assert body.label == "확인 전"
     field = next(r for r in body.reasons if r.field == "department")
     assert field.result == "missing" and field.operator == "in"
     assert field.required == ["경제학부", "경영학부"] and field.actual is None and field.label == "학과"

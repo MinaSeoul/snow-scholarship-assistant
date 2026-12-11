@@ -391,7 +391,7 @@ class JudgeResult(_Base):
     scholarship_id: str
     scholarship_name: Optional[str] = Field(default=None, description="화면 표시용 장학금 이름")
     status: JudgeStatus
-    label: str = Field(examples=["확인 필요"])
+    label: str = Field(examples=["확인 전"])
     summary: JudgeSummary
     reasons: list[ConditionReason] = Field(default_factory=list)
     missing_fields: list[str] = Field(default_factory=list)

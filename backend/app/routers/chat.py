@@ -87,7 +87,7 @@ class OverviewResponse(BaseModel):
     counts: dict[JudgeStatus, int] = Field(description="마감 전 공고의 판정별 개수. 맥락 블록 [내 판정 요약]과 같음")
     profile_fields: list[str] = Field(
         default_factory=list,
-        description="확인 필요 공고에서 비어 있는 프로필 직접 입력 칸 (많은 순). 맥락 블록 [프로필에서 입력할 정보]와 같음",
+        description="확인 전 공고에서 비어 있는 프로필 직접 입력 칸 (많은 순). 맥락 블록 [프로필에서 입력할 정보]와 같음",
     )
     credits: float | None = None
     elapsed_ms: int
