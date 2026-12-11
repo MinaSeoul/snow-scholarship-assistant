@@ -419,9 +419,10 @@ def test_other_essays_and_their_drafts_reach_the_request_so_experiences_are_not_
     fake = use(SeqClient(long_draft(800)))
     post(experiences=EXP, memo="수련회를 강조", other_drafts=["자기소개서 1: 청년회 총무로 수련회를 기획했습니다."])
     msg = fake.calls[0][1][0]["content"]
-    assert "[학생 메모] 수련회를 강조" in msg
-    assert "자기소개서 1 (자기소개서 양식 3쪽)" in msg and "되풀이하지 마세요" in msg  # 다른 문항 제목
-    assert "- 자기소개서 1: 청년회 총무로 수련회를 기획했습니다." in msg
+    memo_line, others = msg.split("[학생 메모] ")[1].split(chr(10) + "[다른 문항] ")
+    assert memo_line == "수련회를 강조"  # 학생 메모는 그대로, 다른 문항 정보는 별도 블록
+    assert "자기소개서 2 (자기소개서 양식 3쪽)" in others and "되풀이하지 마세요" in others  # 다른 문항 제목
+    assert "- 자기소개서 1: 청년회 총무로 수련회를 기획했습니다." in others
 
 
 def test_single_essay_application_adds_no_spread_note(configured, monkeypatch):

@@ -939,12 +939,11 @@ def draft(body: EssayDraftRequest, client: SnowchatClient = Depends(get_draft_cl
     bot_id = get_settings().snowchat_draft_chatbot_id
 
     spread = _spread_note(essays, essay_index, body.other_drafts)
-    memo = "\n".join(x for x in ((body.memo or "").strip(), spread) if x) or None
 
     def write(adjust: str | None):
         messages = build_draft_messages(
-            context, masters, experiences, memo, _limit_phrase(limit) if limit else None, adjust,
-            notes=extra_notes_block(scholarship),
+            context, masters, experiences, body.memo, _limit_phrase(limit) if limit else None, adjust,
+            notes=extra_notes_block(scholarship), others=spread,
         )
         request_id, result = _call(client, bot_id, "feedback_draft", scholarship.id, messages)
         try:
