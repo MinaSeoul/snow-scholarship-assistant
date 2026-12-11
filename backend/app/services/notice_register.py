@@ -7,11 +7,11 @@ from pydantic import BaseModel, Field, ValidationError
 
 from app.db import repository
 from app.db.session import db_enabled, get_engine
-from app.models import Category, ConditionField, ConditionType, ExtraNote, Op, Scholarship, Source
+from app.models import Category, ConditionField, ConditionType, ExtraNote, Op, PostAward, Scholarship, Source
 from app.services import notice_extract, notice_files
 from app.services.admin import ADMIN_NAME, _engine, _now
 from app.services.admin_auth import admin_id
-from app.services.admin_edits import EditError, _condition_value, _date, _datetime, check_email, clean_notes
+from app.services.admin_edits import EditError, _condition_value, _date, _datetime, check_email, clean_notes, clean_post_award
 from app.services.dates import now_kst
 from app.services.documents import load_issuers
 
@@ -59,6 +59,7 @@ class NewNotice(BaseModel):
     conditions: list[NewCondition] = Field(default_factory=list, max_length=30)
     documents: list[NewDocument] = Field(default_factory=list, max_length=30)
     extra_notes: list[ExtraNote] = Field(default_factory=list, max_length=20)
+    post_award: list[PostAward] | None = Field(default=None, max_length=20)
     publish: bool = Field(default=True, description="true면 바로 학생에게 공개, false면 미검수로 저장")
 
 
@@ -79,11 +80,21 @@ def _issuer_id(name: str, issuers: dict) -> str | None:
 
 def _condition(c: NewCondition, file_names: set[str]) -> dict:
     text = c.text.strip()
-    value = text if c.op == "manual" or c.field == "other" else _condition_value(text, c.value, "자격 조건")
+    original = float(c.value) if c.field.startswith("gpa") and type(c.value) is int else c.value
+    value = text if c.op == "manual" or c.field == "other" else _condition_value(text, original, "자격 조건")
     op = "manual" if c.field == "other" else c.op
     file = c.file if c.file in file_names else None
     return notice_extract.build_condition(
         c.type, text, c.field, op, value, c.unit, c.exception, c.judgeable, c.evidence.strip(), c.page, file)
+
+
+def _post_award(items: list[PostAward] | None, file_names: set[str]) -> list[dict] | None:
+    if items is None:
+        return None
+    return [
+        item.model_dump() if item.file in file_names else {**item.model_dump(), "file": None, "page": None}
+        for item in clean_post_award(items)
+    ]
 
 
 def build_scholarship(notice: NewNotice, scholarship_id: str, file_names: set[str] = frozenset()) -> Scholarship:
@@ -121,6 +132,7 @@ def build_scholarship(notice: NewNotice, scholarship_id: str, file_names: set[st
             "contact_email": check_email(notice.contact_email) or None,
             "contact_phone": notice.contact_phone.strip() or None,
             "extra_notes": [n.model_dump() for n in clean_notes(notice.extra_notes)],
+            "post_award": _post_award(notice.post_award, file_names),
             "notice_text": notice.notice_text.strip() or None,
             "source_url": _url(notice.source_url, "공고 원문 링크"),
             "posted_at": now_kst().date(),

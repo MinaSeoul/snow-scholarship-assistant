@@ -213,6 +213,16 @@
   },
   "contact_email": "recovery.leeyc@gmail.com",
   "contact_phone": "02-6494-2031",
+  "post_award": [
+    {
+      "kind": "activity",
+      "title": "OT, 팀별 활동, MT, 연말모임에 참석해야 해요",
+      "detail": null,
+      "evidence": "선정 이후 활동(OT, 팀별 활동, MT, 연말모임 등)에 적극적으로 참여해야 합니다.",
+      "file": "EX-2026-020_notice.pdf",
+      "page": 5
+    }
+  ],
   "source_url": "https://change.beautifulfund.org/13592/",
   "raw_files": [
     "data/raw/originals/EX-2026-020_notice.pdf"

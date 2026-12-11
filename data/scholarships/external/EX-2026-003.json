@@ -70,6 +70,16 @@
     },
     "essays": []
   },
+  "post_award": [
+    {
+      "kind": "duplicate",
+      "title": "같은 해에 이 장학금을 두 번 받을 수 없어요",
+      "detail": null,
+      "evidence": "당해연도 내 동일인 중복 지급 불가",
+      "file": "EX-2026-003_notice.pdf",
+      "page": 1
+    }
+  ],
   "source_url": "https://www.ycsf.or.kr/business/choice.php?selectmenu=3",
   "raw_files": [
     "data/raw/originals/EX-2026-003_notice.pdf"

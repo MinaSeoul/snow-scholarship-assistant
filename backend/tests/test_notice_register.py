@@ -274,3 +274,30 @@ def test_only_plain_text_among_the_new_types_opens_in_the_browser():
     for name in ("메모.md", "명단.csv", "설명.ppt", "설명.pptx"):
         assert not notice_files.opens_inline(name)
     assert notice_files.media_type("명단.csv").startswith("text/csv")
+
+
+def test_post_award_can_be_edited_and_stays_out_of_the_chatbot(auth):
+    item = {"kind": "leave", "title": " 선발 후 1년 안에는 휴학할 수 없어요 ", "detail": "휴학하면 지원이 끊겨요"}
+    before = counsel_context(SID)
+    assert edit(auth, post_award=[item, {"kind": "grade", "title": " "}]).json()["changed"]
+    record = client.post(f"/admin/scholarships/{SID}/approve", json={}, headers=auth).json()["record"]
+    assert [c["key"] for c in record["history"][0]["changes"]] == ["post_award"]
+    shown = client.get(f"/scholarships/{SID}").json()["post_award"]
+    assert [(i["kind"], i["title"]) for i in shown] == [("leave", "선발 후 1년 안에는 휴학할 수 없어요")]
+    assert "휴학할 수 없어요" not in before + counsel_context(SID)
+
+
+def test_edit_without_post_award_keeps_the_notice_value(auth):
+    sid = "EX-2026-019"
+    fields = client.get(f"/scholarships/{sid}").json()
+    edits = fields_from_scholarship(BASE[sid]).model_dump()
+    edits.pop("post_award")
+    edits["amount"] = "학기당 500만원"
+    client.post(f"/admin/scholarships/{sid}/approve", json={"fields": edits}, headers=auth)
+    after = client.get(f"/scholarships/{sid}").json()
+    assert after["amount"] == "학기당 500만원" and after["post_award"] == fields["post_award"] and after["post_award"]
+
+
+def test_new_notice_can_have_post_award(auth):
+    sid = register(auth, post_award=[{"kind": "report", "title": "매 학기 성적표를 내야 해요"}]).json()["scholarship"]["id"]
+    assert client.get(f"/scholarships/{sid}").json()["post_award"][0]["title"] == "매 학기 성적표를 내야 해요"

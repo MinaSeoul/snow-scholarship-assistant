@@ -37,6 +37,15 @@ MAIN = {
     "application": {"method": "email", "submit_url": "javascript:alert(1)"},
     "duplicate_policy": {"note": "타 장학금과 중복 불가"}, "notes": ["금액 확인"],
 }
+POST_AWARD = {
+    "post_award": [
+        {"kind": "grade", "title": "평점 3.0 이상을 유지해야 해요", "detail": None, "evidence": EVIDENCE, "page": 1, "file": "notice.pdf"},
+        {"kind": "leave", "title": "휴학할 수 없어요", "evidence": "없는 문구"},
+        {"kind": "nonsense", "title": "학기 중에 재학해야 해요", "evidence": "must be enrolled this semester"},
+        {"kind": "activity", "title": "조건과 같은 내용", "evidence": EVIDENCE, "same_as": 1},
+        {"kind": "report", "title": "", "evidence": EVIDENCE}, "잘못된 값",
+    ],
+}
 DATES = {"dates": [
     {"type": "recruit_start", "date": "2099-12-01", "time": None, "status": "explicit"},
     {"type": "school_deadline", "date": "2099-12-20", "time": "17:00", "status": "explicit"},
@@ -52,7 +61,7 @@ def use(handler, key="k"):
 
 def answer(request):
     system = json.loads(request.content)["messages"][0]["content"]
-    body = MAIN if '"basic"' in system else DATES
+    body = MAIN if '"basic"' in system else POST_AWARD if "지켜야 하는 약속" in system else DATES
     if "옮겨 적는 도구" in system:
         return httpx.Response(200, json={"choices": [{"message": {"content": BODY}, "finish_reason": "stop"}]})
     text = "```json\n" + json.dumps(body, ensure_ascii=False) + "\n```"
@@ -78,7 +87,7 @@ def test_extract_fills_fields_and_checks_evidence(auth):
     assert missing["check"] == "not_found" and not missing["judgeable"]
     assert (unknown["field"], unknown["op"], unknown["judgeable"]) == ("other", "manual", False)
     assert body["extra_notes"][0]["text"] == "중복 수혜: 타 장학금과 중복 불가"
-    assert missing["evidence"] == "" and body["notes"] == []
+    assert missing["evidence"] == "" and len(body["notes"]) == 1
     assert body["missing"] == {"recruit_start": "시각 미명시"}
 
 
@@ -92,6 +101,58 @@ def test_extracted_conditions_are_registered(auth):
     assert (saved[0]["field"], saved[0]["value"], saved[0]["page"], saved[0]["file"]) == ("gpa_total", 3.5, 2, "notice.pdf")
     assert saved[0]["judgeable"] and saved[0]["evidence"] == EVIDENCE
     assert saved[-1]["op"] == "manual" and not saved[-1]["judgeable"]
+
+
+def test_post_award_is_filled_from_the_notice(auth):
+    use(answer)
+    body = extract(auth).json()
+    assert [(i["kind"], i["evidence"], i["file"], i["page"]) for i in body["post_award"]] == [
+        ("grade", EVIDENCE, "notice.pdf", 2), ("activity", "must be enrolled this semester", "notice.pdf", 2)]
+    assert "1개" in body["notes"][0]
+    saved = register(auth, [("notice.pdf", pdf())], post_award=body["post_award"]).json()["scholarship"]["post_award"]
+    assert [(i["title"], i["file"], i["page"]) for i in saved] == [
+        ("평점 3.0 이상을 유지해야 해요", "notice.pdf", 2), ("학기 중에 재학해야 해요", "notice.pdf", 2)]
+    other = register(auth, [("other.pdf", pdf())], post_award=body["post_award"]).json()["scholarship"]["post_award"]
+    assert other[0]["evidence"] == EVIDENCE and other[0]["file"] is None and other[0]["page"] is None
+
+
+@pytest.mark.parametrize("detail, warned", [
+    (None, True), ("중복이 확인되면 장학금을 돌려줘야 해요.", True), ("국가장학금은 괜찮아요.", False),
+])
+def test_missing_exception_is_pointed_out(detail, warned):
+    item = notice_extract.PostAward(
+        kind="duplicate", title="다른 장학금과 함께 받으면 안 돼요", detail=detail, evidence="타 장학금과 중복 수혜 불가(단, 국가장학금은 가능)")
+    assert bool(notice_extract.missing_exceptions([item])) is warned
+
+
+def test_post_award_request_lists_the_conditions(auth):
+    seen = []
+    def spy(request):
+        messages = json.loads(request.content)["messages"]
+        if "지켜야 하는 약속" in messages[0]["content"]:
+            seen.append(messages[1]["content"][0]["text"])
+        return answer(request)
+    use(spy)
+    extract(auth)
+    assert len(seen) == 1 and f"[자격 조건]\n1. {EVIDENCE}" in seen[0]
+
+
+def test_post_award_failure_keeps_the_rest(auth):
+    def flaky(request):
+        if "지켜야 하는 약속" in json.loads(request.content)["messages"][0]["content"]:
+            return httpx.Response(200, json={"choices": [{"message": {"content": ""}, "finish_reason": "length"}]})
+        return answer(request)
+    use(flaky)
+    body = extract(auth).json()
+    assert body["fields"]["name"] == "새빛장학" and body["conditions"] and body["post_award"] == []
+    assert "직접 적어" in body["notes"][0]
+
+
+@pytest.mark.parametrize("text, expected", [("3.0", 3.0), ("3.5", 3.5)])
+def test_whole_number_gpa_sent_by_the_browser_is_registered(auth, text, expected):
+    res = register(auth, [("notice.pdf", pdf())], conditions=[{**condition(value=3), "text": text}])
+    assert res.status_code == 201, res.text
+    assert res.json()["scholarship"]["conditions"][0]["value"] == expected
 
 
 def test_condition_drops_file_that_was_not_uploaded(auth):
@@ -163,7 +224,7 @@ def stream(headers):
 def test_stream_reports_steps_then_result(auth):
     use(answer)
     status, events = stream(auth)
-    assert status == 200 and {e["step"] for e in events[:-1]} == {"read", "conditions", "dates", "body"}
+    assert status == 200 and {e["step"] for e in events[:-1]} == {"read", "conditions", "dates", "body", "post_award"}
     assert events[0] == {"step": "read"} and events[-1]["result"]["fields"]["name"] == "새빛장학"
 
 
