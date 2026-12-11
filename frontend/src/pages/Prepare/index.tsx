@@ -499,9 +499,9 @@ export default function PreparePage() {
               </Button>
             </>}
           />
-          {/* 쓸 문항(본문 문항·첨부 양식)이 없으면 「지원서 준비」 칸을 빼고 체크리스트만 넓게 보여 준다 */}
+          {/* 서류 체크리스트 아래에 「지원서 준비」를 이어서 보여 준다. 쓸 문항(본문 문항·첨부 양식)이 없으면 「지원서 준비」는 빼고 체크리스트만 보여 준다 */}
           {needsWriting(scholarship) ? (
-            <div className="grid items-start gap-6 lg:grid-cols-2">
+            <div className="flex flex-col gap-6">
               <ChecklistSection key={`${studentId}:${scholarship.id}`} documents={documents} failed={documentsFailed} studentId={studentId} scholarship={scholarship} />
               <WritingSummary key={`${studentId}:${scholarship.id}`} scholarship={scholarship} studentId={studentId} />
             </div>
