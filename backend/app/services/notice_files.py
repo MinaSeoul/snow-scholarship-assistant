@@ -31,8 +31,14 @@ MEDIA_TYPES = {
     ".xls": "application/vnd.ms-excel",
     ".xlsx": "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
     ".zip": "application/zip",
+    ".ppt": "application/vnd.ms-powerpoint",
+    ".pptx": "application/vnd.openxmlformats-officedocument.presentationml.presentation",
+    ".txt": "text/plain; charset=utf-8",
+    ".md": "text/markdown; charset=utf-8",
+    ".csv": "text/csv; charset=utf-8",
 }
-_INLINE = {".pdf", ".png", ".jpg", ".jpeg"}
+# 브라우저에서 바로 여는 형식. 텍스트는 .txt만 (nosniff 헤더와 text/plain이라 스크립트로 실행되지 않는다). .md·.csv는 내려받는다.
+_INLINE = {".pdf", ".png", ".jpg", ".jpeg", ".txt"}
 _MAGIC = {".pdf": b"%PDF", ".png": b"\x89PNG", ".jpg": b"\xff\xd8", ".jpeg": b"\xff\xd8"}
 
 
@@ -77,7 +83,7 @@ def validate(files: list[tuple[str, bytes]], taken: set[str]) -> list[tuple[str,
         name = clean_name(filename)
         ext = _ext(name)
         if ext not in MEDIA_TYPES:
-            raise FileError(f"{name or '파일'}: 올릴 수 없는 형식이에요 (PDF·이미지·한글·워드·엑셀·ZIP만 가능)")
+            raise FileError(f"{name or '파일'}: 올릴 수 없는 형식이에요 (PDF·이미지·한글·워드·엑셀·파워포인트·텍스트·CSV·ZIP만 가능)")
         if not data:
             raise FileError(f"{name}: 빈 파일이에요")
         if len(data) > MAX_FILE_BYTES:

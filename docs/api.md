@@ -349,7 +349,7 @@
 | `POST /admin/extract` | **공고 자동 채우기** (multipart: `files`=공고 PDF·이미지, `notice_text`=본문). SNOWCHAT이 읽은 기본 정보·일정·자격 조건·제출 서류를 돌려줘요. **저장하지 않아요.** 조건의 `check`가 `not_found`면 근거 문구를 원문에서 못 찾은 것(판정에 안 씀), `image`면 이미지라 대조하지 못한 것 |
 | `POST /admin/extract/stream` | 위와 같은 요청을 진행 상황과 함께. 한 줄에 JSON 하나씩: `{"step"}`(`read`·`conditions`·`dates`·`body`) → 마지막에 `{"result"}` 또는 `{"error"}` |
 | `POST /admin/scholarships` | **공고 직접 등록** (multipart: `payload`=`NewNotice` JSON, `files`=첨부파일 여러 개). `publish: true`면 바로 공개, `false`면 미검수. 하나라도 잘못되면 아무것도 저장하지 않고 422. id는 `IN-2026-901`처럼 900번대 |
-| `POST /admin/scholarships/{id}/files` · `DELETE .../files/{file_id}` | 첨부파일 올리기·지우기. **승인 없이 바로** 학생 화면에 반영. PDF·이미지·한글·오피스·ZIP, 파일당 10MB, 공고당 10개 |
+| `POST /admin/scholarships/{id}/files` · `DELETE .../files/{file_id}` | 첨부파일 올리기·지우기. **승인 없이 바로** 학생 화면에 반영. PDF·이미지·한글·오피스·텍스트(.txt·.md·.csv)·ZIP, 파일당 10MB, 공고당 10개 |
 | `GET /admin/scholarships/{id}/files/{이름}` | 첨부파일 열기 (숨긴 공고의 파일도 열려요) |
 | `GET /admin/scholarships/{id}/recipients.csv` | 수혜 학생 CSV (이름·학번·금액). 학생의 `scholarship_history`에서 `scholarship_id`가 같은 이력만, id가 없으면 이름이 같은 이력만 (같은 이름의 공고가 둘 이상이면 제외). 인원은 공고 상세의 `recipient_count` |
 | `GET /admin/contacts` | 메일 자동완성용 목록 (공고에서 쓴 메일) |
