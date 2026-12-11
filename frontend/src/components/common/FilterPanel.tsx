@@ -4,7 +4,7 @@ import { CategoryTabs, FixedWidthLabel, type Category } from "@/components/commo
 import { SearchBox } from "@/components/common/SearchBox";
 import { cn } from "@/lib/utils";
 
-export type FilterTab<T extends string> = { key: T; label: string; n: number; dot?: string | null; active?: string; hint?: string };
+export type FilterTab<T extends string> = { key: T; label: string; n: number; active?: string; hint?: string };
 
 export const LIST_AREA = "min-h-screen transition-opacity [overflow-anchor:none]";
 
@@ -63,7 +63,6 @@ export function FilterTabs<T extends string>({ label, tabs, value, onChange }: {
             value === tab.key ? cn("font-bold", tab.active ?? "border-primary text-primary") : "border-transparent font-medium text-slate-600 hover:text-ink",
           )}
         >
-          {tab.dot && <span aria-hidden className={cn("h-2 w-2 rounded-full", tab.dot)} />}
           <FixedWidthLabel>{tab.label}</FixedWidthLabel>
           <span className="ml-1 text-sm tabular-nums">{tab.n}</span>
         </button>
