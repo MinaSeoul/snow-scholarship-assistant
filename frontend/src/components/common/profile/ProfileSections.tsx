@@ -3,20 +3,23 @@ import type { StudentProfile } from "@/api/client";
 import { displayValue, formatBoolean, formatGpa, formatNumber } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import { ProfileField, type FieldSource } from "./ProfileField";
-import { ProfileSection, type ProfileSectionVariant } from "./ProfileSection";
+import { ProfileSection, type ProfileSectionToggle, type ProfileSectionVariant } from "./ProfileSection";
 
 export interface StudentProfileSectionProps {
   student: StudentProfile;
   variant?: ProfileSectionVariant;
-  /** 항목 이름 → 출처. 주면 라벨 옆에 🔒(포털 연동)·✏️(SSA 직접 입력)를 보여 준다 */
+  /** 항목 이름 → 출처. 주면 포털 연동 항목의 라벨 옆에 🔒를 보여 준다 */
   sources?: Partial<Record<string, FieldSource>>;
+  toggle?: ProfileSectionToggle;
 }
 
-export function AcademicProfileSection({ student, variant = "full", sources }: StudentProfileSectionProps) {
+export const PROFILE_SECTION_TITLES = ["학적·성적", "경제 상황·기존 지원", "지역·기본 자격", "특수 자격", "취업·재직·활동", "연락처·알림"];
+
+export function AcademicProfileSection({ student, variant = "full", sources, toggle }: StudentProfileSectionProps) {
   const majors = student.majors == null ? "미입력" : student.majors.length ? student.majors.join(", ") : "해당 없음";
   const academicFields = student.academic_fields == null ? "미입력" : student.academic_fields.length ? student.academic_fields.join(", ") : "해당 없음";
   return (
-    <ProfileSection number={1} title="학적·성적" icon={GraduationCap} variant={variant}>
+    <ProfileSection title="학적·성적" editable={["admission_type"]} icon={GraduationCap} variant={variant} toggle={toggle}>
       <ProfileField label="학위 과정" value={displayValue(student.degree)} variant={variant} source={sources?.degree} />
       <ProfileField label="학적 상태" value={displayValue(student.enrollment_status)} variant={variant} source={sources?.enrollment_status} />
       <ProfileField label="현재 학년" value={displayValue(student.current_year, "학년")} variant={variant} source={sources?.current_year} />
@@ -33,13 +36,13 @@ export function AcademicProfileSection({ student, variant = "full", sources }: S
       <ProfileField label="직전 학기 이수학점" value={formatNumber(student.prev_semester_credits, "학점")} variant={variant} source={sources?.prev_semester_credits} />
       <ProfileField label="이번 학기 수강 학점" value={formatNumber(student.current_semester_credits, "학점")} variant={variant} source={sources?.current_semester_credits} />
       <ProfileField label="졸업학기 여부" value={formatBoolean(student.is_graduating_semester)} variant={variant} source={sources?.is_graduating_semester} />
-      <ProfileField label="입학 유형" value={displayValue(student.admission_type)} variant={variant} source={sources?.admission_type} />
+      <ProfileField label="입학 유형" value={displayValue(student.admission_type)} variant={variant} source={sources?.admission_type} name="admission_type" />
       <ProfileField label="수업연한" value={displayValue(student.program_length_years, "년")} variant={variant} source={sources?.program_length_years} />
     </ProfileSection>
   );
 }
 
-export function FinancialProfileSection({ student, variant = "full", sources }: StudentProfileSectionProps) {
+export function FinancialProfileSection({ student, variant = "full", sources, toggle }: StudentProfileSectionProps) {
   const incomeBracket = student.income_bracket == null || student.income_bracket === 11 ? "정보 없음" : `${student.income_bracket}구간`;
   const scholarshipHistory = student.scholarship_history == null
     ? "미입력"
@@ -47,48 +50,48 @@ export function FinancialProfileSection({ student, variant = "full", sources }: 
       ? student.scholarship_history.map((item) => `${item.scholarship_name} (${item.semester})`).join(", ")
       : "수혜 이력 없음";
   return (
-    <ProfileSection number={2} title="경제 상황·기존 지원" icon={WalletCards} variant={variant}>
-      <ProfileField label="학자금 지원구간" value={incomeBracket} variant={variant} source={sources?.income_bracket} />
+    <ProfileSection title="경제 상황·기존 지원" editable={["income_bracket"]} icon={WalletCards} variant={variant} toggle={toggle}>
+      <ProfileField label="학자금 지원구간" value={incomeBracket} variant={variant} source={sources?.income_bracket} name="income_bracket" />
       <ProfileField label="기존 장학금 수혜 정보" value={scholarshipHistory} variant={variant} source={sources?.scholarship_history} className={variant === "full" ? "sm:col-span-2" : undefined} />
     </ProfileSection>
   );
 }
 
-export function RegionProfileSection({ student, variant = "full", sources }: StudentProfileSectionProps) {
+export function RegionProfileSection({ student, variant = "full", sources, toggle }: StudentProfileSectionProps) {
   return (
-    <ProfileSection number={3} title="지역·기본 자격" icon={MapPin} variant={variant}>
-      <ProfileField label="국적" value={displayValue(student.nationality)} variant={variant} source={sources?.nationality} />
-      <ProfileField label="출신 지역" value={displayValue(student.hometown_region)} variant={variant} source={sources?.hometown_region} />
+    <ProfileSection title="지역·기본 자격" editable={["nationality", "hometown_region", "housing_type"]} icon={MapPin} variant={variant} toggle={toggle}>
+      <ProfileField label="국적" value={displayValue(student.nationality)} variant={variant} source={sources?.nationality} name="nationality" />
+      <ProfileField label="출신 지역" value={displayValue(student.hometown_region)} variant={variant} source={sources?.hometown_region} name="hometown_region" />
       <ProfileField label="현재 거주 지역" value={displayValue(student.residence_region)} variant={variant} source={sources?.residence_region} />
-      <ProfileField label="주거 형태" value={displayValue(student.housing_type)} variant={variant} source={sources?.housing_type} />
+      <ProfileField label="주거 형태" value={displayValue(student.housing_type)} variant={variant} source={sources?.housing_type} name="housing_type" />
     </ProfileSection>
   );
 }
 
-export function SpecialStatusProfileSection({ student, variant = "full", sources }: StudentProfileSectionProps) {
+export function SpecialStatusProfileSection({ student, variant = "full", sources, toggle }: StudentProfileSectionProps) {
   const specialStatus = student.special_status == null ? "미입력" : student.special_status.length ? student.special_status.join(", ") : "해당 없음";
   return (
-    <ProfileSection number={4} title="특수 자격" icon={House} variant={variant}>
-      <ProfileField label="해당 항목" value={specialStatus} variant={variant} source={sources?.special_status} />
+    <ProfileSection title="특수 자격" editable={["special_status"]} icon={House} variant={variant} toggle={toggle}>
+      <ProfileField label="해당 항목" value={specialStatus} variant={variant} source={sources?.special_status} name="special_status" />
     </ProfileSection>
   );
 }
 
-export function ActivityProfileSection({ student, variant = "full", sources }: StudentProfileSectionProps) {
+export function ActivityProfileSection({ student, variant = "full", sources, toggle }: StudentProfileSectionProps) {
   const activities = student.activities == null ? "미입력" : student.activities.length ? student.activities.join(", ") : "해당 없음";
   return (
-    <ProfileSection number={5} title="취업·재직·활동" icon={BriefcaseBusiness} variant={variant}>
-      <ProfileField label="재직 여부" value={formatBoolean(student.employed, "재직", "미재직")} variant={variant} source={sources?.employed} />
+    <ProfileSection title="취업·재직·활동" editable={["employed", "activities"]} icon={BriefcaseBusiness} variant={variant} toggle={toggle}>
+      <ProfileField label="재직 여부" value={formatBoolean(student.employed, "재직", "미재직")} variant={variant} source={sources?.employed} name="employed" />
       <ProfileField label="봉사활동 시간" value={formatNumber(student.volunteer_hours, "시간")} variant={variant} source={sources?.volunteer_hours} />
-      <ProfileField label="교내외 활동" value={activities} variant={variant} source={sources?.activities} />
+      <ProfileField label="교내외 활동" value={activities} variant={variant} source={sources?.activities} name="activities" />
     </ProfileSection>
   );
 }
 
 /** 마감 알림 메일을 받는 주소. 챗봇 등 요약 화면(compact)에는 넣지 않는다 (판정에 쓰지 않는 개인정보) */
-export function ContactProfileSection({ student, variant = "full", sources }: StudentProfileSectionProps) {
+export function ContactProfileSection({ student, variant = "full", sources, toggle }: StudentProfileSectionProps) {
   return (
-    <ProfileSection number={6} title="연락처·알림" icon={Mail} variant={variant}>
+    <ProfileSection title="연락처·알림" icon={Mail} variant={variant} toggle={toggle}>
       <ProfileField label="이메일" value={displayValue(student.email)} variant={variant} source={sources?.email} />
       <ProfileField
         label="마감 알림 메일"
@@ -99,15 +102,15 @@ export function ContactProfileSection({ student, variant = "full", sources }: St
   );
 }
 
-export function ProfileSections({ student, variant = "full", sources }: StudentProfileSectionProps) {
+export function ProfileSections({ student, variant = "full", sources, toggle }: StudentProfileSectionProps) {
   return (
-    <div className={cn("grid", variant === "compact" ? "gap-3" : "gap-5")}>
-      <AcademicProfileSection student={student} variant={variant} sources={sources} />
-      <FinancialProfileSection student={student} variant={variant} sources={sources} />
-      <RegionProfileSection student={student} variant={variant} sources={sources} />
-      <SpecialStatusProfileSection student={student} variant={variant} sources={sources} />
-      <ActivityProfileSection student={student} variant={variant} sources={sources} />
-      {variant === "full" && <ContactProfileSection student={student} variant={variant} sources={sources} />}
+    <div className={toggle ? "divide-y divide-slate-100" : cn("grid", variant === "compact" ? "gap-3" : "gap-5")}>
+      <AcademicProfileSection student={student} variant={variant} sources={sources} toggle={toggle} />
+      <FinancialProfileSection student={student} variant={variant} sources={sources} toggle={toggle} />
+      <RegionProfileSection student={student} variant={variant} sources={sources} toggle={toggle} />
+      <SpecialStatusProfileSection student={student} variant={variant} sources={sources} toggle={toggle} />
+      <ActivityProfileSection student={student} variant={variant} sources={sources} toggle={toggle} />
+      {variant === "full" && <ContactProfileSection student={student} variant={variant} sources={sources} toggle={toggle} />}
     </div>
   );
 }

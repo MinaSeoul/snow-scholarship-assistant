@@ -1,16 +1,16 @@
 import { Upload } from "lucide-react";
 import { useState } from "react";
-import { FILE_ACCEPT, FILE_HINT, fileProblem } from "@/lib/admin/files";
+import { FILE_ACCEPT, FILE_HINT, fileProblem, MAX_BYTES } from "@/lib/admin/files";
 import { cn } from "@/lib/utils";
 
-export function FilePicker({ onPick, disabled, accept = FILE_ACCEPT, hint = FILE_HINT }: { onPick: (files: File[]) => void; disabled?: boolean; accept?: string; hint?: string }) {
+export function FilePicker({ onPick, disabled, accept = FILE_ACCEPT, hint = FILE_HINT, maxBytes = MAX_BYTES }: { onPick: (files: File[]) => void; disabled?: boolean; accept?: string; hint?: string; maxBytes?: number }) {
   const [over, setOver] = useState(false);
   const [problems, setProblems] = useState<string[]>([]);
 
   function take(list: FileList | null) {
     const files = [...(list ?? [])];
-    setProblems(files.flatMap((f) => fileProblem(f, accept) ?? []));
-    const ok = files.filter((f) => !fileProblem(f, accept));
+    setProblems(files.flatMap((f) => fileProblem(f, accept, maxBytes) ?? []));
+    const ok = files.filter((f) => !fileProblem(f, accept, maxBytes));
     if (ok.length > 0) onPick(ok);
   }
 
@@ -28,8 +28,8 @@ export function FilePicker({ onPick, disabled, accept = FILE_ACCEPT, hint = FILE
           if (!disabled) take(e.dataTransfer.files);
         }}
         className={cn(
-          "flex cursor-pointer flex-col items-center gap-1 rounded-lg border border-dashed px-4 py-5 text-center text-sm font-semibold text-slate-600 focus-within:ring-2 focus-within:ring-brand-soft hover:bg-slate-50",
-          over ? "border-brand bg-brand-soft" : "border-slate-300",
+          "flex cursor-pointer flex-col items-center gap-1 rounded-lg border border-dashed px-4 py-5 text-center text-sm font-semibold text-slate-600 focus-within:ring-2 focus-within:ring-brand-soft transition-colors hover:bg-purple-50",
+          over ? "border-brand bg-brand-soft" : "border-purple-200",
           disabled && "pointer-events-none opacity-50",
         )}
       >

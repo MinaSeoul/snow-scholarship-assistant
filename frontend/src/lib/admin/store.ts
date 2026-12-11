@@ -21,7 +21,7 @@ export const REVIEW_STATE_LABELS: Record<ReviewState, string> = {
 
 export type ReviewTab = "draft" | "needs_check" | "approved";
 
-export const REVIEW_TAB_ORDER: ReviewTab[] = ["draft", "needs_check", "approved"];
+export const REVIEW_TAB_ORDER: ReviewTab[] = ["approved", "needs_check", "draft"];
 
 export const TAB_STATES: Record<ReviewTab, ReviewState[]> = {
   draft: ["pending", "changed"],

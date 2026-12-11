@@ -153,7 +153,7 @@ export default function AdminEditPage() {
 
   return (
     <AdminLayout>
-      <PageTop title={fields.name || s.name} />
+      <PageTop eyebrow="SCHOLARSHIP DETAIL" title={fields.name || s.name} />
 
       <div className={DETAIL_GRID}>
         <div className="space-y-5">
@@ -258,7 +258,7 @@ export default function AdminEditPage() {
               ) : (
                 <div className="rounded-lg border border-check-line bg-white p-3">
                   <label className="text-xs font-bold text-slate-700" htmlFor="flag-note">숨기는 이유</label>
-                  <textarea id="flag-note" autoFocus value={flagNote} onChange={(e) => setFlagNote(e.target.value)} className={cn(INPUT, "mt-1.5 h-20 py-2 focus:border-line focus:ring-0")} placeholder="예: 재단 마감일이 원문과 다름, 재공고 여부 확인" />
+                  <textarea id="flag-note" autoFocus value={flagNote} onChange={(e) => setFlagNote(e.target.value)} className={cn(INPUT, "mt-1.5 h-20 border-check-line py-2 focus:border-check-line focus:ring-0")} placeholder="예: 재단 마감일이 원문과 다름, 재공고 여부 확인" />
                   <div className="mt-2 flex flex-wrap items-center justify-end gap-2">
                     <p className="text-[11px] text-slate-500">관리자만 보는 메모예요.</p>
                     <Button size="sm" onClick={handleFlag} disabled={busy || !flagNote.trim()}>확인</Button>

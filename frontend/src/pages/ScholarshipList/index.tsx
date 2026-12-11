@@ -106,11 +106,10 @@ function toQuery(list: Pick<ListParams, "q" | "source" | "category" | "period" |
 }
 
 
-const STATUS_DOT: Record<Filter, string | null> = {
-  all: null,
-  eligible: "bg-eligible-solid",
-  needs_check: "bg-check-solid",
-  ineligible: "bg-ineligible-solid",
+const STATUS_UNDERLINE: Record<ScholarshipStatus, string> = {
+  eligible: "border-eligible-solid text-eligible",
+  needs_check: "border-check-solid text-check",
+  ineligible: "border-ineligible-solid text-ineligible",
 };
 
 export default function ScholarshipListPage() {
@@ -209,7 +208,7 @@ export default function ScholarshipListPage() {
   const shown = items.map((item) => ({ item, deadline: nextDeadline(item) }));
   const tabs: FilterTab<Filter>[] = [
     { key: "all", label: "전체", n: all.length },
-    ...STATUS_ORDER.map((s) => ({ key: s, label: STATUS_LABELS[s], n: all.filter((item) => item.status === s).length, dot: STATUS_DOT[s] })),
+    ...STATUS_ORDER.map((s) => ({ key: s, label: STATUS_LABELS[s], n: all.filter((item) => item.status === s).length, active: STATUS_UNDERLINE[s] })),
   ];
 
   return (
@@ -217,7 +216,7 @@ export default function ScholarshipListPage() {
       <PageTitle
         eyebrow="MY SCHOLARSHIPS"
         title="내 맞춤 장학 리스트"
-        description="내 학적·성적·소득 정보로 판정한 장학 공고예요."
+        description="내 장학 프로필에 맞춰 판정한 공고예요."
         action={<ViewToggle current="list" listHref="/scholarships" calendarHref="/calendar" />}
       />
 

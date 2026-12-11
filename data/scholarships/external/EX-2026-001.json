@@ -33,7 +33,7 @@
       "unit": null,
       "exception": null,
       "judgeable": false,
-      "evidence": "세 이하로서 65 다른 지역에서 년 이상 거주 1 한 사람이",
+      "evidence": "65세 이하로서 다른 지역에서 1년 이상 거주한 사람이",
       "page": 2,
       "file": "EX-2026-001_notice.pdf"
     },
@@ -45,7 +45,7 @@
       "unit": null,
       "exception": null,
       "judgeable": false,
-      "evidence": "다른 지역에서 년 이상 거주 1 한 사람이 농업 이외의 직업에 종사하다가 농업경영을 목적으로 가족이 영주시 농촌지역에 함께 이주하여 주민등록을 전입하고 실제 거주하면서 농업에 종사하는 자",
+      "evidence": "다른 지역에서 1년 이상 거주한 사람이 농업 이외의 직업에 종사하다가 농업경영을 목적으로 가족이 영주시 농촌지역에 함께 이주하여 주민등록을 전입하고 실제 거주하면서 농업에 종사하는 자",
       "page": 2,
       "file": "EX-2026-001_notice.pdf"
     },
@@ -57,7 +57,7 @@
       "unit": null,
       "exception": null,
       "judgeable": false,
-      "evidence": "전입한지 년 이내인 자",
+      "evidence": "전입한지 5년 이내인 자",
       "page": 3,
       "file": "EX-2026-001_notice.pdf"
     },
@@ -105,7 +105,7 @@
       "unit": null,
       "exception": null,
       "judgeable": false,
-      "evidence": "농촌 외 지역에 주민등록을 두고 농업경영체를 등록한 지 년이 경과한 경우는 사업 신청 제외",
+      "evidence": "농촌 외 지역에 주민등록을 두고 농업경영체를 등록한 지 2년이 경과한 경우는 사업 신청 제외",
       "page": 3,
       "file": "EX-2026-001_notice.pdf"
     }

@@ -3,7 +3,7 @@ import { useState, type ReactNode } from "react";
 import { sourceLabel } from "@/lib/format";
 import { cn } from "@/lib/utils";
 
-export function DetailSection({ title, note, children }: { title: string; note?: ReactNode; children: ReactNode }) {
+export function DetailSection({ title, note, children }: { title: ReactNode; note?: ReactNode; children: ReactNode }) {
   return (
     <section className="mb-9">
       <div className="mb-3 flex flex-wrap items-end justify-between gap-x-4 gap-y-1">
@@ -27,7 +27,7 @@ export function CollapsibleCard({ label, labelClassName, title, defaultOpen = tr
         type="button"
         aria-expanded={open}
         onClick={() => setOpen((v) => !v)}
-        className="grid w-full grid-cols-[minmax(0,1fr)_auto] items-center gap-x-4 px-4 py-3.5 text-left hover:bg-slate-50 focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-purple-300 sm:grid-cols-[7rem_minmax(0,1fr)_auto] sm:px-5"
+        className="grid w-full grid-cols-[minmax(0,1fr)_auto] items-center gap-x-4 px-4 py-3.5 text-left transition-colors hover:bg-purple-50 focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-purple-300 sm:grid-cols-[7rem_minmax(0,1fr)_auto] sm:px-5"
       >
         <span className={cn("hidden text-xs font-bold text-slate-600 sm:block", labelClassName)}>{label}</span>
         <span className="font-bold text-slate-900">{title}</span>
@@ -35,6 +35,25 @@ export function CollapsibleCard({ label, labelClassName, title, defaultOpen = tr
       </button>
       {open && <div className="border-t border-slate-100">{children}</div>}
     </DetailCard>
+  );
+}
+
+export function CollapsibleRow({ title, open, onToggle, children }: { title: ReactNode; open: boolean; onToggle: () => void; children: ReactNode }) {
+  return (
+    <section>
+      <h3>
+        <button
+          type="button"
+          aria-expanded={open}
+          onClick={onToggle}
+          className="flex w-full items-center gap-4 px-4 py-3.5 text-left transition-colors hover:bg-purple-50 focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-purple-300 sm:px-5"
+        >
+          <span className="flex min-w-0 flex-1 flex-wrap items-center gap-2 font-bold text-slate-900">{title}</span>
+          <span className="shrink-0 text-xs font-bold text-primary">{open ? "접기" : "펼치기"}</span>
+        </button>
+      </h3>
+      {open && <div className="px-4 pb-5 pt-1 sm:px-5">{children}</div>}
+    </section>
   );
 }
 
