@@ -266,6 +266,7 @@ function Writer({
 
   // 내 자료로 초안 만들기: 결과는 서버에도 이 브라우저에도 저장하지 않는다 (초안에 넣은 문단만 저장됨)
   const [draftResults, setDraftResults] = useState<Record<number, DraftResult | null>>({});
+  const [draftLimits, setDraftLimits] = useState<Record<number, string | null>>({});
   const [draftBusy, setDraftBusy] = useState<Record<number, boolean>>({});
   const [draftErrors, setDraftErrors] = useState<Record<number, string | null>>({});
   // 적합성 분석은 공고 전체에 대한 것이라 문항 탭과 상관없이 하나만 둔다 (저장하지 않음)
@@ -329,6 +330,7 @@ function Writer({
         plan: withPlan ? (essay.plan ?? essay.carryOver ?? null) : null,
       });
       setDraftResults((r) => ({ ...r, [index]: toDraftResult(res) }));
+      setDraftLimits((l) => ({ ...l, [index]: limitTextOf(index) }));
     } catch (e) {
       setDraftErrors((er) => ({ ...er, [index]: errorText(e, "초안을 받지 못했어요. 잠시 후 다시 시도해 주세요.") }));
     } finally {
@@ -545,6 +547,9 @@ function Writer({
                 onGenerate={() => void generateDraft(active)}
                 onInsert={(text) => insertIntoDraft(text)}
                 onClose={() => setDraftResults((r) => ({ ...r, [active]: null }))}
+                limitOverride={essayOf(active).limitOverride}
+                onLimitChange={essays[active]?.limit ? undefined : (value) => updateEssay(active, { limitOverride: value })}
+                limitChanged={!!draftResults[active] && (draftLimits[active] ?? null) !== limitTextOf(active)}
                 planUsed={usePlan && !!(essayOf(active).plan ?? essayOf(active).carryOver)}
                 onOpenCoach={() => setCoachOpen(true)}
               />

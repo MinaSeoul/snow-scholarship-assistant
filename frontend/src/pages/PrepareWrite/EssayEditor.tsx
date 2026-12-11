@@ -37,10 +37,9 @@ type Props = {
   draftPanel?: ReactNode; // 「내 자료로 초안 만들기」 (AI 활용 규정이 없는 공고에서도 항상 선택 사항)
 };
 
-/** 문항 하나의 초안 편집기와 점검. 링커리어 자소서 화면처럼 문항 카드 → 큰 편집기 → 글자 수·글자수 변경 → 점검. */
+/** 문항 하나의 초안 편집기와 점검. 링커리어 자소서 화면처럼 문항 카드 → 큰 편집기 → 글자 수·분량 정하기 → 점검. */
 export function EssayEditor(props: Props) {
   const { essay, onChange, announcedLimit } = props;
-  const [editingLimit, setEditingLimit] = useState(false);
   const [copiedNote, setCopiedNote] = useState(false);
   const note = essay.plan ?? essay.carryOver;
   const copyNote = async () => {
@@ -167,23 +166,8 @@ export function EssayEditor(props: Props) {
           <span className="text-xs text-ink-muted">
             {limit ? `(${limit.unit === "bytes" ? "바이트" : "공백 포함"}${limit.min != null ? " · 이상" : ""})` : "(공백 포함)"}
           </span>
-          {announcedLimit ? (
-            <span className="rounded-full bg-brand-soft px-2 py-0.5 text-xs font-bold text-brand" title="공고에 적힌 분량">{announcedLimit}</span>
-          ) : editingLimit ? (
-            <input
-              autoFocus
-              value={essay.limitOverride}
-              onChange={(e) => onChange({ limitOverride: e.target.value.slice(0, 40) })}
-              onBlur={() => setEditingLimit(false)}
-              onKeyDown={(e) => e.key === "Enter" && setEditingLimit(false)}
-              placeholder="예: 1,000자 이내"
-              aria-label="분량 제한"
-              className="h-8 w-36 rounded-lg border border-slate-300 bg-white px-2 text-xs outline-none focus:border-brand"
-            />
-          ) : (
-            <button type="button" onClick={() => setEditingLimit(true)} className="rounded-lg bg-slate-100 px-2.5 py-1 text-xs font-semibold text-ink-sub hover:bg-purple-50" title="공고 데이터에 분량이 없어요. 양식에 적힌 분량을 넣으면 정확히 세어 드려요.">
-              {essay.limitOverride.trim() ? `${essay.limitOverride.trim()} · 글자수 변경` : "글자수 변경"}
-            </button>
+          {limitText && (
+            <span className="rounded-full bg-brand-soft px-2 py-0.5 text-xs font-bold text-brand" title={announcedLimit ? "공고에 적힌 분량" : "내가 정한 분량"}>{limitText}</span>
           )}
         </div>
       </div>

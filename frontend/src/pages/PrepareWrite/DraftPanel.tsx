@@ -47,6 +47,11 @@ type Props = {
   onGenerate: () => void;
   /** 소재 찾기에서 정리한 소재·구성을 초안에 반영하는 중이면 true */
   planUsed?: boolean;
+  /** 받은 초안을 만들 때와 분량이 달라졌으면 true (다시 받기 안내) */
+  limitChanged?: boolean;
+  /** 공고에 분량이 없을 때만: 학생이 정한 분량(초안 받기 전에 입력) */
+  limitOverride?: string | null;
+  onLimitChange?: (value: string) => void;
   /** 소재 찾기(대화) 탭으로 간다. 분량을 못 채웠을 때 경험을 더 끌어내는 바로가기에 쓴다 */
   onOpenCoach?: () => void;
   onInsert: (text: string) => void; // 초안 편집기 맨 뒤에 붙인다
@@ -160,6 +165,18 @@ export function DraftPanel(props: Props) {
             className="text-wrap-ko mt-2 max-h-[300px] min-h-[140px] w-full resize-y rounded-lg border border-slate-300 bg-white px-3 py-2 text-[13px] leading-6 text-ink outline-none focus:border-brand"
           />
         </details>
+        {props.onLimitChange && (
+          <label className="flex flex-wrap items-center gap-2 text-xs text-ink-sub">
+            <span className="font-semibold text-ink">분량 (선택)</span>
+            <input
+              value={props.limitOverride ?? ""}
+              onChange={(e) => props.onLimitChange?.(e.target.value.slice(0, 40))}
+              placeholder="예: 1,000자 이내 · 비우면 기본 분량"
+              aria-label="분량"
+              className="h-8 w-60 rounded-lg border border-slate-300 bg-white px-2.5 text-[13px] text-ink outline-none focus:border-brand"
+            />
+          </label>
+        )}
         {props.truncated && (
           <p className="text-wrap-ko text-xs leading-5 text-check">합친 경험이 {EXPERIENCES_MAX.toLocaleString()}자를 넘어서 뒷부분은 초안에 쓰이지 않아요. 덜 중요한 자료나 줄을 빼 주세요.</p>
         )}
@@ -185,6 +202,12 @@ export function DraftPanel(props: Props) {
         <div className="flex flex-col gap-3" aria-live="polite">
           <p className="text-wrap-ko flex items-start gap-1.5 rounded-lg bg-check-soft px-3 py-2 text-xs leading-5 text-check"><AlertTriangle className="mt-0.5 h-3.5 w-3.5 shrink-0" />{result.notice}</p>
 
+          {props.limitChanged && !result.blocked && (
+            <div className="flex flex-wrap items-center gap-2 rounded-lg border border-brand-line bg-brand-soft/50 px-3 py-2">
+              <span className="text-xs font-bold text-brand">분량을 바꿨어요. 이 초안은 이전 분량 기준이에요.</span>
+              <Button size="sm" className="ml-auto" onClick={props.onGenerate} disabled={props.generating}>새 분량으로 다시 받기</Button>
+            </div>
+          )}
           {result.blocked ? (
             <p className="text-wrap-ko text-[13px] text-ink">{result.reason}</p>
           ) : (
@@ -239,7 +262,7 @@ export function DraftPanel(props: Props) {
                 </p>
               )}
               {result.count?.limit_source === "기본 목표" && (
-                <p className="text-wrap-ko text-xs leading-5 text-ink-sub">이 문항은 공고에 분량이 없어 기본 목표({result.count.limit})로 썼어요. 양식에 분량이 있다면 「글자수 변경」에 넣어 다시 받아 보세요.</p>
+                <p className="text-wrap-ko text-xs leading-5 text-ink-sub">이 문항은 공고에 분량이 없어 기본 목표({result.count.limit})로 썼어요. 양식에 분량이 있다면 위 「분량」에 적고 다시 받아 보세요.</p>
               )}
               {result.count?.limit_source === "합계 배분" && (
                 <p className="text-wrap-ko text-xs leading-5 text-ink-sub">공고는 전체 분량만 정해 두어 문항 수로 나눈 분량({result.count.limit})으로 썼어요.</p>
