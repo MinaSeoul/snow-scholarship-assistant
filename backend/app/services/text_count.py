@@ -15,9 +15,14 @@ import unicodedata
 from dataclasses import dataclass
 from typing import Literal
 
-# "1,000자 이내", "1000자 이하", "500자 이상", "800 자 내외", "최대 1,500자", "2,000byte 이내", "2000 바이트"
+# "1,000자 이내", "1000자 이하", "500자 이상", "800 자 내외", "최대 1,500자", "2,000byte 이내", "2000 바이트", "1,000 글자 이내"
 # 숫자로 시작해야 하고, "자기소개서"의 "자"는 분량 단위로 읽지 않는다 (예: "지원서, 자기소개서"를 ", 자"로 잘못 읽던 문제)
-_LIMIT = re.compile(r"(최대|최소)?\s*(\d[\d,]*)\s*(자(?!기)|bytes?|바이트)\s*(이내|이하|이상|내외|미만|초과)?", re.IGNORECASE)
+_UNIT = r"(?:글자|자(?!기)|bytes?|바이트)"
+_LIMIT = re.compile(r"(최대|최소)?\s*(\d[\d,]*)\s*(" + _UNIT + r")\s*(이내|이하|이상|내외|미만|초과)?", re.IGNORECASE)
+# 범위: "200자~300자", "800~1,000자", "500 ~ 1,000 글자"
+_RANGE = re.compile(r"(\d[\d,]*)\s*" + _UNIT + r"?\s*[~∼～\-–—]\s*(\d[\d,]*)\s*(" + _UNIT + r")", re.IGNORECASE)
+# "공백 제외", "공백을 제외한", "공백 미포함"처럼 공백을 세지 않는 표현
+_NO_SPACES = re.compile(r"공백\s*(?:을\s*)?(?:제외|미포함|불포함|없이)")
 
 Unit = Literal["chars", "bytes"]
 
@@ -34,6 +39,7 @@ class Limit:
     min_chars: int | None = None
     max_chars: int | None = None
     unit: Unit = "chars"  # "bytes"면 min_chars/max_chars는 CP949 바이트 수
+    count_spaces: bool = True  # False면 공백을 뺀 글자 수로 센다 ("공백 제외 1,000자")
 
 
 def normalize(text: str) -> str:
@@ -64,29 +70,50 @@ def count_text(text: str) -> TextCount:
     )
 
 
+def _unit_of(word: str) -> Unit:
+    return "bytes" if word.lower().startswith("byte") or word == "바이트" else "chars"
+
+
 def parse_limit(limit: str | None) -> Limit | None:
-    """공고의 분량 표현을 최소·최대로. 숫자+'자'나 숫자+'byte/바이트'가 없으면 None."""
+    """공고의 분량 표현을 최소·최대로. 숫자+'자'나 숫자+'byte/바이트'가 없으면 None.
+
+    "200자~300자"는 최소 200·최대 300, "1,000자 이상 2,000자 이내"는 최소 1,000·최대 2,000으로 읽는다.
+    "공백 제외"가 있으면 공백을 뺀 글자 수 기준(count_spaces=False)이다.
+    """
     if not limit:
         return None
-    m = _LIMIT.search(limit)
-    if not m:
+    count_spaces = not _NO_SPACES.search(limit)
+    ranged = _RANGE.search(limit)
+    if ranged:
+        low, high = int(ranged.group(1).replace(",", "")), int(ranged.group(2).replace(",", ""))
+        if low <= high:
+            return Limit(min_chars=low, max_chars=high, unit=_unit_of(ranged.group(3)), count_spaces=count_spaces)
+    low = high = unit = None
+    for m in _LIMIT.finditer(limit):
+        prefix, number, suffix = m.group(1), int(m.group(2).replace(",", "")), m.group(4)
+        unit = unit or _unit_of(m.group(3))
+        if suffix == "내외":
+            continue  # 대략이라는 뜻이라 넘침·모자람을 단정하지 않는다
+        if prefix == "최소" or suffix == "이상":
+            low = low if low is not None else number
+        elif suffix == "초과":
+            low = low if low is not None else number + 1
+        elif suffix == "미만":
+            high = high if high is not None else number - 1
+        else:  # 이내·이하·최대·접미사 없음
+            high = high if high is not None else number
+    if low is None and high is None:
         return None
-    prefix, number, unit_word, suffix = m.group(1), int(m.group(2).replace(",", "")), m.group(3), m.group(4)
-    unit: Unit = "chars" if unit_word == "자" else "bytes"
-    if prefix == "최소" or suffix == "이상":
-        return Limit(min_chars=number, unit=unit)
-    if suffix == "초과":
-        return Limit(min_chars=number + 1, unit=unit)
-    if suffix == "미만":
-        return Limit(max_chars=number - 1, unit=unit)
-    if suffix == "내외":
-        return None  # 대략이라는 뜻이라 넘침·모자람을 단정하지 않는다
-    return Limit(max_chars=number, unit=unit)  # 이내·이하·최대·접미사 없음
+    return Limit(min_chars=low, max_chars=high, unit=unit or "chars", count_spaces=count_spaces)
 
 
 def measure(count: TextCount, limit: Limit | None) -> int:
-    """제한 단위에 맞는 길이. 글자 제한은 공백 포함 글자 수 기준."""
-    return count.bytes_cp949 if limit is not None and limit.unit == "bytes" else count.chars_with_spaces
+    """제한 단위에 맞는 길이. 글자 제한은 공백 포함 글자 수 기준(공고가 공백 제외라고 하면 공백을 뺀 수)."""
+    if limit is not None and limit.unit == "bytes":
+        return count.bytes_cp949
+    if limit is not None and not limit.count_spaces:
+        return count.chars_without_spaces
+    return count.chars_with_spaces
 
 
 def limit_status(count: TextCount, limit: Limit | None) -> str | None:
