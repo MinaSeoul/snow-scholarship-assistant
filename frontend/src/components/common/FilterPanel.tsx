@@ -4,7 +4,7 @@ import { CategoryTabs, FixedWidthLabel, type Category } from "@/components/commo
 import { SearchBox } from "@/components/common/SearchBox";
 import { cn } from "@/lib/utils";
 
-export type FilterTab<T extends string> = { key: T; label: string; n: number; dot?: string | null; hint?: string };
+export type FilterTab<T extends string> = { key: T; label: string; n: number; dot?: string | null; active?: string; hint?: string };
 
 export const LIST_AREA = "min-h-screen transition-opacity [overflow-anchor:none]";
 
@@ -49,7 +49,7 @@ export function FilterTabs<T extends string>({ label, tabs, value, onChange }: {
   onChange: (value: T) => void;
 }) {
   return (
-    <div className="flex gap-6 overflow-x-auto overflow-y-hidden px-4 sm:gap-8 sm:px-6" role="group" aria-label={label}>
+    <div className="flex gap-1 overflow-x-auto overflow-y-hidden px-4 sm:gap-3 sm:px-6" role="group" aria-label={label}>
       {tabs.map((tab) => (
         <button
           key={tab.key}
@@ -57,14 +57,15 @@ export function FilterTabs<T extends string>({ label, tabs, value, onChange }: {
           aria-pressed={value === tab.key}
           title={tab.hint}
           onClick={() => onChange(tab.key)}
+          style={{ marginRight: `${Math.max(0, 2 - String(tab.n).length) * 0.6}em` }}
           className={cn(
-            "inline-flex h-14 shrink-0 items-center gap-1.5 whitespace-nowrap border-b-[3px] pt-[3px] text-base transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-purple-300",
-            value === tab.key ? "border-primary font-bold text-primary" : "border-transparent font-medium text-slate-600 hover:text-ink",
+            "inline-flex h-14 shrink-0 items-center gap-1.5 whitespace-nowrap border-b-[3px] px-2.5 pt-[3px] text-base transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-purple-300",
+            value === tab.key ? cn("font-bold", tab.active ?? "border-primary text-primary") : "border-transparent font-medium text-slate-600 hover:text-ink",
           )}
         >
           {tab.dot && <span aria-hidden className={cn("h-2 w-2 rounded-full", tab.dot)} />}
           <FixedWidthLabel>{tab.label}</FixedWidthLabel>
-          <span className="ml-1 min-w-6 text-left text-sm tabular-nums">{tab.n}</span>
+          <span className="ml-1 text-sm tabular-nums">{tab.n}</span>
         </button>
       ))}
     </div>

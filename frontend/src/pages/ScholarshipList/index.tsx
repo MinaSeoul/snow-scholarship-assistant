@@ -106,6 +106,12 @@ function toQuery(list: Pick<ListParams, "q" | "source" | "category" | "period" |
 }
 
 
+const STATUS_UNDERLINE: Record<ScholarshipStatus, string> = {
+  eligible: "border-eligible-solid text-eligible",
+  needs_check: "border-check-solid text-check",
+  ineligible: "border-ineligible-solid text-ineligible",
+};
+
 const STATUS_DOT: Record<Filter, string | null> = {
   all: null,
   eligible: "bg-eligible-solid",
@@ -212,7 +218,7 @@ export default function ScholarshipListPage() {
   const shown = items.map((item) => ({ item, deadline: nextDeadline(item) }));
   const tabs: FilterTab<Filter>[] = [
     { key: "all", label: "전체", n: all.length },
-    ...STATUS_ORDER.map((s) => ({ key: s, label: STATUS_LABELS[s], n: all.filter((item) => item.status === s).length, dot: STATUS_DOT[s] })),
+    ...STATUS_ORDER.map((s) => ({ key: s, label: STATUS_LABELS[s], n: all.filter((item) => item.status === s).length, dot: STATUS_DOT[s], active: STATUS_UNDERLINE[s] })),
   ];
 
   return (

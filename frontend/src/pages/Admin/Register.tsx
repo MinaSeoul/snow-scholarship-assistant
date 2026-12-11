@@ -138,7 +138,7 @@ export default function AdminRegisterPage() {
 
   return (
     <AdminLayout>
-      <PageTop title="공고 직접 등록" />
+      <PageTop eyebrow="NEW SCHOLARSHIP" title="공고 직접 등록" />
       <div className={DETAIL_GRID}>
         <div className="space-y-5">
           <Section title="공고 파일">
