@@ -1,6 +1,7 @@
 import type { components, operations } from "./types";
 import { FIELD_LABELS } from "@/lib/constants";
 import { getAdminToken, saveAdminSession } from "@/lib/admin/session";
+import { setServerWaking } from "@/lib/serverWake";
 import type { AdminRecord, EditableFields, ReviewState, ReviewTab } from "@/lib/admin/store";
 
 export type StudentSummary = components["schemas"]["StudentSummary"];
@@ -64,10 +65,51 @@ function detailMessage(detail: unknown): string | null {
   return null;
 }
 
+const WAKE_RETRY_DELAYS_MS = [3000, 6000, 10000];
+const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
+
+/**
+ * 서버가 잠들어 있으면 첫 요청은 연결이 안 되거나 게이트웨이 오류로 끝난다. 읽기 요청(GET)은 잠시 뒤 몇 번 다시 시도하면서
+ * 화면에 "서버를 깨우는 중" 안내를 보여 준다. 쓰기·AI 요청(POST 등)은 같은 요청이 두 번 처리될 수 있어서 다시 시도하지 않는다.
+ */
+async function fetchWithWake(url: string, init: RequestInit): Promise<Response> {
+  const isRead = (init.method ?? "GET").toUpperCase() === "GET";
+  const attempts = isRead ? WAKE_RETRY_DELAYS_MS.length + 1 : 1;
+  try {
+    for (let attempt = 0; attempt < attempts; attempt += 1) {
+      try {
+        const response = await fetch(url, init);
+        const gateway = response.status === 502 || response.status === 503 || response.status === 504;
+        const fromApi = (response.headers.get("content-type") ?? "").includes("application/json");
+        if (!(gateway && !fromApi && attempt < attempts - 1)) return response; // 우리 서버의 JSON 오류는 그대로 돌려준다
+      } catch (error) {
+        if (attempt >= attempts - 1 || init.signal?.aborted) throw error;
+      }
+      setServerWaking(true);
+      await sleep(WAKE_RETRY_DELAYS_MS[attempt]);
+    }
+    throw new Error("unreachable");
+  } finally {
+    setServerWaking(false);
+  }
+}
+
+/** 앱을 열 때 서버를 미리 깨워 둔다. 결과는 쓰지 않는다. */
+export function warmUpServer(): void {
+  let timer: ReturnType<typeof setTimeout> | undefined = setTimeout(() => setServerWaking(true), 3000);
+  void fetch(`${API_BASE_URL}/health`)
+    .catch(() => undefined)
+    .finally(() => {
+      clearTimeout(timer);
+      timer = undefined;
+      setServerWaking(false);
+    });
+}
+
 async function request<T>(path: string, init?: RequestInit): Promise<T> {
   let response: Response;
   try {
-    response = await fetch(`${API_BASE_URL}${path}`, {
+    response = await fetchWithWake(`${API_BASE_URL}${path}`, {
       ...init,
       headers: { Accept: "application/json", ...init?.headers },
     });

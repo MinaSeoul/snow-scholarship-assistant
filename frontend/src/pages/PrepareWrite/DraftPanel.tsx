@@ -52,7 +52,7 @@ type Props = {
 };
 
 const STATUS: Record<EssayDraftParagraph["status"], { label: string; style: string; hint: string | null }> = {
-  ok: { label: "근거 확인됨", style: "bg-eligible-soft text-eligible", hint: null },
+  ok: { label: "인용 확인됨", style: "bg-eligible-soft text-eligible", hint: null },
   check_numbers: { label: "숫자 확인", style: "bg-check-soft text-check", hint: "글 속 숫자·날짜가 근거와 다를 수 있어요. 내 자료와 맞는지 확인해 주세요." },
   no_source: { label: "근거 없음", style: "bg-ineligible-soft text-ineligible", hint: "내 자료에서 근거를 찾지 못한 문단이에요. 사실이 아니면 빼거나 고쳐 주세요." },
 };
