@@ -6,9 +6,10 @@ import { cn } from "@/lib/utils";
 
 const STEPS: { key: ExtractStep; label: string; weight: number }[] = [
   { key: "read", label: "파일 읽기", weight: 10 },
-  { key: "dates", label: "일정", weight: 28 },
-  { key: "conditions", label: "자격 조건", weight: 32 },
-  { key: "body", label: "공고 본문", weight: 28 },
+  { key: "dates", label: "일정", weight: 25 },
+  { key: "conditions", label: "자격 조건", weight: 28 },
+  { key: "body", label: "공고 본문", weight: 25 },
+  { key: "post_award", label: "받은 뒤 지킬 것", weight: 10 },
 ];
 
 export function AutofillProgress({ active, finished, steps, onCancel, onClose }: { active: boolean; finished: boolean; steps: ExtractStep[]; onCancel: () => void; onClose: () => void }) {

@@ -37,7 +37,7 @@ def read_scholarship(scholarship_id: str) -> ScholarshipDetail:
 
 
 def file_response(scholarship: Scholarship, filename: str, download: bool) -> Response:
-    name = unicodedata.normalize("NFC", filename)
+    name = notice_files.stored_name(scholarship, unicodedata.normalize("NFC", filename))
     data = notice_files.read(scholarship, name)
     if data is None:
         raise HTTPException(status_code=404, detail="첨부파일을 찾을 수 없어요. 공고 원문에서 확인해 주세요.")

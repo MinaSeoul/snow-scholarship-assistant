@@ -206,6 +206,7 @@ export type DocumentsResult = components["schemas"]["DocumentsResponse"];
 export type DocumentItem = components["schemas"]["DocumentItem"];
 export type Attachment = components["schemas"]["Attachment"];
 export type ExtraNote = components["schemas"]["ExtraNote"];
+export type PostAward = components["schemas"]["PostAward"];
 export type ScholarshipDetail = components["schemas"]["Scholarship"] &
   Partial<Pick<components["schemas"]["ScholarshipDetail"], "attachments" | "last_verified_at" | "changed_at">>;
 
@@ -473,6 +474,7 @@ export interface NewNotice {
   conditions: (Pick<ExtractedCondition, "type" | "text"> & Partial<Omit<ExtractedCondition, "check">>)[];
   documents: { name: string; required: boolean }[];
   extra_notes: ExtraNote[];
+  post_award: PostAward[] | null;
   publish: boolean;
 }
 
@@ -548,7 +550,7 @@ async function openAdminFile(id: string, file: Attachment): Promise<void> {
   }
 }
 
-export type ExtractStep = "read" | "conditions" | "dates" | "body";
+export type ExtractStep = "read" | "conditions" | "dates" | "body" | "post_award";
 
 async function extractStream(body: FormData, onStep: (step: ExtractStep) => void, signal: AbortSignal): Promise<ExtractResult> {
   const token = getAdminToken();

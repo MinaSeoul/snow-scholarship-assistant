@@ -15,6 +15,8 @@ export const STATUS_DOT: Record<ScholarshipStatus, string> = {
   needs_check: "bg-check-solid",
   ineligible: "bg-ineligible-solid",
 };
+export const chipClass = (status?: ScholarshipStatus) => (status ? STATUS_CHIP[status] : "border-purple-200 bg-purple-50 text-primary");
+export const dotClass = (status?: ScholarshipStatus) => (status ? STATUS_DOT[status] : "bg-primary");
 export const CHIP_BASE = "block w-full truncate rounded border px-1.5 py-0.5 text-[11px] leading-4";
 
 export function addDays(isoDate: string, days: number): string {
@@ -36,16 +38,30 @@ export const EVENT_KIND_LABELS: Record<CalendarEventKind, string> = {
 const KIND_ORDER: Record<CalendarEventKind, number> = { deadline_school: 0, deadline_foundation: 1, start: 2, announce: 3 };
 const STATUS_ORDER: Record<string, number> = { eligible: 0, needs_check: 1, ineligible: 2 };
 
-export interface CalendarEvent {
+export interface CalendarItem {
+  scholarship_id: string;
+  name: string;
+  rolling?: boolean | null;
+  deadline_school?: string | null;
+  deadline_foundation?: string | null;
+  status?: ScholarshipStatus;
+}
+
+export function toCalendarItem(scholarship: ScholarshipDetail): CalendarItem & { scholarship: ScholarshipDetail } {
+  const { id, name, rolling, deadlines } = scholarship;
+  return { scholarship_id: id, name, rolling, deadline_school: deadlines?.school, deadline_foundation: deadlines?.foundation, scholarship };
+}
+
+export interface CalendarEvent<T extends CalendarItem = ScholarshipListItem> {
   key: string;
   date: string;
   kind: CalendarEventKind;
-  item: ScholarshipListItem;
+  item: T;
 }
 
-export function buildEvents(items: ScholarshipListItem[], details: Map<string, ScholarshipDetail>): CalendarEvent[] {
-  const events: CalendarEvent[] = [];
-  const push = (item: ScholarshipListItem, kind: CalendarEventKind, value: string | null | undefined) => {
+export function buildEvents<T extends CalendarItem>(items: T[], details: Map<string, ScholarshipDetail>): CalendarEvent<T>[] {
+  const events: CalendarEvent<T>[] = [];
+  const push = (item: T, kind: CalendarEventKind, value: string | null | undefined) => {
     if (!value) return;
     events.push({ key: `${item.scholarship_id}:${kind}`, date: value.slice(0, 10), kind, item });
   };
@@ -62,12 +78,12 @@ export function buildEvents(items: ScholarshipListItem[], details: Map<string, S
     }
   }
   return events.sort(
-    (a, b) => a.date.localeCompare(b.date) || KIND_ORDER[a.kind] - KIND_ORDER[b.kind] || STATUS_ORDER[a.item.status] - STATUS_ORDER[b.item.status],
+    (a, b) => a.date.localeCompare(b.date) || KIND_ORDER[a.kind] - KIND_ORDER[b.kind] || (STATUS_ORDER[a.item.status ?? ""] ?? 0) - (STATUS_ORDER[b.item.status ?? ""] ?? 0),
   );
 }
 
-export function groupByDate(events: CalendarEvent[]): Map<string, CalendarEvent[]> {
-  const map = new Map<string, CalendarEvent[]>();
+export function groupByDate<T extends CalendarItem>(events: CalendarEvent<T>[]): Map<string, CalendarEvent<T>[]> {
+  const map = new Map<string, CalendarEvent<T>[]>();
   for (const e of events) map.set(e.date, [...(map.get(e.date) ?? []), e]);
   return map;
 }

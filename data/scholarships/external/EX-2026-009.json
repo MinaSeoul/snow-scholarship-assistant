@@ -221,6 +221,24 @@
     "essays": []
   },
   "contact_phone": "061-351-0575",
+  "post_award": [
+    {
+      "kind": "duplicate",
+      "title": "다른 학자금과 겹치면 돌려줘야 해요",
+      "detail": "신청한 뒤 전액 장학금을 받으면 지원에서 빠지고, 일부만 받으면 그만큼 빼고 지원돼요.",
+      "evidence": "등록금 지원사업과 중복되는 학자금을 지원받은 경우",
+      "file": "EX-2026-009_notice_1.pdf",
+      "page": 3
+    },
+    {
+      "kind": "leave",
+      "title": "자퇴하거나 퇴학하면 바로 알려야 해요",
+      "detail": "지원받은 등록금은 돌려줘야 해요.",
+      "evidence": "해당 학기 재학 중 자퇴 또는 퇴학 등의 사유로 학업 중지 시 즉시 통보해야 함.",
+      "file": "EX-2026-009_notice_1.pdf",
+      "page": 6
+    }
+  ],
   "source_url": "https://www.ygef.or.kr/board/?board=notice&site=ygmirae&mn=211&type=view&post_idx=2356",
   "raw_files": [
     "data/raw/originals/EX-2026-009_notice_1.pdf",

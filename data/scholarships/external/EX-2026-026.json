@@ -209,6 +209,16 @@
     ]
   },
   "contact_email": "scholar002@ikef.or.kr",
+  "post_award": [
+    {
+      "kind": "duplicate",
+      "title": "고른 유형에 따라 함께 받을 수 있는 장학금이 달라요",
+      "detail": "성적우수는 국가장학금까지 모두 안 돼요. 학업장려는 국가·교내 장학금만 괜찮아요.",
+      "evidence": "관정성적우수장학금: 타장학금 중복수혜불가(국가장학금 포함)",
+      "file": "EX-2026-026_notice.pdf",
+      "page": 1
+    }
+  ],
   "source_url": "https://snowe.sookmyung.ac.kr/bbs5/boards/notice/1207695 | https://snowe.sookmyung.ac.kr/bbs5/boards/notice/1207695?boardKey=1&sort=sequence&order=desc&rows=20&messageCategoryKey=3&pageNumber=1&viewType=noticeGeneric&targetType=12&targetKey=1&status=&period=&startdt=&enddt=&queryField=&query=&validDateType=1&processStatusType=&boardDiv=",
   "raw_files": [
     "data/raw/originals/EX-2026-026_notice.pdf",

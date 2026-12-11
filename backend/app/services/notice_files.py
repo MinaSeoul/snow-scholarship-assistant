@@ -113,27 +113,45 @@ def _original_names(s: Scholarship) -> list[str]:
     return list(dict.fromkeys(Path(p).name for p in paths))
 
 
+def _stored_name(name: str, originals: list[str], uploaded: set[str]) -> str | None:
+    if name in uploaded:
+        return name
+    if name not in originals:
+        return None
+    pdf = f"{Path(name).stem}.pdf"
+    if (ORIGINALS_DIR / name).is_file():
+        return name
+    return pdf if pdf in uploaded or (ORIGINALS_DIR / pdf).is_file() else None
+
+
+def stored_name(s: Scholarship, name: str) -> str:
+    return _stored_name(name, _original_names(s), {f["name"] for f in _uploaded(s.id)}) or name
+
+
 def list_attachments(s: Scholarship) -> list[Attachment]:
     uploads = {f["name"]: f for f in _uploaded(s.id)}
     originals = _original_names(s)
     form_names = {Path(f.raw_file).name: f.name for f in s.application.forms if f.raw_file}
     result: list[Attachment] = []
-    for name in [*originals, *(n for n in uploads if n not in originals)]:
-        upload = uploads.get(name)
-        path = ORIGINALS_DIR / name
-        on_disk = name in originals and path.is_file()
+    stored = {name: _stored_name(name, originals, set(uploads)) for name in originals}
+    for name in [*originals, *(n for n in uploads if n not in originals and n not in stored.values())]:
+        actual = stored.get(name) or name
+        upload = uploads.get(actual)
+        path = ORIGINALS_DIR / actual
+        on_disk = stored.get(name) is not None and path.is_file()
         result.append(Attachment(
             name=name,
             label=form_names.get(name) or (source_label(name) if name in originals else name),
             size=upload["size"] if upload else path.stat().st_size if on_disk else None,
             available=bool(upload) or on_disk,
-            inline=opens_inline(name),
+            inline=opens_inline(actual),
             file_id=upload["id"] if upload else None,
         ))
     return result
 
 
 def read(s: Scholarship, name: str) -> bytes | None:
+    originals = _original_names(s)
     if db_enabled():
         try:
             data = repository.read_file(get_engine(), s.id, name)
@@ -143,7 +161,8 @@ def read(s: Scholarship, name: str) -> bytes | None:
         if data is not None:
             return data
     path = ORIGINALS_DIR / name
-    return path.read_bytes() if name in _original_names(s) and path.is_file() else None
+    allowed = name in originals or any(name == f"{Path(n).stem}.pdf" for n in originals)
+    return path.read_bytes() if allowed and path.is_file() else None
 
 
 def upload(s: Scholarship, files: list[tuple[str, bytes]]) -> None:

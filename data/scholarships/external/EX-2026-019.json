@@ -193,6 +193,48 @@
   },
   "contact_email": "jaegyeom.jo@doosan.com",
   "contact_phone": "02-708-5514",
+  "post_award": [
+    {
+      "kind": "duplicate",
+      "title": "다른 재단 장학금은 함께 받을 수 없어요",
+      "detail": "국가·교내 장학금은 괜찮아요. 어기면 장학금을 돌려줘야 해요.",
+      "evidence": "타 장학금과 중복 수혜 불가(단, 한국장학재단의 국가장학금 및 교내장학금(성적우수 등)은 중복 수혜 가능)",
+      "file": "EX-2026-019_notice.pdf",
+      "page": 2
+    },
+    {
+      "kind": "grade",
+      "title": "직전 2개 학기 평균 3.0 이상을 유지해야 해요",
+      "detail": "재학 중인 정규학기에만 지원돼요.",
+      "evidence": "직전 2개 학기 성적 3.0/4.5 이상 충족 시 졸업시까지 장학금 계속 지원",
+      "file": "EX-2026-019_notice.pdf",
+      "page": 2
+    },
+    {
+      "kind": "leave",
+      "title": "선발 후 1년 안에는 휴학할 수 없어요",
+      "detail": "휴학하면 지원이 끊기고, 학기 중이면 그 학기 장학금도 돌려줘야 해요.",
+      "evidence": "장학생 최종 선발 이후 1년 이내에 휴학이 확인되는 경우 장학금 지원 중단",
+      "file": "EX-2026-019_notice.pdf",
+      "page": 2
+    },
+    {
+      "kind": "leave",
+      "title": "선발된 뒤 편입하면 자격을 잃어요",
+      "detail": "전과나 복수전공은 괜찮아요.",
+      "evidence": "선발 후 편입하는 경우 장학생 자격이 상실됩니다.",
+      "file": "EX-2026-019_guide_2.pdf",
+      "page": 1
+    },
+    {
+      "kind": "report",
+      "title": "교환학생을 가면 증빙 서류를 내야 해요",
+      "detail": "장학금은 계속 받을 수 있어요.",
+      "evidence": "다만, 재단에 교환학생 프로그램 참여 관련 증빙 서류를 제출하셔야 하며",
+      "file": "EX-2026-019_guide_2.pdf",
+      "page": 2
+    }
+  ],
   "source_url": "https://www.skku.edu/skku/campus/skk_comm/notice06.do?mode=view&articleNo=140562 | https://snowe.sookmyung.ac.kr/bbs5/boards/notice/1207130?boardKey=1&sort=sequence&order=desc&rows=20&messageCategoryKey=3&pageNumber=1&viewType=noticeGeneric&targetType=12&targetKey=1&status=&period=&startdt=&enddt=&queryField=&query=&validDateType=1&processStatusType=&boardDiv=",
   "raw_files": [
     "data/raw/originals/EX-2026-019_notice.pdf",

@@ -173,6 +173,16 @@
     "essays": []
   },
   "contact_phone": "02-6310-7878",
+  "post_award": [
+    {
+      "kind": "activity",
+      "title": "오리엔테이션에 꼭 참석해야 해요",
+      "detail": "2027년 2월 26~27일이고, 장소는 따로 알려줘요. 일정은 바뀔 수 있어요.",
+      "evidence": "제6기 오리엔테이션 2027. 2. 26.(금)~2. 27.(토) 장소 별도 공지, 필수 참석",
+      "file": "EX-2026-025_guide.pdf",
+      "page": 4
+    }
+  ],
   "source_url": "https://snowe.sookmyung.ac.kr/bbs5/boards/notice/1207926",
   "raw_files": [
     "data/raw/originals/EX-2026-025_notice.pdf",

@@ -7,7 +7,8 @@
  * - 서버는 조건의 기준값 글자만 고칠 수 있다 (조건 추가·삭제, 원문 근거·조건 종류는 못 고침).
  */
 import { useCallback, useEffect, useState } from "react";
-import { adminApi, ApiError, type AdminDetailResponse, type AdminListResponse, type ExtraNote, type ScholarshipDetail } from "@/api/client";
+import { adminApi, ApiError, type AdminDetailResponse, type AdminListResponse, type ExtraNote, type PostAward, type ScholarshipDetail } from "@/api/client";
+import { postAwardItems, postAwardText } from "@/lib/postAward";
 import { FIELD_LABELS } from "@/lib/constants";
 
 export type ReviewState = "pending" | "approved" | "changed" | "needs_check";
@@ -51,6 +52,7 @@ export interface EditableFields {
   contact_phone: string;
   notice_text: string;
   extra_notes: ExtraNote[];
+  post_award?: PostAward[] | null;
   /** 조건 순서대로 기준값 (목록은 ", "로 이어 씀) */
   conditions: string[];
 }
@@ -123,6 +125,7 @@ export function fieldsFromScholarship(s: ScholarshipDetail): EditableFields {
     contact_phone: s.contact_phone ?? "",
     notice_text: s.notice_text ?? "",
     extra_notes: s.extra_notes ?? [],
+    post_award: s.post_award ?? null,
     conditions: (s.conditions ?? []).map((c) => conditionValueText(c.value)),
   };
 }
@@ -146,7 +149,7 @@ export function conditionLabel(s: ScholarshipDetail, index: number): string {
   return field;
 }
 
-const SCALAR_LABELS: Record<Exclude<keyof EditableFields, "conditions" | "extra_notes" | "rolling">, string> = {
+const SCALAR_LABELS: Record<Exclude<keyof EditableFields, "conditions" | "extra_notes" | "post_award" | "rolling">, string> = {
   name: "공고명",
   organization: "기관",
   amount: "지원 금액",
@@ -180,6 +183,9 @@ export function diffFields(before: EditableFields, after: EditableFields, schola
   const oldNotes = notesText(before.extra_notes);
   const newNotes = notesText(after.extra_notes);
   if (oldNotes !== newNotes) changes.push({ key: "extra_notes", label: "기타 확인 사항", before: oldNotes, after: newNotes });
+  const oldPost = postAwardText(before.post_award ?? postAwardItems(scholarship));
+  const newPost = postAwardText(after.post_award ?? postAwardItems(scholarship));
+  if (oldPost !== newPost) changes.push({ key: "post_award", label: "받은 뒤 지킬 것", before: oldPost, after: newPost });
   const n = Math.max(before.conditions.length, after.conditions.length);
   for (let i = 0; i < n; i++) {
     const b = before.conditions[i] ?? "";

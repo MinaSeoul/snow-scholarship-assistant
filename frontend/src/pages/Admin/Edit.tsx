@@ -10,6 +10,7 @@ import { ConditionInput } from "@/components/admin/ConditionInput";
 import { DateTimeField } from "@/components/admin/DateTimeField";
 import { EmailField } from "@/components/admin/EmailField";
 import { ExtraNotesEditor } from "@/components/admin/ExtraNotesEditor";
+import { PostAwardEditor } from "@/components/admin/PostAwardEditor";
 import { Field, INPUT } from "@/components/admin/FormParts";
 import { ReviewStateBadge } from "@/components/admin/ReviewStateBadge";
 import { DETAIL_GRID, PageTop, Section } from "@/components/admin/PageParts";
@@ -31,6 +32,7 @@ import {
   type EditableFields,
 } from "@/lib/admin/store";
 import { safeUrl } from "@/lib/format";
+import { postAwardItems } from "@/lib/postAward";
 import { cn } from "@/lib/utils";
 
 const HISTORY_PREVIEW = 3;
@@ -216,6 +218,10 @@ export default function AdminEditPage() {
                 </li>
               ))}
             </ol>
+          </Section>
+
+          <Section title="받은 뒤 지킬 것">
+            <PostAwardEditor items={fields.post_award ?? postAwardItems(s)} onChange={(items) => set("post_award", items)} />
           </Section>
 
           <Section title="기타 확인 사항">

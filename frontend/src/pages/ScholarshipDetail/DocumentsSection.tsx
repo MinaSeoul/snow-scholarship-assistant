@@ -1,6 +1,6 @@
 import { Count } from "@/components/common/SectionTitle";
 import { Clock, FileText } from "lucide-react";
-import type { DocumentItem, DocumentsResult } from "@/api/client";
+import { attachmentUrl, type DocumentItem, type DocumentsResult, type ScholarshipDetail } from "@/api/client";
 import { DetailCard, DetailItem, DetailSection, ItemFact, TextLink } from "@/components/common/DetailParts";
 import { documentLabel, formatKoreanDate, isPlaceholderDocument, safeUrl } from "@/lib/format";
 
@@ -59,38 +59,50 @@ function howText(item: DocumentItem): string {
   return "공고 원문에서 확인해 주세요";
 }
 
-function DocumentRow({ item }: { item: DocumentItem }) {
+function fileUrl(scholarship: ScholarshipDetail, name: string): string | null {
+  const form = scholarship.application?.forms?.find((f) => name.includes(f.name.replace(/\s*양식$/, "")));
+  return form ? safeUrl(form.download_url) ?? attachmentUrl(scholarship, form.raw_file) : null;
+}
+
+function DocumentRow({ item, scholarship }: { item: DocumentItem; scholarship: ScholarshipDetail }) {
   const { title, detail } = splitName(documentLabel(item.name));
+  const file = fileUrl(scholarship, item.name);
   const url = item.kind === "issuer" ? safeUrl(item.issuer?.url) : null;
   return (
-    <DetailItem icon={<FileText className="h-5 w-5" />} title={title} side={url && <TextLink href={url}>발급처</TextLink>}>
+    <DetailItem icon={<FileText className="h-5 w-5" />} title={title} href={file ?? url} side={file ? <TextLink href={file}>양식</TextLink> : url && <TextLink href={url}>발급처</TextLink>}>
       {detail && <ItemFact label="안내">{detail}</ItemFact>}
       {item.kind !== "self" && <ItemFact label="발급">{howText(item)}</ItemFact>}
     </DetailItem>
   );
 }
 
-function DocumentGroup({ label, items }: { label?: string; items: DocumentItem[] }) {
+function GroupLabel({ label, count }: { label: string; count: number }) {
+  return <span className="text-sm font-bold text-ink-sub">{label} <Count>{count}개</Count></span>;
+}
+
+function DocumentGroup({ label, items, scholarship, showLabel }: { label: string; items: DocumentItem[]; scholarship: ScholarshipDetail; showLabel: boolean }) {
   return (
     <div>
-      {label && <h3 className="border-b border-slate-100 bg-purple-100 px-4 py-2 text-[13px] font-bold text-primary sm:px-5">{label}</h3>}
-      {groupByDate(items).map(({ title, items: group }) => (
-        <div key={title ?? "all"}>
-          {title && (
-            <h4 className="flex items-center gap-1.5 border-b border-slate-100 bg-purple-50 px-4 py-2 text-[13px] font-bold text-purple-600 sm:px-5">
-              {title !== "미리 준비할 서류" && <Clock className="h-3.5 w-3.5 shrink-0" aria-hidden />}{title}
-            </h4>
-          )}
-          <ul className="divide-y divide-slate-100">
-            {group.map((item, index) => <DocumentRow key={`${item.name}-${index}`} item={item} />)}
-          </ul>
-        </div>
-      ))}
+      {showLabel && <h3 className="mb-2 px-4 text-right sm:px-5"><GroupLabel label={label} count={items.length} /></h3>}
+      <DetailCard className="divide-y divide-slate-100">
+        {groupByDate(items).map(({ title, items: group }) => (
+          <div key={title ?? "all"}>
+            {title && (
+              <h4 className="flex items-center gap-1.5 px-4 pt-4 text-[13px] font-bold text-purple-600 sm:px-5">
+                {title !== "미리 준비할 서류" && <Clock className="h-3.5 w-3.5 shrink-0" aria-hidden />}{title}
+              </h4>
+            )}
+            <ul className="divide-y divide-slate-100">
+              {group.map((item, index) => <DocumentRow key={`${item.name}-${index}`} item={item} scholarship={scholarship} />)}
+            </ul>
+          </div>
+        ))}
+      </DetailCard>
     </div>
   );
 }
 
-export function DocumentsSection({ documents }: { documents: DocumentsResult | null }) {
+export function DocumentsSection({ documents, scholarship }: { documents: DocumentsResult | null; scholarship: ScholarshipDetail }) {
   const items = documents?.documents.filter((d) => !isPlaceholderDocument(d.name)) ?? [];
   if (!documents || items.length === 0) {
     return (
@@ -101,25 +113,19 @@ export function DocumentsSection({ documents }: { documents: DocumentsResult | n
       </DetailSection>
     );
   }
-  const required = items.filter((item) => item.required);
-  const optional = items.filter((item) => !item.required);
+  const groups = [
+    { label: "필수", items: items.filter((item) => item.required) },
+    { label: "선택", items: items.filter((item) => !item.required) },
+  ].filter((group) => group.items.length > 0);
 
   return (
     <DetailSection
       title="제출 서류"
-      note={
-        <span className="text-sm">
-          {documents.closed && "마감된 공고예요 · "}
-          {required.length > 0 && <>필수 <Count>{required.length}개</Count></>}
-          {required.length > 0 && optional.length > 0 && " · "}
-          {optional.length > 0 && <>선택 <Count>{optional.length}개</Count></>}
-        </span>
-      }
+      note={<>{documents.closed && "마감된 공고예요 · "}<GroupLabel label={groups[0].label} count={groups[0].items.length} /></>}
     >
-      <DetailCard className="divide-y divide-slate-100">
-        {required.length > 0 && <DocumentGroup label={optional.length > 0 ? "필수" : undefined} items={required} />}
-        {optional.length > 0 && <DocumentGroup label="선택" items={optional} />}
-      </DetailCard>
+      <div className="space-y-5">
+        {groups.map((group, index) => <DocumentGroup key={group.label} {...group} scholarship={scholarship} showLabel={index > 0} />)}
+      </div>
     </DetailSection>
   );
 }

@@ -39,7 +39,7 @@ export function ExtraNotesEditor({ notes, onChange }: { notes: ExtraNote[]; onCh
         </div>
       ))}
       {notes.length < 20 && (
-        <Button type="button" variant="outline" size="sm" onClick={() => onChange([...notes, { kind: "기타", text: "" }])}><Plus className="h-4 w-4" />학생에게 알릴 내용 추가</Button>
+        <Button type="button" variant="outline" size="sm" className="w-full sm:w-40" onClick={() => onChange([...notes, { kind: "기타", text: "" }])}><Plus className="h-4 w-4" />학생에게 알릴 내용 추가</Button>
       )}
     </div>
   );

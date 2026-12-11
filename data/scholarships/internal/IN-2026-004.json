@@ -128,6 +128,16 @@
   },
   "contact_email": "scholarship@sookmyung.ac.kr",
   "contact_phone": "02-710-9811",
+  "post_award": [
+    {
+      "kind": "leave",
+      "title": "2027년 2월 28일까지 휴학하면 장학금을 돌려줘야 해요",
+      "detail": "제적돼도 장학금을 모두 돌려줘야 해요.",
+      "evidence": "2026학년도 2학기(~2027.02.28)까지 휴학, 제적시 장학금 지급대상에서 제외되며 당해학기 수혜장학금 전액은 반환됩니다.",
+      "file": "IN-2026-004_notice.pdf",
+      "page": 1
+    }
+  ],
   "source_url": "https://snowe.sookmyung.ac.kr/bbs5/boards/notice/1207879?boardKey=1&sort=sequence&order=desc&rows=20&messageCategoryKey=3&pageNumber=1&viewType=noticeGeneric&targetType=12&targetKey=1&status=&period=&startdt=&enddt=&queryField=&query=&validDateType=1&processStatusType=&boardDiv=",
   "raw_files": [
     "data/raw/originals/IN-2026-004_notice.pdf",

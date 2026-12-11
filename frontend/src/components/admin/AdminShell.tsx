@@ -3,6 +3,7 @@ import { LogOut } from "lucide-react";
 import { NavLink, useNavigate } from "react-router-dom";
 import { useAdminSession } from "@/lib/admin/session";
 import { cn } from "@/lib/utils";
+import { viewHref } from "@/lib/viewPreference";
 import { PAGE_CONTAINER } from "./PageParts";
 import { ViewSwitch } from "./ViewSwitch";
 
@@ -27,7 +28,7 @@ export function AdminShell({ view, children }: { view: View; children: ReactNode
             <span className="hidden w-14 rounded-md bg-brand-deep py-0.5 text-center text-[11px] font-bold text-white sm:inline">관리자</span>
           </NavLink>
           <nav className="hidden h-full items-center md:flex">
-            <NavLink to={nav.to} end className={({ isActive }) => cn("flex h-full w-24 items-center justify-center whitespace-nowrap border-b-2 text-sm", isActive ? "border-brand font-bold text-brand" : "border-transparent font-semibold text-ink-sub hover:text-ink")}>
+            <NavLink to={view === "student" ? viewHref("admin") : nav.to} end={view === "admin"} className={({ isActive }) => cn("flex h-full w-24 items-center justify-center whitespace-nowrap border-b-2 text-sm", isActive || view === "student" ? "border-brand font-bold text-brand" : "border-transparent font-semibold text-ink-sub hover:text-ink")}>
               {nav.label}
             </NavLink>
           </nav>
