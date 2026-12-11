@@ -54,7 +54,7 @@ export function FitCard(props: Props) {
       <div className="flex flex-wrap items-center gap-2">
         <Button size="sm" variant="outline" onClick={props.onRun} disabled={props.busy || props.noMaterials}>
           {props.busy ? <LoaderCircle className="h-3.5 w-3.5 animate-spin" /> : <Search className="h-3.5 w-3.5" />}
-          {props.busy ? "살펴보는 중 (10초 안팎)" : result ? "다시 보기" : "자료 살펴보기"}
+          {props.busy ? "비교하는 중 (10초 안팎)" : result ? "다시 비교" : "평가 기준과 비교해 보기"}
         </Button>
         {props.noMaterials && <span className="text-xs text-ink-muted">쓸 재료가 없어요. 마스터 자소서나 경험을 먼저 채워 주세요.</span>}
         {result && !props.busy && (
