@@ -66,6 +66,13 @@ def fill_affiliation(student: dict, catalog: dict) -> None:
                    program_length_years=PROGRAM_LENGTH_YEARS.get(department, 4))
 
 
+def add_gpa_43(student: dict) -> None:
+    """4.3 만점 평점(포털이 함께 주는 값). 가상 데이터라 4.5 만점 값을 비례로 바꿔 넣는다 (실제 학교 환산표 아님)."""
+    for field in ("gpa_prev", "gpa_total"):
+        value = student.get(field)
+        student[f"{field}_43"] = None if value is None else round(value * 4.3 / 4.5, 2)
+
+
 def build_students() -> list[dict]:
     catalog = load_catalog()
     students = []
@@ -74,6 +81,7 @@ def build_students() -> list[dict]:
         student.update(overrides)
         student.update(student_id=f"VS-{index:04d}", display_name=f"가상 학생 {index:02d}", scenario_description=description)
         fill_affiliation(student, catalog)
+        add_gpa_43(student)
         students.append(student)
     return students
 

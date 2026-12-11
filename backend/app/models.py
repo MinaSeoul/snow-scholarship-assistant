@@ -51,7 +51,7 @@ AcademicField = Literal["인문", "자연", "예체능"]
 ConditionField = Literal[
     # 1. 학적·성적
     "degree", "enrollment_status", "current_year", "current_semester", "completed_semesters", "college", "department", "majors", "academic_fields",
-    "gpa_prev", "gpa_total", "prev_semester_credits", "current_semester_credits",
+    "gpa_prev", "gpa_total", "gpa_prev_43", "gpa_total_43", "prev_semester_credits", "current_semester_credits",
     "is_graduating_semester", "admission_type", "program_length_years",
     # 2. 경제 상황·기존 지원
     "income_bracket",
@@ -107,6 +107,9 @@ class VirtualStudent(_Base):
     academic_fields: Optional[list[AcademicField]] = None
     gpa_prev: Optional[float] = Field(default=None, ge=0, le=4.5, description="직전 학기 평점, 4.5 만점")
     gpa_total: Optional[float] = Field(default=None, ge=0, le=4.5, description="전체 평점, 4.5 만점")
+    # 숙명 성적은 4.3 만점이 기본이고 포털이 4.5 만점 환산값도 함께 준다. 공고가 4.3 기준이면 아래 값으로 판정 (환산하지 않음)
+    gpa_prev_43: Optional[float] = Field(default=None, ge=0, le=4.3, description="직전 학기 평점, 4.3 만점")
+    gpa_total_43: Optional[float] = Field(default=None, ge=0, le=4.3, description="전체 평점, 4.3 만점")
     prev_semester_credits: Optional[float] = Field(default=None, ge=0)
     current_semester_credits: Optional[float] = Field(
         default=None, ge=0, le=40, description="이번 학기 수강 중인 학점 (포털의 현재 수강 강의 학점 합)"

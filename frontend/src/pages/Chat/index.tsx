@@ -1,7 +1,19 @@
-import { ArrowRight, CheckCircle2, CircleAlert, CircleMinus, CircleX, Compass, LoaderCircle, RotateCcw, ShieldCheck, TriangleAlert } from "lucide-react";
-import { useCallback, useEffect, useRef, useState, type FormEvent, type KeyboardEvent, type ReactNode } from "react";
+import { ArrowRight, CheckCircle2, CircleAlert, CircleMinus, CircleX, LoaderCircle, RotateCcw, ShieldCheck, TriangleAlert } from "lucide-react";
+import { useCallback, useEffect, useRef, useState, type FormEvent, type KeyboardEvent } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
-import { ApiError, chatApi, scholarshipApi, type ChatTurn, type ConditionReason, type JudgeResult } from "@/api/client";
+import { ApiError, chatApi, scholarshipApi, type ChatTurn, type ConditionReason, type JudgeResult, type Supplements } from "@/api/client";
+import {
+  BotAvatar,
+  BotBubble,
+  HISTORY_MAX,
+  QUESTION_MAX,
+  TURN_MAX,
+  UserBubble,
+  toChatError,
+  useCountdown,
+  type ChatError,
+} from "@/components/chat/ChatParts";
+import { describeSupplements } from "@/lib/supplements";
 import { EmptyState } from "@/components/common/EmptyState";
 import { Layout } from "@/components/common/Layout";
 import { PageTitle } from "@/components/common/PageTitle";
@@ -18,55 +30,6 @@ import { cn } from "@/lib/utils";
 // 레이아웃·간격은 Claude Design 시안(2_자격진단.html), 색은 DESIGN.md 보라 팔레트(src/lib/palette.ts)
 
 const SUGGESTED_QUESTIONS = ["저 지원할 수 있어요?", "왜 이렇게 나와요?", "마감이 언제예요?"];
-const QUESTION_MAX = 1000; // 서버 CounselRequest.question 최대 길이
-const HISTORY_MAX = 40; // 서버가 받는 history 최대 개수 (실제로 쓰는 건 최근 6개)
-const TURN_MAX = 4000; // history 항목 하나의 최대 길이
-
-/** 오류 종류별 화면 처리 (docs/api.md /chat/counsel 오류 표) */
-type ChatError =
-  | { kind: "retry"; question: string; message: string; retryAfter?: number } // 502·504·429·연결 실패 등
-  | { kind: "fallback"; message: string } // 503: AI 대신 조건별 설명
-  | { kind: "notice"; message: string }; // 400·422: 질문을 바꿔 다시 입력
-
-function toChatError(error: unknown, question: string): ChatError {
-  if (!(error instanceof ApiError)) return { kind: "retry", question, message: "답변을 받지 못했어요. 잠시 후 다시 시도해 주세요." };
-  if (error.status === 422) return { kind: "notice", message: "질문을 입력해 주세요." };
-  if (error.status === 400) return { kind: "notice", message: error.message };
-  if (error.status === 503) return { kind: "fallback", message: error.message };
-  return { kind: "retry", question, message: error.message, retryAfter: error.status === 429 ? error.retryAfter : undefined };
-}
-
-function BotAvatar({ size = "sm" }: { size?: "sm" | "md" }) {
-  return (
-    <span
-      className={cn(
-        "grid shrink-0 place-items-center bg-brand-deep text-purple-200",
-        size === "md" ? "h-[34px] w-[34px] rounded-[10px]" : "h-[30px] w-[30px] rounded-full",
-      )}
-    >
-      <Compass className={size === "md" ? "h-5 w-5" : "h-4 w-4"} strokeWidth={size === "md" ? 1.8 : 2} />
-    </span>
-  );
-}
-
-function BotBubble({ children, className, wide }: { children: ReactNode; className?: string; wide?: boolean }) {
-  return (
-    <div className={cn("flex items-start gap-2.5", wide ? "max-w-[94%]" : "max-w-[86%]")}>
-      <BotAvatar />
-      <div className={cn("text-wrap-ko min-w-0 rounded-[4px_16px_16px_16px] border border-line bg-white px-4 py-3 text-sm leading-6 text-ink", className)}>
-        {children}
-      </div>
-    </div>
-  );
-}
-
-function UserBubble({ children }: { children: ReactNode }) {
-  return (
-    <div className="flex justify-end">
-      <div className="text-wrap-ko max-w-[80%] whitespace-pre-wrap rounded-[16px_4px_16px_16px] bg-purple-100 px-4 py-3 text-sm leading-6 text-ink">{children}</div>
-    </div>
-  );
-}
 
 const RESULT_STYLES = {
   met: { label: "충족", icon: CheckCircle2, color: "text-eligible", chip: "bg-eligible-soft text-eligible" },
@@ -93,18 +56,6 @@ function ConditionItem({ condition }: { condition: ConditionReason }) {
       <span className={cn("shrink-0 rounded-full px-2 py-0.5 text-xs font-bold", style.chip)}>{style.label}</span>
     </li>
   );
-}
-
-/** 429에서 Retry-After 초만큼 다시 시도 버튼을 막아 둠 */
-function useCountdown(seconds?: number) {
-  const [left, setLeft] = useState(seconds ?? 0);
-  useEffect(() => {
-    setLeft(seconds ?? 0);
-    if (!seconds) return;
-    const timer = window.setInterval(() => setLeft((s) => (s <= 1 ? (window.clearInterval(timer), 0) : s - 1)), 1000);
-    return () => window.clearInterval(timer);
-  }, [seconds]);
-  return left;
 }
 
 function ErrorNotice({ error, judge, onRetry }: { error: ChatError; judge: JudgeResult; onRetry: () => void }) {
@@ -154,6 +105,8 @@ function ChatRoom({ studentId, scholarshipId }: { studentId: string; scholarship
   const [pending, setPending] = useState<string | null>(null); // 보내는 중이거나 실패한 질문
   const [error, setError] = useState<ChatError | null>(null);
   const [input, setInput] = useState("");
+  // 학생이 알려 준 값(전체 평점). 서버는 저장하지 않으므로 응답에서 받아 다음 요청에 그대로 보냄
+  const [supplements, setSupplements] = useState<Supplements | null>(null);
   const requestSeq = useRef(0);
   const scrollRef = useRef<HTMLDivElement>(null);
 
@@ -189,8 +142,22 @@ function ChatRoom({ studentId, scholarshipId }: { studentId: string; scholarship
     setInput("");
     const history = messages.slice(-HISTORY_MAX).map((m) => ({ role: m.role, content: m.content.slice(0, TURN_MAX) }));
     try {
-      const res = await chatApi.counsel({ student_id: studentId, scholarship_id: scholarshipId, question, history });
+      const res = await chatApi.counsel({ student_id: studentId, scholarship_id: scholarshipId, question, history, supplements });
       if (seq !== requestSeq.current) return; // 새 상담을 시작했으면 늦게 온 답은 버림
+      setSupplements(res.supplements ?? null);
+      if (describeSupplements(res.supplements).length > 0) {
+        // 알려 준 값으로 다시 판정한 결과로 왼쪽 카드를 바꿈 (판정은 여전히 코드)
+        const reasons = res.reasons ?? [];
+        const counted = reasons.filter((r) => !r.waived);
+        setJudge((prev) => prev && {
+          ...prev,
+          status: res.status,
+          label: res.label,
+          missing_fields: res.missing_fields,
+          reasons,
+          summary: { ...prev.summary, met: counted.filter((r) => r.result === "met").length },
+        });
+      }
       setMessages((prev) => [...prev, { role: "user", content: question }, { role: "assistant", content: res.answer }]);
       setPending(null);
     } catch (e) {
@@ -208,6 +175,8 @@ function ChatRoom({ studentId, scholarshipId }: { studentId: string; scholarship
   const resetChat = () => {
     requestSeq.current += 1;
     setMessages([]);
+    setSupplements(null);
+    void loadJudge(); // 알려 준 값 반영 전 판정으로 되돌림
     setPending(null);
     setError(null);
     setInput("");
@@ -257,6 +226,11 @@ function ChatRoom({ studentId, scholarshipId }: { studentId: string; scholarship
               {judge.summary.waived > 0 && ` · ${judge.summary.waived}개 판정 제외(택일)`}
             </span>
           </div>
+          {describeSupplements(supplements).length > 0 && (
+            <p className="mt-3 rounded-lg bg-purple-50 px-3 py-2 text-xs leading-5 text-brand-deep">
+              <span className="font-bold">알려 준 정보 반영</span> · {describeSupplements(supplements).join(", ")} (포털 미확인, 지원 전에 성적을 확인해 주세요)
+            </p>
+          )}
           {/* 판정은 코드(왼쪽), 설명은 AI(오른쪽). 원문 인용은 상세 화면에만 둠 */}
           <ul className="mt-4 divide-y divide-slate-100 border-t border-slate-100">
             {(judge.reasons ?? []).map((condition, index) => (

@@ -23,7 +23,7 @@ STATUS_LABELS = {"eligible": "지원 가능", "needs_check": "확인 필요", "i
 OP_LABELS = {">=": "이상", "<=": "이하", "==": "일치", "in": "중 하나", "not_in": "제외", "bool": "여부"}
 PROFILE_FIELDS = (
     "degree", "enrollment_status", "current_year", "current_semester", "completed_semesters",
-    "college", "department", "majors", "academic_fields", "gpa_prev", "gpa_total",
+    "college", "department", "majors", "academic_fields", "gpa_prev", "gpa_total", "gpa_prev_43", "gpa_total_43",
     "prev_semester_credits", "is_graduating_semester", "admission_type", "program_length_years",
     "income_bracket", "nationality", "hometown_region", "residence_region", "housing_type",
     "special_status", "employed", "volunteer_hours", "activities",
