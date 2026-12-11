@@ -3957,6 +3957,7 @@ export interface operations {
                 category?: ("성적" | "생활" | "유학" | "근로" | "활동" | "기타") | null;
                 /** @description 마감된 공고 빼기 */
                 exclude_closed?: boolean;
+                period?: ("open" | "closed") | null;
                 /** @description recommended: 추천순 / deadline: 마감 임박순 */
                 sort?: "recommended" | "deadline";
                 /** @description 페이지 (1부터). 주지 않으면 전체를 한 번에 보낸다 */

@@ -168,6 +168,7 @@ def filter_and_page(
     source: str | None = None,
     category: str | None = None,
     exclude_closed: bool = False,
+    period: str | None = None,
     sort: ListSort = "recommended",
     page: int | None = None,
     size: int = 10,
@@ -186,6 +187,7 @@ def filter_and_page(
         and (source is None or item.source == source)
         and (category is None or item.category == category)
         and (not exclude_closed or not item.closed)
+        and (period is None or item.closed == (period == "closed"))
     ]
     filtered_counts = {s: 0 for s in get_args(JudgeStatus)}
     for item in base:

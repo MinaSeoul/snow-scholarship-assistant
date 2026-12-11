@@ -29,6 +29,7 @@
 | `source` | `internal` / `external` | 교내·교외 |
 | `category` | `성적`·`생활`·`유학`·`근로`·`활동`·`기타` | 장학 유형 |
 | `exclude_closed` | `true` / `false`(기본) | 마감된 공고 빼기 |
+| `period` | `open` / `closed` | 현재 진행 / 지난 마감만 |
 | `sort` | `recommended`(기본) / `deadline` | 추천순(위 정렬) / 마감 임박순(남은 마감 → 상시·마감일 없음 → 마감 지남) |
 | `page` | 1 이상 | 마지막 페이지보다 크면 마지막 페이지를 보내요. 0·음수는 422 |
 | `size` | 1~50, 기본 10 | `page`를 줄 때만 써요 |

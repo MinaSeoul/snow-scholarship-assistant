@@ -13,7 +13,7 @@ const PERIODS: [PeriodFilter, string][] = [["all", "진행·마감 전체"], ["o
 export const readSource = (value: string | null): SourceFilter => SOURCES.find(([key]) => key === value)?.[0] ?? "all";
 export const readPeriod = (value: string | null): PeriodFilter => PERIODS.find(([key]) => key === value)?.[0] ?? "all";
 
-function FilterSelect<T extends string>({ label, value, options, onChange }: { label: string; value: T; options: [T, string][]; onChange: (value: T) => void }) {
+export function FilterSelect<T extends string>({ label, value, options, onChange }: { label: string; value: T; options: [T, string][]; onChange: (value: T) => void }) {
   return (
     <select
       value={value}
@@ -21,7 +21,7 @@ function FilterSelect<T extends string>({ label, value, options, onChange }: { l
       aria-label={label}
       className={cn(
         "h-9 cursor-pointer appearance-none rounded-full border bg-white pl-3.5 pr-9 text-sm font-semibold",
-        value === "all" ? "text-slate-600" : "text-slate-900",
+        value === options[0][0] ? "text-slate-600" : "text-slate-900",
       )}
     >
       {options.map(([key, text]) => <option key={key} value={key}>{text}</option>)}

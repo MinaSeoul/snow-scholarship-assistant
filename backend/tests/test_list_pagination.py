@@ -107,6 +107,13 @@ def test_category_filter_and_category_options():
     assert res.categories == ["성적", "생활", "기타"]  # 필터와 상관없이 전체 공고 기준, 정해진 순서
 
 
+def test_period_filter():
+    data = [_sch("open", OK, "2026-11-25"), _sch("closed", OK, "2026-11-01"), _sch("none", OK)]
+    assert _ids(filter_and_page(_listing(data), period="closed")) == ["closed"]
+    res = filter_and_page(_listing(data), period="open")
+    assert sorted(_ids(res)) == ["none", "open"] and res.filtered_counts["eligible"] == 2
+
+
 def test_exclude_closed():
     data = [_sch("open", OK, "2026-11-25"), _sch("closed", OK, "2026-11-01")]
     res = filter_and_page(_listing(data), exclude_closed=True)

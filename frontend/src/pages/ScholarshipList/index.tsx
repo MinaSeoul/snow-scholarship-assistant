@@ -20,18 +20,13 @@ import { ViewToggle } from "@/components/common/ViewToggle";
 import {
   CATEGORIES,
   CategoryFilter,
-  DeadlineLegend,
-  ExcludeClosedToggle,
   FILTER_BUTTON,
   NEUTRAL_OFF,
   RegularSemesterNote,
-  SortSelect,
-  SourceSelect,
   TAB_OFF,
   type Category,
-  type SortOrder,
-  type SourceFilter,
 } from "@/components/common/ListFilters";
+import { FILTER_GRID, FILTER_SEARCH, FilterSelect, QueueFilters, readPeriod, readSource, type PeriodFilter, type SourceFilter } from "@/components/admin/QueueFilters";
 import { nextDeadline } from "@/lib/deadline";
 import { STATUS_LABELS, STATUS_ORDER, isStatusVisible, type ScholarshipStatus } from "@/lib/constants";
 import { checkProgress, readChecks, type CheckProgress } from "@/lib/selfCheck";
@@ -63,33 +58,35 @@ function downloadMarkdown(markdown: string, filename: string) {
   URL.revokeObjectURL(url);
 }
 
+type SortOrder = "recommended" | "deadline";
+const SORTS: [SortOrder, string][] = [["recommended", "추천순"], ["deadline", "마감 임박순"]];
+
 type Filter = "all" | ScholarshipStatus;
 
 /** 한 페이지에 보여 줄 공고 수 */
 const PAGE_SIZE = 10;
 
-/** 목록 조건은 주소(?q=&status=&source=&category=&closed=&sort=&page=)에 둔다 → 상세에 갔다가 뒤로 와도 그대로 */
+/** 목록 조건은 주소(?q=&status=&source=&category=&period=&sort=&page=)에 둔다 → 상세에 갔다가 뒤로 와도 그대로 */
 type ListParams = {
   q: string;
   filter: Filter;
   source: SourceFilter;
   category: Category | null;
-  excludeClosed: boolean;
+  period: PeriodFilter;
   sortOrder: SortOrder;
   page: number;
 };
 
 function readParams(params: URLSearchParams): ListParams {
   const status = params.get("status");
-  const source = params.get("source");
   const category = params.get("category");
   const page = Number(params.get("page"));
   return {
     q: (params.get("q") ?? "").trim(),
     filter: STATUS_ORDER.includes(status as ScholarshipStatus) ? (status as ScholarshipStatus) : "all",
-    source: source === "internal" || source === "external" ? source : "all",
+    source: readSource(params.get("source")),
     category: CATEGORIES.includes(category as Category) ? (category as Category) : null,
-    excludeClosed: params.get("closed") === "exclude",
+    period: params.get("closed") === "exclude" ? "open" : readPeriod(params.get("period")),
     sortOrder: params.get("sort") === "deadline" ? "deadline" : "recommended",
     page: Number.isInteger(page) && page >= 1 ? page : 1,
   };
@@ -101,7 +98,7 @@ function writeParams(list: ListParams): URLSearchParams {
   if (list.filter !== "all") params.set("status", list.filter);
   if (list.source !== "all") params.set("source", list.source);
   if (list.category) params.set("category", list.category);
-  if (list.excludeClosed) params.set("closed", "exclude");
+  if (list.period !== "all") params.set("period", list.period);
   if (list.sortOrder !== "recommended") params.set("sort", list.sortOrder);
   if (list.page > 1) params.set("page", String(list.page));
   return params;
@@ -113,7 +110,7 @@ function toQuery(list: ListParams): ScholarshipListQuery {
     status: list.filter === "all" ? undefined : list.filter,
     source: list.source === "all" ? undefined : list.source,
     category: list.category ?? undefined,
-    exclude_closed: list.excludeClosed || undefined,
+    period: list.period === "all" ? undefined : list.period,
     sort: list.sortOrder,
     page: list.page,
     size: PAGE_SIZE,
@@ -134,7 +131,7 @@ export default function ScholarshipListPage() {
   const [searchParams, setSearchParams] = useSearchParams();
   const queryKey = searchParams.toString();
   const params = useMemo(() => readParams(new URLSearchParams(queryKey)), [queryKey]);
-  const { q, filter, source, category, excludeClosed, sortOrder, page } = params;
+  const { q, filter, source, category, period, sortOrder, page } = params;
   const [data, setData] = useState<ScholarshipListResponse | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
@@ -149,7 +146,7 @@ export default function ScholarshipListPage() {
   const setFilter = (value: Filter) => update({ filter: value });
   const setSource = (value: SourceFilter) => update({ source: value });
   const setCategory = (value: Category | null) => update({ category: value });
-  const setExcludeClosed = (value: boolean) => update({ excludeClosed: value });
+  const setPeriod = (value: PeriodFilter) => update({ period: value });
   const setSortOrder = (value: SortOrder) => update({ sortOrder: value });
   function goToPage(next: number) {
     update({ page: next });
@@ -277,11 +274,8 @@ export default function ScholarshipListPage() {
 
       {!error && data && (
         <>
-        {/* 검색창은 불러오는 중에도 계속 입력할 수 있게 흐려지는 영역 밖에 둔다 */}
-        <SearchBox value={q} onSearch={setQuery} placeholder="공고명·기관명 검색 (예: 재단, 숙명여자대학교)" label="장학 공고명·기관명 검색" className="mb-4 sm:w-96" />
-        <div aria-busy={loading} className={cn("transition-opacity", loading && "pointer-events-none opacity-60")}>
-          <div className="-mx-4 mb-4 flex items-center gap-3 overflow-x-auto px-4 pb-1 sm:mx-0 sm:px-0">
-            <div className="flex shrink-0 gap-1.5" role="group" aria-label="판정 상태 필터">
+        <div className={FILTER_GRID}>
+          <div className="flex flex-wrap gap-1.5 sm:col-span-2 lg:col-span-1" role="group" aria-label="판정 상태 필터">
               {tabs.map((tab) => (
                 <button
                   key={tab.key}
@@ -290,7 +284,7 @@ export default function ScholarshipListPage() {
                   onClick={() => setFilter(tab.key)}
                   className={cn(
                     FILTER_BUTTON,
-                    "inline-flex items-center gap-1.5",
+                    "inline-flex h-9 items-center gap-1.5",
                     filter === tab.key ? STATUS_TAB[tab.key].on : TAB_OFF,
                   )}
                 >
@@ -298,16 +292,20 @@ export default function ScholarshipListPage() {
                   {tab.label} <span className="opacity-80">{tab.n}</span>
                 </button>
               ))}
-            </div>
-            <CategoryFilter options={categories} value={category} onChange={setCategory} className="ml-auto" />
-            <SourceSelect value={source} onChange={setSource} />
           </div>
-
-          <div className="mb-4 flex flex-wrap items-center justify-between gap-x-4 gap-y-3">
-            <DeadlineLegend />
-            <div className="flex shrink-0 items-center gap-1.5" role="group" aria-label="마감 필터 및 정렬">
-              <ExcludeClosedToggle checked={excludeClosed} onChange={setExcludeClosed} />
-              <SortSelect value={sortOrder} onChange={setSortOrder} />
+          <SearchBox value={q} onSearch={setQuery} placeholder="공고명·기관명 검색" label="장학 공고명·기관명 검색" className={FILTER_SEARCH} />
+          <div className="flex min-w-0 overflow-x-auto sm:col-span-2 lg:col-span-1">
+            <CategoryFilter options={categories} value={category} onChange={setCategory} />
+          </div>
+          <div className="flex flex-wrap items-center gap-2 sm:col-start-2 sm:justify-end">
+            <QueueFilters source={source} period={period} onSource={setSource} onPeriod={setPeriod} />
+            <FilterSelect label="장학 공고 정렬" value={sortOrder} options={SORTS} onChange={setSortOrder} />
+          </div>
+          <p role="status" className="text-sm font-semibold text-slate-600">
+            {q ? <>&lsquo;{q}&rsquo; 검색 결과 {total}건</> : <>장학 공고 {total}건</>}
+            {totalPages > 1 && <span className="ml-1.5 font-medium text-slate-400">({currentPage}/{totalPages}페이지)</span>}
+          </p>
+          <div className="flex items-center sm:justify-end">
               <button
                 type="button"
                 onClick={() => void exportMarkdown()}
@@ -315,7 +313,7 @@ export default function ScholarshipListPage() {
                 title="마감 전 후보 장학금과 준비 서류를 Markdown으로 복사해요. 노션 등에 붙여 넣을 수 있어요."
                 className={cn(
                   FILTER_BUTTON,
-                  "inline-flex items-center gap-1.5 disabled:cursor-wait disabled:opacity-60",
+                  "inline-flex h-9 items-center gap-1.5 disabled:cursor-wait disabled:opacity-60",
                   exportState === "error"
                     ? "border-ineligible-line bg-white text-ineligible"
                     : exportState === "copied" || exportState === "downloaded"
@@ -329,13 +327,9 @@ export default function ScholarshipListPage() {
               <span role="status" className="sr-only">
                 {exportState === "idle" || exportState === "working" ? "" : EXPORT_MESSAGES[exportState]}
               </span>
-            </div>
           </div>
-
-          <p role="status" className="mb-3 text-sm font-semibold text-slate-600">
-            {q ? <>&lsquo;{q}&rsquo; 검색 결과 {total}건</> : <>장학 공고 {total}건</>}
-            {totalPages > 1 && <span className="ml-1.5 font-medium text-slate-400">({currentPage}/{totalPages}페이지)</span>}
-          </p>
+        </div>
+        <div aria-busy={loading} className={cn("transition-opacity", loading && "pointer-events-none opacity-60")}>
           {shown.some(({ item }) => item.source === "internal") && <RegularSemesterNote />}
           {shown.length === 0 ? (
             q && !noScholarships ? (
