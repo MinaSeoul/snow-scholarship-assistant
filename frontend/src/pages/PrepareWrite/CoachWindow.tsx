@@ -49,7 +49,7 @@ export function CoachWindow({ open, onClose, title, children }: { open: boolean;
           <X className="h-4 w-4" />
         </button>
       </header>
-      <div className="flex-1 overflow-y-auto bg-sunken p-3">{children}</div>
+      <div className="min-h-0 flex-1 overflow-y-auto bg-sunken p-3">{children}</div>
     </section>
   );
 }

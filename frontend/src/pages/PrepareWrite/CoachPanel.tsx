@@ -133,14 +133,14 @@ export function CoachPanel({ scholarshipId, scope, essayIndex, turns, onTurns, e
   }
 
   return (
-    <div className="flex flex-col gap-3 rounded-2xl border border-line bg-sunken p-3">
-      <div className="flex items-center justify-between gap-2">
+    <div className="flex h-full min-h-0 flex-col gap-3 rounded-2xl border border-line bg-sunken p-3">
+      <div className="flex shrink-0 items-center justify-between gap-2">
         <p className="text-sm font-bold text-ink">{title}</p>
         <button type="button" onClick={() => { onTurns([]); setError(null); setInput(""); }} className="text-xs text-ink-muted hover:text-ink">
           처음부터 다시
         </button>
       </div>
-      <div className="flex max-h-[520px] flex-col gap-3 overflow-y-auto pr-1" aria-live="polite">
+      <div className="flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto pr-1" aria-live="polite">
         {turns.map((turn, index) =>
           turn.role === "user" ? (
             <div key={index} className="flex flex-col items-end gap-1">
@@ -182,9 +182,9 @@ export function CoachPanel({ scholarshipId, scope, essayIndex, turns, onTurns, e
         )}
         <div ref={bottomRef} />
       </div>
-      {error && <p className="text-[13px] text-ineligible">{error}</p>}
+      {error && <p className="shrink-0 text-[13px] text-ineligible">{error}</p>}
       <form
-        className="flex items-end gap-2"
+        className="flex shrink-0 items-end gap-2"
         onSubmit={(e: FormEvent) => {
           e.preventDefault();
           void send(input);
@@ -207,7 +207,7 @@ export function CoachPanel({ scholarshipId, scope, essayIndex, turns, onTurns, e
         />
         <Button type="submit" disabled={pending || !input.trim()} aria-label="보내기"><Send className="h-4 w-4" /></Button>
       </form>
-      <p className="text-xs text-ink-muted">Enter 보내기 · Shift+Enter 줄바꿈 · 대화는 저장하지 않아서 새로고침하면 지워져요. 이름·연락처·가족 정보는 쓰지 않아도 돼요.</p>
+      <p className="shrink-0 text-xs text-ink-muted">Enter 보내기 · Shift+Enter 줄바꿈 · 대화는 저장하지 않아서 새로고침하면 지워져요. 이름·연락처·가족 정보는 쓰지 않아도 돼요.</p>
     </div>
   );
 }
