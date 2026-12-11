@@ -97,15 +97,13 @@ export function CoachPanel({ scholarshipId, scope, essayIndex, turns, onTurns, e
     }
   };
 
-  const title = whole ? "지원서 전체 소재 찾기" : "이 문항 소재 찾기";
   // 글의 구성이 나온 뒤부터는 문단 쓰기 단계: 학생 문단에 「초안에 넣기」, 입력칸을 넓게
   const structureAt = turns.findIndex((t) => t.role === "assistant" && t.content.includes("글의 구성 제안"));
   const writingStage = !whole && structureAt >= 0;
 
   if (turns.length === 0 && !pending) {
     return (
-      <div className="flex flex-col items-start gap-3 rounded-2xl border border-line bg-sunken px-[18px] py-4">
-        <p className="text-sm font-bold text-ink">{title}</p>
+      <div className="flex flex-col items-start gap-3">
         <p className="text-wrap-ko text-[13px] leading-6 text-ink-sub">
           {whole
             ? "모든 문항을 함께 보며 질문에 하나씩 답해 보세요. 모은 소재를 어느 문항에 쓸지 나눠 드리고, 각 문항 탭에서 이어서 쓸 수 있어요."
@@ -133,9 +131,8 @@ export function CoachPanel({ scholarshipId, scope, essayIndex, turns, onTurns, e
   }
 
   return (
-    <div className="flex h-full min-h-0 flex-col gap-3 rounded-2xl border border-line bg-sunken p-3">
-      <div className="flex shrink-0 items-center justify-between gap-2">
-        <p className="text-sm font-bold text-ink">{title}</p>
+    <div className="flex h-full min-h-0 flex-col gap-3">
+      <div className="flex shrink-0 items-center justify-end gap-2">
         <button type="button" onClick={() => { onTurns([]); setError(null); setInput(""); }} className="text-xs text-ink-muted hover:text-ink">
           처음부터 다시
         </button>
