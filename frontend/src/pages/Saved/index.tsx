@@ -11,7 +11,6 @@ import { LastYearSection } from "@/components/common/LastYearSection";
 import { Loading } from "@/components/common/Loading";
 import { deadlineRank, nextDeadline } from "@/lib/deadline";
 import { useScraps } from "@/lib/scraps";
-import { checkProgress, readChecks } from "@/lib/selfCheck";
 import { useStudent } from "@/hooks/useStudent";
 
 export default function SavedPage() {
@@ -64,9 +63,6 @@ export default function SavedPage() {
     };
   }, [data, scraps]);
 
-  const progressOf = (id: string, checkItems: readonly string[] | null | undefined, status: string) =>
-    studentId && status === "needs_check" ? checkProgress(checkItems ?? [], readChecks(studentId, id)) : undefined;
-
   const renderGrid = (rows: typeof open) => (
     <div className="grid gap-3 lg:grid-cols-2 lg:gap-4">
       {rows.map(({ item, deadline }) => (
@@ -74,7 +70,6 @@ export default function SavedPage() {
           key={item.scholarship_id}
           item={item}
           deadline={deadline}
-          progress={progressOf(item.scholarship_id, item.check_items, item.status)}
           footer={
             !item.closed && !item.rolling && (
               <div className="-mx-4 -mb-4 flex flex-wrap items-center justify-between gap-2 rounded-b-xl border-t border-slate-100 bg-slate-50/70 px-4 py-2.5 sm:-mx-5 sm:-mb-5 sm:px-5">

@@ -23,7 +23,7 @@ import { cn } from "@/lib/utils";
 type Entry = "list" | "calendar";
 
 const SUGGESTED: Record<Entry, string[]> = {
-  list: ["무엇부터 준비하면 좋을까요?", "이번 주 마감인 장학금은?", "확인 필요가 왜 이렇게 많아요?"],
+  list: ["무엇부터 준비하면 좋을까요?", "이번 주 마감인 장학금은?", "직접 확인할 조건이 왜 이렇게 많아요?"],
   calendar: ["이번 주 마감인 장학금은?", "이번 달 일정을 정리해 줘요", "무엇부터 준비하면 좋을까요?"],
 };
 
@@ -194,7 +194,7 @@ export function ChatLauncher({ studentId, entry }: { studentId: string | null | 
 
           <div ref={scrollRef} className="flex flex-1 flex-col gap-4 overflow-y-auto bg-sunken px-4 py-5" aria-live="polite">
             <BotBubble>
-              장학금에 관한 건 무엇이든 물어보세요. 내 맞춤 판정 결과를 보고 무엇부터 준비할지, 마감이 언제인지, 「확인 필요」가 무슨 뜻인지 같은 것을 설명해 드려요.
+              장학금에 관한 건 무엇이든 물어보세요. 내 맞춤 판정 결과를 보고 무엇부터 준비할지, 마감이 언제인지, 「확인 전」가 무슨 뜻인지 같은 것을 설명해 드려요.
             </BotBubble>
             {messages.length === 0 && pending === null && (
               <div className="flex flex-wrap gap-2 pl-10">

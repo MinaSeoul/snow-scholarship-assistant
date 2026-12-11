@@ -1,10 +1,12 @@
 /**
  * 본인 확인 체크: 판정 결과의 "확인할 정보"(check_items)를 학생이 직접 확인했다고 표시한 기록.
  *
- * - 서버 판정(status)은 바꾸지 않는다. 다 체크하면 화면에 "본인 확인 완료"만 따로 보여 준다.
+ * - 서버 판정(status)은 바꾸지 않는다. 다 체크하면 화면에서만 "지원 가능"으로 보여 준다.
  * - 이 브라우저의 localStorage에만 저장한다 (학생·공고별). 다시 로그인해도 유지되고, 다른 브라우저에는 없다.
  * - 키는 check_items 문구라서 공고 조건이나 학생 정보가 바뀌어 문구가 달라지면 그 항목은 다시 체크해야 한다.
  */
+
+import type { ScholarshipStatus } from "@/lib/constants";
 
 const PREFIX = "ssa.self-check.v1";
 
@@ -54,4 +56,16 @@ export function checkProgress(checkItems: readonly string[], checked: ReadonlySe
   const keys = checkKeys(checkItems);
   const done = keys.filter((key) => checked.has(key)).length;
   return { keys, done, total: keys.length, complete: keys.length > 0 && done === keys.length };
+}
+
+interface Judged {
+  scholarship_id: string;
+  status: string;
+  check_items?: readonly string[] | null;
+}
+
+export function effectiveStatus(studentId: string | null | undefined, item: Judged): ScholarshipStatus {
+  const status = item.status as ScholarshipStatus;
+  if (!studentId || status !== "needs_check") return status;
+  return checkProgress(item.check_items ?? [], readChecks(studentId, item.scholarship_id)).complete ? "eligible" : status;
 }

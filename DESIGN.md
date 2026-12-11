@@ -74,7 +74,7 @@ Tailwind 기본 `slate-*` 자리를 이 단계로 바꿔요. 글씨 회색은 �
 
 ## 판정 3상태
 
-지원 가능 · 확인 필요 · 미충족을 **초록 · 호박색 · 적갈색**으로 나눠요.
+지원 가능 · 확인 전 · 지원 불가를 **초록 · 호박색 · 적갈색**으로 나눠요.
 
 - 세 색은 색상 각도가 서로 크게 떨어져 있고(초록 ↔ 노랑 ↔ 빨강), 밝기도 달라서 한눈에 구분돼요.
 - 셋 다 보라와 겹치지 않아요. 그래서 버튼·선택 메뉴(보라)와 판정 배지가 헷갈리지 않아요.
@@ -84,13 +84,13 @@ Tailwind 기본 `slate-*` 자리를 이 단계로 바꿔요. 글씨 회색은 �
 | 상태 | 글씨 | 배경 | 테두리 | 진한 색 | Tailwind |
 | --- | --- | --- | --- | --- | --- |
 | 지원 가능 · 충족 | `#166940` | `#EAF8F1` | `#B7E1CC` | `#2FA269` | `text-eligible bg-eligible-soft border-eligible-line` |
-| 확인 필요 · 정보 필요 · 직접 확인 | `#7A5803` | `#FEF7E4` | `#F5DEA3` | `#D89E0B` | `text-check bg-check-soft border-check-line` |
-| 미충족 | `#A52B1D` | `#FCE8E6` | `#EDB1AB` | `#CE3C2C` | `text-ineligible bg-ineligible-soft border-ineligible-line` |
+| 확인 전 · 정보 필요 · 직접 확인 | `#7A5803` | `#FEF7E4` | `#F5DEA3` | `#D89E0B` | `text-check bg-check-soft border-check-line` |
+| 지원 불가 · 미충족 | `#A52B1D` | `#FCE8E6` | `#EDB1AB` | `#CE3C2C` | `text-ineligible bg-ineligible-soft border-ineligible-line` |
 
 - 글씨 ↔ 배경 대비는 셋 다 5.5:1 이상이에요 (6.1 / 6.1 / 6.0).
 - **진한 색(`-solid`)은 아이콘, 진행 막대, 그래프에 써요.** 진한 색을 배지 배경으로 채울 때는 이렇게 해요.
-  - 미충족 `#CE3C2C`: 흰 글씨 (4.9:1)
-  - 확인 필요 `#D89E0B`: 본문색 `#26231F` 글씨 (6.6:1). 흰 글씨는 안 돼요.
+  - 지원 불가 `#CE3C2C`: 흰 글씨 (4.9:1)
+  - 확인 전 `#D89E0B`: 본문색 `#26231F` 글씨 (6.6:1). 흰 글씨는 안 돼요.
   - 지원 가능 `#2FA269`: 흰 글씨가 3.2:1이라 채운 배지에는 쓰지 않아요. 연한 배지(`soft` 배경 + 글씨색)를 써요.
 
 ## 마감 임박도 (D-day 배지)

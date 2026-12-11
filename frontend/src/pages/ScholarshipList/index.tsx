@@ -4,7 +4,6 @@ import { useSearchParams } from "react-router-dom";
 import {
   ApiError,
   scholarshipApi,
-  type ScholarshipListItem,
   type ScholarshipListQuery,
   type ScholarshipListResponse,
 } from "@/api/client";
@@ -21,8 +20,8 @@ import { CATEGORIES, RegularSemesterNote, type Category } from "@/components/com
 import { FilterPanel, FilterTabs, LIST_AREA, ResultBar, type FilterTab } from "@/components/common/FilterPanel";
 import { FilterSelect, readPeriod, readSource, type PeriodFilter, type SourceFilter } from "@/components/admin/QueueFilters";
 import { nextDeadline } from "@/lib/deadline";
-import { STATUS_LABELS, STATUS_ORDER, isStatusVisible, type ScholarshipStatus } from "@/lib/constants";
-import { checkProgress, readChecks, type CheckProgress } from "@/lib/selfCheck";
+import { STATUS_LABELS, STATUS_ORDER, type ScholarshipStatus } from "@/lib/constants";
+import { effectiveStatus } from "@/lib/selfCheck";
 import { cn } from "@/lib/utils";
 import { useStudent } from "@/hooks/useStudent";
 
@@ -97,16 +96,13 @@ function writeParams(list: ListParams): URLSearchParams {
   return params;
 }
 
-function toQuery(list: ListParams): ScholarshipListQuery {
+function toQuery(list: Pick<ListParams, "q" | "source" | "category" | "period" | "sortOrder">): ScholarshipListQuery {
   return {
     q: list.q || undefined,
-    status: list.filter === "all" ? undefined : list.filter,
     source: list.source === "all" ? undefined : list.source,
     category: list.category ?? undefined,
     period: list.period === "all" ? undefined : list.period,
     sort: list.sortOrder,
-    page: list.page,
-    size: PAGE_SIZE,
   };
 }
 
@@ -148,21 +144,18 @@ export default function ScholarshipListPage() {
     setSearchParams(new URLSearchParams(), { replace: true });
   }
 
-  // 빠르게 페이지를 넘길 때 늦게 온 이전 응답이 화면을 덮지 않도록 마지막 요청만 반영한다
+  // 빠르게 조건을 바꿀 때 늦게 온 이전 응답이 화면을 덮지 않도록 마지막 요청만 반영한다
   const requestId = useRef(0);
+  const query = useMemo(() => toQuery({ q, source, category, period, sortOrder }), [q, source, category, period, sortOrder]);
   const load = useCallback(async () => {
     if (!studentId) return;
     const id = ++requestId.current;
     setLoading(true);
     setError(null);
     try {
-      const next = await scholarshipApi.list(studentId, toQuery(params));
+      const next = await scholarshipApi.list(studentId, query);
       if (id !== requestId.current) return;
       setData(next);
-      // 마지막 페이지보다 큰 번호로 들어오면 서버가 마지막 페이지를 보내 준다 → 주소도 맞춘다
-      if (next.page && next.page !== params.page) {
-        setSearchParams(writeParams({ ...params, page: next.page }), { replace: true });
-      }
     } catch (e) {
       if (id !== requestId.current) return;
       setData(null);
@@ -170,23 +163,11 @@ export default function ScholarshipListPage() {
     } finally {
       if (id === requestId.current) setLoading(false);
     }
-  }, [studentId, params, setSearchParams]);
+  }, [studentId, query]);
 
   useEffect(() => {
     void load();
   }, [load]);
-
-  // 상세 화면에서 체크한 본인 확인 (이 브라우저에 저장된 값)
-  const selfChecks = useMemo(() => {
-    const result = new Map<string, CheckProgress>();
-    if (!studentId || !data) return result;
-    for (const item of data.items) {
-      if (item.status !== "needs_check") continue;
-      result.set(item.scholarship_id, checkProgress(item.check_items ?? [], readChecks(studentId, item.scholarship_id)));
-    }
-    return result;
-  }, [data, studentId]);
-  const isSelfConfirmed = (item: ScholarshipListItem) => selfChecks.get(item.scholarship_id)?.complete ?? false;
 
   const [exportState, setExportState] = useState<ExportState>("idle");
   const exportTimer = useRef<number>();
@@ -212,28 +193,27 @@ export default function ScholarshipListPage() {
     exportTimer.current = window.setTimeout(() => setExportState("idle"), 5000);
   }
 
-  // 장학팀이 승인한 공고만 서버가 보내 준다. 필터·정렬·페이지 나누기는 서버(/list)가 한다
-  const items = data?.items ?? [];
-  const total = data?.total ?? 0;
-  const totalPages = data?.total_pages ?? 1;
-  const currentPage = data?.page ?? page;
+  const all = useMemo(
+    () => (data?.items ?? []).map((item) => ({ ...item, status: effectiveStatus(studentId, item) })),
+    [data, studentId],
+  );
+  const matching = filter === "all" ? [...all] : all.filter((item) => item.status === filter);
+  if (sortOrder === "recommended") {
+    matching.sort((a, b) =>
+      STATUS_ORDER.indexOf(a.status) - STATUS_ORDER.indexOf(b.status)
+      || Number(a.closed) - Number(b.closed),
+    );
+  }
+  const total = matching.length;
+  const totalPages = Math.max(1, Math.ceil(total / PAGE_SIZE));
+  const currentPage = Math.min(page, totalPages);
+  const items = matching.slice((currentPage - 1) * PAGE_SIZE, currentPage * PAGE_SIZE);
   const categories = CATEGORIES.filter((option) => (data?.categories ?? []).includes(option));
   const noScholarships = Object.values(data?.counts ?? {}).reduce((sum, n) => sum + n, 0) === 0;
   const shown = items.map((item) => ({ item, deadline: nextDeadline(item) }));
-  if (sortOrder === "recommended") {
-    // 서버 순서(상태 → 마감 여부 → …)는 그대로 두고, 같은 칸 안에서 본인 확인을 마친 공고만 위로 올린다
-    // (본인 확인은 이 브라우저에만 저장돼서 서버가 모른다 → 지금 페이지 안에서만 올린다)
-    const rank = (item: ScholarshipListItem) => STATUS_ORDER.indexOf(item.status as ScholarshipStatus);
-    shown.sort((a, b) =>
-      rank(a.item) - rank(b.item)
-      || Number(a.item.closed) - Number(b.item.closed)
-      || Number(isSelfConfirmed(b.item)) - Number(isSelfConfirmed(a.item)),
-    );
-  }
-  const counts = data?.filtered_counts ?? {};
   const tabs: FilterTab<Filter>[] = [
-    { key: "all", label: "전체", n: STATUS_ORDER.reduce((sum, s) => sum + (counts[s] ?? 0), 0) },
-    ...STATUS_ORDER.filter((s) => isStatusVisible(s, data?.counts?.[s] ?? 0)).map((s) => ({ key: s, label: STATUS_LABELS[s], n: counts[s] ?? 0, dot: STATUS_DOT[s] })),
+    { key: "all", label: "전체", n: all.length },
+    ...STATUS_ORDER.map((s) => ({ key: s, label: STATUS_LABELS[s], n: all.filter((item) => item.status === s).length, dot: STATUS_DOT[s] })),
   ];
 
   return (
@@ -309,7 +289,7 @@ export default function ScholarshipListPage() {
             ) : (
               <EmptyState
                 title="해당하는 장학금이 없어요"
-                description={noScholarships ? "아직 등록된 장학 공고가 없어요." : "선택한 조건에 맞는 공고가 없어요."}
+                description={noScholarships ? "아직 등록된 장학 공고가 없어요." : filter === "eligible" ? "상세 화면에서 확인할 조건을 모두 체크하면 여기에 모여요." : "선택한 조건에 맞는 공고가 없어요."}
                 actionLabel={noScholarships ? undefined : "필터 초기화"}
                 onAction={noScholarships ? undefined : resetFilters}
               />
@@ -317,7 +297,7 @@ export default function ScholarshipListPage() {
           ) : (
             <div className="grid gap-3 lg:grid-cols-2 lg:gap-4">
               {shown.map(({ item, deadline }) => (
-                <ListItemCard key={item.scholarship_id} item={item} deadline={deadline} progress={selfChecks.get(item.scholarship_id)} />
+                <ListItemCard key={item.scholarship_id} item={item} deadline={deadline} />
               ))}
             </div>
           )}

@@ -23,7 +23,8 @@ import {
   type CalendarEvent,
   type CalendarEventKind,
 } from "@/lib/calendar";
-import { STATUS_LABELS, STATUS_ORDER, isStatusVisible, type ScholarshipStatus } from "@/lib/constants";
+import { effectiveStatus } from "@/lib/selfCheck";
+import { STATUS_LABELS, STATUS_ORDER, type ScholarshipStatus } from "@/lib/constants";
 import { formatMonthDay } from "@/lib/format";
 import { useStudentList } from "@/lib/notifications";
 import { useScraps } from "@/lib/scraps";
@@ -54,7 +55,7 @@ export default function CalendarPage() {
   const [hidden, setHidden] = useState<Set<ScholarshipStatus>>(() => new Set());
   const [details, setDetails] = useState<Map<string, ScholarshipDetail>>(() => new Map());
 
-  const visible = useMemo(() => list?.items ?? [], [list]);
+  const visible = useMemo(() => (list?.items ?? []).map((item) => ({ ...item, status: effectiveStatus(studentId, item) })), [list, studentId]);
 
   // 모집 시작·발표일은 공고 상세에만 있어서 따로 불러온다 (마감일은 먼저 보여 준다)
   useEffect(() => {
@@ -84,7 +85,7 @@ export default function CalendarPage() {
   const byDate = useMemo(() => groupByDate(events), [events]);
   const grid = monthGrid(month);
   const dayEvents = byDate.get(selected) ?? [];
-  const statusCounts = STATUS_ORDER.map((s) => ({ s, n: inScope.filter((i) => i.status === s).length })).filter(({ s, n }) => isStatusVisible(s, n));
+  const statusCounts = STATUS_ORDER.map((s) => ({ s, n: inScope.filter((i) => i.status === s).length }));
 
   function toggleStatus(status: ScholarshipStatus) {
     setHidden((prev) => {

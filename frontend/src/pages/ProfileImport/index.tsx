@@ -237,7 +237,7 @@ export default function ProfileImportPage() {
               </div>
               {(result.not_provided?.length ?? 0) > 0 && (
                 <p className="text-wrap-ko mb-3 rounded-lg bg-check-soft px-3 py-2 text-xs text-check">
-                  포털이 주지 않아 비워 둔 정보: {result.not_provided?.map((k) => FIELD_LABELS[k] ?? EXTRA_LABELS[k] ?? k).join(", ")}. 이 정보가 필요한 조건은 “확인 필요”로 판정돼요.
+                  포털이 주지 않아 비워 둔 정보: {result.not_provided?.map((k) => FIELD_LABELS[k] ?? EXTRA_LABELS[k] ?? k).join(", ")}. 이 정보가 필요한 조건은 “확인 전”으로 표시돼요.
                 </p>
               )}
               {(result.warnings?.length ?? 0) > 0 && (
