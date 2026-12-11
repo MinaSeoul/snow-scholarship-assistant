@@ -23,7 +23,7 @@ function DeadlineLine({ name, info }: { name?: string; info: Dday }) {
   );
 }
 
-function Deadline({ dday, rolling }: { dday: DdayResult; rolling: boolean }) {
+export function Deadline({ dday, rolling }: { dday: DdayResult; rolling: boolean }) {
   const { school, foundation } = dday;
   if (!school && !foundation) return <>{rolling ? "상시 모집" : "공고 확인 필요"}</>;
   const both = Boolean(school && foundation);
@@ -35,14 +35,14 @@ function Deadline({ dday, rolling }: { dday: DdayResult; rolling: boolean }) {
   );
 }
 
-function Amount({ value }: { value?: string | null }) {
+export function Amount({ value }: { value?: string | null }) {
   if (!value) return <>공고 확인 필요</>;
   const at = value.indexOf(" + ");
   if (at < 0) return <>{value}</>;
   return <>{value.slice(0, at)}<span className="font-normal text-slate-600">{value.slice(at)}</span></>;
 }
 
-function recommendationText(scholarship: ScholarshipDetail): string {
+export function recommendationText(scholarship: ScholarshipDetail): string {
   const recommendation = scholarship.application?.recommendation;
   if (recommendation?.required === false) return "필요 없음";
   if (!recommendation?.required) return "공고 확인 필요";

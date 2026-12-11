@@ -1,6 +1,6 @@
-import { Clock } from "lucide-react";
+import { ArrowUpRight, Clock } from "lucide-react";
 import type { DocumentItem, DocumentsResult } from "@/api/client";
-import { CollapsibleCard, DetailCard, DetailRow, DetailSection, TextLink } from "@/components/common/DetailParts";
+import { DetailCard, DetailSection } from "@/components/common/DetailParts";
 import { formatKoreanDate, isPlaceholderDocument, safeUrl } from "@/lib/format";
 
 function splitName(name: string): { title: string; detail: string | null } {
@@ -54,38 +54,48 @@ function sourceText(item: DocumentItem): string {
   return "발급처 확인";
 }
 
+/** 서류 한 줄: 체크 상자 모양 + 이름·조건 칩 + 발급 방법(작은 글씨) + 발급처 버튼 */
 function DocumentRow({ item }: { item: DocumentItem }) {
   const { title, detail } = splitName(item.name);
   const issuer = item.kind === "issuer" ? item.issuer : null;
   const url = safeUrl(issuer?.url);
   return (
-    <DetailRow label={sourceText(item)} side={url && <TextLink href={url}>발급처 열기</TextLink>}>
-      <p className="text-wrap-ko font-bold leading-6 text-slate-900">{title}</p>
-      {detail && <p className="text-wrap-ko text-sm leading-6 text-slate-600">{detail}</p>}
-      {issuer?.how && <p className="text-wrap-ko text-xs leading-5 text-slate-500">{issuer.how}</p>}
-      {item.kind === "unknown_issuer" && <p className="text-xs leading-5 text-slate-500">발급 방법은 공고 원문에서 확인해 주세요</p>}
-    </DetailRow>
+    <li className="flex items-start gap-3 px-4 py-3.5 sm:px-5">
+      <div className="min-w-0 flex-1">
+        <p className="text-wrap-ko text-[15px] font-bold leading-7 text-slate-900">
+          {title}
+          {detail && <span className="ml-1.5 inline-block rounded-md bg-slate-100 px-2 py-0.5 align-middle text-xs font-semibold leading-4 text-slate-700">{detail}</span>}
+          <span className="ml-1.5 align-middle text-xs font-medium text-slate-500">{sourceText(item)}</span>
+        </p>
+        {issuer?.how && <p className="text-wrap-ko text-[13px] leading-5 text-slate-500">{issuer.how}</p>}
+        {item.kind === "unknown_issuer" && <p className="text-[13px] leading-5 text-slate-500">발급 방법은 공고 원문에서 확인해 주세요</p>}
+      </div>
+      {url && (
+        <a href={url} target="_blank" rel="noreferrer" className="inline-flex h-9 shrink-0 items-center gap-0.5 whitespace-nowrap rounded-lg border border-purple-200 px-3 text-[13px] font-bold text-primary hover:bg-purple-50">
+          발급처<ArrowUpRight className="h-3.5 w-3.5" aria-hidden />
+        </a>
+      )}
+    </li>
   );
 }
 
-function DocumentGroup({ label, items, defaultOpen }: { label: string; items: DocumentItem[]; defaultOpen: boolean }) {
+function DocumentGroup({ label, items }: { label?: string; items: DocumentItem[] }) {
   return (
-    <CollapsibleCard label={label} labelClassName={label === "필수" ? "text-primary" : undefined} title={`${label} 서류 ${items.length}개`} defaultOpen={defaultOpen}>
-      <div className="divide-y divide-slate-100">
-        {groupByDate(items).map(({ title, items: group }) => (
-          <div key={title ?? "all"}>
-            {title && (
-              <h3 className="flex items-center gap-1.5 border-b border-slate-100 bg-purple-50 px-4 py-2 text-xs font-bold text-slate-700 sm:px-5">
-                {title !== "미리 준비할 서류" && <Clock className="h-3.5 w-3.5 shrink-0 text-primary" aria-hidden />}{title}
-              </h3>
-            )}
-            <ul className="divide-y divide-slate-100">
-              {group.map((item, index) => <DocumentRow key={`${item.name}-${index}`} item={item} />)}
-            </ul>
-          </div>
-        ))}
-      </div>
-    </CollapsibleCard>
+    <div>
+      {label && <h3 className="border-b border-slate-100 bg-slate-50 px-4 py-2 text-[13px] font-bold text-slate-700 sm:px-5">{label}</h3>}
+      {groupByDate(items).map(({ title, items: group }) => (
+        <div key={title ?? "all"}>
+          {title && (
+            <h4 className="flex items-center gap-1.5 border-b border-slate-100 bg-purple-50 px-4 py-2 text-[13px] font-bold text-purple-600 sm:px-5">
+              {title !== "미리 준비할 서류" && <Clock className="h-3.5 w-3.5 shrink-0" aria-hidden />}{title}
+            </h4>
+          )}
+          <ul className="divide-y divide-slate-100">
+            {group.map((item, index) => <DocumentRow key={`${item.name}-${index}`} item={item} />)}
+          </ul>
+        </div>
+      ))}
+    </div>
   );
 }
 
@@ -104,11 +114,14 @@ export function DocumentsSection({ documents }: { documents: DocumentsResult | n
   const optional = items.filter((item) => !item.required);
 
   return (
-    <DetailSection title="제출 서류" note={documents.closed ? "마감된 공고예요" : undefined}>
-      <div className="space-y-3">
-        {required.length > 0 && <DocumentGroup label="필수" items={required} defaultOpen />}
-        {optional.length > 0 && <DocumentGroup label="선택" items={optional} defaultOpen={required.length === 0} />}
-      </div>
+    <DetailSection
+      title={<>제출 서류 <span className="ml-1 text-sm font-medium text-slate-500">{[required.length > 0 && `필수 ${required.length}개`, optional.length > 0 && `선택 ${optional.length}개`].filter(Boolean).join(" · ")}</span></>}
+      note={documents.closed ? "마감된 공고예요" : undefined}
+    >
+      <DetailCard className="divide-y divide-slate-100">
+        {required.length > 0 && <DocumentGroup label={optional.length > 0 ? "필수" : undefined} items={required} />}
+        {optional.length > 0 && <DocumentGroup label="선택" items={optional} />}
+      </DetailCard>
     </DetailSection>
   );
 }

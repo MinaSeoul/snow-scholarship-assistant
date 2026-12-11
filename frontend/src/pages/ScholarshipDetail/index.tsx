@@ -9,6 +9,7 @@ import {
   type JudgeResult,
   type ScholarshipDetail,
 } from "@/api/client";
+import { ChatLauncher } from "@/components/chat/ChatLauncher";
 import { AlertToggle } from "@/components/common/AlertToggle";
 import { DetailCard, DetailSection } from "@/components/common/DetailParts";
 import { EmptyState } from "@/components/common/EmptyState";
@@ -18,14 +19,13 @@ import { ExtraNotesSection } from "@/components/common/NoticeExtras";
 import { PageTitle } from "@/components/common/PageTitle";
 import { PostAwardSection } from "@/components/common/PostAwardSection";
 import { ScrapButton } from "@/components/common/ScrapButton";
-import { Button } from "@/components/ui/button";
 import type { CheckValue } from "@/components/common/CheckButtons";
 import { useStudent } from "@/hooks/useStudent";
 import { refreshStudentList } from "@/lib/notifications";
 import { ConditionsSection } from "./ConditionsSection";
 import { DocumentsSection } from "./DocumentsSection";
 import { FormsSection } from "./FormsSection";
-import { SummaryCard } from "./SummaryCard";
+import { SummaryAside } from "./SummaryAside";
 
 export default function ScholarshipDetailPage() {
   const { id } = useParams<{ id: string }>();
@@ -40,6 +40,8 @@ export default function ScholarshipDetailPage() {
   /** 서버가 404: 없는 공고이거나 장학팀이 숨긴(미검수·확인 필요) 공고 */
   const [hidden, setHidden] = useState(false);
   const [loading, setLoading] = useState(true);
+  /** 「AI 자격 진단」 패널: 페이지를 옮기지 않고 이 화면 위에서 상담 (멘토링 피드백: 화면 단절) */
+  const [chatOpen, setChatOpen] = useState(false);
 
   const load = useCallback(async () => {
     if (!studentId || !id) return;
@@ -72,6 +74,7 @@ export default function ScholarshipDetailPage() {
 
   useEffect(() => {
     void load();
+    setChatOpen(false);
   }, [load]);
 
   // 직접 확인 조건을 학생이 원문을 보고 확인 → 서버에 저장하고 다시 판정한 결과로 바꾼다
@@ -127,12 +130,18 @@ export default function ScholarshipDetailPage() {
     );
   }
 
+  const subtitle = [scholarship.organization, scholarship.source === "internal" ? "교내" : "교외", scholarship.category && `${scholarship.category} 장학금`]
+    .filter(Boolean)
+    .join(" · ");
+  const prepare = () => navigate(`/prepare?scholarship_id=${encodeURIComponent(judge.scholarship_id)}`);
+
   return (
     <Layout>
       {back}
       <PageTitle
         eyebrow="SCHOLARSHIP DETAIL"
         title={judge.scholarship_name ?? judge.scholarship_id}
+        description={subtitle || undefined}
         action={
           <>
             <AlertToggle scholarshipId={judge.scholarship_id} />
@@ -141,36 +150,44 @@ export default function ScholarshipDetailPage() {
         }
       />
 
-      <SummaryCard scholarship={scholarship} dday={dday} />
+      {/* 시안 A안: 왼쪽 본문, 오른쪽 장학금 요약(데스크톱에서 따라옴). 모바일은 요약이 위로 */}
+      <div className="flex flex-col gap-8 lg:flex-row-reverse lg:items-start">
+        <SummaryAside scholarship={scholarship} dday={dday} onAsk={() => setChatOpen(true)} onPrepare={prepare} />
 
-      {scholarship.notice_text && (
-        <DetailSection title="공고 내용">
-          <DetailCard><p className="text-wrap-ko whitespace-pre-line break-words p-4 text-sm leading-7 text-slate-700 sm:px-5">{scholarship.notice_text}</p></DetailCard>
-        </DetailSection>
-      )}
+        <div className="min-w-0 flex-1">
+          <ConditionsSection judge={judge} scholarship={scholarship} busyKey={busyKey} onCheck={(key, value) => void saveCheck(key, value)} />
+          {checkError && <p role="alert" className="-mt-6 mb-6 text-sm font-semibold text-ineligible">{checkError}</p>}
 
-      <ConditionsSection judge={judge} scholarship={scholarship} busyKey={busyKey} onCheck={(key, value) => void saveCheck(key, value)} />
-      {checkError && <p role="alert" className="-mt-4 mb-6 text-sm font-semibold text-ineligible">{checkError}</p>}
+          <ExtraNotesSection notes={scholarship.extra_notes} />
 
-      <ExtraNotesSection notes={scholarship.extra_notes} />
+          <DocumentsSection documents={documentsFailed ? null : documents} />
 
-      <PostAwardSection scholarship={scholarship} />
+          <FormsSection scholarship={scholarship} />
 
-      <DocumentsSection documents={documentsFailed ? null : documents} />
+          <PostAwardSection scholarship={scholarship} />
 
-      <FormsSection scholarship={scholarship} />
+          {scholarship.notice_text && (
+            <DetailSection title="공고 내용">
+              <DetailCard><p className="text-wrap-ko whitespace-pre-line break-words p-4 text-sm leading-7 text-slate-700 sm:px-5">{scholarship.notice_text}</p></DetailCard>
+            </DetailSection>
+          )}
 
-      <p className="text-xs text-slate-400">
-        자격 판정은 공고 조건과 가상 포털 정보를 코드로 비교한 결과이며, 지원 전 공고 원문을 꼭 확인해 주세요.
-      </p>
-
-      <div className="mt-6 flex items-center gap-2">
-          <Button onClick={() => navigate(`/chat?scholarship_id=${encodeURIComponent(judge.scholarship_id)}`)}>AI에게 자세히 묻기</Button>
-          <Button variant="outline" onClick={() => navigate(`/prepare?scholarship_id=${encodeURIComponent(judge.scholarship_id)}`)}>지원 준비하기</Button>
-          <Link to="/scholarships" className="ml-auto inline-flex items-center gap-1 whitespace-nowrap text-sm font-semibold text-slate-600 hover:text-slate-900">
+          <Link to="/scholarships" className="inline-flex items-center gap-1 whitespace-nowrap text-sm font-semibold text-slate-600 hover:text-slate-900">
             <ArrowLeft className="h-4 w-4" aria-hidden />맞춤 리스트로
           </Link>
+        </div>
       </div>
+
+      {/* 공고·학생이 바뀌면 대화를 새로 시작. 패널은 요약 카드의 「AI 자격 진단」으로 연다 */}
+      <ChatLauncher
+        key={`${studentId ?? ""}|${judge.scholarship_id}`}
+        studentId={studentId}
+        entry="scholarship"
+        scholarship={{ id: judge.scholarship_id, name: judge.scholarship_name ?? judge.scholarship_id }}
+        open={chatOpen}
+        onOpenChange={setChatOpen}
+        showButton={false}
+      />
     </Layout>
   );
 }

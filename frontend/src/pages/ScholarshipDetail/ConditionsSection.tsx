@@ -1,17 +1,13 @@
+import { Check, Minus, Star, X } from "lucide-react";
 import { Link } from "react-router-dom";
 import { attachmentUrl, type ConditionReason, type JudgeResult, type ScholarshipDetail } from "@/api/client";
 import { CheckButtons, type CheckValue } from "@/components/common/CheckButtons";
-import { CollapsibleCard, DetailCard, DetailRow, DetailSection, Quote, SourceLink } from "@/components/common/DetailParts";
+import { DetailCard, DetailSection, SourceLink } from "@/components/common/DetailParts";
+import { StatusBadge } from "@/components/common/StatusBadge";
 import { cn } from "@/lib/utils";
 
 type Result = ConditionReason["result"];
 
-const RESULT_LABELS: Record<Result, { label: string; className: string }> = {
-  unmet: { label: "미충족", className: "text-ineligible" },
-  missing: { label: "정보 필요", className: "text-check" },
-  manual: { label: "직접 확인", className: "text-primary" },
-  met: { label: "충족", className: "" },
-};
 
 const RESULT_ORDER: Result[] = ["unmet", "missing", "manual"];
 
@@ -33,7 +29,6 @@ const SCALES: Record<string, string> = {
   gpa_total_43: " (4.3 만점)",
 };
 
-const TABLE_GRID = "sm:grid sm:grid-cols-[7rem_minmax(0,1.6fr)_minmax(0,1fr)_6.5rem] sm:gap-x-4";
 
 function isPrerequisite(condition: ConditionReason): boolean {
   return condition.evidence?.source_id?.startsWith("prerequisite:") ?? false;
@@ -95,77 +90,101 @@ function ConditionSource({ condition, scholarship }: { condition: ConditionReaso
   return <SourceLink file={evidence.file} page={evidence.page} href={attachmentUrl(scholarship, evidence.file, evidence.page)} />;
 }
 
+/** 원문 인용과 출처 링크를 한 줄에: “…” · 공고문 1쪽 ↗ */
+function QuoteLine({ condition, scholarship }: { condition: ConditionReason; scholarship: ScholarshipDetail }) {
+  const quote = condition.evidence?.quote;
+  const source = condition.evidence ? <ConditionSource condition={condition} scholarship={scholarship} /> : null;
+  if (!quote && !source) return null;
+  return (
+    <p className="text-wrap-ko mt-1 text-[13px] leading-6 text-slate-500">
+      {quote && <>“{quote}”</>}
+      {quote && source && " · "}
+      {source}
+    </p>
+  );
+}
+
 /** 학생이 원문을 보고 확인할 수 있는 조건: 직접 확인이거나 이미 확인한 조건 (정보 부족은 프로필·포털로 채운다) */
 function checkable(condition: ConditionReason): boolean {
   return Boolean(condition.check_key) && !condition.waived && condition.type !== "preferred"
     && (condition.result === "manual" || condition.checked_by_student === true);
 }
 
-function AttentionRow({ condition, scholarship, busy, onCheck }: {
+type Tone = "met" | "check" | "unmet" | "muted";
+
+const TONES: Record<Tone, { row: string; icon: string; kicker: string; Icon: typeof Check | null }> = {
+  met: { row: "", icon: "bg-eligible-soft text-eligible", kicker: "text-eligible", Icon: Check },
+  // 시안 ①: 배경은 하얗게, 확인할 줄만 왼쪽 막대로 표시. 목록의 divide-y가 테두리 색을 덮어써서 막대는 안쪽 그림자로 그린다
+  check: { row: "shadow-[inset_4px_0_0_theme(colors.check.solid)]", icon: "border-[1.5px] border-check-solid bg-check-soft text-check", kicker: "text-check", Icon: null },
+  unmet: { row: "shadow-[inset_4px_0_0_theme(colors.ineligible.solid)]", icon: "border-[1.5px] border-ineligible-solid bg-ineligible-soft text-ineligible", kicker: "text-ineligible", Icon: X },
+  muted: { row: "", icon: "bg-slate-100 text-slate-500", kicker: "text-slate-500", Icon: Minus },
+};
+
+function toneOf(condition: ConditionReason): { tone: Tone; kicker: string | null } {
+  if (condition.waived) return { tone: "muted", kicker: "판정 제외 · 다른 조건으로 충족" };
+  if (condition.type === "preferred") return { tone: "muted", kicker: "우대 조건" };
+  const exclude = condition.type === "exclude" ? " · 제외 조건" : "";
+  if (condition.checked_by_student) {
+    return condition.result === "met"
+      ? { tone: "met", kicker: `직접 확인함 · 충족${exclude}` }
+      : { tone: "unmet", kicker: `직접 확인함 · 충족하지 않음${exclude}` };
+  }
+  if (condition.result === "manual") return { tone: "check", kicker: `직접 확인 · 확인 전${exclude}` };
+  if (condition.result === "missing") return { tone: "check", kicker: `정보 필요${exclude}` };
+  if (condition.result === "unmet") return { tone: "unmet", kicker: `미충족${exclude}` };
+  return { tone: "met", kicker: null };
+}
+
+function ConditionRow({ condition, rule, scholarship, busy, onCheck }: {
   condition: ConditionReason;
+  /** 충족 조건 한 줄 요약에 쓰는 공고 기준 (범위 조건은 합쳐서) */
+  rule?: string;
   scholarship: ScholarshipDetail;
   busy?: boolean;
   onCheck?: (value: CheckValue | null) => void;
 }) {
-  const preferred = condition.type === "preferred";
+  const { tone, kicker } = toneOf(condition);
+  const style = TONES[tone];
   const checked = condition.checked_by_student === true;
-  const { label, className } = condition.waived
-    ? { label: "판정 제외", className: "" }
-    : preferred
-      ? { label: "우대", className: "" }
-      : checked
-        ? { label: "직접 확인함", className: condition.result === "met" ? "text-primary" : "text-ineligible" }
-        : RESULT_LABELS[condition.result];
   const manual = (condition.operator === "manual" && condition.actual == null) || checked;
+  const plainMet = kicker === null;
+  const Icon = condition.type === "preferred" ? Star : style.Icon;
   return (
-    <DetailRow label={label} labelClassName={cn(className && "font-bold", className)} side={<ConditionSource condition={condition} scholarship={scholarship} />}>
-      <h3 className="text-wrap-ko font-bold leading-6 text-slate-900">
-        {titleOf(condition)}
-        {condition.type === "exclude" && <span className="ml-2 text-xs font-semibold text-slate-500">제외 조건</span>}
-      </h3>
-      {!manual && <p className="text-wrap-ko text-sm leading-6 text-slate-700">{condition.message}</p>}
-      {!manual && condition.operator !== "manual" && condition.result === "missing" && (
-        <p className="text-sm leading-6 text-slate-700">
-          {isPrerequisite(condition) ? "규정" : "공고"} 기준: {ruleText(condition)} · <Link to="/profile" className="font-bold text-primary hover:underline">내 정보 입력하기</Link>
-        </p>
-      )}
-      <Quote text={condition.evidence?.quote} />
-      {onCheck && (
-        <>
-          {!checked && <p className="mt-2.5 text-xs font-semibold text-slate-500">공고 원문을 확인한 뒤 골라 주세요. 고른 결과가 판정에 반영돼요.</p>}
+    <li className={cn("flex gap-3.5 px-4 py-4 sm:px-5", style.row, tone === "check" && "py-5")}>
+      <span aria-hidden className={cn("mt-0.5 grid h-[26px] w-[26px] shrink-0 place-items-center rounded-full text-[15px] font-extrabold", style.icon)}>
+        {Icon ? <Icon className="h-4 w-4" strokeWidth={3} /> : "?"}
+      </span>
+      <div className="min-w-0 flex-1">
+        {plainMet ? (
+          <p className="text-wrap-ko text-[15px] leading-7 text-slate-900">
+            <b>{titleOf(condition)}</b>
+            <span className="text-slate-700"> · {rule ?? ruleText(condition)}</span>
+            <span className="font-bold text-eligible"> → 내 정보: {valueText(condition.field, condition.actual)}</span>
+          </p>
+        ) : (
+          <>
+            <p className={cn("text-[13px] font-bold leading-5", style.kicker)}>{kicker}</p>
+            <h3 className="text-wrap-ko mt-0.5 max-w-[40rem] text-base leading-7 text-slate-900">{titleOf(condition)}</h3>
+            {!manual && condition.message && <p className="text-wrap-ko text-sm leading-6 text-slate-700">{condition.message}</p>}
+            {!manual && condition.operator !== "manual" && condition.result === "missing" && (
+              <p className="text-sm leading-6 text-slate-700">
+                {isPrerequisite(condition) ? "규정" : "공고"} 기준: {ruleText(condition)} · <Link to="/profile" className="font-bold text-primary hover:underline">내 정보 입력하기</Link>
+              </p>
+            )}
+          </>
+        )}
+        <QuoteLine condition={condition} scholarship={scholarship} />
+        {onCheck && (
           <CheckButtons
             kind={condition.type}
             value={checked ? (condition.result as CheckValue) : null}
             busy={busy}
             onChoose={onCheck}
-            className="mt-1.5"
+            className="mt-3"
           />
-        </>
-      )}
-    </DetailRow>
-  );
-}
-
-function MetCard({ rows, scholarship }: { rows: MetRow[]; scholarship: ScholarshipDetail }) {
-  return (
-    <CollapsibleCard label="충족" title={`충족한 조건 ${rows.length}개`}>
-      <div aria-hidden className={cn("hidden bg-purple-50 px-5 py-2 text-xs font-bold text-slate-700", TABLE_GRID)}>
-        <span>항목</span><span>공고 기준</span><span>내 정보</span><span className="text-right">원문</span>
+        )}
       </div>
-      <ul className="divide-y divide-slate-100">
-        {rows.map(({ condition, rule }, index) => (
-          <li key={`${condition.field}-${index}`} className={cn("space-y-1 px-4 py-3 text-sm leading-6 sm:space-y-0 sm:px-5", TABLE_GRID)}>
-            <p className="text-wrap-ko font-bold text-slate-900">{titleOf(condition)}</p>
-            <div className="min-w-0">
-              <p className="text-wrap-ko font-semibold text-slate-900"><span className="mr-2 text-xs font-medium text-slate-500 sm:hidden">{isPrerequisite(condition) ? "규정 기준" : "공고 기준"}</span>{rule}</p>
-              <Quote text={condition.evidence?.quote} />
-            </div>
-            <p className="text-wrap-ko font-semibold text-slate-900"><span className="mr-2 text-xs font-medium text-slate-500 sm:hidden">내 정보</span>{valueText(condition.field, condition.actual)}</p>
-            <div className="text-xs leading-6 sm:text-right"><ConditionSource condition={condition} scholarship={scholarship} /></div>
-          </li>
-        ))}
-      </ul>
-    </CollapsibleCard>
+    </li>
   );
 }
 
@@ -180,45 +199,39 @@ export function ConditionsSection({ judge, scholarship, busyKey, onCheck }: {
   const reasons = judge.reasons ?? [];
   const main = reasons.filter((r) => !r.waived && r.type !== "preferred");
   const extra = reasons.filter((r) => r.waived || r.type === "preferred");
-  // 학생이 확인한 조건은 결과가 met·unmet이어도 위 카드에 남겨 되돌릴 수 있게 한다
+  // 확인할 조건 → 학생이 확인한 조건(되돌릴 수 있게) → 충족한 조건 → 우대·판정 제외
   const attention = [
     ...RESULT_ORDER.flatMap((result) => main.filter((r) => r.result === result && !r.checked_by_student)),
     ...main.filter((r) => r.checked_by_student),
   ];
   const rows = metRows(main.filter((r) => r.result === "met" && !r.checked_by_student));
   const met = main.filter((r) => r.result === "met").length;
+  const rowProps = (condition: ConditionReason) => {
+    const key = condition.check_key;
+    return {
+      condition,
+      scholarship,
+      busy: busyKey != null && busyKey === key,
+      onCheck: onCheck && key && checkable(condition) ? (value: CheckValue | null) => onCheck(key, value) : undefined,
+    };
+  };
 
   return (
-    <DetailSection title="자격 조건" note={main.length > 0 && `${met} / ${main.length} 충족`}>
-      <div className="space-y-3">
-        {attention.length > 0 && (
-          <DetailCard className="border-purple-300">
-            <ul className="divide-y divide-slate-100">
-              {attention.map((condition, index) => {
-                const key = condition.check_key;
-                return (
-                  <AttentionRow
-                    key={`${condition.field}-${index}`}
-                    condition={condition}
-                    scholarship={scholarship}
-                    busy={busyKey != null && busyKey === key}
-                    onCheck={onCheck && key && checkable(condition) ? (value) => onCheck(key, value) : undefined}
-                  />
-                );
-              })}
-            </ul>
-          </DetailCard>
-        )}
-        {rows.length > 0 && <MetCard rows={rows} scholarship={scholarship} />}
-        {extra.length > 0 && (
-          <DetailCard>
-            <ul className="divide-y divide-slate-100">
-              {extra.map((condition, index) => <AttentionRow key={`${condition.field}-${index}`} condition={condition} scholarship={scholarship} />)}
-            </ul>
-          </DetailCard>
-        )}
-        {reasons.length === 0 && <DetailCard className="p-4 text-sm text-slate-600 sm:px-5">등록된 자격 조건이 없어요. 공고 원문을 확인해 주세요.</DetailCard>}
-      </div>
+    <DetailSection
+      title={<span className="flex items-center gap-2.5">자격 조건 <StatusBadge status={judge.status} /></span>}
+      note={main.length > 0 && <span className="text-sm">{main.length}개 중 <b className="text-slate-900">{met}개 충족</b></span>}
+    >
+      {reasons.length === 0 ? (
+        <DetailCard className="p-4 text-sm text-slate-600 sm:px-5">등록된 자격 조건이 없어요. 공고 원문을 확인해 주세요.</DetailCard>
+      ) : (
+        <DetailCard>
+          <ul className="divide-y divide-slate-100">
+            {attention.map((condition, index) => <ConditionRow key={`a-${condition.field}-${index}`} {...rowProps(condition)} />)}
+            {rows.map(({ condition, rule }, index) => <ConditionRow key={`m-${condition.field}-${index}`} condition={condition} rule={rule} scholarship={scholarship} />)}
+            {extra.map((condition, index) => <ConditionRow key={`e-${condition.field}-${index}`} condition={condition} scholarship={scholarship} />)}
+          </ul>
+        </DetailCard>
+      )}
     </DetailSection>
   );
 }

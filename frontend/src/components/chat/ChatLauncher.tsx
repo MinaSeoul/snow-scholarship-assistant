@@ -18,19 +18,27 @@ import { Button } from "@/components/ui/button";
 import { STATUS_LABELS, STATUS_ORDER } from "@/lib/constants";
 import { cn } from "@/lib/utils";
 
-// 맞춤 목록·캘린더 오른쪽 아래의 동그란 버튼 → 같은 화면 위에 뜨는 목록 상담 패널 (POST /chat/overview)
+// 오른쪽 아래의 동그란 버튼 → 같은 화면 위에 뜨는 AI 상담 패널
+// - 맞춤 목록·캘린더: 내 장학금 전체를 두고 답하는 목록 상담 (POST /chat/overview, 챗봇 59859)
+// - 장학금 상세: 그 장학금 하나의 자격 진단 (POST /chat/counsel, 챗봇 58345)
 // 대화는 이 컴포넌트 state에만 둠: 패널을 닫았다 열어도 남고, 새로고침하거나 다른 화면으로 가면 사라짐
 
-type Entry = "list" | "calendar";
+type Entry = "list" | "calendar" | "scholarship";
 
 const SUGGESTED: Record<Entry, string[]> = {
   list: ["무엇부터 준비하면 좋을까요?", "이번 주 마감인 장학금은?", "직접 확인할 조건이 왜 이렇게 많아요?"],
   calendar: ["이번 주 마감인 장학금은?", "이번 달 일정을 정리해 줘요", "무엇부터 준비하면 좋을까요?"],
+  scholarship: ["저 지원할 수 있어요?", "왜 이렇게 나와요?", "마감이 언제예요?"],
 };
 
-const SUBTITLE: Record<Entry, string> = {
+const SUBTITLE: Record<Exclude<Entry, "scholarship">, string> = {
   list: "내 맞춤 장학금 전체를 두고 답해요",
   calendar: "캘린더의 마감 일정을 두고 답해요",
+};
+
+const GREETING = {
+  overview: "장학금에 관한 건 무엇이든 물어보세요. 내 맞춤 판정 결과를 보고 무엇부터 준비할지, 마감이 언제인지, 「확인 전」이 무슨 뜻인지 같은 것을 설명해 드려요.",
+  scholarship: "이 장학금에 대해 물어보세요. 내 판정 결과가 왜 이렇게 나왔는지, 무엇을 더 확인하면 되는지, 마감과 서류를 설명해 드려요.",
 };
 
 function ErrorLine({ error, onRetry }: { error: ChatError; onRetry: () => void }) {
@@ -106,13 +114,27 @@ function SuggestionCard({ suggestion, state, onChoose }: {
   );
 }
 
-export function ChatLauncher({ studentId, entry, onJudgeChanged }: {
+export function ChatLauncher({ studentId, entry, scholarship, open: openProp, onOpenChange, onJudgeChanged, showButton = true }: {
   studentId: string | null | undefined;
   entry: Entry;
+  /** entry가 "scholarship"일 때 상담할 장학금 */
+  scholarship?: { id: string; name: string };
+  /** 바깥(예: 상세 화면의 「AI 자격 진단」 버튼)에서 열고 닫을 때 */
+  open?: boolean;
+  onOpenChange?: (open: boolean) => void;
   /** 확인 버튼으로 판정이 바뀌면 부르는 함수 (목록·캘린더를 다시 불러온다) */
   onJudgeChanged?: () => void;
+  /** 오른쪽 아래 동그란 버튼 (상세 화면은 요약 카드의 버튼으로 열어서 숨김) */
+  showButton?: boolean;
 }) {
-  const [open, setOpen] = useState(false);
+  const [openState, setOpenState] = useState(false);
+  const open = openProp ?? openState;
+  const setOpen = (next: boolean | ((prev: boolean) => boolean)) => {
+    const value = typeof next === "function" ? next(open) : next;
+    setOpenState(value);
+    onOpenChange?.(value);
+  };
+  const counsel = entry === "scholarship" && scholarship ? scholarship : null;
   const [messages, setMessages] = useState<ChatTurn[]>([]);
   const [pending, setPending] = useState<string | null>(null);
   const [error, setError] = useState<ChatError | null>(null);
@@ -134,10 +156,14 @@ export function ChatLauncher({ studentId, entry, onJudgeChanged }: {
 
   useEffect(() => {
     if (!open) return;
-    const onKey = (e: globalThis.KeyboardEvent) => e.key === "Escape" && setOpen(false);
+    const onKey = (e: globalThis.KeyboardEvent) => {
+      if (e.key !== "Escape") return;
+      setOpenState(false);
+      onOpenChange?.(false);
+    };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [open]);
+  }, [open, onOpenChange]);
 
   if (!studentId) return null;
 
@@ -156,7 +182,14 @@ export function ChatLauncher({ studentId, entry, onJudgeChanged }: {
     setInput("");
     const history = messages.slice(-HISTORY_MAX).map((m) => ({ role: m.role, content: m.content.slice(0, TURN_MAX) }));
     try {
-      const res = await chatApi.overview({ student_id: studentId, question, history, entry });
+      if (counsel) {
+        const res = await chatApi.counsel({ student_id: studentId, scholarship_id: counsel.id, question, history });
+        if (seq !== requestSeq.current) return;
+        setMessages((prev) => [...prev, { role: "user", content: question }, { role: "assistant", content: res.answer }]);
+        setPending(null);
+        return;
+      }
+      const res = await chatApi.overview({ student_id: studentId, question, history, entry: entry === "calendar" ? "calendar" : "list" });
       if (seq !== requestSeq.current) return;
       setMessages((prev) => {
         const found = res.check_suggestions ?? [];
@@ -223,7 +256,7 @@ export function ChatLauncher({ studentId, entry, onJudgeChanged }: {
       {open && (
         <section
           role="dialog"
-          aria-label="내 장학금 AI 상담"
+          aria-label={counsel ? "AI 자격 진단" : "내 장학금 AI 상담"}
           className={cn(
             "fixed z-50 flex flex-col overflow-hidden border border-line bg-white shadow-2xl shadow-purple-900/15",
             "inset-0 sm:inset-auto sm:bottom-24 sm:right-6 sm:h-[min(38rem,calc(100vh-8rem))] sm:w-[26rem] sm:rounded-[18px]",
@@ -232,8 +265,8 @@ export function ChatLauncher({ studentId, entry, onJudgeChanged }: {
           <header className="flex items-center gap-2.5 border-b border-slate-100 px-4 py-3">
             <BotAvatar size="md" />
             <div className="flex min-w-0 flex-col leading-tight">
-              <span className="text-[15px] font-bold text-ink">내 장학금 AI 상담</span>
-              <span className="text-xs text-ink-muted">{SUBTITLE[entry]}</span>
+              <span className="text-[15px] font-bold text-ink">{counsel ? "AI 자격 진단" : "내 장학금 AI 상담"}</span>
+              <span className="truncate text-xs text-ink-muted">{counsel ? counsel.name : SUBTITLE[entry as Exclude<Entry, "scholarship">]}</span>
             </div>
             <button
               type="button"
@@ -251,9 +284,7 @@ export function ChatLauncher({ studentId, entry, onJudgeChanged }: {
           {Object.keys(counts).length > 0 && <Summary counts={counts} profileFields={profileFields} />}
 
           <div ref={scrollRef} className="flex flex-1 flex-col gap-4 overflow-y-auto bg-sunken px-4 py-5" aria-live="polite">
-            <BotBubble>
-              장학금에 관한 건 무엇이든 물어보세요. 내 맞춤 판정 결과를 보고 무엇부터 준비할지, 마감이 언제인지, 「확인 전」이 무슨 뜻인지 같은 것을 설명해 드려요.
-            </BotBubble>
+            <BotBubble>{counsel ? GREETING.scholarship : GREETING.overview}</BotBubble>
             {messages.length === 0 && pending === null && (
               <div className="flex flex-wrap gap-2 pl-10">
                 {SUGGESTED[entry].map((q) => (
@@ -308,7 +339,7 @@ export function ChatLauncher({ studentId, entry, onJudgeChanged }: {
                 disabled={isSending}
                 maxLength={QUESTION_MAX}
                 rows={1}
-                placeholder={isSending ? "답변을 만드는 중…" : "내 장학금에 대해 물어보세요"}
+                placeholder={isSending ? "답변을 만드는 중…" : counsel ? "이 장학금에 대해 물어보세요" : "내 장학금에 대해 물어보세요"}
                 aria-label="질문 입력"
                 className="max-h-28 min-h-10 flex-1 resize-none bg-transparent py-2 text-sm text-ink outline-none placeholder:text-ink-muted disabled:cursor-not-allowed"
               />
@@ -328,18 +359,18 @@ export function ChatLauncher({ studentId, entry, onJudgeChanged }: {
         </section>
       )}
 
-      <button
+      {showButton && <button
         type="button"
         onClick={() => setOpen((v) => !v)}
         aria-expanded={open}
-        aria-label={open ? "AI 상담 닫기" : "내 장학금 AI 상담 열기"}
+        aria-label={open ? "AI 상담 닫기" : counsel ? "AI 자격 진단 열기" : "내 장학금 AI 상담 열기"}
         className={cn(
           "fixed bottom-6 right-6 z-50 grid h-14 w-14 place-items-center rounded-full bg-brand text-white shadow-lg shadow-purple-900/25 transition hover:bg-brand-deep",
           open && "max-sm:hidden",
         )}
       >
         {open ? <X className="h-6 w-6" /> : <MessageCircle className="h-6 w-6" />}
-      </button>
+      </button>}
     </>
   );
 }
