@@ -12,6 +12,8 @@ import {
   limitState,
   measure,
   parseLimit,
+  essayTopic,
+  shortEssayTitle,
   type WritingEssay,
 } from "@/pages/Prepare/writing";
 import { cn } from "@/lib/utils";
@@ -60,14 +62,22 @@ export function EssayEditor(props: Props) {
   const feedback = new Map((essay.review?.criteria ?? []).map((c: CriterionFeedback) => [c.criterion, c]));
   const stale = !!essay.review && essay.reviewedDraft !== essay.draft;
 
+  const topic = essayTopic(props.prompt);
   return (
     <div className="flex min-w-0 flex-col gap-4">
-      {/* 문항 카드 */}
-      <div className="flex flex-col gap-2">
-        <p className="text-[13px] font-bold text-ink-sub">{props.title} (공고 원문)</p>
-        {props.prompt ? (
-          <p className="text-wrap-ko rounded-xl border border-line px-4 py-3 text-sm leading-6 text-ink">{props.prompt}</p>
+      {/* 문항 카드: 지금 어느 문항을 쓰는지 한눈에 보이게 제목을 크게, 문항 원문은 색 있는 카드로 */}
+      <div className="flex flex-col gap-2.5">
+        {topic ? (
+          <>
+            <p className="text-[13px] font-bold text-ink-muted">{shortEssayTitle(props.title, 0)}</p>
+            <h2 className="-mt-1.5 text-2xl font-extrabold text-brand-deep">{topic}</h2>
+          </>
         ) : (
+          <h2 className="text-xl font-extrabold text-ink">{shortEssayTitle(props.title, 0)}</h2>
+        )}
+        {props.prompt && !topic ? (
+          <p className="text-wrap-ko rounded-xl border-l-4 border-brand bg-brand-soft/50 px-4 py-3.5 text-[15px] font-medium leading-7 text-ink">{props.prompt}</p>
+        ) : !topic && (
           <p className="flex items-start gap-2 rounded-xl bg-sunken px-4 py-3 text-[13px] leading-6 text-ink-sub">
             <Info className="mt-0.5 h-4 w-4 shrink-0" />{props.formsNote ?? "공고에서 문항을 찾지 못했어요. 양식의 문항을 보며 써 주세요."}
           </p>

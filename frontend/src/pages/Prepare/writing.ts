@@ -147,6 +147,12 @@ export const CRITERION_STYLES: Record<CriterionFeedback["status"], string> = {
   "면접으로 평가": "border border-line bg-white text-ink-sub",
 };
 
+/** 문항이 묻는 주제. 문항 원문이 "지원 동기", "재정 지원 필요성"처럼 짧은 말이면 그것이고, 긴 문장이면 없다. */
+export function essayTopic(prompt: string | null | undefined): string | null {
+  const t = prompt?.trim() ?? "";
+  return t && t.length <= 24 && !/[.?!。]$/.test(t) && !/\s{2,}|\n/.test(t) ? t : null;
+}
+
 /** 문항 제목에서 "(자기소개서 양식 4쪽)" 같은 출처 표기를 뗀 짧은 이름 */
 export function shortEssayTitle(title: string | null | undefined, index: number): string {
   return title?.replace(/\s*\(.*\)$/, "").trim() || `문항 ${index + 1}`;

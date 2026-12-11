@@ -26,6 +26,7 @@ import {
   measure,
   parseAllocation,
   shortEssayTitle,
+  essayTopic,
   totalLimitLabel,
   totalProgressNote,
   type ProfileFile,
@@ -463,7 +464,7 @@ function Writer({
         }
       />
 
-      {multi && <div className="mb-4"><EssayTabs items={rows.map(({ index, title, status, draft }) => ({ index, title, status, length: countChars(draft) }))} active={active} onChange={setActive} /></div>}
+      {multi && <div className="mb-4"><EssayTabs items={rows.map(({ index, title, prompt, status, draft }) => ({ index, title, topic: essayTopic(prompt), status, length: countChars(draft) }))} active={active} onChange={setActive} /></div>}
 
       {insertNotice && (
         <p role="status" className="text-wrap-ko mb-4 rounded-xl bg-check-soft px-4 py-2.5 text-[13px] font-bold text-check">{insertNotice}</p>
