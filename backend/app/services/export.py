@@ -1,9 +1,9 @@
 """Markdown 내보내기: 장학금 후보와 준비 서류를 노션 등에 붙여넣기 좋은 Markdown으로
 
 - 저장된 데이터(공고·발급처)와 코드 판정 결과로만 만든다. AI 호출 없음.
-- 후보 = 지원 가능·확인 필요이고 마감 전인 공고 (미충족·마감은 기본으로 뺌). 순서는 /list와 같다.
+- 후보 = 지원 가능·확인 전이고 마감 전인 공고 (지원 불가·마감은 기본으로 뺌). 순서는 /list와 같다.
 - 첫 번째 표는 개발 방향 문서의 모양을 따른다: 마감 | 장학금 | 판정 | 준비 서류 | 원문
-- 판정 문구는 "지원 가능"을 단정하지 않는다. 확인 필요이면 남은 직접 확인 항목을 그대로 적는다.
+- 판정 문구는 확인 전 공고를 "지원 가능"으로 단정하지 않는다. 확인 전이면 남은 직접 확인 항목을 그대로 적는다.
 
 담당: ① 백엔드·판정
 """
@@ -20,7 +20,7 @@ from app.services.dates import now_kst
 from app.services.documents import IssuerLoad, build_documents
 from app.services.listing import build_list
 
-STATUS_TEXT = {"eligible": "조건 충족(확인된 조건 기준)", "needs_check": "확인 필요", "ineligible": "미충족"}
+STATUS_TEXT = {"eligible": "지원 가능(확인된 조건 기준)", "needs_check": "확인 전", "ineligible": "지원 불가"}
 
 
 @dataclass
@@ -147,7 +147,7 @@ def build_export(
         f"기준일 {now.date().isoformat()} · 학생 {student_id}" + (f" ({name})" if name else ""),
         "",
         "> 판정은 공고 원문 조건과 학생 프로필로 코드가 계산한 결과예요. "
-        "\"확인 필요\"는 공고 원문에서 직접 확인해야 할 조건이 남았다는 뜻이에요.",
+        "\"확인 전\"은 공고 원문에서 직접 확인해야 할 조건이 남았다는 뜻이에요.",
         "",
     ]
     if not items:

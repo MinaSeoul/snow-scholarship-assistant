@@ -200,3 +200,26 @@ def test_blocked_unwrapped_and_limits():
     assert len(out["criteria"][0]["evidence"]) == 3
     with pytest.raises(ValueError):
         parse_fit("{}", SOURCES, LABELS, ["a"])
+
+
+def _with_notes(monkeypatch, *notes):
+    from app.models import ExtraNote
+
+    real = feedback_router.get_scholarship
+    monkeypatch.setattr(
+        feedback_router, "get_scholarship",
+        lambda sid: (lambda s: s.model_copy(update={"extra_notes": [ExtraNote(kind=k, text=t) for k, t in notes]}) if s else s)(real(sid)),
+    )
+
+
+def test_extra_notes_reach_the_fit_request(configured, monkeypatch):
+    _with_notes(monkeypatch, ("제출 서류", "추천서 1부를 함께 내세요"))
+    fake = use(SeqClient(fit_json()))
+    assert fit(experiences=EXP).status_code == 200
+    assert "[기타 확인 사항]\n- [제출 서류] 추천서 1부를 함께 내세요" in fake.calls[0][1][0]["content"]
+
+
+def test_fit_request_says_none_without_extra_notes(configured):
+    fake = use(SeqClient(fit_json()))
+    assert fit(experiences=EXP).status_code == 200
+    assert "[기타 확인 사항] 없음" in fake.calls[0][1][0]["content"]

@@ -7,7 +7,7 @@
 """
 from typing import Literal
 
-from pydantic import BaseModel
+from pydantic import BaseModel, ConfigDict, Field
 
 from app.models import JudgeStatus, JudgeSummary
 
@@ -93,22 +93,14 @@ class DocumentsResponse(BaseModel):
     warnings: list[str] = []              # 읽지 못해 건너뛴 발급처 항목
 
 
-class RecommendedItem(BaseModel):
-    """맞춤 목록 위에 보여 줄 추천 공고 한 건. 판정 결과로만 고른다 (코드 판정, AI 호출 없음)."""
+class ConditionCheckRequest(BaseModel):
+    """PUT /judge/checks: 학생이 "직접 확인" 조건을 공고 원문을 보고 확인한 결과."""
 
-    scholarship_id: str
-    name: str
-    source: Literal["internal", "external"]
-    category: str
-    amount: str | None = None
-    dday: str | None = None
-    status: JudgeStatus
-    label: str
-    matched: list[str] = []   # 학생 조건이 공고 조건과 맞은 것 (판정 메시지 그대로)
-    to_check: list[str] = []  # 아직 직접 확인해야 하는 것 (최대 3개)
-    personal_match: bool      # 학생 개인 조건(소득·특수 자격·학점 등)이 맞아서 고른 것이면 true, 학제·학적 같은 공통 조건만 맞으면 false
+    model_config = ConfigDict(extra="forbid")
 
-
-class RecommendedResponse(BaseModel):
-    student_id: str
-    items: list[RecommendedItem]
+    student_id: str = Field(max_length=40)
+    scholarship_id: str = Field(max_length=40)
+    key: str = Field(min_length=1, max_length=500, description="조건 키 (판정 결과 reasons[].check_key)")
+    value: Literal["met", "unmet"] | None = Field(
+        description="met: 필수 조건 충족 / 제외 대상 아님. unmet: 필수 조건 충족 못 함 / 제외 대상에 해당. null: 되돌리기",
+    )

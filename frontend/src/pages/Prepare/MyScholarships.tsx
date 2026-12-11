@@ -1,4 +1,3 @@
-import { BellOff, BellRing } from "lucide-react";
 import { useMemo, useState, type ReactNode } from "react";
 import { useNavigate } from "react-router-dom";
 import type { ApplicationEntry } from "@/api/client";
@@ -6,6 +5,7 @@ import { AwardResultForm } from "@/components/common/AwardResultForm";
 import { EmptyState } from "@/components/common/EmptyState";
 import { ListItemCard } from "@/components/common/ListItemCard";
 import { Loading } from "@/components/common/Loading";
+import { SectionTitle } from "@/components/common/SectionTitle";
 import { Button } from "@/components/ui/button";
 import { APPLICATION_STATUS_LABELS, formatWon, useApplications } from "@/lib/applications";
 import { deadlineRank, nextDeadline } from "@/lib/deadline";
@@ -36,26 +36,6 @@ function Footer({ children, tone = "plain" }: { children: ReactNode; tone?: "pla
     >
       {children}
     </div>
-  );
-}
-
-function AlertSwitch({ on, disabled, onChange }: { on: boolean; disabled: boolean; onChange: (next: boolean) => void }) {
-  return (
-    <button
-      type="button"
-      role="switch"
-      aria-checked={on}
-      disabled={disabled}
-      onClick={() => onChange(!on)}
-      title={on ? "마감 7일 전과 1일 전에 알려 드려요" : "켜면 마감 7일 전과 1일 전에 알려 드려요"}
-      className={cn(
-        "inline-flex h-8 shrink-0 items-center gap-2 rounded-full border px-3 text-xs font-bold transition-colors",
-        on ? "border-brand bg-brand-soft text-brand" : "border-slate-200 bg-white text-slate-500 hover:bg-slate-50",
-      )}
-    >
-      {on ? <BellRing className="h-3.5 w-3.5" /> : <BellOff className="h-3.5 w-3.5" />}
-      마감 알림 {on ? "켜짐" : "꺼짐"}
-    </button>
   );
 }
 
@@ -129,7 +109,7 @@ export function MyScholarships({ studentId }: { studentId: string }) {
 
       {groups.ask.length > 0 && (
         <section aria-labelledby="my-ask">
-          <h2 id="my-ask" className="mb-1 text-sm font-bold text-check">결과를 알려 주세요 {groups.ask.length}건</h2>
+          <SectionTitle id="my-ask" count={groups.ask.length} className="mb-1">결과를 알려 주세요</SectionTitle>
           <p className="mb-3 text-xs text-slate-500">결과가 나왔을 시기예요. 받으셨는지 알려 주시면 지원 기록이 정리되고, 수혜 확정은 장학팀 수혜 학생 명단에 들어가요.</p>
           {grid(groups.ask, (row) => (
             <Footer tone="ask">
@@ -141,7 +121,7 @@ export function MyScholarships({ studentId }: { studentId: string }) {
       )}
 
       <section aria-labelledby="my-applying">
-        <h2 id="my-applying" className="mb-3 text-sm font-bold text-slate-600">지원 준비 중 {groups.applying.length}건</h2>
+        <SectionTitle id="my-applying" count={groups.applying.length} className="mb-3">지원 준비 중</SectionTitle>
         {groups.applying.length > 0 ? (
           grid(groups.applying, (row) =>
             answering === row.scholarship_id ? (
@@ -152,13 +132,8 @@ export function MyScholarships({ studentId }: { studentId: string }) {
               </Footer>
             ) : (
               <Footer>
-                <AlertSwitch
-                  on={row.alert_enabled}
-                  disabled={isBusy(row.scholarship_id) || row.item.closed || row.item.rolling}
-                  onChange={(next) => void update(row.scholarship_id, { alert_enabled: next })}
-                />
+                <span className="text-xs text-slate-500">{row.ask_from ? `${shortDate(row.ask_from)}부터 결과를 여쭤볼게요` : "지원 준비 중이에요"}</span>
                 <span className="flex items-center gap-1">
-                  {row.ask_from && <span className="mr-1 hidden text-[11px] text-slate-500 sm:inline">{shortDate(row.ask_from)}부터 결과를 여쭤볼게요</span>}
                   <Button size="sm" variant="outline" onClick={() => setAnswering(row.scholarship_id)}>결과 입력</Button>
                   <Button size="sm" variant="ghost" className="text-slate-500" disabled={isBusy(row.scholarship_id)} onClick={() => confirmCancel(row)}>취소</Button>
                 </span>
@@ -172,7 +147,7 @@ export function MyScholarships({ studentId }: { studentId: string }) {
 
       {groups.awarded.length > 0 && (
         <section aria-labelledby="my-awarded">
-          <h2 id="my-awarded" className="mb-3 text-sm font-bold text-eligible">{APPLICATION_STATUS_LABELS.awarded} {groups.awarded.length}건</h2>
+          <SectionTitle id="my-awarded" count={groups.awarded.length} className="mb-3">{APPLICATION_STATUS_LABELS.awarded}</SectionTitle>
           {grid(groups.awarded, (row) => (
             <Footer tone="awarded">
               <span className="text-xs font-bold text-eligible">
@@ -188,7 +163,7 @@ export function MyScholarships({ studentId }: { studentId: string }) {
 
       {groups.notAwarded.length > 0 && (
         <section aria-labelledby="my-not-awarded">
-          <h2 id="my-not-awarded" className="mb-3 text-sm font-bold text-slate-600">{APPLICATION_STATUS_LABELS.not_awarded} {groups.notAwarded.length}건</h2>
+          <SectionTitle id="my-not-awarded" count={groups.notAwarded.length} className="mb-3">{APPLICATION_STATUS_LABELS.not_awarded}</SectionTitle>
           {grid(groups.notAwarded, (row) => (
             <Footer>
               <span className="text-xs text-slate-500">{APPLICATION_STATUS_LABELS.not_awarded}</span>

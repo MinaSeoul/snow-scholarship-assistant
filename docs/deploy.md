@@ -42,12 +42,17 @@
 | `SNOWCHAT_API_KEY` | ✔ | SNOWCHAT API 키 (배포용은 팀장 키). 없으면 `/chat/counsel`만 설정 오류가 나요 |
 | `SNOWCHAT_EXTRACT_API_KEY` | | 관리자 공고 자동 채우기용 키. 비우면 `SNOWCHAT_API_KEY` 사용 |
 | `SNOWCHAT_COUNSEL_CHATBOT_ID` | | 상담 챗봇 ID. 비우면 기본값 사용 |
+| `SNOWCHAT_LIST_CHATBOT_ID` | | 목록 상담 챗봇 ID(59859, 맞춤 목록·캘린더의 챗봇 버튼). 비우면 `/chat/overview`만 503 |
 | `SNOWCHAT_DRAFT_CHATBOT_ID` | | 지원서 초안 챗봇 ID. 비우면 `/feedback/draft`가 503 (점검·코치 챗봇은 `SNOWCHAT_FEEDBACK_CHATBOT_ID`, `SNOWCHAT_COACH_CHATBOT_ID`) |
 | `SNOWCHAT_DRAFT_API_KEY` | | 초안 챗봇이 `SNOWCHAT_API_KEY`와 **다른 계정**에 있을 때만, 그 계정의 키. 비우면 `SNOWCHAT_API_KEY` 사용 |
 | `CORS_ORIGINS` | ✔ | 배포한 프론트 주소. 예: `https://ssa.vercel.app` (끝에 `/` 없이, 여러 개는 쉼표로) |
 | `CORS_ORIGIN_REGEX` | | Vercel 미리보기 주소까지 허용하고 싶을 때. 예: `https://ssa-.*\.vercel\.app` |
 | `PORT` | | Render가 자동으로 넣어요 |
-| `ADMIN_PASSWORD` | | 관리자 로그인 비밀번호 (없으면 관리자 API가 503). 선택: `ADMIN_ID`(기본 `AD-0001`), `ADMIN_SECRET` |
+| `ADMIN_PASSWORD` | | 관리자 로그인 비밀번호 (없으면 관리자 API가 503). 선택: `ADMIN_ID`(기본 `AD-0001`) |
+| `ADMIN_SECRET` | 권장 | 관리자 로그인 토큰 서명용 긴 임의 문자열. 비우면 `ADMIN_PASSWORD`로 대신 서명하고 서버 시작 때 경고가 나와요 |
+| `DATABASE_URL` | | 운영 DB 주소. 비우면 파일에서 읽고 첨부 원문·알림·프로필 자료 저장은 쓸 수 없어요 |
+| `AI_RATE_PER_IP_PER_MIN`, `AI_RATE_GLOBAL_PER_MIN`, `AI_MAX_CONCURRENT`, `AI_DAILY_BUDGET` | | AI 호출 제한(기본 IP당 분당 12 · 전체 분당 25 · 동시 6 · 하루 800). 0 이하면 해당 제한을 꺼요 |
+| `ADMIN_LOGIN_MAX_FAILS_PER_IP`, `ADMIN_LOGIN_MAX_FAILS_GLOBAL`, `ADMIN_LOGIN_LOCK_SECONDS` | | 관리자 로그인 실패 제한(기본 IP당 5회 · 전체 40회 · 잠금 600초) |
 | `MAIL_PROVIDER` | | 마감 알림 메일 서비스: `resend` 또는 `brevo`. 비우면 메일을 보내지 않아요(알림함 알림은 그대로) |
 | `MAIL_API_KEY` | | 메일 서비스의 API 키 (코드·문서에 적지 않아요) |
 | `MAIL_FROM` | | 보내는 주소. **메일 서비스에서 인증한 주소**여야 해요 |
@@ -59,7 +64,7 @@
 
 | 이름 | 필수 | 설명 |
 | --- | --- | --- |
-| `VITE_API_BASE_URL` | ✔ | 백엔드 주소. 예: `https://ssa-api.onrender.com` (끝에 `/` 없이). **빌드할 때 들어가므로 바꾸면 다시 배포해야 해요** |
+| `VITE_API_BASE_URL` | ✔ | 백엔드 주소. 예: `https://snow-scholarship-assistant.onrender.com` (끝에 `/` 없이). **빌드할 때 들어가므로 바꾸면 다시 배포해야 해요** |
 
 ## 마감 알림 메일 설정
 
@@ -92,7 +97,7 @@
 
 1. **Render 가입 → GitHub 저장소 연결**
 2. **웹 서비스를 직접 만들어요.** *New → Web Service*에서 저장소를 고르고 Language는 **Docker**, Dockerfile 경로는 `./Dockerfile`, 루트 디렉터리는 비워 둬요. Instance Type은 **Free**, Health Check Path는 `/health`예요.
-   - `render.yaml`로 *New → Blueprint*를 쓰면 `plan: starter`(유료) 때문에 카드 등록을 요구해요. 무료로 쓰려면 위처럼 직접 만들거나 `plan`을 `free`로 바꿔야 해요.
+   - `render.yaml`로 *New → Blueprint*를 써도 돼요(`plan: free`로 맞춰 뒀어요). 환경변수 이름이 모두 들어 있고 값은 대시보드에서 넣어요.
 3. **환경변수**: `SNOWCHAT_API_KEY`를 넣어요. `CORS_ORIGINS`는 프론트를 배포한 뒤에 넣어요.
 4. **확인**: `<주소>/health`가 `{"status":"ok"}`, `<주소>/docs`가 열리는지 봐요. Docker 이미지 빌드는 첫 배포에서 문제없이 끝났어요.
 
@@ -117,7 +122,12 @@
 
 ### 다시 배포할 때 (프론트)
 
-프론트는 `main`에 반영해도 **자동으로 배포되지 않아요.** 바뀔 때마다 아래를 실행해요.
+**12/11부터 자동 배포해요.** `main`에 `frontend/` 변경이 올라오면 GitHub Actions(`.github/workflows/deploy-frontend.yml`)가 Vercel 운영 배포를 해요. 저장소 밖으로 복사해서 올리기 때문에 아래 `TEAM_ACCESS_REQUIRED` 문제도 피해요.
+- 저장소 *Settings → Secrets and variables → Actions*에 `VERCEL_TOKEN`(Vercel 팀 멤버의 토큰), `VERCEL_ORG_ID`, `VERCEL_PROJECT_ID`(`frontend/.vercel/project.json`의 `orgId`, `projectId`)가 있어야 해요
+- 손으로 다시 배포하려면 *Actions → Deploy frontend (Vercel) → Run workflow*를 눌러요
+- `VITE_API_BASE_URL`은 지금처럼 Vercel 프로젝트 환경변수에서 읽어 와요
+
+Actions가 안 될 때는 아래처럼 CLI로 올려요.
 
 최신 커밋의 작성자가 Vercel 팀 멤버가 아니면 `TEAM_ACCESS_REQUIRED`로 배포가 막혀요(예: 소유주가 쓴 커밋). git 정보가 없으면 검사가 없으므로 **저장소 밖으로 복사해서** 올려요.
 
@@ -174,7 +184,7 @@ docker run --rm -p 8000:8000 -e CORS_ORIGINS=http://localhost:5173 ssa-api
 
 ## 참고
 
-- **요금:** 무료 한도와 가격은 자주 바뀌어요. 각 서비스의 현재 요금 페이지를 확인해요. 지금은 Render 무료 플랜이라 잠들 수 있어요. 시연 중에 잠들면 곤란하니 시연 기간만 유료 인스턴스를 쓰는 걸 권해요. `render.yaml`은 Blueprint용(`plan: starter`)이라 지금 배포 방식에서는 쓰지 않아요.
+- **요금:** 무료 한도와 가격은 자주 바뀌어요. 각 서비스의 현재 요금 페이지를 확인해요. 지금은 Render 무료 플랜이라 잠들 수 있어요. 시연 중에 잠들면 곤란하니 시연 기간만 유료 인스턴스를 쓰는 걸 권해요. `render.yaml`은 Blueprint용이고 지금 배포(무료 플랜)와 같은 설정(`plan: free`, 서비스 이름 `snow-scholarship-assistant`)으로 맞춰 뒀어요. 시연 기간에 올리려면 `plan`을 `starter`로 바꿔요.
 - **비밀 값:** API 키는 대시보드 환경변수로만 넣고, 저장소와 PR에는 적지 않아요. `.env`는 커밋하지 않아요.
 - **계정:** Render와 Vercel 모두 한 팀원의 계정으로 만들어져 있어요. 배포 설정을 바꾸려면 그 계정이 필요해요.
 - **검증 범위:** 배포한 서버에서 `/health`, `/list`, `/judge`, `/mock-portal/students`, `/chat/counsel`(SNOWCHAT 호출, 크레딧 약 5.6), CORS 허용·차단, 프론트 화면(학생 선택 → 리스트 → 상세, 새로고침)을 확인했어요.

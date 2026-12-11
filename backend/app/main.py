@@ -3,6 +3,8 @@
 담당: ① 백엔드·판정
 라우터를 추가할 때는 이 파일에서 한 줄씩만 고쳐요.
 """
+import logging
+import os
 from contextlib import asynccontextmanager
 
 from fastapi import FastAPI
@@ -33,6 +35,9 @@ from app.routers.scraps import router as scraps_router
 async def lifespan(_: FastAPI):
     # DATABASE_URL이 있으면 파일 데이터를 DB에 넣고 DB에서 읽는다. 없거나 실패하면 파일로 동작한다.
     init_db_if_configured()
+    if os.environ.get("ADMIN_PASSWORD") and not os.environ.get("ADMIN_SECRET"):
+        # 서명 키가 따로 없으면 관리자 비밀번호로 토큰에 서명한다. 토큰이 새면 비밀번호를 오프라인으로 대입해 볼 수 있다.
+        logging.getLogger(__name__).warning("ADMIN_SECRET이 없어요. 비밀번호와 다른 긴 무작위 값을 설정하세요.")
     yield
 
 

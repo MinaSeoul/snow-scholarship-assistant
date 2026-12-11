@@ -1,3 +1,4 @@
+import { SectionTitle } from "@/components/common/SectionTitle";
 import { CheckCircle2, Download, ExternalLink, EyeOff, History, Save, Trash2, Undo2 } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
@@ -5,6 +6,7 @@ import { adminApi, attachmentUrl, type AdminDetailResponse } from "@/api/client"
 import { AdminLayout } from "@/components/admin/AdminLayout";
 import { AttachmentsEditor } from "@/components/admin/AttachmentsEditor";
 import { ChangeTable } from "@/components/admin/ChangeTable";
+import { ConditionInput } from "@/components/admin/ConditionInput";
 import { DateTimeField } from "@/components/admin/DateTimeField";
 import { EmailField } from "@/components/admin/EmailField";
 import { ExtraNotesEditor } from "@/components/admin/ExtraNotesEditor";
@@ -16,7 +18,7 @@ import { EvidenceQuote } from "@/components/common/EvidenceQuote";
 import { Loading } from "@/components/common/Loading";
 import { Button } from "@/components/ui/button";
 import { changeLabel, formatStamp } from "@/lib/admin/format";
-import { CONDITION_TYPE_LABELS as TYPE_LABELS, boundLabel } from "@/lib/admin/preview";
+import { CONDITION_TYPE_LABELS as TYPE_LABELS } from "@/lib/admin/preview";
 import {
   conditionLabel,
   diffFields,
@@ -152,7 +154,7 @@ export default function AdminEditPage() {
 
   return (
     <AdminLayout>
-      <PageTop title={fields.name || s.name} />
+      <PageTop eyebrow="SCHOLARSHIP DETAIL" title={fields.name || s.name} />
 
       <div className={DETAIL_GRID}>
         <div className="space-y-5">
@@ -172,6 +174,9 @@ export default function AdminEditPage() {
               <DateTimeField label="교내 마감" value={fields.deadline_school} onChange={(value) => set("deadline_school", value)} />
               <DateTimeField label="재단 마감" value={fields.deadline_foundation} onChange={(value) => set("deadline_foundation", value)} />
             </div>
+            <label className="mt-3 flex w-fit cursor-pointer items-center gap-2 text-sm font-semibold text-slate-700">
+              <input type="checkbox" className="h-4 w-4 accent-brand" checked={fields.rolling ?? s.rolling ?? false} onChange={(e) => set("rolling", e.target.checked)} />연중 수시 모집
+            </label>
             {bodyOutdated && <p role="status" className="mt-3 text-xs font-semibold text-check">공고 본문의 마감일도 같이 수정해 주세요.</p>}
           </Section>
 
@@ -195,16 +200,10 @@ export default function AdminEditPage() {
                 <li key={i} className="grid gap-x-4 gap-y-3 border-t border-slate-100 pt-4 first:border-t-0 first:pt-0 md:grid-cols-2">
                   <div className="flex flex-col">
                     <div className="mb-1.5 flex min-h-5 flex-wrap items-center gap-1.5 text-xs">
-                      <span className="font-bold text-slate-700">{conditionLabel(s, i)}</span>
                       <span className="rounded bg-slate-100 px-1.5 py-0.5 font-semibold text-slate-600">{TYPE_LABELS[c.type]}</span>
-                      {boundLabel(c) && <span className="text-slate-500">{boundLabel(c)}</span>}
+                      <span className="font-bold text-slate-700">{conditionLabel(s, i)}</span>
                     </div>
-                    <textarea
-                      className={cn(INPUT, "h-auto min-h-10 flex-1 resize-none py-2 leading-6 [field-sizing:content]")}
-                      value={fields.conditions[i] ?? ""}
-                      onChange={(e) => setCondition(i, c.op === "manual" ? e.target.value : e.target.value.replace(/\n/g, " "))}
-                      aria-label={`${conditionLabel(s, i)} 기준값`}
-                    />
+                    <ConditionInput condition={c} value={fields.conditions[i] ?? ""} onChange={(value) => setCondition(i, value)} label={conditionLabel(s, i)} />
                   </div>
                   <EvidenceQuote
                     variant="field"
@@ -231,7 +230,7 @@ export default function AdminEditPage() {
         <aside className="space-y-5 lg:sticky lg:top-20 lg:flex lg:max-h-[calc(100vh-6.5rem)] lg:flex-col lg:self-start">
           <section className="surface shrink-0 p-5">
             <div className="flex items-center justify-between gap-2">
-              <h2 className="font-bold">검수 처리</h2>
+              <SectionTitle>검수 처리</SectionTitle>
               <ReviewStateBadge state={record.state} />
             </div>
             <p className="mt-2 text-xs text-slate-500">{savedAt ? "임시저장" : "마지막 확인"} <b className="font-semibold text-slate-700">{formatStamp(savedAt ?? record.last_verified_at)}</b></p>
@@ -263,7 +262,7 @@ export default function AdminEditPage() {
               ) : (
                 <div className="rounded-lg border border-check-line bg-white p-3">
                   <label className="text-xs font-bold text-slate-700" htmlFor="flag-note">숨기는 이유</label>
-                  <textarea id="flag-note" autoFocus value={flagNote} onChange={(e) => setFlagNote(e.target.value)} className={cn(INPUT, "mt-1.5 h-20 py-2 focus:border-line focus:ring-0")} placeholder="예: 재단 마감일이 원문과 다름, 재공고 여부 확인" />
+                  <textarea id="flag-note" autoFocus value={flagNote} onChange={(e) => setFlagNote(e.target.value)} className={cn(INPUT, "mt-1.5 h-20 border-check-line py-2 focus:border-check-line focus:ring-0")} placeholder="예: 재단 마감일이 원문과 다름, 재공고 여부 확인" />
                   <div className="mt-2 flex flex-wrap items-center justify-end gap-2">
                     <p className="text-[11px] text-slate-500">관리자만 보는 메모예요.</p>
                     <Button size="sm" onClick={handleFlag} disabled={busy || !flagNote.trim()}>확인</Button>
@@ -282,7 +281,7 @@ export default function AdminEditPage() {
           </section>
 
           <section className="surface flex min-h-0 flex-col p-5">
-            <h2 className="flex items-center gap-1.5 font-bold"><History className="h-4 w-4" />수정 내역</h2>
+            <SectionTitle count={history.length > 0 ? history.length : undefined} className="flex items-center gap-1.5"><History className="h-4 w-4" />수정 내역</SectionTitle>
             {history.length === 0 ? (
               <p className="mt-3 text-sm text-slate-500">아직 내역이 없어요.</p>
             ) : (

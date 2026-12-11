@@ -92,10 +92,26 @@ export function useNotifications(studentId: string | null) {
 }
 
 const listCache = new Map<string, Promise<ScholarshipListResponse>>();
+const listVersion = new Map<string, number>(); // 판정이 바뀌면 올려서 useStudentList가 다시 불러오게 한다
+const listListeners = new Set<() => void>();
 
-/** 학생 맞춤 리스트 (캘린더에서 쓴다). 같은 학생이면 한 번만 부른다 */
+/** 학생 판정이 바뀌었을 때(직접 확인 버튼 등) 캐시를 버리고 쓰는 화면이 다시 불러오게 한다 */
+export function refreshStudentList(studentId: string) {
+  listCache.delete(studentId);
+  listVersion.set(studentId, (listVersion.get(studentId) ?? 0) + 1);
+  listListeners.forEach((fn) => fn());
+}
+
+function subscribeList(fn: () => void) {
+  listListeners.add(fn);
+  return () => {
+    listListeners.delete(fn);
+  };
+}
+
 export function useStudentList(studentId: string | null) {
   const [data, setData] = useState<ScholarshipListResponse | null>(null);
+  const version = useSyncExternalStore(subscribeList, () => (studentId ? listVersion.get(studentId) ?? 0 : 0));
   useEffect(() => {
     if (!studentId) {
       setData(null);
@@ -112,6 +128,6 @@ export function useStudentList(studentId: string | null) {
     return () => {
       alive = false;
     };
-  }, [studentId]);
+  }, [studentId, version]);
   return data;
 }

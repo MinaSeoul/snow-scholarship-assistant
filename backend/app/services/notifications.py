@@ -17,8 +17,9 @@ import re
 
 from app.db import repository
 from app.db.session import db_enabled, get_engine
-from app.services.admin_edits import ChangeItem, EditableFields, apply_fields
+from app.services.admin_edits import ChangeItem, EditableFields, apply_fields, fields_from_scholarship
 from app.services.dates import now_kst
+from app.services.condition_checks import checks_for
 from app.services.judge import FIELD_LABELS, judge
 from app.services.mock_portal import get_student
 
@@ -30,8 +31,9 @@ MAX_CHANGES_IN_DATA = 5
 MAX_CHANGES_IN_BODY = 3
 
 # 한 승인에 여러 종류가 섞이면 앞의 것이 알림의 제목·종류가 된다
-KIND_PRIORITY = ("deadline_shortened", "condition_changed", "deadline_extended", "info_changed")
+KIND_PRIORITY = ("deadline_set", "deadline_shortened", "condition_changed", "deadline_extended", "info_changed")
 KIND_TITLES = {
+    "deadline_set": "마감일이 생겼어요",
     "deadline_shortened": "마감이 앞당겨졌어요",
     "condition_changed": "지원 조건이 바뀌었어요",
     "deadline_extended": "마감이 연장됐어요",
@@ -42,11 +44,18 @@ DEADLINE_KEYS = ("deadline_school", "deadline_foundation")
 
 # ---------- 분류와 문구 (순수 함수) ----------
 
+def _rolling_ended(changes: list[ChangeItem]) -> bool:
+    return any(c.key == "rolling" and c.after == "아니요" for c in changes)
+
+
 def classify(changes: list[ChangeItem]) -> list[str]:
     """바뀐 항목에서 변경 종류를 뽑는다. 우선순위 순서로 중복 없이."""
     kinds: set[str] = set()
+    rolling_ended = _rolling_ended(changes)
     for change in changes:
-        if change.key in DEADLINE_KEYS:
+        if rolling_ended and change.key in (*DEADLINE_KEYS, "rolling"):
+            kinds.add("deadline_set")
+        elif change.key in DEADLINE_KEYS:
             before, after = change.before.strip(), change.after.strip()
             if before and after:
                 # "YYYY-MM-DDTHH:mm" 형식이라 글자 순서가 시간 순서와 같다
@@ -121,44 +130,62 @@ def _process_job(engine, job: dict) -> int:
     before_s = apply_fields(base, EditableFields.model_validate(payload["before"]))
     after_s = apply_fields(base, EditableFields.model_validate(payload["after"]))
     labeled = [(change_label(c, base), c.before, c.after) for c in changes]
+    if _rolling_ended(changes):
+        after_fields = fields_from_scholarship(after_s)
+        deadlines = [
+            (label, "상시", value)
+            for label, value in (("교내 마감", after_fields.deadline_school), ("재단 마감", after_fields.deadline_foundation))
+            if value
+        ]
+        shown = deadlines + [row for c, row in zip(changes, labeled) if c.key not in (*DEADLINE_KEYS, "rolling")]
+    else:
+        shown = labeled
     created = 0
+    failed: list[str] = []
     now = now_kst().isoformat(timespec="seconds")
     for student_id in repository.read_scrapers(engine, job["scholarship_id"]):
-        student = get_student(student_id)
-        if student is None:
-            continue
-        result_before = judge(student, before_s, student_id=student_id)
-        result_after = judge(student, after_s, student_id=student_id)
-        status_changed = result_before.status != result_after.status
-        title, body = build_text(
-            after_s.name, kinds, labeled, result_before.label, result_after.label, status_changed
-        )
-        row = {
-            "student_id": student_id,
-            "scholarship_id": job["scholarship_id"],
-            "change_id": job["change_id"],
-            "kind": kinds[0],
-            "title": title,
-            "body": body,
-            "data": {
-                "kinds": kinds,
-                "changes": [
-                    {"key": c.key, "label": label, "before": c.before[:300], "after": c.after[:300]}
-                    for c, (label, _, _) in zip(changes, labeled)
-                ][:MAX_CHANGES_IN_DATA],
-                "status_before": result_before.status,
-                "status_after": result_after.status,
-                "label_before": result_before.label,
-                "label_after": result_after.label,
-                "status_changed": status_changed,
+        try:
+            student = get_student(student_id)
+            if student is None:
+                continue
+            checks = checks_for(student_id, job["scholarship_id"])  # 학생이 직접 확인한 조건 (변경 전후 같은 값)
+            result_before = judge(student, before_s, student_id=student_id, checks=checks)
+            result_after = judge(student, after_s, student_id=student_id, checks=checks)
+            status_changed = result_before.status != result_after.status
+            title, body = build_text(
+                after_s.name, kinds, shown, result_before.label, result_after.label, status_changed
+            )
+            row = {
+                "student_id": student_id,
+                "scholarship_id": job["scholarship_id"],
                 "change_id": job["change_id"],
-            },
-            "created_at": now,
-            "read_at": None,
-        }
-        if repository.insert_notification(engine, row):
-            created += 1
-        repository.trim_notifications(engine, student_id, KEEP_PER_STUDENT)
+                "kind": kinds[0],
+                "title": title,
+                "body": body,
+                "data": {
+                    "kinds": kinds,
+                    "changes": [
+                        {"key": c.key, "label": label, "before": c.before[:300], "after": c.after[:300]}
+                        for c, (label, _, _) in zip(changes, labeled)
+                    ][:MAX_CHANGES_IN_DATA],
+                    "status_before": result_before.status,
+                    "status_after": result_after.status,
+                    "label_before": result_before.label,
+                    "label_after": result_after.label,
+                    "status_changed": status_changed,
+                    "change_id": job["change_id"],
+                },
+                "created_at": now,
+                "read_at": None,
+            }
+            if repository.insert_notification(engine, row):
+                created += 1
+            repository.trim_notifications(engine, student_id, KEEP_PER_STUDENT)
+        except Exception as exc:  # 한 학생의 오류가 뒤 학생의 알림을 막지 않게 한다
+            log.exception("학생 %s의 변경 알림을 만들지 못했어요", student_id)
+            failed.append(f"{student_id}: {type(exc).__name__}")
+    if failed:  # 나머지는 모두 처리한 뒤 실패로 올려 작업을 다시 시도하게 한다 (이미 만든 알림은 중복으로 만들어지지 않는다)
+        raise RuntimeError("일부 학생의 알림 생성 실패: " + ", ".join(failed[:5]))
     return created
 
 

@@ -6,7 +6,7 @@
   여기서는 데이터만 넣어서 호출마다 같은 규칙 문장을 반복해 보내지 않는다.
 - 학생 프로필 전체는 넣지 않는다. 판정에 쓰인 값만 reasons[].actual로 들어간다.
 
-이 파일은 런타임에 표준 라이브러리만 쓴다(모델은 타입 표기에만 사용).
+런타임에는 표준 라이브러리와 판정 라벨(judge.FIELD_LABELS)·포털 칸 목록만 쓴다(모델은 타입 표기에만 사용).
 
 담당: ③ SNOWCHAT
 """
@@ -17,6 +17,8 @@ from datetime import date
 from typing import TYPE_CHECKING, Any, Iterable, Literal, Mapping, Protocol
 
 from app.services.experience_file import normalize_experience_text
+from app.services.judge import FIELD_LABELS, NO_CONDITIONS_NOTE
+from app.services.portal_import import NOT_PROVIDED_BY_PORTAL
 
 if TYPE_CHECKING:
     from app.models import ConditionReason, JudgeResult
@@ -127,10 +129,39 @@ def _check_line(reason: ConditionReason) -> str:
     ev = _evidence(reason)
     if ev:
         parts.append(ev)
+    # 학생 값이 있는데 직접 확인이면 코드가 단정하지 않은 이유(예외 조항·비교 불가·프로필로 알 수 없음)가 message에 있다.
+    # 이게 없으면 챗봇이 "3.3이라 기준에 못 미쳐요"처럼 미충족으로 말해 버린다.
+    if ((reason.result == "manual" and reason.actual is not None) or reason.checked_by_student) and reason.message:
+        parts.append(f"설명 {' '.join(reason.message.split())}")
+    guide = _guide(reason)
+    if guide:
+        parts.append(guide)
     return "- " + " | ".join(parts)
 
 
+# 줄마다 학생을 어디로 안내할지 서버가 정해 둔다. 챗봇이 칸 종류를 보고 고르면 틀리기 쉬워서(12/11 스모크에서 포털 안내 누락).
+_PORTAL_GUIDE = "안내 프로필의 「포털 정보 가져오기」"
+_PROFILE_GUIDE = "안내 프로필의 「SSA에서 직접 입력하는 정보」"
+_BUTTONS = {
+    "required": "버튼 「충족해요」·「충족하지 않아요」",
+    "exclude": "버튼 「해당하지 않아요」·「해당해요」",
+}
+
+
+def _guide(reason: ConditionReason) -> str | None:
+    """정보 부족 → 입력할 곳, 직접 확인 → 자격 조건의 확인 버튼 이름. 그 밖에는 없음."""
+    if reason.waived or reason.type == "preferred":
+        return None
+    if reason.result == "missing":
+        return _PROFILE_GUIDE if reason.field in PROFILE_FIELDS else _PORTAL_GUIDE
+    if reason.result == "manual" and reason.check_key:
+        return _BUTTONS.get(reason.type)
+    return None
+
+
 def _met_item(reason: ConditionReason) -> str:
+    if reason.checked_by_student:  # 학생이 원문을 보고 직접 확인함 (PUT /judge/checks)
+        return f"{reason.label}(학생 확인)"
     return f"{reason.label}({_value(reason.actual)})"
 
 
@@ -140,9 +171,24 @@ def _deadline(title: str, d: DdayLike | None) -> str | None:
     return f"{title} {d.label} ({d.deadline.replace('T', ' ')})"
 
 
+# 메일 주소·전화번호는 챗봇에 값을 넘기지 않고 화면 위치 안내로 바꾼다.
+# SNOWCHAT 가드레일이 메시지 전체(맥락 포함)를 마스킹해서, 값을 넘겨도 챗봇에는 "email"처럼 가려진 글자만 간다 (12/12 확인).
+# 학생 화면에는 원래 값이 그대로 보인다.
+_EMAIL = re.compile(r"[\w.+-]+@[\w-]+(?:\.[\w-]+)+")
+# 0으로 시작하는 국내 번호(구분자 있음 또는 숫자 9~11자리), 1588·1644·1899 같은 대표번호. 연도·금액은 건드리지 않음
+_PHONE = re.compile(r"(?<![\d-])(?:0\d{1,2}[-.)\s]\d{3,4}[-.\s]\d{4}|0\d{8,10}|1[568]\d{2}-\d{4})(?![\d-])")
+NOTE_EMAIL = "(메일 주소는 화면 「기타 확인 사항」에서 확인)"
+NOTE_PHONE = "(전화번호는 화면 「기타 확인 사항」에서 확인)"
+
+
+def hide_contacts(text: str, email: str = NOTE_EMAIL, phone: str = NOTE_PHONE) -> str:
+    """글 속 메일 주소·전화번호를 화면 위치 안내로 바꾼다."""
+    return _PHONE.sub(phone, _EMAIL.sub(email, text))
+
+
 def extra_note_lines(scholarship: Any) -> list[str]:
     notes = getattr(scholarship, "extra_notes", None) or []
-    return [f"- [{n.kind}] {' '.join(n.text.split())}" for n in notes if n.text.strip()]
+    return [f"- [{n.kind}] {hide_contacts(' '.join(n.text.split()))}" for n in notes if n.text.strip()]
 
 
 def extra_notes_block(scholarship: Any) -> str:
@@ -159,13 +205,12 @@ MAX_NOTICE_CHARS = 3000
 
 def notice_context(scholarship: Any) -> str:
     lines: list[str] = []
-    contact = [
-        f"{label} {value}" for label, value in (
-            ("이메일", getattr(scholarship, "contact_email", None)), ("전화", getattr(scholarship, "contact_phone", None)),
-        ) if value
-    ]
+    # 값 대신 "있음"과 화면 위치만 (위 hide_contacts 설명). 챗봇은 그 화면을 안내한다
+    contact = [label for label, value in (
+        ("제출·문의 메일", getattr(scholarship, "contact_email", None)), ("문의 전화", getattr(scholarship, "contact_phone", None)),
+    ) if value]
     if contact:
-        lines.append("[제출·문의처] " + " · ".join(contact))
+        lines.append("[제출·문의처] " + "·".join(contact) + " 있음 → 안내 화면 「장학금 요약」의 「제출·문의」에서 확인")
     if extra_note_lines(scholarship):
         lines.append(extra_notes_block(scholarship))
     body = (getattr(scholarship, "notice_text", None) or "").strip()
@@ -207,19 +252,24 @@ def build_context(
     if waived:
         lines.append("[판정 제외(택일)] " + ", ".join(f"{r.label}({RESULT_LABELS.get(r.result, r.result)})" for r in waived))
 
-    # missing_fields(학생 필드명)를 같은 field의 reasons[].label로 바꿔서 되묻게 한다
-    labels = {r.field: r.label for r in reasons}
-    ask = [labels.get(f, f) for f in judge.missing_fields]
-    lines.append("[되물을 정보] " + (", ".join(ask) if ask else "없음"))
+    # 빠진 정보 중 학생이 프로필에 직접 넣는 칸만 (포털 칸은 묻지 않음. 정보 부족 조건은 [확인할 조건]에 그대로 있음)
+    profile = list(dict.fromkeys(PROFILE_FIELDS[f] for f in judge.missing_fields if f in PROFILE_FIELDS))
+    lines.append("[프로필에서 입력할 정보] " + (", ".join(profile) if profile else "없음"))
     extra = notice_context(scholarship) if scholarship is not None else ""
     if extra:
         lines.append(extra)
     return "\n".join(lines)
 
 
-def trim_history(history: Iterable[Turn], limit: int = MAX_HISTORY_MESSAGES) -> list[dict[str, str]]:
-    """최근 limit개만 남기고, 맨 앞이 assistant면 user가 나올 때까지 버린다."""
+def trim_history(
+    history: Iterable[Turn], limit: int = MAX_HISTORY_MESSAGES, max_chars: int | None = None,
+) -> list[dict[str, str]]:
+    """최근 limit개만 남기고, max_chars가 있으면 글자 수 합계가 그 안에 들 때까지 오래된 것부터 버린다.
+    맨 앞이 assistant면 user가 나올 때까지 버린다."""
     turns = [{"role": t.role, "content": t.content} for t in history][-limit:] if limit > 0 else []
+    if max_chars is not None:
+        while turns and sum(len(t["content"]) for t in turns) > max_chars:
+            turns.pop(0)
     while turns and turns[0]["role"] != "user":
         turns.pop(0)
     return turns
@@ -230,12 +280,13 @@ def build_counsel_messages(
     question: str,
     history: Iterable[Turn] = (),
     limit: int = MAX_HISTORY_MESSAGES,
+    max_chars: int | None = None,
 ) -> list[dict[str, str]]:
     """Studio API에 보낼 messages. 서버가 대화를 저장하지 않으므로 이전 대화를 함께 보낸다.
 
     맥락 블록은 보내는 목록의 첫 user 메시지 앞에 한 번만 붙인다.
     """
-    messages = trim_history(history, limit) + [{"role": "user", "content": question}]
+    messages = trim_history(history, limit, max_chars) + [{"role": "user", "content": question}]
     first = messages[0]
     first["content"] = f"{context}\n\n[학생 질문] {first['content']}"
     return messages
@@ -277,6 +328,11 @@ class OverviewItem(Protocol):
     dday_school: _DdayInfoLike | None
     dday_foundation: _DdayInfoLike | None
     check_items: list[str]
+    missing_fields: list[str]
+
+
+# 학생이 내 장학 프로필 「SSA에서 직접 입력하는 정보」에 넣는 칸. 포털 값(평점·학적 등)은 챗봇이 묻지 않는다
+PROFILE_FIELDS: dict[str, str] = {f: FIELD_LABELS.get(f, f) for f in NOT_PROVIDED_BY_PORTAL}
 
 
 def _cut(text: str, limit: int) -> str:
@@ -396,25 +452,66 @@ def _overview_checks(item: OverviewItem) -> str:
     if not item.check_items:
         return "-"
     # 원문 한 문장에서 조건이 여러 개 나오면 문구가 같다(예: "만 24세 이하의 둘째아 이상 자녀"). 개수는 그대로, 문구는 한 번만
+    # 직접 확인에는 번호를 붙인다. 챗봇이 [확인 버튼 공고ID 번호]로 가리키면 서버가 manual_groups의 같은 번호로 찾는다
     unique = list(dict.fromkeys(item.check_items))
-    shown = [f"정보 없음: {c[: -len(_MISSING_SUFFIX)]}" if c.endswith(_MISSING_SUFFIX) else f"직접 확인: {_cut(c, _MAX_CHECK_CHARS)}"
-             for c in unique[:OVERVIEW_MAX_CHECKS]]
+    shown, number = [], 0
+    for c in unique:
+        if c.endswith(_MISSING_SUFFIX):
+            label = f"정보 없음: {c[: -len(_MISSING_SUFFIX)]}"
+        elif c == NO_CONDITIONS_NOTE:
+            label = f"직접 확인: {_cut(c, _MAX_CHECK_CHARS)}"
+        else:
+            number += 1
+            label = f"직접 확인 {number}: {_cut(c, _MAX_CHECK_CHARS)}"
+        if len(shown) < OVERVIEW_MAX_CHECKS:
+            shown.append(label)
     rest = len(unique) - len(shown)
     return f"확인할 것 {len(item.check_items)}개: " + ", ".join(shown) + (f" 외 {rest}개" if rest else "")
 
 
-def overview_ask(items: Iterable[OverviewItem]) -> tuple[str, int] | None:
-    """확인 필요 공고에서 가장 많이 빠진 학생 정보와 그 공고 수. 없으면 None. 같으면 목록에서 먼저 나온 것."""
+_KEY_SUFFIX = re.compile(r"#\d+$")
+CHECK_TAG = re.compile(r"\[\s*확인 버튼\s+([A-Z]{2}-\d{4}-\d{3})(?:\s+(\d{1,2}))?\s*\]")
+MAX_SUGGESTIONS = 5  # 답 하나에 띄울 확인 버튼 묶음 수
+
+
+def manual_groups(result: Any) -> list[tuple[str, str, list[str]]]:
+    """판정 결과에서 학생이 확인할 수 있는 직접 확인 조건을 문구별로 묶는다: [(문구, 필수·제외, 조건 키들)].
+
+    순서와 묶음은 목록 맥락의 "직접 확인 n"과 같다 (check_items 순서, 같은 문구는 하나로).
+    한 문장에서 조건이 둘 나오면(예: "만 24세 이하의 둘째아 이상 자녀") 버튼 하나로 둘 다 확인한다.
+    """
+    groups: dict[str, tuple[str, list[str]]] = {}
+    for r in result.reasons:
+        if not r.check_key or r.result != "manual" or r.waived or r.type == "preferred":
+            continue
+        text = _KEY_SUFFIX.sub("", r.check_key)
+        kind, keys = groups.setdefault(text, (r.type, []))
+        keys.append(r.check_key)
+    return [(text, kind, keys) for text, (kind, keys) in groups.items()]
+
+
+def parse_check_tags(answer: str) -> tuple[str, list[tuple[str, int | None]]]:
+    """답에서 [확인 버튼 공고ID 번호] 표시를 찾아 지운다. 돌려주는 값: (표시를 지운 답, [(공고 ID, 번호 또는 None)])."""
+    tags = [(m.group(1), int(m.group(2)) if m.group(2) else None) for m in CHECK_TAG.finditer(answer)]
+    clean = CHECK_TAG.sub("", answer)
+    clean = re.sub(r"[ \t]+\n", "\n", clean)
+    clean = re.sub(r"\n{3,}", "\n\n", clean).strip()
+    return clean, list(dict.fromkeys(tags))
+
+
+def overview_profile_fields(items: Iterable[OverviewItem]) -> list[tuple[str, int]]:
+    """확인 필요 공고에서 빠진 프로필 직접 입력 칸(PROFILE_FIELDS)과 그 공고 수. 많은 순, 같으면 목록에서 먼저 나온 것.
+
+    포털이 주는 칸(평점 등)이 비어 있어도 넣지 않는다. 학생이 채팅으로 알려 줄 값이 아니라서.
+    """
     counts: dict[str, int] = {}
     for item in items:
         if item.status != "needs_check":
             continue
-        for label in dict.fromkeys(c[: -len(_MISSING_SUFFIX)] for c in item.check_items if c.endswith(_MISSING_SUFFIX)):
+        for field in dict.fromkeys(f for f in item.missing_fields if f in PROFILE_FIELDS):
+            label = PROFILE_FIELDS[field]
             counts[label] = counts.get(label, 0) + 1
-    if not counts:
-        return None
-    label = max(counts, key=lambda k: counts[k])  # dict는 넣은 순서를 지키므로 동점이면 먼저 나온 것
-    return label, counts[label]
+    return sorted(counts.items(), key=lambda kv: -kv[1])  # sorted는 안정 정렬이라 동점이면 먼저 나온 것
 
 
 def build_overview_context(
@@ -422,16 +519,13 @@ def build_overview_context(
     *,
     today: str,
     scope: Literal["맞춤 목록", "캘린더"] = "맞춤 목록",
-    supplied: Iterable[str] = (),
-    changed: Iterable[str] = (),
     prep: Mapping[str, str] | None = None,
+    notes: Mapping[str, list[str]] | None = None,
 ) -> str:
     """추천순 ListItem 목록을 목록 상담 맥락 블록으로 바꾼다. 마감이 모두 지난 공고는 뺀다.
 
     prep: 공고 ID → 준비 칸(overview_prep). 없는 공고는 "-"
-
-    supplied: 학생이 알려 주고 서버가 검증한 값 설명 (예: "전체 평점 3.8 (4.5 만점, 포털 미확인)")
-    changed: 그 값으로 판정이 바뀐 공고 (예: "이름 | 공고 ID | 확인 필요 → 확인 필요 · 내 조건 충족")
+    notes: 공고 ID → 기타 확인 사항 줄(extra_note_lines, 메일·전화는 이미 화면 위치 안내로 바뀐 것). 목록 순서대로 적는다
     """
     open_items = [i for i in items if not i.closed]
     labels: dict[str, str] = {}
@@ -452,13 +546,13 @@ def build_overview_context(
         f"{_cut(i.amount, _MAX_AMOUNT_CHARS) if i.amount else '-'} | {prep.get(i.scholarship_id, '-')} | {_overview_checks(i)}"
         for i in open_items
     ]
-    ask = overview_ask(open_items)
-    lines.append("[되물을 정보] " + (f"{ask[0]} (확인 필요 {ask[1]}건)" if ask else "없음"))
-    supplied = list(supplied)
-    changed = list(changed)
-    lines.append("[학생이 알려 준 값] " + (", ".join(supplied) if supplied else "없음"))
-    lines.append("[알려 준 값으로 바뀐 장학금]" + ("" if changed else " 없음"))
-    lines += [f"- {c}" for c in changed]
+    notes = notes or {}
+    note_lines = [f"- {i.name} | {i.scholarship_id} | {line.removeprefix('- ')}"
+                  for i in open_items for line in notes.get(i.scholarship_id, [])]
+    lines.append("[기타 확인 사항]" + ("" if note_lines else " 없음"))
+    lines += note_lines
+    fields = overview_profile_fields(open_items)
+    lines.append("[프로필에서 입력할 정보] " + (", ".join(f"{label} (확인 전 {n}건)" for label, n in fields) if fields else "없음"))
     return "\n".join(lines)
 
 
@@ -471,6 +565,8 @@ def build_overview_context(
 # 한 번 호출에 보내는 이전 대화 수 (소재 찾기). 질문 7개 + 정리 + 문단 쓰기(구성 3~4단계)까지 담을 수 있게.
 # 맥락 블록은 남은 대화의 첫 학생 메시지에 다시 붙으므로 잘려도 공고 정보는 잃지 않는다.
 MAX_COACH_HISTORY_MESSAGES = 30
+# 이전 대화 글자 수 합계 상한. 넘으면 오래된 것부터 버린다 (한 번 호출에 보내는 양이 끝없이 커지지 않게. 정상 대화는 이보다 훨씬 짧다)
+MAX_COACH_HISTORY_CHARS = 16000
 
 
 def _weighted_evaluation(scholarship: Any) -> list[Any]:
@@ -665,4 +761,4 @@ def build_coach_messages(
         + "\n[경험 목록]" + (("\n" + formatted) if formatted else " 없음")
         + "\n[이전 정리]" + (("\n" + carried) if carried else " 없음")
     )
-    return build_counsel_messages(context, message, history, limit=MAX_COACH_HISTORY_MESSAGES)
+    return build_counsel_messages(context, message, history, limit=MAX_COACH_HISTORY_MESSAGES, max_chars=MAX_COACH_HISTORY_CHARS)

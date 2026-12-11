@@ -148,7 +148,6 @@ export default function AdminPreviewListPage() {
                   dday={deadline?.label}
                   deadline={deadline?.deadline}
                   isClosed={deadline?.closed}
-                  conditions={[`자격 조건 ${(s.conditions ?? []).filter((c) => c.type !== "preferred").length}개`]}
                   showScrap={false}
                   detailHref={`/admin/preview/${encodeURIComponent(s.id)}`}
                 />

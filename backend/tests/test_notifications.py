@@ -6,6 +6,8 @@ DB가 필요한 기능이라 SQLite 파일 DB로 돌린다.
 
 담당: ① 백엔드·판정
 """
+from datetime import datetime, timedelta, timezone
+
 import pytest
 from fastapi.testclient import TestClient
 from sqlalchemy import text
@@ -14,6 +16,7 @@ from app.db import repository, session
 from app.db.seed import seed_from_files
 from app.main import app
 from app.services import mock_portal, scholarships
+from app.services import deadline_alerts
 from app.services import notifications as notif
 from app.services.admin_edits import ChangeItem, fields_from_scholarship
 
@@ -26,6 +29,14 @@ S1, S2, S3 = STUDENTS[0], STUDENTS[1], STUDENTS[2]
 BASE = {s.id: s for s in scholarships.load_scholarships_from_files().items}
 PASSWORD = "test-pass-123"
 YEAR_INDEX = next(i for i, c in enumerate(BASE[SID].conditions) if c.field == "current_year" and c.op == ">=")
+
+
+@pytest.fixture(autouse=True)
+def _fixed_now(monkeypatch):
+    """마감 알림이 쓰는 '지금'을 고정한다. 이 파일은 변경 알림 시험이라, 공고 마감(2026-12-11)이 가까워져
+    마감 알림이 끼어들면 날짜에 따라 결과가 달라진다."""
+    fixed = datetime(2026, 12, 1, 10, 0, tzinfo=timezone(timedelta(hours=9)))
+    monkeypatch.setattr(deadline_alerts, "now_kst", lambda: fixed)
 
 
 @pytest.fixture
@@ -463,3 +474,22 @@ def test_build_text_without_status_change():
 def test_build_text_shows_missing_values_as_none():
     _, body = notif.build_text("공고", ["info_changed"], [("선발 규모", "", "30명")], "확인 필요", "확인 필요", False)
     assert "선발 규모: 없음 → 30명" in body
+
+
+def test_one_students_error_does_not_block_the_other_students(auth, monkeypatch):
+    scrap(S1)
+    scrap(S2)
+    real_judge = notif.judge
+
+    def judge_failing_for_s1(student, scholarship, *, student_id, checks=None):
+        if student_id == S1:
+            raise RuntimeError("boom")
+        return real_judge(student, scholarship, student_id=student_id, checks=checks)
+
+    monkeypatch.setattr(notif, "judge", judge_failing_for_s1)
+    edit_and_approve(auth, fields_of(deadline_foundation="2026-12-20T23:59"))
+    assert inbox(S2)["unread_count"] == 1  # S1 때문에 S2의 알림이 막히지 않는다
+    assert inbox(S1)["items"] == []
+    monkeypatch.setattr(notif, "judge", real_judge)
+    notif.process_pending()  # 실패한 작업이 다시 시도되어 S1도 받는다 (S2는 중복되지 않는다)
+    assert inbox(S1)["unread_count"] == 1 and inbox(S2)["unread_count"] == 1

@@ -57,7 +57,7 @@ export function SearchBox({ value, onSearch, placeholder = "공고명 검색", l
         className="w-full bg-transparent text-sm outline-none [&::-webkit-search-cancel-button]:hidden"
       />
       {text && (
-        <button type="button" onClick={clear} aria-label="검색어 지우기" className="grid h-5 w-5 shrink-0 place-items-center rounded-full text-slate-400 hover:bg-slate-100 hover:text-slate-600">
+        <button type="button" onClick={clear} aria-label="검색어 지우기" className="grid h-5 w-5 shrink-0 place-items-center rounded-full text-slate-400 hover:bg-purple-50 hover:text-slate-600">
           <X className="h-3.5 w-3.5" />
         </button>
       )}

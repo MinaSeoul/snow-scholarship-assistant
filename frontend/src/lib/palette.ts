@@ -22,8 +22,8 @@ export const pageBg = "#F8F7FA";
 
 /** 보라 단계. 200~700 중 5칸이 팔레트 원본 값 */
 export const purple = {
-  50: "#F7F3F9",
-  100: "#EDE5F2",
+  50: "#FAF5FE",
+  100: "#F6EDFD",
   200: palette.lilacLight,
   300: palette.lilac,
   400: palette.lavender,
@@ -57,7 +57,7 @@ export const slate = {
 } as const;
 
 /**
- * 판정 3상태: 지원 가능 = 초록, 확인 필요 = 노랑(호박), 미충족 = 빨강.
+ * 판정 3상태: 지원 가능 = 초록, 확인 전 = 노랑(호박), 지원 불가 = 빨강.
  * 회색기 없이 맑은 색으로 두고, 글씨색은 연한 배경 위 6:1 이상으로 맞췄다. 배지에는 아이콘을 함께 쓴다. 대비값은 DESIGN.md
  */
 export const status = {
@@ -68,16 +68,18 @@ export const status = {
 
 /**
  * 마감 임박도 색 (D-day 배지). 판정 3색(초록·노랑·빨강)과 겹치지 않게 보라 진하기로만 나타낸다.
- * 박스를 보라로 채우고, 마감이 가까울수록 진하다. 글씨는 모두 보라 (soft = 채움색, DEFAULT = 글씨색)
- * - urgent: 3일 이내, 보라 300 채움 + 400 테두리 + 900 글씨 (6.5:1)
- * - soon: 7일 이내, 보라 200 채움 + 800 글씨 (8.2:1)
- * - 30일 이내: 보라 100 채움 + 700 글씨, 한 달 이상: 보라 50 채움 + 600 글씨 (DdayBadge에서 purple 단계로 직접 씀)
+ * 글씨는 모두 로고 보라(700), 테두리는 모두 보라 200. 마감이 가까울수록 바탕이 진하다 (soft = 바탕색, line = 테두리색, DEFAULT = 글씨색)
+ * - urgent: 3일 이내
+ * - soon: 7일 이내
+ * - normal: 30일 이내 / later: 한 달 이상, 흰 바탕
  * - rolling: 상시, 채우지 않고 흰 바탕 + 보라 200 테두리 + 600 글씨 (마감 단계가 아니라서)
- * 마감은 slate
+ * 마감은 purple-50 바탕 + purple-500 글씨
  */
 export const deadline = {
-  urgent: { DEFAULT: purple[900], solid: purple[400], soft: purple[300], line: purple[400] },
-  soon: { DEFAULT: purple[800], solid: purple[300], soft: purple[200], line: purple[200] },
+  urgent: { DEFAULT: purple[700], solid: purple[400], soft: "#EAD6F5", line: purple[200] },
+  soon: { DEFAULT: purple[700], solid: purple[300], soft: "#F2E5F9", line: purple[200] },
+  normal: { DEFAULT: purple[700], solid: purple[200], soft: "#F9F3FC", line: purple[200] },
+  later: { DEFAULT: purple[700], solid: purple[100], soft: "#FFFFFF", line: purple[200] },
   rolling: { DEFAULT: purple[600], solid: purple[200], soft: "#FFFFFF", line: purple[200] },
 } as const;
 
@@ -96,6 +98,7 @@ export const surface = {
   card: "#FFFFFF",
   sunken: slate[50], // 대화 영역처럼 한 단계 들어간 곳
   line: purple[200], // 카드 테두리
+  hairline: "#EBDDF5",
 } as const;
 
 export const text = {

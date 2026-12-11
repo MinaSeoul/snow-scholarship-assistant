@@ -8,6 +8,7 @@ from fastapi.testclient import TestClient
 from app.db import session
 from app.db.seed import seed_from_files
 from app.main import app
+from app.routers import chat as chat_router
 from app.routers import feedback as feedback_router
 from app.services import mock_portal, notice_files, scholarships
 from app.services.admin_edits import fields_from_scholarship
@@ -75,7 +76,15 @@ def counsel_context(scholarship_id: str) -> str:
     return fake.content
 
 
-def test_registered_notice_reaches_every_student_api(auth):
+def overview_context() -> str:
+    fake = FakeChat()
+    app.dependency_overrides[get_snowchat_client] = lambda: fake
+    client.post("/chat/overview", json={"student_id": STUDENT, "question": "뭐부터 해요?"})
+    return fake.content
+
+
+def test_registered_notice_reaches_every_student_api(auth, monkeypatch):
+    monkeypatch.setattr(chat_router, "get_settings", lambda: SnowchatSettings(snowchat_list_chatbot_id="1"))
     res = register(
         auth, [("공고.pdf", PDF)], contact_email="a@sookmyung.ac.kr",
         conditions=[{"type": "required", "text": "학부 재학생"}], documents=[{"name": "재학증명서 1부"}],
@@ -98,8 +107,9 @@ def test_registered_notice_reaches_every_student_api(auth):
     assert file.content == PDF and file.headers["content-type"] == "application/pdf"
     assert file.headers["content-disposition"].startswith("inline")
     context = counsel_context(sid)
-    for text in ("[공고 본문]\n학부 재학생", "이메일 a@sookmyung.ac.kr", "- [제출 서류] 통장 사본 추가"):
+    for text in ("[공고 본문]\n학부 재학생", "[제출·문의처] 제출·문의 메일 있음", "- [제출 서류] 통장 사본 추가"):
         assert text in context
+    assert f"| {sid} | [제출 서류] 통장 사본 추가" in overview_context()
 
 
 def test_notice_without_conditions_is_never_shown_as_eligible(auth):
@@ -214,7 +224,8 @@ def test_extra_notes_reach_student_and_ai_only_after_approval(auth):
     detail = client.get(f"/scholarships/{SID}").json()
     assert [n["kind"] for n in detail["extra_notes"]] == ["일정 변경"] and detail["contact_email"] == "new@sookmyung.ac.kr"
     context = counsel_context(SID)
-    assert "[기타 확인 사항]\n- [일정 변경] 마감이 연장됐어요" in context and "new@sookmyung.ac.kr" in context
+    assert "[기타 확인 사항]\n- [일정 변경] 마감이 연장됐어요" in context and "new@sookmyung.ac.kr" not in context
+    assert "[제출·문의처] 제출·문의 메일 있음" in context
 
 
 def test_extra_notes_reach_the_essay_coach(auth, monkeypatch):
@@ -247,3 +258,19 @@ def test_contacts_list_used_emails(auth):
     items = client.get("/admin/contacts", headers=auth).json()["items"]
     assert [c["email"] for c in items] == ["used@sookmyung.ac.kr"]
     assert client.get("/admin/contacts").status_code == 401
+
+
+def test_text_and_presentation_files_can_be_attached():
+    """관리자가 받은 그대로 올리는 파일: 텍스트·CSV·파워포인트도 올릴 수 있다."""
+    names = ["안내.txt", "메모.md", "명단.csv", "설명.ppt", "설명.pptx"]
+    ok = notice_files.validate([(n, b"x") for n in names], set())
+    assert [n for n, _ in ok] == names
+    with pytest.raises(notice_files.FileError):
+        notice_files.validate([("실행.exe", b"x")], set())
+
+
+def test_only_plain_text_among_the_new_types_opens_in_the_browser():
+    assert notice_files.opens_inline("안내.txt") and notice_files.media_type("안내.txt") == "text/plain; charset=utf-8"
+    for name in ("메모.md", "명단.csv", "설명.ppt", "설명.pptx"):
+        assert not notice_files.opens_inline(name)
+    assert notice_files.media_type("명단.csv").startswith("text/csv")

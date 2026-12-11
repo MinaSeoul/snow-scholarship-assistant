@@ -1,3 +1,4 @@
+import { Count, SectionTitle } from "@/components/common/SectionTitle";
 import { ArrowLeft, Check, CheckCircle2, ClipboardCopy, Clock, ExternalLink, FileText, Info, PenLine, ShieldCheck } from "lucide-react";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
@@ -84,7 +85,7 @@ function DocumentStep({ item, done, first, onToggle }: { item: DocumentItem; don
     <li
       className={cn(
         "flex items-start gap-2.5 rounded-2xl border p-3.5 sm:gap-3.5 sm:p-4",
-        done ? "border-line bg-sunken" : first ? "border-[1.5px] border-brand-light bg-brand-soft" : "border-line bg-white",
+        done ? "border-line bg-purple-50" : first ? "border-[1.5px] border-brand-light bg-brand-soft" : "border-line bg-white",
       )}
     >
       <div className="w-14 shrink-0 pt-0.5 text-center sm:w-[74px]">
@@ -104,8 +105,8 @@ function DocumentStep({ item, done, first, onToggle }: { item: DocumentItem; don
       <div className="flex min-w-0 flex-1 flex-col gap-1">
         <div className="flex flex-wrap items-center gap-2">
           <span className={cn("text-wrap-ko font-bold", done ? "text-ink-sub line-through" : "text-ink")}>{item.name}</span>
-          <span className={cn("rounded-md px-2 py-0.5 text-xs", item.required ? "bg-brand-soft font-bold text-brand" : "bg-slate-100 text-ink-sub")}>{item.required ? "필수" : "선택"}</span>
-          <span className="rounded-md bg-slate-100 px-2 py-0.5 text-xs text-ink-sub">{kindLabel}</span>
+          <span className={cn("rounded-md px-2 py-0.5 text-xs", item.required ? "bg-brand-soft font-bold text-brand" : "bg-purple-100 text-ink-sub")}>{item.required ? "필수" : "선택"}</span>
+          <span className="rounded-md bg-purple-100 px-2 py-0.5 text-xs text-ink-sub">{kindLabel}</span>
         </div>
         {item.kind === "issuer" && item.issuer && (
           <p className="text-wrap-ko text-[13px] text-ink-sub">
@@ -160,15 +161,15 @@ function ChecklistSection({ documents, failed, studentId, scholarship }: { docum
     <section aria-label="서류 체크리스트와 준비 일정" className="surface flex min-w-0 flex-col gap-[18px] rounded-[18px] p-6">
       <div className="flex flex-col gap-2.5">
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <h2 className="text-lg font-bold">서류 체크리스트</h2>
+          <SectionTitle>서류 체크리스트</SectionTitle>
           {items.length > 0 && (
             <span className="text-sm text-ink-sub">
-              <strong className="tabular-nums text-ink">{doneCount} / {items.length}</strong> 완료
+              <Count>{doneCount} / {items.length}</Count> 완료
             </span>
           )}
         </div>
         {items.length > 0 && (
-          <div role="progressbar" aria-valuenow={percent} aria-valuemin={0} aria-valuemax={100} aria-label="서류 준비 진행률" className="h-2 overflow-hidden rounded-full bg-slate-100">
+          <div role="progressbar" aria-valuenow={percent} aria-valuemin={0} aria-valuemax={100} aria-label="서류 준비 진행률" className="h-2 overflow-hidden rounded-full bg-purple-100">
             <div className="h-full rounded-full bg-brand-light transition-all" style={{ width: `${percent}%` }} />
           </div>
         )}
@@ -182,9 +183,9 @@ function ChecklistSection({ documents, failed, studentId, scholarship }: { docum
       </div>
 
       {failed || !documents ? (
-        <p className="flex items-start gap-2 rounded-xl bg-sunken p-4 text-sm text-ink-sub"><FileText className="h-5 w-5 shrink-0 text-slate-400" />제출 서류 정보를 불러오지 못했어요. 공고 원문에서 직접 확인해 주세요.</p>
+        <p className="flex items-start gap-2 rounded-xl bg-purple-50 p-4 text-sm text-ink-sub"><FileText className="h-5 w-5 shrink-0 text-slate-400" />제출 서류 정보를 불러오지 못했어요. 공고 원문에서 직접 확인해 주세요.</p>
       ) : items.length === 0 ? (
-        <p className="flex items-start gap-2 rounded-xl bg-sunken p-4 text-sm text-ink-sub"><FileText className="h-5 w-5 shrink-0 text-slate-400" />이 공고에는 따로 낼 서류가 없거나 서류 정보가 아직 없어요. 공고 원문에서 확인해 주세요.</p>
+        <p className="flex items-start gap-2 rounded-xl bg-purple-50 p-4 text-sm text-ink-sub"><FileText className="h-5 w-5 shrink-0 text-slate-400" />이 공고에는 따로 낼 서류가 없거나 서류 정보가 아직 없어요. 공고 원문에서 확인해 주세요.</p>
       ) : (
         <ol className="flex flex-col gap-2.5">
           {items.map((item, i) => (
@@ -217,7 +218,7 @@ function ChecklistSection({ documents, failed, studentId, scholarship }: { docum
               const href = safeUrl(form.download_url) ?? attachmentUrl(scholarship, form.raw_file, null, true);
               return href ? (
                 <li key={`${form.name}-${index}`}>
-                  <a href={href} target="_blank" rel="noreferrer" className="inline-flex min-h-9 items-center gap-1 rounded-full border border-brand-line bg-white px-3 text-xs font-semibold text-brand hover:bg-brand-soft">
+                  <a href={href} target="_blank" rel="noreferrer" className="inline-flex min-h-9 items-center gap-1 rounded-full border border-brand-line bg-white px-3 text-xs font-semibold text-brand hover:bg-purple-50">
                     <FileText className="h-3.5 w-3.5" />{form.name}
                   </a>
                 </li>
@@ -233,12 +234,18 @@ function ChecklistSection({ documents, failed, studentId, scholarship }: { docum
 /* ---------- 오른쪽: 지원서 요약 (작성은 /prepare/write) ---------- */
 
 /** 지원서 문항·작성 현황 요약과 작성 화면 바로가기. 작성 내용은 이 브라우저에만 저장돼 있어 여기서 읽어 보여 준다. */
+/** 공고 본문 문항이나 첨부 지원서 양식처럼 학생이 직접 써야 하는 것이 있는지 */
+function needsWriting(scholarship: ScholarshipDetail) {
+  const app = scholarship.application;
+  return (app?.essays?.length ?? 0) > 0 || (app?.forms ?? []).some((form) => form.feedback_upload);
+}
+
 function WritingSummary({ scholarship, studentId }: { scholarship: ScholarshipDetail; studentId: string }) {
   const navigate = useNavigate();
   const app = scholarship.application;
   const essays = app?.essays ?? [];
   const writingForms = (app?.forms ?? []).filter((form) => form.feedback_upload);
-  const hasWriting = essays.length > 0 || writingForms.length > 0;
+  const hasWriting = needsWriting(scholarship);
   const totalLimit = findTotalLimit(app?.writing_rules);
   const [doc, setDoc] = useState<WritingDoc | null>(null);
 
@@ -257,16 +264,16 @@ function WritingSummary({ scholarship, studentId }: { scholarship: ScholarshipDe
   return (
     <section aria-label="지원서" className="surface flex min-w-0 flex-col gap-4 rounded-[18px] p-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <h2 className="text-lg font-bold">지원서 준비</h2>
+        <SectionTitle>지원서 준비</SectionTitle>
         {essays.length > 0 && (
           <span className="text-[13px] text-ink-sub">
-            문항 {essays.length}개 중 {written}개 작성{reviewed ? ` · ${reviewed}개 점검 완료` : ""}
+            문항 {essays.length}개 중 <Count>{written}개</Count> 작성{reviewed > 0 && <> · <Count>{reviewed}개</Count> 점검 완료</>}
           </span>
         )}
       </div>
 
       {scholarship.purpose && (
-        <p className="text-wrap-ko rounded-xl bg-sunken px-4 py-3 text-[13px] leading-6 text-ink-sub">
+        <p className="text-wrap-ko rounded-xl bg-purple-50 px-4 py-3 text-[13px] leading-6 text-ink-sub">
           <span className="mr-1 font-bold text-ink">장학 취지</span>{scholarship.purpose}
         </p>
       )}
@@ -282,7 +289,7 @@ function WritingSummary({ scholarship, studentId }: { scholarship: ScholarshipDe
         <ul className="flex flex-col gap-2">
           {essays.map((e, i) => (
             <li key={i}>
-              <button type="button" onClick={() => open(i)} className="flex w-full items-start gap-3 rounded-xl border border-line px-3.5 py-3 text-left hover:border-brand-line hover:bg-brand-soft/40">
+              <button type="button" onClick={() => open(i)} className="flex w-full items-start gap-3 rounded-xl border border-line px-3.5 py-3 text-left hover:border-brand-line hover:bg-purple-50">
                 <span className="grid h-7 w-7 shrink-0 place-items-center rounded-full border border-line font-display text-xs font-bold tabular-nums text-ink">{String(i + 1).padStart(2, "0")}</span>
                 <span className="min-w-0 flex-1">
                   <span className="text-wrap-ko block text-sm font-bold text-ink">{shortEssayTitle(e.title, i)}</span>
@@ -299,11 +306,10 @@ function WritingSummary({ scholarship, studentId }: { scholarship: ScholarshipDe
           ))}
         </ul>
       ) : (
-        <p className="flex items-start gap-2 rounded-xl bg-sunken px-4 py-3 text-[13px] leading-6 text-ink-sub">
+        <p className="flex items-start gap-2 rounded-xl bg-purple-50 px-4 py-3 text-[13px] leading-6 text-ink-sub">
           <Info className="mt-0.5 h-4 w-4 shrink-0" />
-          {writingForms.length > 0
-            ? `공고 본문에는 문항이 없어요. 첨부 양식(${writingForms.map((f) => f.name).join(", ")})의 문항을 보며 쓸 수 있어요.`
-            : "이 공고에는 작성해야 하는 지원서 문항이 없어요. 서류 체크리스트만 준비하면 돼요."}
+          {/* 문항이 아예 없는 공고는 이 칸 자체를 띄우지 않아서, 여기 오면 첨부 양식만 있는 경우다 */}
+          {`공고 본문에는 문항이 없어요. 첨부 양식(${writingForms.map((f) => f.name).join(", ")})의 문항을 보며 쓸 수 있어요.`}
         </p>
       )}
 
@@ -322,7 +328,7 @@ function WritingSummary({ scholarship, studentId }: { scholarship: ScholarshipDe
         </p>
       )}
 
-      <p className="flex items-start gap-2 rounded-xl bg-slate-100 px-3.5 py-3 text-[13px] text-ink-sub">
+      <p className="flex items-start gap-2 rounded-xl bg-purple-100 px-3.5 py-3 text-[13px] text-ink-sub">
         <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0" />
         SSA는 지원서를 대신 써 드리지 않아요. 소재를 함께 찾고, 직접 쓴 초안이 평가 요소를 보여 주는지만 알려 드려요.
       </p>
@@ -433,10 +439,15 @@ export default function PreparePage() {
               </Button>
             </>}
           />
-          <div className="grid items-start gap-6 lg:grid-cols-2">
+          {/* 쓸 문항(본문 문항·첨부 양식)이 없으면 「지원서 준비」 칸을 빼고 체크리스트만 넓게 보여 준다 */}
+          {needsWriting(scholarship) ? (
+            <div className="grid items-start gap-6 lg:grid-cols-2">
+              <ChecklistSection key={`${studentId}:${scholarship.id}`} documents={documents} failed={documentsFailed} studentId={studentId} scholarship={scholarship} />
+              <WritingSummary key={`${studentId}:${scholarship.id}`} scholarship={scholarship} studentId={studentId} />
+            </div>
+          ) : (
             <ChecklistSection key={`${studentId}:${scholarship.id}`} documents={documents} failed={documentsFailed} studentId={studentId} scholarship={scholarship} />
-            <WritingSummary key={`${studentId}:${scholarship.id}`} scholarship={scholarship} studentId={studentId} />
-          </div>
+          )}
           <div className="mt-6 flex flex-wrap gap-3">
             <Button variant="outline" onClick={() => navigate(`/chat?scholarship_id=${encodeURIComponent(scholarshipId)}`)}>AI에게 자격 묻기</Button>
           </div>

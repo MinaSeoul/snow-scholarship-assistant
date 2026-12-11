@@ -47,8 +47,8 @@ def _ask(sid: str, question: str = "지원할 수 있어요?", history=None, nid
 @pytest.mark.parametrize(
     "sid,nid,status,head,ask",
     [
-        ("VS-0001", "EX-2026-017", "needs_check", "[판정] 확인 필요 (needs_check) — 충족 1 · 미충족 0 · 정보 부족 0 · 직접 확인 1", "[되물을 정보] 없음"),
-        ("VS-0012", "EX-2026-017", "ineligible", "[판정] 미충족 (ineligible) — 충족 0 · 미충족 1 · 정보 부족 0", "[되물을 정보] 없음"),
+        ("VS-0001", "EX-2026-017", "needs_check", "[판정] 확인 전 (needs_check) — 충족 1 · 미충족 0 · 정보 부족 0 · 직접 확인 1", "[프로필에서 입력할 정보] 없음"),
+        ("VS-0012", "EX-2026-017", "ineligible", "[판정] 지원 불가 (ineligible) — 충족 0 · 미충족 1 · 정보 부족 0", "[프로필에서 입력할 정보] 없음"),
     ],
 )
 def test_counsel_context_per_demo_student(fake, sid, nid, status, head, ask):
@@ -74,8 +74,16 @@ def test_counsel_context_asks_for_missing_department(fake, monkeypatch):
     res = _ask("VS-0001", nid="IN-2026-002")
     assert res.status_code == 200 and res.json()["status"] == "needs_check"
     content = fake.calls[0][1][0]["content"]
-    assert "[판정] 확인 필요 (needs_check) — 충족 1 · 미충족 0 · 정보 부족 1 · 직접 확인 1" in content
-    assert "[되물을 정보] 학과" in content
+    assert "[판정] 확인 전 (needs_check) — 충족 1 · 미충족 0 · 정보 부족 1 · 직접 확인 1" in content
+    # 학과는 포털 칸이라 프로필 입력으로 안내하지 않는다. 정보 부족 조건은 [확인할 조건]에 남는다
+    assert "[프로필에서 입력할 정보] 없음" in content and "| 정보 부족 |" in content
+
+
+def test_counsel_context_lists_missing_profile_inputs(fake):
+    # VS-0007은 학자금 지원구간을 입력하지 않은 학생 (SSA 직접 입력 칸)
+    _ask("VS-0007", nid="IN-2026-004")
+    content = fake.calls[0][1][0]["content"]
+    assert "[프로필에서 입력할 정보] 학자금 지원구간" in content
 
 
 def test_context_quotes_evidence_for_unchecked_condition(fake):
@@ -300,3 +308,36 @@ def test_evidence_numbered_file_uses_comma():
 def test_evidence_without_page():
     r = _reason(quote="재학생", page=None, file=None)
     assert _evidence(r) == '근거 "재학생" (공고문)'
+
+
+def test_trim_history_drops_oldest_turns_when_the_character_total_is_too_long():
+    from app.snowchat.messages import MAX_COACH_HISTORY_CHARS, trim_history
+
+    class T:
+        def __init__(self, role, content):
+            self.role, self.content = role, content
+
+    turns = [T("user" if i % 2 == 0 else "assistant", "가" * 4000) for i in range(10)]
+    kept = trim_history(turns, limit=30, max_chars=MAX_COACH_HISTORY_CHARS)
+    assert sum(len(t["content"]) for t in kept) <= MAX_COACH_HISTORY_CHARS
+    assert kept and kept[0]["role"] == "user"  # 맨 앞은 user
+    assert kept[-1]["content"] == turns[-1].content or kept[-1]["role"] == "assistant"  # 가장 최근 쪽이 남는다
+    short = [T("user", "안녕"), T("assistant", "네")]
+    assert len(trim_history(short, limit=30, max_chars=MAX_COACH_HISTORY_CHARS)) == 2  # 정상 대화는 그대로
+
+
+def test_context_explains_why_a_valued_condition_is_manual():
+    """학생 값이 있는데 직접 확인이면(예외 조항) 이유를 맥락에 넣는다. 없으면 챗봇이 미충족으로 말해 버린다."""
+    from app.services.judge import judge
+    from app.services.mock_portal import get_student
+    from app.services.scholarships import get_scholarship
+    from app.snowchat.messages import build_context
+
+    result = judge(get_student("VS-0004"), get_scholarship("EX-2026-022"), student_id="VS-0004")
+    line = next(l for l in build_context(result).splitlines() if l.startswith("- 전체 평점"))
+    assert "| 직접 확인 |" in line and "학생 3.3" in line
+    assert "| 설명 " in line and "예외 조항" in line
+
+    # 값이 없는 직접 확인(코드가 판정하지 않는 조건)에는 설명을 붙이지 않는다
+    plain = [l for l in build_context(result).splitlines() if "| 직접 확인 |" in l and "학생 값 없음" in l]
+    assert all("| 설명 " not in l for l in plain)

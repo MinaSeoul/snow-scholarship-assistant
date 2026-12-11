@@ -77,7 +77,7 @@ needs_pdf = pytest.mark.skipif(
     not (ORIGINALS_DIR / "EX-2026-017_notice.pdf").is_file(), reason="원문 PDF가 없는 환경 (배포 서버 등)"
 )
 needs_form = pytest.mark.skipif(
-    not (ORIGINALS_DIR / "IN-2026-004_application_form.pdf").is_file(), reason="신청 양식 PDF가 없는 환경 (배포 서버 등)"
+    not (ORIGINALS_DIR / "IN-2026-004_application_form.hwp").is_file(), reason="신청 양식 파일이 없는 환경 (배포 서버 등)"
 )
 
 
@@ -91,9 +91,10 @@ def test_scholarship_original_pdf() -> None:
 
 @needs_form
 def test_scholarship_application_form_download() -> None:
-    response = client.get("/scholarships/IN-2026-004/files/IN-2026-004_application_form.pdf?download=true")
+    # 신청 양식은 PDF가 아니라 한글(.hwp) 원본 그대로다. 공고 데이터의 파일 이름도 실제 확장자를 따른다.
+    response = client.get("/scholarships/IN-2026-004/files/IN-2026-004_application_form.hwp?download=true")
     assert response.status_code == 200
-    assert response.headers["content-type"] == "application/pdf"
+    assert response.headers["content-type"] == "application/x-hwp"
     assert "attachment" in response.headers["content-disposition"]
 
 

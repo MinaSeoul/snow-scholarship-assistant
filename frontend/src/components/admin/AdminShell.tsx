@@ -27,7 +27,7 @@ export function AdminShell({ view, children }: { view: View; children: ReactNode
             <span className="hidden w-14 rounded-md bg-brand-deep py-0.5 text-center text-[11px] font-bold text-white sm:inline">관리자</span>
           </NavLink>
           <nav className="hidden h-full items-center md:flex">
-            <NavLink to={nav.to} end className={({ isActive }) => cn("flex h-full items-center whitespace-nowrap border-b-2 px-3 text-sm", isActive ? "border-brand font-bold text-brand" : "border-transparent font-semibold text-ink-sub hover:text-ink")}>
+            <NavLink to={nav.to} end className={({ isActive }) => cn("flex h-full w-24 items-center justify-center whitespace-nowrap border-b-2 text-sm", isActive ? "border-brand font-bold text-brand" : "border-transparent font-semibold text-ink-sub hover:text-ink")}>
               {nav.label}
             </NavLink>
           </nav>
@@ -38,7 +38,7 @@ export function AdminShell({ view, children }: { view: View; children: ReactNode
                 leaveAdmin();
                 navigate("/login?role=admin");
               }}
-              className="inline-flex h-9 items-center gap-1.5 whitespace-nowrap rounded-full border bg-white px-3 text-xs font-semibold text-slate-600 hover:bg-slate-50"
+              className="inline-flex h-9 items-center gap-1.5 whitespace-nowrap rounded-full border bg-white px-3 text-xs font-semibold text-slate-600 hover:bg-purple-50"
             >
               <LogOut className="h-4 w-4" />로그아웃
             </button>

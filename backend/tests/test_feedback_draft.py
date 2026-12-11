@@ -234,10 +234,19 @@ def test_bad_json_and_guardrail_fail_are_502(configured):
 def test_snowchat_errors_are_mapped(configured):
     from app.routers.chat import ERROR_RESPONSES
 
-    for kind in ("no_credits", "timeout", "rate_limited"):
+    for kind in ("timeout", "rate_limited"):
         use(SeqClient(error=SnowchatError(kind, "x", http_status=402)))
         r = post(experiences=EXP)
         assert (r.status_code, r.json()["detail"]) == ERROR_RESPONSES[kind]
+
+
+def test_no_credits_and_maintenance_say_the_feature_is_unavailable(configured):
+    """크레딧이 떨어져도 상담용 문구("판정 결과 참고")가 아니라 지원서 기능에 맞는 안내가 나간다."""
+    for kind in ("no_credits", "maintenance"):
+        use(SeqClient(error=SnowchatError(kind, "x", http_status=402)))
+        r = post(experiences=EXP)
+        assert r.status_code == 503
+        assert "지원서 AI 기능을 지금은 이용할 수 없어요" in r.json()["detail"] and "판정 결과" not in r.json()["detail"]
 
 
 def test_draft_text_is_not_logged(configured, caplog):
@@ -380,3 +389,23 @@ def test_bytes_limit_uses_cp949_bytes(configured):
     body = post(experiences=EXP, limit_override="100byte").json()
     assert "[분량] CP949 바이트 100바이트 이내" in fake.calls[0][1][0]["content"]
     assert body["count"]["limit_unit"] == "bytes" and body["count"]["limit_status"] == "over"
+
+
+def test_extra_notes_reach_the_draft_request(configured, monkeypatch):
+    from app.models import ExtraNote
+    from app.routers import feedback as fr
+
+    real = fr.get_scholarship
+    monkeypatch.setattr(
+        fr, "get_scholarship",
+        lambda sid: (lambda s: s.model_copy(update={"extra_notes": [ExtraNote(kind="기타", text="분량은 800자 이내")]}) if s else s)(real(sid)),
+    )
+    fake = use(SeqClient(draft_json()))
+    assert post(experiences=EXP).status_code == 200
+    assert "[기타 확인 사항]\n- [기타] 분량은 800자 이내" in fake.calls[0][1][0]["content"]
+
+
+def test_draft_request_says_none_without_extra_notes(configured):
+    fake = use(SeqClient(draft_json()))
+    assert post(experiences=EXP).status_code == 200
+    assert "[기타 확인 사항] 없음" in fake.calls[0][1][0]["content"]

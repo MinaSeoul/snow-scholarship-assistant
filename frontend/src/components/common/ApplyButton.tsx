@@ -11,7 +11,7 @@ import { cn } from "@/lib/utils";
  * 관심 공고(책갈피)와 달리 "지원하기로 했다"는 결정이라 글자가 있는 채워진 버튼으로 둔다.
  * 누른 뒤에는 상태 칩(지원 준비 중 ▾)으로 바뀌고, 메뉴에서 나의 장학금으로 가거나 지원을 취소한다.
  */
-export function ApplyButton({ scholarshipId, className }: { scholarshipId: string; className?: string }) {
+export function ApplyButton({ scholarshipId, className, statusOnly = false }: { scholarshipId: string; className?: string; /** 지원하지 않은 공고면 아무것도 보여 주지 않는다 (상세 요약처럼 시작 버튼이 따로 있을 때) */ statusOnly?: boolean }) {
   const { studentId } = useStudent();
   const navigate = useNavigate();
   const { applicationOf, start, cancel, isBusy, loading } = useApplications(studentId);
@@ -37,6 +37,7 @@ export function ApplyButton({ scholarshipId, className }: { scholarshipId: strin
   if (!studentId || (loading && !application)) return null;
 
   if (!application?.status) {
+    if (statusOnly) return null;
     return (
       <Button size="sm" className={cn("rounded-lg", className)} disabled={busy} onClick={() => void start(scholarshipId)}>
         <ClipboardCheck className="h-4 w-4" aria-hidden />
@@ -90,5 +91,32 @@ export function ApplyButton({ scholarshipId, className }: { scholarshipId: strin
         </div>
       )}
     </div>
+  );
+}
+
+/**
+ * 장학금 상세 요약의 큰 「지원 준비」 버튼. 지원하지 않은 공고면 지원을 시작(나의 장학금에 추가)하고 지원 준비 화면으로 간다.
+ * 이미 지원 중이면 지원 준비 화면으로만 간다.
+ */
+export function PrepareButton({ scholarshipId, onPrepare, className }: { scholarshipId: string; onPrepare: () => void; className?: string }) {
+  const { studentId } = useStudent();
+  const { applicationOf, start, isBusy } = useApplications(studentId);
+  const status = applicationOf(scholarshipId)?.status ?? null;
+  const busy = isBusy(scholarshipId);
+  const label = status === "applying" ? "지원 준비 이어 하기" : status ? "지원 준비 화면 보기" : busy ? "시작하는 중" : "지원 준비 시작";
+  return (
+    <Button
+      size="lg"
+      variant="outline"
+      className={className}
+      disabled={busy}
+      title={status ? undefined : "나의 장학금에 추가하고 서류·지원서 준비를 시작해요"}
+      onClick={async () => {
+        if (!status && !(await start(scholarshipId))) return;
+        onPrepare();
+      }}
+    >
+      {label}
+    </Button>
   );
 }

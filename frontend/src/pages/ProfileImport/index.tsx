@@ -1,3 +1,4 @@
+import { SectionTitle } from "@/components/common/SectionTitle";
 /**
  * 포털 정보 가져오기·동의 (계획서 C).
  *
@@ -150,7 +151,7 @@ export default function ProfileImportPage() {
       />
 
       <section className="surface mb-5 p-5">
-        <h2 className="mb-3 font-bold">개인정보는 이렇게 다뤄요</h2>
+        <SectionTitle className="mb-3">개인정보는 이렇게 다뤄요</SectionTitle>
         <ul className="grid gap-2">
           <Notice icon={<LockKeyhole className="h-4 w-4" />}>주민등록번호와 상세 주소는 받지 않아요. 주소는 시·도와 시·군·구까지만 남겨요.</Notice>
           <Notice icon={<ShieldCheck className="h-4 w-4" />}>가져온 정보는 서버에 저장하거나 기록하지 않고, 프로필로 바꾼 결과만 보여 드려요.</Notice>
@@ -160,7 +161,7 @@ export default function ProfileImportPage() {
       </section>
 
       <section className="surface mb-5 p-5">
-        <h2 className="mb-1 font-bold">포털에서 받은 정보</h2>
+        <SectionTitle className="mb-1">포털에서 받은 정보</SectionTitle>
         <p className="mb-4 text-xs text-slate-500">틀린 값이 있으면 고친 뒤 가져와 주세요. 비워 두면 “정보 없음”으로 판정돼요.</p>
         <div className="grid gap-4 sm:grid-cols-2">
           {FIELDS.map((f) => (
@@ -190,7 +191,7 @@ export default function ProfileImportPage() {
       </section>
 
       <section className="surface mb-5 p-5">
-        <h2 className="mb-3 font-bold">정보 제공 동의</h2>
+        <SectionTitle className="mb-3">정보 제공 동의</SectionTitle>
         <div className="grid gap-2 sm:grid-cols-2" role="radiogroup" aria-label="정보 제공 동의">
           {[
             { value: true, title: "동의해요", body: "위 정보로 장학 프로필을 만들고 맞춤 자격 판정을 받아요." },
@@ -204,7 +205,7 @@ export default function ProfileImportPage() {
               onClick={() => setConsent(o.value)}
               className={cn(
                 "rounded-xl border p-4 text-left transition-colors",
-                consent === o.value ? "border-brand bg-brand-soft" : "border-slate-200 bg-white hover:bg-slate-50",
+                consent === o.value ? "border-brand bg-brand-soft" : "border-slate-200 bg-white hover:bg-purple-50",
               )}
             >
               <p className={cn("font-bold", consent === o.value ? "text-brand" : "text-slate-800")}>{o.title}</p>
@@ -224,7 +225,7 @@ export default function ProfileImportPage() {
         <section aria-live="polite" className="mb-8">
           {result.mode === "general" ? (
             <div className="surface p-5">
-              <h2 className="font-bold">동의하지 않았어요</h2>
+              <SectionTitle>동의하지 않았어요</SectionTitle>
               <p className="text-wrap-ko mt-1 text-sm text-slate-600">포털 정보를 보내지 않았어요. 맞춤 판정 없이 일반 공고 검색만 쓸 수 있어요. 언제든 이 화면에서 다시 동의할 수 있어요.</p>
             </div>
           ) : (
@@ -237,7 +238,7 @@ export default function ProfileImportPage() {
               </div>
               {(result.not_provided?.length ?? 0) > 0 && (
                 <p className="text-wrap-ko mb-3 rounded-lg bg-check-soft px-3 py-2 text-xs text-check">
-                  포털이 주지 않아 비워 둔 정보: {result.not_provided?.map((k) => FIELD_LABELS[k] ?? EXTRA_LABELS[k] ?? k).join(", ")}. 이 정보가 필요한 조건은 “확인 필요”로 판정돼요.
+                  포털이 주지 않아 비워 둔 정보: {result.not_provided?.map((k) => FIELD_LABELS[k] ?? EXTRA_LABELS[k] ?? k).join(", ")}. 이 정보가 필요한 조건은 “확인 전”으로 표시돼요.
                 </p>
               )}
               {(result.warnings?.length ?? 0) > 0 && (

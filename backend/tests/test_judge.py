@@ -44,6 +44,7 @@ def test_response_shape():
     assert set(body["summary"]) == {"met", "unmet", "missing", "manual", "waived", "total", "to_check", "auto_cleared"}
     assert set(body["reasons"][0]) == {
         "field", "type", "label", "operator", "required", "actual", "result", "message", "evidence", "waived",
+        "check_key", "checked_by_student",
     }
     assert set(body["reasons"][0]["evidence"]) == {"quote", "page", "source_id", "file"}
     assert all(r["type"] == "required" for r in body["reasons"])
@@ -52,7 +53,7 @@ def test_response_shape():
 def test_missing_department_listed():
     body = judge(profile(majors=None), get_scholarship("IN-2026-002"), student_id="VS-0001")
     assert body.missing_fields == ["department"]
-    assert body.label == "확인 필요"
+    assert body.label == "확인 전"
     field = next(r for r in body.reasons if r.field == "department")
     assert field.result == "missing" and field.operator == "in"
     assert field.required == ["경제학부", "경영학부"] and field.actual is None and field.label == "학과"
@@ -238,8 +239,9 @@ def test_preferred_conditions_do_not_affect_aggregate():
     assert aggregate_status([_reason("met"), _reason("unmet", "exclude")]) == "ineligible"
 
 
-def test_no_conditions_is_eligible():
-    assert run([]).status == "eligible"
+def test_no_conditions_asks_for_a_check():
+    # 이전에는 "조건이 없으면 지원 가능"으로 두었지만, 조건을 읽지 못한 공고도 같은 모양이라 확인 전으로 바꿨다
+    assert run([]).status == "needs_check"
 
 
 # --- 샘플 공고와 같은 패턴 ----------------------------------------------------
@@ -281,3 +283,25 @@ def test_ex_2026_026_gpa_is_judged_on_4_3_scale():
     body = client.get("/judge", params={"student_id": "VS-0001", "scholarship_id": "EX-2026-026"}).json()
     gpa = [r for r in body["reasons"] if r["field"] == "gpa_total_43"]
     assert len(gpa) == 1 and gpa[0]["result"] == "unmet"  # VS-0001 전체 평점 3.54/4.3 < 3.8
+
+
+def test_a_notice_without_deciding_conditions_asks_for_a_check_instead_of_saying_eligible():
+    """조건을 읽지 못했거나 우대 조건뿐인 공고가 모든 학생에게 "지원 가능"으로 나오면 안 된다."""
+    for conditions in ([], [manual("서류 심사 우대", type="preferred")]):
+        result = run(conditions)
+        assert result.status == "needs_check" and result.label == "확인 전"
+        assert result.summary.to_check == 1 and result.summary.auto_cleared is False
+        assert "자격 조건을 확인하지 못했어요" in result.check_items[0]
+
+
+def test_a_notice_with_a_real_condition_is_unchanged():
+    assert run([cond("gpa_prev", ">=", 3.0)], gpa_prev=3.5).status == "eligible"
+
+
+def test_a_condition_lowered_by_an_exception_is_not_reported_as_auto_cleared():
+    """기준을 못 채웠지만 예외 조항 때문에 확인 필요가 된 조건은 "자동 판정 조건 모두 충족"이 아니다."""
+    result = run([cond("gpa_prev", ">=", 3.0), cond("gpa_prev", ">=", 4.0, exception="휴학생은 예외")], gpa_prev=3.5)
+    assert result.status == "needs_check"
+    assert result.summary.to_check == 1 and result.summary.auto_cleared is False
+    plain = run([cond("gpa_prev", ">=", 3.0), manual("추천서 제출")], gpa_prev=3.5)
+    assert plain.summary.auto_cleared is True  # 사람 확인 조건만 남은 경우는 그대로

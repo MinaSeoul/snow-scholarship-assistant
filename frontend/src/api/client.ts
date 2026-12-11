@@ -1,6 +1,7 @@
 import type { components, operations } from "./types";
 import { FIELD_LABELS } from "@/lib/constants";
 import { getAdminToken, saveAdminSession } from "@/lib/admin/session";
+import { setServerWaking } from "@/lib/serverWake";
 import type { AdminRecord, EditableFields, ReviewState, ReviewTab } from "@/lib/admin/store";
 
 export type StudentSummary = components["schemas"]["StudentSummary"];
@@ -64,10 +65,51 @@ function detailMessage(detail: unknown): string | null {
   return null;
 }
 
+const WAKE_RETRY_DELAYS_MS = [3000, 6000, 10000];
+const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
+
+/**
+ * 서버가 잠들어 있으면 첫 요청은 연결이 안 되거나 게이트웨이 오류로 끝난다. 읽기 요청(GET)은 잠시 뒤 몇 번 다시 시도하면서
+ * 화면에 "서버를 깨우는 중" 안내를 보여 준다. 쓰기·AI 요청(POST 등)은 같은 요청이 두 번 처리될 수 있어서 다시 시도하지 않는다.
+ */
+async function fetchWithWake(url: string, init: RequestInit): Promise<Response> {
+  const isRead = (init.method ?? "GET").toUpperCase() === "GET";
+  const attempts = isRead ? WAKE_RETRY_DELAYS_MS.length + 1 : 1;
+  try {
+    for (let attempt = 0; attempt < attempts; attempt += 1) {
+      try {
+        const response = await fetch(url, init);
+        const gateway = response.status === 502 || response.status === 503 || response.status === 504;
+        const fromApi = (response.headers.get("content-type") ?? "").includes("application/json");
+        if (!(gateway && !fromApi && attempt < attempts - 1)) return response; // 우리 서버의 JSON 오류는 그대로 돌려준다
+      } catch (error) {
+        if (attempt >= attempts - 1 || init.signal?.aborted) throw error;
+      }
+      setServerWaking(true);
+      await sleep(WAKE_RETRY_DELAYS_MS[attempt]);
+    }
+    throw new Error("unreachable");
+  } finally {
+    setServerWaking(false);
+  }
+}
+
+/** 앱을 열 때 서버를 미리 깨워 둔다. 결과는 쓰지 않는다. */
+export function warmUpServer(): void {
+  let timer: ReturnType<typeof setTimeout> | undefined = setTimeout(() => setServerWaking(true), 3000);
+  void fetch(`${API_BASE_URL}/health`)
+    .catch(() => undefined)
+    .finally(() => {
+      clearTimeout(timer);
+      timer = undefined;
+      setServerWaking(false);
+    });
+}
+
 async function request<T>(path: string, init?: RequestInit): Promise<T> {
   let response: Response;
   try {
-    response = await fetch(`${API_BASE_URL}${path}`, {
+    response = await fetchWithWake(`${API_BASE_URL}${path}`, {
       ...init,
       headers: { Accept: "application/json", ...init?.headers },
     });
@@ -157,10 +199,6 @@ function listQueryString(studentId: string, query: ScholarshipListQuery = {}): s
   }
   return params.toString();
 }
-/** 맞춤 목록 위 추천 공고 (판정 결과로 고름, AI 호출 없음) */
-export type RecommendedScholarship = components["schemas"]["RecommendedItem"];
-export type RecommendedResponse = components["schemas"]["RecommendedResponse"];
-
 export type JudgeResult = components["schemas"]["JudgeResult"];
 export type ConditionReason = components["schemas"]["ConditionReason"];
 export type DdayResult = components["schemas"]["DdayResponse"];
@@ -176,15 +214,19 @@ export const scholarshipApi = {
     request<JudgeResult>(
       `/judge?student_id=${encodeURIComponent(studentId)}&scholarship_id=${encodeURIComponent(scholarshipId)}`,
     ),
+  /** 직접 확인 조건을 학생이 원문을 보고 확인한 결과를 저장하고 다시 판정한다. value null은 되돌리기 */
+  setCheck: (studentId: string, scholarshipId: string, key: string, value: "met" | "unmet" | null) =>
+    request<JudgeResult>("/judge/checks", {
+      method: "PUT",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ student_id: studentId, scholarship_id: scholarshipId, key, value }),
+    }),
   dday: (scholarshipId: string) =>
     request<DdayResult>(`/dday?scholarship_id=${encodeURIComponent(scholarshipId)}`),
   documents: (scholarshipId: string) =>
     request<DocumentsResult>(`/documents?scholarship_id=${encodeURIComponent(scholarshipId)}`),
   list: (studentId: string, query?: ScholarshipListQuery) =>
     request<ScholarshipListResponse>(`/list?${listQueryString(studentId, query)}`),
-  /** 맞춤 목록 위에 보여 줄 추천 공고. 추천할 것이 없으면 items가 빈 배열 */
-  recommended: (studentId: string, limit = 3) =>
-    request<RecommendedResponse>(`/list/recommended?student_id=${encodeURIComponent(studentId)}&limit=${limit}`),
   get: (scholarshipId: string) =>
     request<ScholarshipDetail>(`/scholarships/${encodeURIComponent(scholarshipId)}`),
   /** 후보 장학금과 준비 서류 Markdown (기본: 미충족·마감 제외, AI 호출 없음) */
@@ -293,6 +335,7 @@ export const applicationApi = {
 
 /** /notifications 응답 (서버 app/routers/notifications.py) */
 export type NotificationKind =
+  | "deadline_set"
   | "deadline_d7"
   | "deadline_d1"
   | "deadline_shortened"
@@ -581,11 +624,9 @@ export const adminApi = {
 export type ChatTurn = components["schemas"]["ChatTurn"];
 export type CounselRequest = components["schemas"]["CounselRequest"];
 export type CounselResponse = components["schemas"]["CounselResponse"];
-/** 학생이 상담 중에 알려 준 값 (지금은 전체 평점). 서버가 저장하지 않으므로 응답에서 받아 다음 요청에 그대로 보냄 */
-export type Supplements = components["schemas"]["Supplements"];
 export type OverviewRequest = components["schemas"]["OverviewRequest"];
 export type OverviewResponse = components["schemas"]["OverviewResponse"];
-export type ChangedItem = components["schemas"]["ChangedItem"];
+export type CheckSuggestion = components["schemas"]["CheckSuggestion"];
 
 export const chatApi = {
   counsel: (body: CounselRequest) =>

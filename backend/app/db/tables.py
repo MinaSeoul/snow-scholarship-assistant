@@ -164,6 +164,19 @@ class ProfileEditRow(Base):
     updated_at: Mapped[str] = mapped_column(String)  # ISO 시각 문자열(+09:00)
 
 
+class ConditionCheckRow(Base):
+    """학생이 "직접 확인" 조건을 원문을 보고 확인한 결과. 판정에 반영한다 (services/condition_checks.py). 시드가 지우지 않는다.
+
+    checks: 공고 ID → {조건 키: "met" | "unmet"}. 조건 키는 판정 결과 check_items 문구(같은 문구가 또 나오면 "#2").
+    """
+
+    __tablename__ = "condition_checks"
+
+    student_id: Mapped[str] = mapped_column(String, primary_key=True)
+    checks: Mapped[dict] = mapped_column(Json)
+    updated_at: Mapped[str] = mapped_column(String)  # ISO 시각 문자열(+09:00)
+
+
 class ScholarshipEditRow(Base):
     """관리자 검수·수정 상태. 시드가 지우지 않는다 (공고 테이블과 외래키 없음).
 

@@ -27,8 +27,8 @@ Tailwind 기본 `blue-*` 자리를 이 단계로 바꿔요. 팔레트 6색 중 5
 
 | 단계 | HEX | 비고 |
 | --- | --- | --- |
-| 50 | `#F7F3F9` | 선택된 칩·메뉴 배경 (`brand-soft`) |
-| 100 | `#EDE5F2` | 내 말풍선 배경, 포커스 링 바탕 |
+| 50 | `#FAF5FE` | 선택된 칩·메뉴 배경 (`brand-soft`) |
+| 100 | `#F6EDFD` | 내 말풍선 배경, 포커스 링 바탕 |
 | 200 | `#D2BFDD` | 팔레트 · `brand-line` |
 | 300 | `#B499C1` | 팔레트 |
 | 400 | `#9775AA` | 팔레트 |
@@ -62,11 +62,12 @@ Tailwind 기본 `slate-*` 자리를 이 단계로 바꿔요. 글씨 회색은 �
 | 용도 | HEX | Tailwind |
 | --- | --- | --- |
 | 페이지 배경 | `#F8F7FA` (연한 회색 + 아주 옅은 연보라, 흐린 글씨 5.3:1) | `bg-page` |
-| 카드 | `#FFFFFF` · 테두리 `#D2BFDD` (모든 테두리·구분선 공통, 카드 안 옅은 줄은 `#EDE5F2`) | `surface` 클래스, `border-line` |
+| 카드 | `#FFFFFF` · 테두리 `#D2BFDD` (모든 테두리·구분선 공통, 카드 안 옅은 줄은 `#EBDDF5`) | `surface` 클래스, `border-line` |
 | 들어간 영역 (대화창 등) | `#F7F5F2` | `bg-sunken` |
 | 본문 / 보조 / 흐린 글씨 | `#26231F` / `#4F4A45` / `#6B665F` | `text-ink` / `text-ink-sub` / `text-ink-muted` |
 | 기본 버튼 / 마우스 올렸을 때 | `#5F0080` / `#4C0066`, 글씨 흰색 | `bg-primary` / `hover:bg-brand-deep` |
-| 선택된 칩·메뉴 | 배경 `#F7F3F9`, 테두리 `#D2BFDD`, 글씨 `#5F0080` | `bg-brand-soft border-brand-line text-brand` |
+| 선택된 칩·메뉴 | 배경 `#FAF5FE`, 테두리 `#D2BFDD`, 글씨 `#5F0080` | `bg-brand-soft border-brand-line text-brand` |
+| 카드 아래 띠·달력 요일 줄 / 마우스 올렸을 때 | `#FAF5FE` / `#F6EDFD` | `bg-purple-50` / `hover:bg-purple-100` |
 | 포커스 링 | `#B499C1` | `ring-purple-300` |
 
 - 흐린 글씨(`#6B665F`)는 흰 카드와 페이지 배경 어디에 올려도 4.5:1을 넘어요. 이보다 연한 회색(`slate-400` 이하)은 글씨에 쓰지 마세요.
@@ -74,7 +75,7 @@ Tailwind 기본 `slate-*` 자리를 이 단계로 바꿔요. 글씨 회색은 �
 
 ## 판정 3상태
 
-지원 가능 · 확인 필요 · 미충족을 **초록 · 호박색 · 적갈색**으로 나눠요.
+지원 가능 · 확인 전 · 지원 불가를 **초록 · 호박색 · 적갈색**으로 나눠요.
 
 - 세 색은 색상 각도가 서로 크게 떨어져 있고(초록 ↔ 노랑 ↔ 빨강), 밝기도 달라서 한눈에 구분돼요.
 - 셋 다 보라와 겹치지 않아요. 그래서 버튼·선택 메뉴(보라)와 판정 배지가 헷갈리지 않아요.
@@ -84,29 +85,29 @@ Tailwind 기본 `slate-*` 자리를 이 단계로 바꿔요. 글씨 회색은 �
 | 상태 | 글씨 | 배경 | 테두리 | 진한 색 | Tailwind |
 | --- | --- | --- | --- | --- | --- |
 | 지원 가능 · 충족 | `#166940` | `#EAF8F1` | `#B7E1CC` | `#2FA269` | `text-eligible bg-eligible-soft border-eligible-line` |
-| 확인 필요 · 정보 필요 · 직접 확인 | `#7A5803` | `#FEF7E4` | `#F5DEA3` | `#D89E0B` | `text-check bg-check-soft border-check-line` |
-| 미충족 | `#A52B1D` | `#FCE8E6` | `#EDB1AB` | `#CE3C2C` | `text-ineligible bg-ineligible-soft border-ineligible-line` |
+| 확인 전 · 정보 필요 · 직접 확인 | `#7A5803` | `#FEF7E4` | `#F5DEA3` | `#D89E0B` | `text-check bg-check-soft border-check-line` |
+| 지원 불가 · 미충족 | `#A52B1D` | `#FCE8E6` | `#EDB1AB` | `#CE3C2C` | `text-ineligible bg-ineligible-soft border-ineligible-line` |
 
 - 글씨 ↔ 배경 대비는 셋 다 5.5:1 이상이에요 (6.1 / 6.1 / 6.0).
 - **진한 색(`-solid`)은 아이콘, 진행 막대, 그래프에 써요.** 진한 색을 배지 배경으로 채울 때는 이렇게 해요.
-  - 미충족 `#CE3C2C`: 흰 글씨 (4.9:1)
-  - 확인 필요 `#D89E0B`: 본문색 `#26231F` 글씨 (6.6:1). 흰 글씨는 안 돼요.
+  - 지원 불가 `#CE3C2C`: 흰 글씨 (4.9:1)
+  - 확인 전 `#D89E0B`: 본문색 `#26231F` 글씨 (6.6:1). 흰 글씨는 안 돼요.
   - 지원 가능 `#2FA269`: 흰 글씨가 3.2:1이라 채운 배지에는 쓰지 않아요. 연한 배지(`soft` 배경 + 글씨색)를 써요.
 
 ## 마감 임박도 (D-day 배지)
 
 **판정 3색(초록·노랑·빨강)은 판정 전용이에요.** 마감은 보라 한 가지 색의 진하기로만 나타내요. 마감이 가까울수록 진해요. 그래서 카드 한 장에서 "무슨 색이냐"는 자격, "얼마나 진하냐"는 마감으로 읽혀요.
 
-박스를 보라로 **채우고**, 마감이 가까울수록 진한 보라를 써요. 글씨는 모두 보라예요. 화면 범례에도 아래 구간 이름을 그대로 적어요.
+글씨는 모두 로고 보라, 테두리는 모두 `#D2BFDD`예요. 마감이 가까울수록 **바탕**이 진해요. 화면 범례에도 아래 구간 이름을 그대로 적어요.
 
-| 구간 (범례 이름) | 채움 | 글씨 | Tailwind |
+| 구간 (범례 이름) | 바탕·테두리 | 글씨 | Tailwind |
 | --- | --- | --- | --- |
-| 3일 이내 (`urgent`) | 보라 300 `#B499C1` + 테두리 400 | 보라 900 `#38004B` (6.5:1) | `bg-urgent-soft border-urgent-line text-urgent` |
-| 7일 이내 (`soon`) | 보라 200 `#D2BFDD` | 보라 800 `#4C0066` (8.2:1) | `bg-soon-soft text-soon` |
-| 30일 이내 | 보라 100 `#EDE5F2` | 보라 700 `#5F0080` (9.5:1) | `bg-purple-100 text-purple-700` |
-| 한 달 이상 | 보라 50 `#F7F3F9` + 테두리 100 | 보라 600 `#6E2D8A` (8.0:1) | `bg-purple-50 text-purple-600` |
+| 3일 이내 (`urgent`) | `#EAD6F5` + 테두리 `#D2BFDD` | 로고 보라 `#5F0080` (8.6:1) | `bg-urgent-soft border-urgent-line text-urgent` |
+| 7일 이내 (`soon`) | `#F2E5F9` + 테두리 `#D2BFDD` | 로고 보라 `#5F0080` (9.6:1) | `bg-soon-soft border-soon-line text-soon` |
+| 30일 이내 (`normal`) | `#F9F3FC` + 테두리 `#D2BFDD` | 로고 보라 `#5F0080` (10.7:1) | `bg-normal-soft border-normal-line text-normal` |
+| 한 달 이상 (`later`) | `#FFFFFF` + 테두리 `#D2BFDD` | 로고 보라 `#5F0080` (11.7:1) | `bg-later-soft border-later-line text-later` |
 | 상시 (`rolling`) | 채우지 않음: 흰 바탕 + 테두리 `#D2BFDD` (마감 단계가 아니라서) | 보라 600 (8.7:1) | `bg-rolling-soft border-rolling-line text-rolling` |
-| 마감 | 회색 `#F2F1F4` | `#6B665F` | `bg-slate-100 text-slate-500` |
+| 마감 | 연보라 `#FAF5FE` | 보라 500 `#7E5593` | `bg-purple-50 border-purple-200 text-purple-500` |
 
 - 알림함의 "오늘·내일 마감" 아이콘도 `urgent`를 써요. 읽지 않은 알림 개수와 점은 `brand`예요.
 - 마감과 상관없는 빨강(불이익 경고, 캘린더 일요일)은 판정 `ineligible` 색을 써요. `urgent`는 보라라서 빨강 대신 쓰면 안 돼요.
@@ -123,7 +124,7 @@ Tailwind 기본 `slate-*` 자리를 이 단계로 바꿔요. 글씨 회색은 �
 | `--sm-royal-yellow` | `#FFB81C` | `#D89E0B` |
 | `--sm-royal-orange` | `#E57200` | `#CE3C2C` |
 | `--sm-dark-gray` / `--sm-gray` / `--sm-light-gray` | Cool Gray | `#5D5852` / `#A29C93` / `#DDD8D0` |
-| `--sm-blue-soft` / `--sm-blue-ring` | `#EEF4FB` / `#DCE8F7` | `#F7F3F9` / `#EDE5F2` |
+| `--sm-blue-soft` / `--sm-blue-ring` | `#EEF4FB` / `#DCE8F7` | `#FAF5FE` / `#F6EDFD` |
 | `--sm-page-gray` | `#F3F4F5` | `#F8F7FA` |
 | `--sm-login-gradient` | 파랑 그라데이션 | `linear-gradient(135deg, #4C0066 0%, #5F0080 48%, #7E5593 100%)` |
 

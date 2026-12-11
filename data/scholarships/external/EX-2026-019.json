@@ -160,7 +160,7 @@
       {
         "name": "추천서 양식",
         "required": true,
-        "raw_file": "data/raw/originals/EX-2026-019_recommendation_form.pdf",
+        "raw_file": "data/raw/originals/EX-2026-019_recommendation_form.docx",
         "download_url": null,
         "feedback_upload": false
       }
@@ -197,7 +197,7 @@
     "data/raw/originals/EX-2026-019_notice_internal.pdf",
     "data/raw/originals/EX-2026-019_guide_1.pdf",
     "data/raw/originals/EX-2026-019_guide_2.pdf",
-    "data/raw/originals/EX-2026-019_recommendation_form.pdf"
+    "data/raw/originals/EX-2026-019_recommendation_form.docx"
   ],
   "posted_at": null,
   "collected_at": null,

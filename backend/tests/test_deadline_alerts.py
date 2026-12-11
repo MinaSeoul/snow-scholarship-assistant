@@ -178,7 +178,7 @@ def test_enabled_scrap_gets_a_d7_notification(db, now):
     assert [i["kind"] for i in items] == ["deadline_d7"]
     item = items[0]
     assert item["scholarship_id"] == SID and BASE[SID].name in item["title"] and "D-7" in item["title"]
-    assert "재단 마감 2026-12-11 23:59" in item["body"] and "공고 원문" in item["body"]
+    assert item["body"] == "재단 마감 2026-12-11 23:59이에요."
     assert item["data"] == {"stage": "d7", "deadline": "2026-12-11T23:59:00+09:00", "deadline_kind": "foundation", "days_left": 7}
     assert item["read_at"] is None
 
@@ -647,3 +647,30 @@ def test_unavailable_without_db(auth, monkeypatch):
     headers = {"Authorization": f"Bearer {token}"}
     assert client.get("/admin/alerts", headers=headers).status_code == 503
     assert client.post("/admin/alerts/run", headers=headers).status_code == 503
+
+
+def test_mail_is_not_sent_after_the_student_turned_alerts_off(db, now, with_email, monkeypatch):
+    configure(monkeypatch, "resend")
+    calls = fake_mail_api(monkeypatch)
+    scrap(S1)
+    now.set(at(4))
+    inbox(S1)
+    client.delete(f"/scraps/{SID}", params={"student_id": S1})  # 메일이 나가기 전에 스크랩 해제
+    result = deadline_alerts.send_pending_mails(at(4))
+    assert result["sent"] == 0 and result["skipped"] == 1 and calls == []
+    assert alerts(S1)[0]["mail_error"] == "alert_off"
+
+
+def test_mail_with_an_old_deadline_is_not_sent_after_the_deadline_changed(db, now, with_email, monkeypatch, auth):
+    configure(monkeypatch, "resend")
+    calls = fake_mail_api(monkeypatch)
+    scrap(S1)
+    now.set(at(4))
+    inbox(S1)
+    data = fields_from_scholarship(BASE[SID]).model_dump()
+    data["deadline_foundation"] = "2026-12-30T23:59"  # 알림 단계(7일 이내)를 벗어나게 연장
+    client.put(f"/admin/scholarships/{SID}/draft", json=data, headers=auth)
+    client.post(f"/admin/scholarships/{SID}/approve", json={}, headers=auth)
+    result = deadline_alerts.send_pending_mails(at(4))
+    assert result["sent"] == 0 and calls == []
+    assert [a["mail_error"] for a in alerts(S1) if a["mail_status"] == "skipped"] == ["deadline_changed"]

@@ -1,10 +1,12 @@
+import { Count, SECTION_TITLE } from "@/components/common/SectionTitle";
 import type { ReactNode } from "react";
 import { QueueFilters, type PeriodFilter, type SourceFilter } from "@/components/admin/QueueFilters";
 import { CategoryTabs, FixedWidthLabel, type Category } from "@/components/common/ListFilters";
 import { SearchBox } from "@/components/common/SearchBox";
+import { STATUS_LABELS, STATUS_ORDER, type ScholarshipStatus } from "@/lib/constants";
 import { cn } from "@/lib/utils";
 
-export type FilterTab<T extends string> = { key: T; label: string; n: number; dot?: string | null; hint?: string };
+export type FilterTab<T extends string> = { key: T; label: string; n: number; active?: string; hint?: string };
 
 export const LIST_AREA = "min-h-screen transition-opacity [overflow-anchor:none]";
 
@@ -49,7 +51,7 @@ export function FilterTabs<T extends string>({ label, tabs, value, onChange }: {
   onChange: (value: T) => void;
 }) {
   return (
-    <div className="flex gap-6 overflow-x-auto overflow-y-hidden px-4 sm:gap-8 sm:px-6" role="group" aria-label={label}>
+    <div className="flex overflow-x-auto overflow-y-hidden px-4 sm:gap-1 sm:px-6" role="group" aria-label={label}>
       {tabs.map((tab) => (
         <button
           key={tab.key}
@@ -58,26 +60,44 @@ export function FilterTabs<T extends string>({ label, tabs, value, onChange }: {
           title={tab.hint}
           onClick={() => onChange(tab.key)}
           className={cn(
-            "inline-flex h-14 shrink-0 items-center gap-1.5 whitespace-nowrap border-b-[3px] pt-[3px] text-base transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-purple-300",
-            value === tab.key ? "border-primary font-bold text-primary" : "border-transparent font-medium text-slate-600 hover:text-ink",
+            "inline-flex h-14 w-[6.5rem] shrink-0 items-center justify-center gap-1.5 whitespace-nowrap border-b-[3px] pt-[3px] text-base transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-purple-300",
+            value === tab.key ? cn("font-bold", tab.active ?? "border-primary text-primary") : "border-transparent font-medium text-slate-600 hover:text-ink",
           )}
         >
-          {tab.dot && <span aria-hidden className={cn("h-2 w-2 rounded-full", tab.dot)} />}
           <FixedWidthLabel>{tab.label}</FixedWidthLabel>
-          <span className="ml-1 min-w-6 text-left text-sm tabular-nums">{tab.n}</span>
+          <span className="ml-1 text-sm tabular-nums">{tab.n}</span>
         </button>
       ))}
     </div>
   );
 }
 
+const STATUS_UNDERLINE: Record<ScholarshipStatus, string> = {
+  eligible: "border-eligible-solid text-eligible",
+  needs_check: "border-check-solid text-check",
+  ineligible: "border-ineligible-solid text-ineligible",
+};
+
+export function StatusTabs({ counts, total, value, onChange }: {
+  counts: Record<ScholarshipStatus, number>;
+  total: number;
+  value: "all" | ScholarshipStatus;
+  onChange: (value: "all" | ScholarshipStatus) => void;
+}) {
+  const tabs: FilterTab<"all" | ScholarshipStatus>[] = [
+    { key: "all", label: "전체", n: total },
+    ...STATUS_ORDER.map((s) => ({ key: s, label: STATUS_LABELS[s], n: counts[s], active: STATUS_UNDERLINE[s] })),
+  ];
+  return <FilterTabs label="판정 상태 필터" tabs={tabs} value={value} onChange={onChange} />;
+}
+
 export function ResultBar({ total, query, hint, children }: { total: number; query?: string; hint?: string; children?: ReactNode }) {
   return (
     <div className="mb-3 flex min-h-9 flex-wrap items-center justify-between gap-x-4 gap-y-1">
-      <p role="status" className="font-bold text-ink">
+      <p role="status" className={SECTION_TITLE}>
         {query ? <>&lsquo;{query}&rsquo; 검색 결과 </> : "장학 공고 "}
-        <span className="text-primary">{total}건</span>
-        {hint && <span className="ml-2 text-xs font-medium text-slate-500">{hint}</span>}
+        <Count>{total}건</Count>
+        {hint && <span className="ml-2 font-sans text-xs font-medium tracking-normal text-slate-500">{hint}</span>}
       </p>
       {children && <div className="ml-auto flex items-center gap-3">{children}</div>}
     </div>

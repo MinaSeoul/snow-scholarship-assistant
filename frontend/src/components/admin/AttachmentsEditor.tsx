@@ -44,7 +44,7 @@ export function AttachmentsEditor({ scholarshipId, attachments, onChanged }: {
                 </p>
               </div>
               {a.file_id != null && (
-                <button type="button" disabled={busy} aria-label={`${a.name} 지우기`} onClick={() => void run(() => adminApi.removeFile(scholarshipId, a.file_id!))} className="rounded p-1.5 text-slate-400 hover:bg-slate-100 hover:text-ineligible">
+                <button type="button" disabled={busy} aria-label={`${a.name} 지우기`} onClick={() => void run(() => adminApi.removeFile(scholarshipId, a.file_id!))} className="rounded p-1.5 text-slate-400 hover:bg-purple-50 hover:text-ineligible">
                   <Trash2 className="h-4 w-4" />
                 </button>
               )}

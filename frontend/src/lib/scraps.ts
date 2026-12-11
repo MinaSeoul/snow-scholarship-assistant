@@ -114,7 +114,9 @@ export function setScrapAlert(studentId: string, scholarshipId: string, enabled:
   const current = getState(studentId).scraps;
   void mutate(
     studentId,
-    current.map((s) => (s.scholarship_id === scholarshipId ? { ...s, alert_enabled: enabled } : s)),
+    current.some((s) => s.scholarship_id === scholarshipId)
+      ? current.map((s) => (s.scholarship_id === scholarshipId ? { ...s, alert_enabled: enabled } : s))
+      : [{ scholarship_id: scholarshipId, saved_at: new Date().toISOString(), alert_enabled: enabled }, ...current],
     () => scrapApi.save(studentId, scholarshipId, enabled),
     "마감 알림 설정을 바꾸지 못했어요. 잠시 뒤 다시 눌러 주세요.",
   );

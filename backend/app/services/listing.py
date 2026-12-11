@@ -1,7 +1,7 @@
 """맞춤 리스트: 학생 1명 × 전체 장학금 판정 + 정렬 (AI 호출 없음)
 
-정렬: 조건 충족 → 확인 필요 → 미충족, 같은 상태 안에서는 마감 임박순.
-확인 필요 안에서는 자동 판정 조건을 모두 충족한 공고(summary.auto_cleared)가 먼저,
+정렬: 지원 가능 → 확인 전 → 지원 불가, 같은 상태 안에서는 마감 임박순.
+확인 전 안에서는 자동 판정 조건을 모두 충족한 공고(summary.auto_cleared)가 먼저,
 그다음 확인할 항목(사람 확인 + 정보 부족 필수·제외 조건) 수가 적은 순, 같으면 마감 임박순.
 마감이 지난 공고는 상태 안에서 맨 뒤, 마감일 정보가 없는 공고는 마감일 있는 공고 뒤.
 
@@ -19,6 +19,7 @@ from typing import Any, get_args
 from app.judge_models import DdayInfo, ListItem, ListResponse, ListSort
 from app.models import Category, JudgeStatus, Scholarship
 from app.services.dates import Dday, KST, dday_pair, deadline_text, now_kst
+from app.services.condition_checks import read_all as read_condition_checks
 from app.services.judge import judge
 from app.services.verification import read_verifications
 
@@ -49,8 +50,9 @@ def build_list(
     rows: list[tuple[tuple, ListItem]] = []
     counts = {s: 0 for s in get_args(JudgeStatus)}
     verified = read_verifications(scholarships)  # 마지막 확인 시각·변경 시각 (DB를 한 번만 읽는다)
+    checks = read_condition_checks(student_id)  # 학생이 직접 확인한 조건 (DB를 한 번만 읽는다)
     for sch in scholarships:
-        result = judge(student, sch, student_id=student_id)
+        result = judge(student, sch, student_id=student_id, checks=checks.get(sch.id))
         counts[result.status] += 1
         pair = dday_pair(_iso(sch.deadlines.school), _iso(sch.deadlines.foundation), now)
         given = [d for d in (pair.school, pair.foundation) if d]

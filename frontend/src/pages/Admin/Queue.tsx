@@ -21,6 +21,12 @@ type Tab = "all" | ReviewTab;
 /** 한 페이지에 보여 줄 공고 수 */
 const PAGE_SIZE = 10;
 
+const TAB_UNDERLINE: Record<ReviewTab, string> = {
+  draft: "border-slate-400 text-slate-600",
+  approved: "border-eligible-solid text-eligible",
+  needs_check: "border-check-solid text-check",
+};
+
 /** 대기열 조건은 주소(?state=&source=&q=&page=)에 둔다 → 공고를 고쳤다가 뒤로 와도 그대로 */
 function readParams(params: URLSearchParams) {
   const state = params.get("state");
@@ -117,6 +123,7 @@ export default function AdminQueuePage() {
       key,
       label: REVIEW_STATE_LABELS[TAB_STATES[key][0]],
       hint: REVIEW_TAB_HINTS[key],
+      active: TAB_UNDERLINE[key],
       n: TAB_STATES[key].reduce((sum, state) => sum + (counts?.[state] ?? 0), 0),
     })),
   ];
@@ -173,7 +180,7 @@ export default function AdminQueuePage() {
                 const deadline = formatDeadline(s.deadline_school ?? s.deadline_foundation);
                 return (
                   <li key={s.scholarship_id}>
-                    <Link to={`/admin/scholarships/${encodeURIComponent(s.scholarship_id)}`} className="flex items-center gap-4 px-4 py-3.5 hover:bg-slate-50 sm:px-5">
+                    <Link to={`/admin/scholarships/${encodeURIComponent(s.scholarship_id)}`} className="flex items-center gap-4 px-4 py-3.5 hover:bg-purple-50 sm:px-5">
                       <ReviewStateBadge state={s.state} className="w-28 justify-center" />
                       <div className="min-w-0 flex-1">
                         <p className="text-wrap-ko truncate font-bold text-slate-900">{s.name}</p>

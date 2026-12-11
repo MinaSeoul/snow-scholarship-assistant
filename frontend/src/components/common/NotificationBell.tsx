@@ -15,6 +15,7 @@ type KindStyle = { icon: typeof Bell; className: string };
 const KIND_STYLE: Record<NotificationKind, KindStyle> = {
   deadline_d1: { icon: CalendarClock, className: "bg-urgent-soft text-urgent" },
   deadline_d7: { icon: CalendarClock, className: "bg-soon-soft text-soon" },
+  deadline_set: { icon: CalendarPlus, className: "bg-brand-soft text-brand" },
   deadline_shortened: { icon: CalendarMinus, className: "bg-urgent-soft text-urgent" },
   condition_changed: { icon: ListChecks, className: "bg-check-soft text-check" },
   deadline_extended: { icon: CalendarPlus, className: "bg-brand-soft text-brand" },
@@ -25,6 +26,11 @@ const DEFAULT_STYLE: KindStyle = { icon: Bell, className: "bg-slate-100 text-sla
 
 function isStatus(value: unknown): value is ScholarshipStatus {
   return value === "eligible" || value === "needs_check" || value === "ineligible";
+}
+
+function bodyText(n: ServerNotification, hideStatus: boolean): string {
+  if (n.kind === "deadline_d1" || n.kind === "deadline_d7") return n.body.replace(/(이에요\.)[\s\S]*$/, "$1");
+  return hideStatus ? n.body.split("\n").filter((line) => !line.startsWith("내 판정:")).join("\n") : n.body;
 }
 
 function statusChange(n: ServerNotification): { before: ScholarshipStatus; after: ScholarshipStatus } | null {
@@ -57,7 +63,7 @@ export function NotificationBell() {
   }, [open]);
 
   if (!studentId) {
-    return <span className="grid h-9 w-9 place-items-center rounded-full border text-slate-300" aria-hidden><Bell className="h-4 w-4" /></span>;
+    return <span className="grid h-9 w-9 place-items-center rounded-full text-slate-300" aria-hidden><Bell className="h-5 w-5" /></span>;
   }
 
   return (
@@ -70,9 +76,9 @@ export function NotificationBell() {
         }}
         aria-label={unread > 0 ? `알림 ${unread}개 읽지 않음` : "알림"}
         aria-expanded={open}
-        className={cn("relative grid h-9 w-9 place-items-center rounded-full border text-slate-500 hover:bg-slate-50", open && "border-brand text-brand")}
+        className={cn("relative grid h-9 w-9 place-items-center rounded-full text-primary hover:bg-purple-50", open && "bg-purple-50")}
       >
-        <Bell className="h-4 w-4" />
+        <Bell className="h-5 w-5" />
         {unread > 0 && (
           <span className="absolute -right-1 -top-1 grid h-[18px] min-w-[18px] place-items-center rounded-full bg-brand px-1 text-[10px] font-bold text-white">
             {unread > 9 ? "9+" : unread}
@@ -120,7 +126,7 @@ export function NotificationBell() {
                 const cut = n.title.indexOf(" · ");
                 const headline = cut >= 0 ? n.title.slice(0, cut) : n.title;
                 const scholarshipName = cut >= 0 ? n.title.slice(cut + 3) : null;
-                const body = change ? n.body.split("\n").filter((line) => !line.startsWith("내 판정:")).join("\n") : n.body;
+                const body = bodyText(n, change !== null);
                 return (
                   <li key={n.id}>
                     <button
@@ -131,7 +137,7 @@ export function NotificationBell() {
                         // 수혜 여부 확인은 나의 장학금에서 답한다
                         navigate(n.kind === "award_check" ? "/prepare" : `/scholarships/${encodeURIComponent(n.scholarship_id)}`);
                       }}
-                      className={cn("flex w-full gap-3 px-4 py-3 text-left hover:bg-slate-50", !isRead && "bg-purple-50/40")}
+                      className={cn("flex w-full gap-3 px-4 py-3 text-left hover:bg-purple-50", !isRead && "bg-purple-50/40")}
                     >
                       <span className={cn("mt-0.5 grid h-7 w-7 shrink-0 place-items-center rounded-full", style.className)}><Icon className="h-3.5 w-3.5" /></span>
                       <span className="min-w-0 flex-1">
@@ -157,7 +163,7 @@ export function NotificationBell() {
             </ul>
           )}
 
-          <Link to="/saved" onClick={() => setOpen(false)} className="block border-t px-4 py-2.5 text-center text-xs font-semibold text-slate-500 hover:bg-slate-50">
+          <Link to="/saved" onClick={() => setOpen(false)} className="block border-t px-4 py-2.5 text-center text-xs font-semibold text-slate-500 hover:bg-purple-50">
             관심 공고에서 알림 설정하기
           </Link>
         </div>

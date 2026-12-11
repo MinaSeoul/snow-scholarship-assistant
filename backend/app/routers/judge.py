@@ -6,13 +6,13 @@ from typing import Literal
 
 from fastapi import APIRouter, HTTPException, Query
 
-from app.judge_models import DdayResponse, ListResponse, ListSort, RecommendedResponse
+from app.judge_models import ConditionCheckRequest, DdayResponse, ListResponse, ListSort
 from app.models import Category, JudgeResult, JudgeStatus
 from app.services.dates import dday_pair, deadline_text
+from app.services.condition_checks import CheckNotAllowed, checks_for, set_check
 from app.services.judge import judge
 from app.services.listing import build_list, filter_and_page, organization_index, to_dday_info
 from app.services.mock_portal import StudentDataError, get_student
-from app.services.recommend import recommend
 from app.services.scholarships import get_scholarship, load_scholarships
 
 router = APIRouter(tags=["judge"])
@@ -30,7 +30,33 @@ def read_judge(student_id: str, scholarship_id: str) -> JudgeResult:
     scholarship = get_scholarship(scholarship_id)
     if scholarship is None:
         raise HTTPException(status_code=404, detail="장학금을 찾을 수 없습니다.")
-    return judge(student, scholarship, student_id=student_id)
+    return judge(student, scholarship, student_id=student_id, checks=checks_for(student_id, scholarship_id))
+
+
+@router.put("/judge/checks", response_model=JudgeResult)
+def put_condition_check(body: ConditionCheckRequest) -> JudgeResult:
+    """학생이 "직접 확인" 조건을 원문을 보고 확인한 결과를 저장하고, 다시 판정한 결과를 돌려준다.
+
+    직접 확인 조건만 받는다 (정보 부족·우대·판정 제외·없는 키는 422). 정보 부족은 프로필·포털 정보로 채운다.
+    """
+    try:
+        student = get_student(body.student_id)
+    except StudentDataError as exc:
+        raise HTTPException(status_code=500, detail="가상 학생 데이터가 올바르지 않습니다.") from exc
+    if student is None:
+        raise HTTPException(status_code=404, detail="가상 학생을 찾을 수 없습니다.")
+    scholarship = get_scholarship(body.scholarship_id)
+    if scholarship is None:
+        raise HTTPException(status_code=404, detail="장학금을 찾을 수 없습니다.")
+    base = judge(student, scholarship, student_id=body.student_id)
+    try:
+        checks = set_check(body.student_id, body.scholarship_id, body.key, body.value, base)
+    except CheckNotAllowed as exc:
+        raise HTTPException(
+            status_code=422,
+            detail="직접 확인할 조건이 아니에요. 정보가 없는 조건은 프로필이나 포털 정보로 채워 주세요.",
+        ) from exc
+    return judge(student, scholarship, student_id=body.student_id, checks=checks)
 
 
 @router.get("/list", response_model=ListResponse)
@@ -74,22 +100,6 @@ def read_list(
         page=page,
         size=size,
     )
-
-
-@router.get("/list/recommended", response_model=RecommendedResponse)
-def read_recommended(student_id: str, limit: int = Query(default=3, ge=1, le=5)) -> RecommendedResponse:
-    """맞춤 목록 위에 보여 줄 추천 공고. 학생 개인 조건이 맞고 직접 확인할 것이 적은 순 (코드 판정, AI 호출 없음).
-
-    "지원 가능"이라는 뜻이 아니다. 자동으로 확인된 조건이 모두 맞고 지역 조건을 사람이 확인해야 하지 않은 공고만 고른다.
-    추천할 공고가 없으면 items가 빈 배열이다.
-    """
-    try:
-        student = get_student(student_id)
-    except StudentDataError as exc:
-        raise HTTPException(status_code=500, detail="가상 학생 데이터가 올바르지 않습니다.") from exc
-    if student is None:
-        raise HTTPException(status_code=404, detail="가상 학생을 찾을 수 없습니다.")
-    return recommend(student, student_id, load_scholarships().items, limit=limit)
 
 
 @router.get("/dday", response_model=DdayResponse)

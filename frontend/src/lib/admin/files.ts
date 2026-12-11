@@ -1,14 +1,14 @@
-export const FILE_ACCEPT = ".pdf,.png,.jpg,.jpeg,.hwp,.hwpx,.doc,.docx,.xls,.xlsx,.zip";
-export const FILE_HINT = "PDF·이미지·한글·워드·엑셀·ZIP, 파일당 10MB, 공고당 10개까지";
+export const FILE_ACCEPT = ".pdf,.png,.jpg,.jpeg,.hwp,.hwpx,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.txt,.md,.csv,.zip";
+export const FILE_HINT = "PDF·이미지·한글·워드·엑셀·파워포인트·텍스트·CSV·ZIP, 파일당 10MB, 공고당 10개까지";
 export const NOTICE_ACCEPT = ".pdf,.png,.jpg,.jpeg";
 export const NOTICE_HINT = "PDF·이미지, 파일당 10MB";
 export const MAX_FILES = 10;
-const MAX_BYTES = 10 * 1024 * 1024;
+export const MAX_BYTES = 10 * 1024 * 1024;
 
-export function fileProblem(file: File, accept = FILE_ACCEPT): string | null {
+export function fileProblem(file: File, accept = FILE_ACCEPT, maxBytes = MAX_BYTES): string | null {
   const ext = file.name.slice(file.name.lastIndexOf(".")).toLowerCase();
   if (!accept.split(",").includes(ext)) return `${file.name}: 올릴 수 없는 형식이에요.`;
-  if (file.size > MAX_BYTES) return `${file.name}: 10MB보다 커요.`;
+  if (file.size > maxBytes) return `${file.name}: ${formatSize(maxBytes).replace(".0", "")}보다 커요.`;
   return file.size === 0 ? `${file.name}: 빈 파일이에요.` : null;
 }
 

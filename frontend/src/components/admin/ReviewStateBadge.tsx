@@ -10,7 +10,7 @@ const styles: Record<ReviewState, string> = {
 
 export function ReviewStateBadge({ state, className }: { state: ReviewState; className?: string }) {
   return (
-    <span className={cn("inline-flex items-center whitespace-nowrap rounded-full border px-2.5 py-1 text-xs font-bold", styles[state], className)}>
+    <span className={cn("inline-flex items-center whitespace-nowrap rounded-lg border px-2.5 py-1 text-xs font-bold", styles[state], className)}>
       {REVIEW_STATE_LABELS[state]}
     </span>
   );

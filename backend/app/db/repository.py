@@ -16,7 +16,7 @@ from sqlalchemy.orm import Session
 
 from app.db.migrate import ensure_columns
 from app.db.tables import (
-    ApplicationRow, Base, ConsentRow, DeadlineAlertRow, DeletedScholarshipRow, ExperienceFileRow, HistoryTableRow, IssuerRow, ManualScholarshipRow, MasterEssayRow,
+    ApplicationRow, Base, ConditionCheckRow, ConsentRow, DeadlineAlertRow, DeletedScholarshipRow, ExperienceFileRow, HistoryTableRow, IssuerRow, ManualScholarshipRow, MasterEssayRow,
     NotificationJobRow, NotificationRow, ProfileEditRow, ScholarshipChangeRow, ScholarshipEditRow, ScholarshipFileRow,
     ScholarshipRow, ScrapRow, VirtualStudentRow,
 )
@@ -370,6 +370,23 @@ def save_profile_edit(engine: Engine, student_id: str, fields: dict, now: str) -
             row.fields, row.updated_at = dict(fields), now
         else:
             db.add(ProfileEditRow(student_id=student_id, fields=dict(fields), updated_at=now))
+
+
+def read_condition_checks(engine: Engine, student_id: str) -> dict | None:
+    """공고 ID → {조건 키: met|unmet}. 확인한 적이 없으면 None."""
+    with Session(engine) as db:
+        row = db.get(ConditionCheckRow, student_id)
+        return dict(row.checks) if row else None
+
+
+def save_condition_checks(engine: Engine, student_id: str, checks: dict, now: str) -> None:
+    """학생의 확인 결과 전체를 바꿔 저장한다 (합치기는 서비스가 한다)."""
+    with Session(engine) as db, db.begin():
+        row = db.get(ConditionCheckRow, student_id)
+        if row:
+            row.checks, row.updated_at = dict(checks), now
+        else:
+            db.add(ConditionCheckRow(student_id=student_id, checks=dict(checks), updated_at=now))
 
 
 # ---------- 프로필 자료: 마스터 자소서·이력 자료 (시드가 건드리지 않는 테이블) ----------

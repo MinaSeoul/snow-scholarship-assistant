@@ -101,6 +101,28 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/judge/checks": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Put Condition Check
+         * @description 학생이 "직접 확인" 조건을 원문을 보고 확인한 결과를 저장하고, 다시 판정한 결과를 돌려준다.
+         *
+         *     직접 확인 조건만 받는다 (정보 부족·우대·판정 제외·없는 키는 422). 정보 부족은 프로필·포털 정보로 채운다.
+         */
+        put: operations["put_condition_check_judge_checks_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/list": {
         parameters: {
             query?: never;
@@ -115,29 +137,6 @@ export interface paths {
          *     판정과 정렬은 전체 공고로 먼저 하고, 검색어·필터를 적용한 뒤 page·size로 자른다.
          */
         get: operations["read_list_list_get"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/list/recommended": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * Read Recommended
-         * @description 맞춤 목록 위에 보여 줄 추천 공고. 학생 개인 조건이 맞고 직접 확인할 것이 적은 순 (코드 판정, AI 호출 없음).
-         *
-         *     "지원 가능"이라는 뜻이 아니다. 자동으로 확인된 조건이 모두 맞고 지역 조건을 사람이 확인해야 하지 않은 공고만 고른다.
-         *     추천할 공고가 없으면 items가 빈 배열이다.
-         */
-        get: operations["read_recommended_list_recommended_get"];
         put?: never;
         post?: never;
         delete?: never;
@@ -1363,23 +1362,6 @@ export interface components {
             /** After */
             after: string;
         };
-        /** ChangedItem */
-        ChangedItem: {
-            /** Scholarship Id */
-            scholarship_id: string;
-            /** Name */
-            name: string;
-            /**
-             * Before
-             * @description 보충값 반영 전 판정 (예: 확인 필요)
-             */
-            before: string;
-            /**
-             * After
-             * @description 반영 후 판정 (예: 확인 필요 · 내 조건 충족)
-             */
-            after: string;
-        };
         /** ChatTurn */
         ChatTurn: {
             /**
@@ -1389,6 +1371,32 @@ export interface components {
             role: "user" | "assistant";
             /** Content */
             content: string;
+        };
+        /**
+         * CheckSuggestion
+         * @description 목록 상담 답 아래에 띄울 확인 버튼 하나. 누르면 keys마다 PUT /judge/checks를 보낸다.
+         */
+        CheckSuggestion: {
+            /** Scholarship Id */
+            scholarship_id: string;
+            /** Name */
+            name: string;
+            /**
+             * Text
+             * @description 조건 문구 (check_items와 같음)
+             */
+            text: string;
+            /**
+             * Type
+             * @description required: [충족해요][충족하지 않아요] / exclude: [해당하지 않아요][해당해요]
+             * @enum {string}
+             */
+            type: "required" | "exclude";
+            /**
+             * Keys
+             * @description 이 버튼으로 함께 확인하는 조건 키 (한 문장에서 나온 조건이 둘 이상이면 여러 개)
+             */
+            keys: string[];
         };
         /** CoachRequest */
         CoachRequest: {
@@ -1490,6 +1498,26 @@ export interface components {
              */
             file?: string | null;
         };
+        /**
+         * ConditionCheckRequest
+         * @description PUT /judge/checks: 학생이 "직접 확인" 조건을 공고 원문을 보고 확인한 결과.
+         */
+        ConditionCheckRequest: {
+            /** Student Id */
+            student_id: string;
+            /** Scholarship Id */
+            scholarship_id: string;
+            /**
+             * Key
+             * @description 조건 키 (판정 결과 reasons[].check_key)
+             */
+            key: string;
+            /**
+             * Value
+             * @description met: 필수 조건 충족 / 제외 대상 아님. unmet: 필수 조건 충족 못 함 / 제외 대상에 해당. null: 되돌리기
+             */
+            value: ("met" | "unmet") | null;
+        };
         /** ConditionReason */
         ConditionReason: {
             /**
@@ -1542,6 +1570,17 @@ export interface components {
              * @default false
              */
             waived: boolean;
+            /**
+             * Check Key
+             * @description 정보 부족·직접 확인 조건의 키 (check_items 문구, 같은 문구가 또 나오면 '#2'). PUT /judge/checks에 쓴다. 학생이 확인한 뒤에도 같다
+             */
+            check_key?: string | null;
+            /**
+             * Checked By Student
+             * @description 직접 확인 조건을 학생이 원문을 보고 확인해 result가 met·unmet이 됨 (PUT /judge/checks). 되돌리면 manual로 돌아간다
+             * @default false
+             */
+            checked_by_student: boolean;
         };
         /** ConsentRequest */
         ConsentRequest: {
@@ -1612,8 +1651,6 @@ export interface components {
              * @description 이전 대화 (오래된 것부터)
              */
             history?: components["schemas"]["ChatTurn"][];
-            /** @description 이전 응답에서 받은 보충값 그대로. 서버는 저장하지 않으므로 매번 보낸다 */
-            supplements?: components["schemas"]["Supplements"] | null;
             /** Scholarship Id */
             scholarship_id: string;
         };
@@ -1634,8 +1671,6 @@ export interface components {
             missing_fields: string[];
             /** Reasons */
             reasons?: components["schemas"]["ConditionReason"][];
-            /** @description 다음 요청에 그대로 보낼 보충값 */
-            supplements?: components["schemas"]["Supplements"];
             /** Credits */
             credits?: number | null;
             /** Elapsed Ms */
@@ -1853,6 +1888,11 @@ export interface components {
              * @default
              */
             announce_at: string;
+            /**
+             * Rolling
+             * @description 연중 수시 모집. 비우면 기본 공고 값을 그대로 씀
+             */
+            rolling?: boolean | null;
             /**
              * Submit Url
              * @default
@@ -2568,7 +2608,7 @@ export interface components {
             status: "eligible" | "needs_check" | "ineligible";
             /**
              * Label
-             * @example 확인 필요
+             * @example 확인 전
              */
             label: string;
             summary: components["schemas"]["JudgeSummary"];
@@ -2912,7 +2952,7 @@ export interface components {
             id: number;
             /**
              * Kind
-             * @description 변경 알림: deadline_shortened / condition_changed / deadline_extended / info_changed. 마감 알림: deadline_d7 / deadline_d1
+             * @description 변경 알림: deadline_set / deadline_shortened / condition_changed / deadline_extended / info_changed. 마감 알림: deadline_d7 / deadline_d1
              */
             kind: string;
             /** Scholarship Id */
@@ -2957,8 +2997,6 @@ export interface components {
              * @description 이전 대화 (오래된 것부터)
              */
             history?: components["schemas"]["ChatTurn"][];
-            /** @description 이전 응답에서 받은 보충값 그대로. 서버는 저장하지 않으므로 매번 보낸다 */
-            supplements?: components["schemas"]["Supplements"] | null;
             /**
              * Entry
              * @description 챗봇을 연 화면: 맞춤 목록 / 캘린더
@@ -2975,18 +3013,21 @@ export interface components {
             answer: string;
             /**
              * Counts
-             * @description 마감 전 공고의 판정별 개수 (보충값 반영). 맥락 블록 [내 판정 요약]과 같음
+             * @description 마감 전 공고의 판정별 개수. 맥락 블록 [내 판정 요약]과 같음
              */
             counts: {
                 [key: string]: number;
             };
             /**
-             * Changed
-             * @description 보충값으로 판정이 바뀐 공고. 맥락 블록 [알려 준 값으로 바뀐 장학금]과 같음
+             * Profile Fields
+             * @description 확인 전 공고에서 비어 있는 프로필 직접 입력 칸 (많은 순). 맥락 블록 [프로필에서 입력할 정보]와 같음
              */
-            changed: components["schemas"]["ChangedItem"][];
-            /** @description 다음 요청에 그대로 보낼 보충값 */
-            supplements?: components["schemas"]["Supplements"];
+            profile_fields?: string[];
+            /**
+             * Check Suggestions
+             * @description 챗봇이 답에 붙인 [확인 버튼 공고ID 번호]를 서버가 검증한 결과. 표시는 answer에서 지운다. 지어낸 표시는 버린다
+             */
+            check_suggestions?: components["schemas"]["CheckSuggestion"][];
             /** Credits */
             credits?: number | null;
             /** Elapsed Ms */
@@ -3199,53 +3240,6 @@ export interface components {
             required?: boolean | null;
             /** From */
             from?: string | null;
-        };
-        /**
-         * RecommendedItem
-         * @description 맞춤 목록 위에 보여 줄 추천 공고 한 건. 판정 결과로만 고른다 (코드 판정, AI 호출 없음).
-         */
-        RecommendedItem: {
-            /** Scholarship Id */
-            scholarship_id: string;
-            /** Name */
-            name: string;
-            /**
-             * Source
-             * @enum {string}
-             */
-            source: "internal" | "external";
-            /** Category */
-            category: string;
-            /** Amount */
-            amount?: string | null;
-            /** Dday */
-            dday?: string | null;
-            /**
-             * Status
-             * @enum {string}
-             */
-            status: "eligible" | "needs_check" | "ineligible";
-            /** Label */
-            label: string;
-            /**
-             * Matched
-             * @default []
-             */
-            matched: string[];
-            /**
-             * To Check
-             * @default []
-             */
-            to_check: string[];
-            /** Personal Match */
-            personal_match: boolean;
-        };
-        /** RecommendedResponse */
-        RecommendedResponse: {
-            /** Student Id */
-            student_id: string;
-            /** Items */
-            items: components["schemas"]["RecommendedItem"][];
         };
         /** RetryResponse */
         RetryResponse: {
@@ -3697,22 +3691,6 @@ export interface components {
             /** Gpa Prev */
             gpa_prev: number | null;
         };
-        /**
-         * Supplements
-         * @description 학생이 알려 준 값. 허용하지 않은 칸이 오면 422.
-         */
-        Supplements: {
-            /**
-             * Gpa Total
-             * @description 전체 평점, 4.5 만점
-             */
-            gpa_total?: number | null;
-            /**
-             * Gpa Total 43
-             * @description 전체 평점, 4.3 만점
-             */
-            gpa_total_43?: number | null;
-        };
         /** TestSendRequest */
         TestSendRequest: {
             /**
@@ -4100,6 +4078,39 @@ export interface operations {
             };
         };
     };
+    put_condition_check_judge_checks_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ConditionCheckRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["JudgeResult"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     read_list_list_get: {
         parameters: {
             query: {
@@ -4113,6 +4124,7 @@ export interface operations {
                 category?: ("성적" | "생활" | "유학" | "근로" | "활동" | "기타") | null;
                 /** @description 마감된 공고 빼기 */
                 exclude_closed?: boolean;
+                /** @description open 현재 진행, closed 지난 마감 */
                 period?: ("open" | "closed") | null;
                 /** @description recommended: 추천순 / deadline: 마감 임박순 */
                 sort?: "recommended" | "deadline";
@@ -4134,38 +4146,6 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ListResponse"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    read_recommended_list_recommended_get: {
-        parameters: {
-            query: {
-                student_id: string;
-                limit?: number;
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["RecommendedResponse"];
                 };
             };
             /** @description Validation Error */
