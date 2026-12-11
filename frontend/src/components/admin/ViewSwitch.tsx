@@ -1,17 +1,18 @@
 import { ClipboardCheck, MonitorSmartphone } from "lucide-react";
 import { useLocation, useNavigate } from "react-router-dom";
 import { cn } from "@/lib/utils";
+import { viewHref } from "@/lib/viewPreference";
 
 /** 공고 하나를 보고 있으면 반대쪽에서도 같은 공고로 간다 (편집 ↔ 학생 화면 상세) */
 export function ViewSwitch() {
   const { pathname } = useLocation();
   const navigate = useNavigate();
   const current = pathname.startsWith("/admin/preview") ? "student" : "admin";
-  const id = pathname.match(/^\/admin\/(?:scholarships|preview)\/([^/]+)/)?.[1];
+  const id = pathname.match(/^\/admin\/(?:scholarships|preview)\/(?!calendar$)([^/]+)/)?.[1];
 
   const targets = {
     admin: id ? `/admin/scholarships/${id}` : "/admin",
-    student: id ? `/admin/preview/${id}` : "/admin/preview",
+    student: id ? `/admin/preview/${id}` : viewHref("admin"),
   };
   const options = [
     { key: "admin", label: "관리자 화면", icon: ClipboardCheck },

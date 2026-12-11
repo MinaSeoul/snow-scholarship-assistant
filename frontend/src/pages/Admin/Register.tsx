@@ -7,6 +7,7 @@ import { AdminLayout } from "@/components/admin/AdminLayout";
 import { DateTimeField } from "@/components/admin/DateTimeField";
 import { EmailField } from "@/components/admin/EmailField";
 import { ExtraNotesEditor } from "@/components/admin/ExtraNotesEditor";
+import { PostAwardEditor } from "@/components/admin/PostAwardEditor";
 import { AutofillProgress } from "@/components/admin/AutofillProgress";
 import { ExtractedConditions } from "@/components/admin/ExtractedConditions";
 import { FileList } from "@/components/admin/FileList";
@@ -24,7 +25,7 @@ const EMPTY: NewNotice = {
   source: "", category: "", name: "", organization: "", amount: "", quota: "",
   recruit_start: "", deadline_school: "", deadline_foundation: "", announce_at: "", rolling: false,
   method: null, submit_url: "", source_url: "", contact_email: "", contact_phone: "", notice_text: "",
-  conditions: [], documents: [], extra_notes: [], publish: true,
+  conditions: [], documents: [], extra_notes: [], post_award: null, publish: true,
 };
 
 const TEXTAREA = cn(INPUT, "h-auto min-h-24 py-2 leading-6");
@@ -95,7 +96,7 @@ export default function AdminRegisterPage() {
           if (key === "notice_text" ? !n.notice_text.trim() || n.notice_text === autoText : next[key] === EMPTY[key as keyof NewNotice]) next[key] = value;
         }
         const filled = next as unknown as NewNotice;
-        return { ...filled, rolling: n.rolling || Boolean(result.rolling), extra_notes: n.extra_notes.length > 0 ? n.extra_notes : (result.extra_notes ?? []) };
+        return { ...filled, rolling: n.rolling || Boolean(result.rolling), extra_notes: n.extra_notes.length > 0 ? n.extra_notes : (result.extra_notes ?? []), post_award: n.post_award?.length ? n.post_award : result.post_award?.length ? result.post_award : n.post_award };
       });
       setExtracted(result.conditions ?? []);
       setRead(true);
@@ -226,6 +227,10 @@ export default function AdminRegisterPage() {
               <Field label={extracted.length > 0 ? "제외 조건 추가" : "제외 조건"}><textarea className={TEXTAREA} value={excluded} onChange={(e) => setExcluded(e.target.value)} placeholder="타 장학금 중복 수혜자" /></Field>
               <div className="sm:col-span-2"><Field label="제출 서류" check={read && !documents.trim() && "확인 필요 (공고 미명시)"} hint="선택 서류는 끝에 (선택) 표시"><textarea className={TEXTAREA} value={documents} onChange={(e) => setDocuments(e.target.value)} placeholder={"재학증명서\n추천서 (선택)"} /></Field></div>
             </div>
+          </Section>
+
+          <Section title="받은 뒤 지킬 것">
+            <PostAwardEditor items={notice.post_award ?? []} onChange={(items) => set("post_award", items)} />
           </Section>
 
           <Section title="기타 확인 사항">

@@ -1,31 +1,33 @@
-import type { ScholarshipDetail } from "@/api/client";
-import { POST_AWARD_NOTES } from "@/lib/postAwardNotes";
+import type { PostAward, ScholarshipDetail } from "@/api/client";
 
-export type PostAwardKind = "activity" | "duplicate" | "grade" | "leave" | "report";
+export type PostAwardKind = PostAward["kind"];
 
-export interface PostAwardItem {
-  key: string;
-  kind: PostAwardKind;
-  title: string;
-  detail?: string | null;
-  evidence?: string | null;
-  file?: string | null;
-  page?: number | null;
-}
+export const POST_AWARD_LABELS: Record<PostAwardKind, string> = {
+  duplicate: "중복 수혜",
+  grade: "성적 유지",
+  leave: "휴학·학적",
+  report: "제출",
+  activity: "행사·활동",
+};
 
-export function postAwardItems(s: ScholarshipDetail): PostAwardItem[] {
-  const notes = POST_AWARD_NOTES[s.id];
-  if (notes) return notes.map((note, i) => ({ key: `note-${i}`, ...note }));
+export function postAwardItems(s: ScholarshipDetail): PostAward[] {
+  if (s.post_award) return s.post_award;
 
   const dp = s.duplicate_policy;
   if (!dp || dp.allowed === true || (dp.allowed !== false && !dp.note)) return [];
   return [{
-    key: "duplicate",
     kind: "duplicate",
     title: dp.allowed === false ? "다른 장학금은 함께 받을 수 없어요" : "다른 장학금을 받을 때 규정이 있어요",
-    detail: dp.note,
-    evidence: dp.evidence,
+    detail: dp.note?.slice(0, 300),
+    evidence: dp.evidence?.slice(0, 500),
     file: dp.file,
     page: dp.page,
   }];
+}
+
+export function postAwardText(items: PostAward[]): string {
+  return items
+    .filter((item) => item.title.trim())
+    .map((item) => [`[${POST_AWARD_LABELS[item.kind]}] ${item.title.trim()}`, item.detail?.trim(), item.evidence?.trim()].filter(Boolean).join(" / "))
+    .join("\n");
 }

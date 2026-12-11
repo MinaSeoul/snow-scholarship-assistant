@@ -175,6 +175,16 @@
     "essays": []
   },
   "contact_phone": "02-752-8590",
+  "post_award": [
+    {
+      "kind": "duplicate",
+      "title": "등록금 유형은 다른 장학금과 함께 받을 수 없어요",
+      "detail": "받은 장학금이 등록금보다 적으면 차액만큼 받을 수 있어요. 생활비 유형은 괜찮아요.",
+      "evidence": "유형 Ⅰ(등록금): 중복 수혜 불가 (단, 타 장학금 액수가 등록금에 미달 시 차액 범위 내 지급 가능)",
+      "file": "EX-2026-024_notice.pdf",
+      "page": 1
+    }
+  ],
   "source_url": "https://snowe.sookmyung.ac.kr/bbs5/boards/notice/1207224",
   "raw_files": [
     "data/raw/originals/EX-2026-024_notice.pdf",

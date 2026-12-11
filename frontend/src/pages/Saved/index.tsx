@@ -126,7 +126,7 @@ export default function SavedPage() {
         eyebrow="SAVED SCHOLARSHIPS"
         title="내 관심 공고"
         description="저장한 공고를 마감이 가까운 순서로 모아 보여 드려요. 지원하기로 정한 공고는 「지원 준비 시작」을 누르면 나의 장학금으로 옮겨 가요."
-        action={<ViewToggle current="list" listHref="/saved" calendarHref="/calendar?scope=saved" />}
+        action={<ViewToggle current="list" group="saved" />}
       />
 
       {actionError && (

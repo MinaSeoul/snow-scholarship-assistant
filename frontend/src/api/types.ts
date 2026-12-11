@@ -1921,6 +1921,11 @@ export interface components {
              */
             extra_notes?: components["schemas"]["ExtraNote"][];
             /**
+             * Post Award
+             * @description 받은 뒤 지킬 것. 비우면 기본 공고 값을 그대로 씀
+             */
+            post_award?: components["schemas"]["PostAward"][] | null;
+            /**
              * Conditions
              * @description 조건 순서대로 기준값 (목록은 ', '로 이어 씀)
              */
@@ -2242,6 +2247,11 @@ export interface components {
              * @default []
              */
             extra_notes: components["schemas"]["ExtraNote"][];
+            /**
+             * Post Award
+             * @default []
+             */
+            post_award: components["schemas"]["PostAward"][];
             /**
              * Notes
              * @default []
@@ -3164,6 +3174,25 @@ export interface components {
              */
             expected_graduation?: string | null;
         };
+        /** PostAward */
+        PostAward: {
+            /**
+             * Kind
+             * @default activity
+             * @enum {string}
+             */
+            kind: "duplicate" | "grade" | "leave" | "report" | "activity";
+            /** Title */
+            title: string;
+            /** Detail */
+            detail?: string | null;
+            /** Evidence */
+            evidence?: string | null;
+            /** File */
+            file?: string | null;
+            /** Page */
+            page?: number | null;
+        };
         /** ProfileEditsRequest */
         ProfileEditsRequest: {
             /**
@@ -3463,6 +3492,11 @@ export interface components {
              */
             extra_notes?: components["schemas"]["ExtraNote"][];
             /**
+             * Post Award
+             * @description 받은 뒤 지킬 것. null이면 아직 정리하지 않은 공고, 빈 목록이면 없음
+             */
+            post_award?: components["schemas"]["PostAward"][] | null;
+            /**
              * Notice Text
              * @description 관리자가 직접 등록한 공고의 본문
              */
@@ -3564,6 +3598,11 @@ export interface components {
              * @description 기타 확인 사항. 학생 화면과 AI 맥락에 함께 반영
              */
             extra_notes?: components["schemas"]["ExtraNote"][];
+            /**
+             * Post Award
+             * @description 받은 뒤 지킬 것. null이면 아직 정리하지 않은 공고, 빈 목록이면 없음
+             */
+            post_award?: components["schemas"]["PostAward"][] | null;
             /**
              * Notice Text
              * @description 관리자가 직접 등록한 공고의 본문

@@ -157,6 +157,48 @@
   },
   "contact_email": "jyjeong0106@gangbuk.go.kr",
   "contact_phone": "02-901-6292",
+  "post_award": [
+    {
+      "kind": "activity",
+      "title": "장학증서 수여식에 참석해야 해요",
+      "detail": "2027년 2월 마지막 주 예정이에요.",
+      "evidence": "장학증서 수여식 참석: 2027년 2월 마지막 주 예정",
+      "file": "EX-2026-010_notice.pdf",
+      "page": 2
+    },
+    {
+      "kind": "activity",
+      "title": "재단 행사에 참여해야 해요",
+      "detail": "1년에 1~2번 열려요.",
+      "evidence": "재단에서 주관하는 행사에 참여(연 1〜2회 진행 예정, 상세 일정은 추후 안내)",
+      "file": "EX-2026-010_notice.pdf",
+      "page": 2
+    },
+    {
+      "kind": "activity",
+      "title": "지역사회 공헌 활동에 참여해야 해요",
+      "detail": "행사 재능기부나 대학생 멘토링 등이에요.",
+      "evidence": "행사 재능기부, 대학생 멘토링 등 지역사회 공헌 활동 필수 참여",
+      "file": "EX-2026-010_notice.pdf",
+      "page": 2
+    },
+    {
+      "kind": "report",
+      "title": "사용 증빙과 성과보고서를 연 2회 내야 해요",
+      "detail": "2027년 8월과 2028년 2월에 내요. 안 내면 지원에서 빠져요.",
+      "evidence": "연 2회 장학금 사용 증빙서류 및 재능계발 성과보고서 제출",
+      "file": "EX-2026-010_notice.pdf",
+      "page": 2
+    },
+    {
+      "kind": "duplicate",
+      "title": "재능 관련 다른 장학금은 함께 받을 수 없어요",
+      "detail": "받으면 자격이 정지되고 장학금을 모두 돌려줘야 해요.",
+      "evidence": "장학생에 선발된 경우 또는 재능 관련 타 장학금 수혜자는 장학생 자격이 정지되며, 지급된 장학금 전액 반환하여야 함",
+      "file": "EX-2026-010_guide.pdf",
+      "page": 5
+    }
+  ],
   "source_url": "https://gangbuk.go.kr/portal/bbs/B0000145/view.do?menuNo=200081&nttId=186080",
   "raw_files": [
     "data/raw/originals/EX-2026-010_notice.pdf",

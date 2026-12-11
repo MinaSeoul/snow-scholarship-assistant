@@ -138,6 +138,24 @@
     "essays": []
   },
   "contact_phone": "043-641-5302",
+  "post_award": [
+    {
+      "kind": "duplicate",
+      "title": "다른 학자금을 받으면 그만큼 빼고 지원돼요",
+      "detail": "1회성 상금이나 지원금은 빼지 않아요. 중복으로 받으면 돌려줘야 해요.",
+      "evidence": "등록금은 다음 각 호에 따른 지원 금액을 공제한 후 지원한다.",
+      "file": "EX-2026-008_notice_1.pdf",
+      "page": 1
+    },
+    {
+      "kind": "leave",
+      "title": "휴학하려면 제천시에 미리 알려야 해요",
+      "detail": "군 입대나 건강 문제로 휴학할 때예요.",
+      "evidence": "등록금을 지원받은 사람이 군 입대, 건강 등의 사유로 휴학할 때에는 미리 그 휴학 예정기간을 시장에게 통지하여야 한다.",
+      "file": "EX-2026-008_notice_1.pdf",
+      "page": 1
+    }
+  ],
   "source_url": "https://www.bokjiro.go.kr/ssis-tbu/twataa/wlfareInfo/moveTWAT52011M.do?wlfareInfoId=WLF00005464&wlfareInfoReldBztpCd=02, http://www.jbjn.kr/news/view.php?no=10871#none;",
   "raw_files": [
     "data/raw/originals/EX-2026-008_notice_1.pdf",

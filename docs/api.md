@@ -382,8 +382,8 @@
 | `POST /admin/scholarships/{id}/flag` | `{ "note": "이유" }`(필수). 확인 필요로 표시: **학생 화면·판정·챗봇에서 숨겨요** |
 | `POST /admin/scholarships/{id}/discard` | 수정본을 버려요. 변경됨이면 이전 승인본으로 돌아가요 |
 | `DELETE /admin/scholarships/{id}` | 공고 삭제 (되돌릴 수 없음). 첨부파일·수정본·이력도 지워요. 학생에게 보이는 공고는 422 → 먼저 숨겨야 해요. 삭제한 id는 `deleted_scholarships`에 남아 시드로 다시 생기지 않고 새 공고에 다시 쓰지 않아요 |
-| `POST /admin/extract` | **공고 자동 채우기** (multipart: `files`=공고 PDF·이미지, `notice_text`=본문). SNOWCHAT이 읽은 기본 정보·일정·자격 조건·제출 서류를 돌려줘요. **저장하지 않아요.** 조건의 `check`가 `not_found`면 근거 문구를 원문에서 못 찾은 것(판정에 안 씀), `image`면 이미지라 대조하지 못한 것 |
-| `POST /admin/extract/stream` | 위와 같은 요청을 진행 상황과 함께. 한 줄에 JSON 하나씩: `{"step"}`(`read`·`conditions`·`dates`·`body`) → 마지막에 `{"result"}` 또는 `{"error"}` |
+| `POST /admin/extract` | **공고 자동 채우기** (multipart: `files`=공고 PDF·이미지, `notice_text`=본문). SNOWCHAT이 읽은 기본 정보·일정·자격 조건·제출 서류·받은 뒤 지킬 것을 돌려줘요. **저장하지 않아요.** 조건의 `check`가 `not_found`면 근거 문구를 원문에서 못 찾은 것(판정에 안 씀), `image`면 이미지라 대조하지 못한 것 |
+| `POST /admin/extract/stream` | 위와 같은 요청을 진행 상황과 함께. 한 줄에 JSON 하나씩: `{"step"}`(`read`·`conditions`·`dates`·`body`·`post_award`) → 마지막에 `{"result"}` 또는 `{"error"}` |
 | `POST /admin/scholarships` | **공고 직접 등록** (multipart: `payload`=`NewNotice` JSON, `files`=첨부파일 여러 개). `publish: true`면 바로 공개, `false`면 미검수. 하나라도 잘못되면 아무것도 저장하지 않고 422. id는 `IN-2026-901`처럼 900번대 |
 | `POST /admin/scholarships/{id}/files` · `DELETE .../files/{file_id}` | 첨부파일 올리기·지우기. **승인 없이 바로** 학생 화면에 반영. PDF·이미지·한글·오피스·텍스트(.txt·.md·.csv)·ZIP, 파일당 10MB, 공고당 10개 |
 | `GET /admin/scholarships/{id}/files/{이름}` | 첨부파일 열기 (숨긴 공고의 파일도 열려요) |
@@ -421,12 +421,14 @@
   "announce_at": "2026-12-18", "submit_url": "https://...",
   "contact_email": "", "contact_phone": "", "notice_text": "",
   "extra_notes": [{ "kind": "일정 변경", "text": "접수 기간이 12/20까지 연장됐어요" }],
+  "post_award": [{ "kind": "leave", "title": "선발 후 1년 안에는 휴학할 수 없어요", "detail": "휴학하면 지원이 끊겨요." }],
   "conditions": ["학부", "2", "3", "2", "3.5"]
 }
 ```
 - 날짜·시간은 한국 시간 `YYYY-MM-DDTHH:mm`, 발표일은 `YYYY-MM-DD`, 비우면 값 없음
 - `conditions`는 **조건 순서대로 기준값 글자**예요. 서버가 원래 값의 모양(숫자·예/아니요·목록·글자)에 맞춰 바꿔요: 숫자 조건에 "높음"을 적으면 422. 글자가 원래와 같으면 원래 값을 그대로 둬요. **조건을 더하거나 빼는 것과 원문 근거(`evidence`)·조건 종류의 수정은 지원하지 않아요** (조건 수가 다르면 422)
 - `contact_email`·`contact_phone`·`extra_notes`(기타 확인 사항, `kind`: 일정 변경·제출처·연락처·제출 서류·기타)는 승인하면 **학생 화면과 AI 맥락 블록에 함께** 반영돼요: 상담은 `[제출·문의처]`·`[기타 확인 사항]`·`[공고 본문]`(직접 등록한 공고만), 지원서 챗봇은 `[기타 확인 사항]`
+- `post_award`(받은 뒤 지킬 것, `kind`: `duplicate`·`grade`·`leave`·`report`·`activity`)는 **학생 화면에만** 나와요. 판정과 챗봇 맥락에는 쓰지 않아요. 보내지 않으면 기본 공고 값을 그대로 둬요
 - 값이 올바르지 않으면 **422**와 관리자에게 보여 줄 이유(`detail`)를 돌려주고 아무것도 저장하지 않아요. 제출처 링크는 `http(s)://`로 시작해야 해요
 
 ### 알아 둘 것

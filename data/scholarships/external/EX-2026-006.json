@@ -168,6 +168,24 @@
     "essays": []
   },
   "contact_phone": "033-460-4308",
+  "post_award": [
+    {
+      "kind": "duplicate",
+      "title": "인제군장학회 장학금과는 함께 받을 수 없어요",
+      "detail": "그 밖의 장학금은 괜찮아요.",
+      "evidence": "타 장학금과의 중복지급이 가능하나, (재)인제군장학회 장학금과 중복지원은 불가함.",
+      "file": "EX-2026-006_notice.pdf",
+      "page": 3
+    },
+    {
+      "kind": "leave",
+      "title": "휴학하거나 자퇴하면 지급이 끊길 수 있어요",
+      "detail": "다음 신청도 제한될 수 있어요.",
+      "evidence": "재학 중 휴학 또는 자퇴를 하거나, 복학생 자격으로 장학금을 받았으나 복학하지 아니한 경우처럼 부정한 방법으로 장학금을 취득한 사실이 적발될 시 지급중단",
+      "file": "EX-2026-006_notice.pdf",
+      "page": 3
+    }
+  ],
   "source_url": "https://m.blog.naver.com/skyinjegun/224169014203",
   "raw_files": [
     "data/raw/originals/EX-2026-006_notice.pdf"
