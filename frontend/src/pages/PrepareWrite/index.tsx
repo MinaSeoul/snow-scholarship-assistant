@@ -570,7 +570,7 @@ function Writer({
         open={coachOpen}
         onClose={() => setCoachOpen(false)}
         title={active === "all" ? "지원서 전체 소재 찾기" : "대화로 소재 찾기"}
-        subtitle={active === "all" ? "경험을 모아 문항마다 나눠 줘요 · 글은 대신 써 주지 않아요" : `${titleOf(active === "all" ? 0 : active)} · 글은 대신 써 주지 않아요`}
+        subtitle={active === "all" ? "경험을 모아 문항마다 나눠 줘요 · 글은 대신 써 주지 않아요" : `${titleOf(active)} · 글은 대신 써 주지 않아요`}
         canReset={(turns[essayKey] ?? []).length > 0}
         onReset={() => {
           setTurns((prev) => ({ ...prev, [essayKey]: [] }));
