@@ -1,5 +1,5 @@
 import { Count, SectionTitle } from "@/components/common/SectionTitle";
-import { ArrowLeft, Check, CheckCircle2, ClipboardCopy, Clock, ExternalLink, FileText, Info, MessageCircleQuestion, PenLine } from "lucide-react";
+import { ArrowLeft, Check, CheckCircle2, ClipboardCopy, Clock, Download, ExternalLink, FileText, Info, MessageCircleQuestion, PenLine } from "lucide-react";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import {
@@ -239,8 +239,8 @@ function ChecklistSection({ documents, failed, studentId, scholarship }: { docum
               const href = safeUrl(form.download_url) ?? attachmentUrl(scholarship, form.raw_file, null, true);
               return href ? (
                 <li key={`${form.name}-${index}`}>
-                  <a href={href} target="_blank" rel="noreferrer" className="inline-flex min-h-9 items-center gap-1 rounded-full border border-brand-line bg-white px-3 text-xs font-semibold text-brand hover:bg-purple-50">
-                    <FileText className="h-3.5 w-3.5" />{form.name}
+                  <a href={href} target="_blank" rel="noreferrer" download title={`${form.name} 내려받기`} className="inline-flex min-h-9 items-center gap-1.5 rounded-full border border-brand-line bg-white px-3 text-xs font-semibold text-brand hover:bg-purple-50">
+                    <Download className="h-3.5 w-3.5" aria-hidden />{form.name}
                   </a>
                 </li>
               ) : null;
