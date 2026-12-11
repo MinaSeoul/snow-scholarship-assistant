@@ -19,6 +19,7 @@ from app.db import repository
 from app.db.session import db_enabled, get_engine
 from app.services.admin_edits import ChangeItem, EditableFields, apply_fields
 from app.services.dates import now_kst
+from app.services.condition_checks import checks_for
 from app.services.judge import FIELD_LABELS, judge
 from app.services.mock_portal import get_student
 
@@ -129,8 +130,9 @@ def _process_job(engine, job: dict) -> int:
             student = get_student(student_id)
             if student is None:
                 continue
-            result_before = judge(student, before_s, student_id=student_id)
-            result_after = judge(student, after_s, student_id=student_id)
+            checks = checks_for(student_id, job["scholarship_id"])  # 학생이 직접 확인한 조건 (변경 전후 같은 값)
+            result_before = judge(student, before_s, student_id=student_id, checks=checks)
+            result_after = judge(student, after_s, student_id=student_id, checks=checks)
             status_changed = result_before.status != result_after.status
             title, body = build_text(
                 after_s.name, kinds, labeled, result_before.label, result_after.label, status_changed

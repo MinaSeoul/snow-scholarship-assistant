@@ -17,7 +17,7 @@ from datetime import date
 from typing import TYPE_CHECKING, Any, Iterable, Literal, Mapping, Protocol
 
 from app.services.experience_file import normalize_experience_text
-from app.services.judge import FIELD_LABELS
+from app.services.judge import FIELD_LABELS, NO_CONDITIONS_NOTE
 from app.services.portal_import import NOT_PROVIDED_BY_PORTAL
 
 if TYPE_CHECKING:
@@ -129,10 +129,39 @@ def _check_line(reason: ConditionReason) -> str:
     ev = _evidence(reason)
     if ev:
         parts.append(ev)
+    # 학생 값이 있는데 직접 확인이면 코드가 단정하지 않은 이유(예외 조항·비교 불가·프로필로 알 수 없음)가 message에 있다.
+    # 이게 없으면 챗봇이 "3.3이라 기준에 못 미쳐요"처럼 미충족으로 말해 버린다.
+    if ((reason.result == "manual" and reason.actual is not None) or reason.checked_by_student) and reason.message:
+        parts.append(f"설명 {' '.join(reason.message.split())}")
+    guide = _guide(reason)
+    if guide:
+        parts.append(guide)
     return "- " + " | ".join(parts)
 
 
+# 줄마다 학생을 어디로 안내할지 서버가 정해 둔다. 챗봇이 칸 종류를 보고 고르면 틀리기 쉬워서(12/11 스모크에서 포털 안내 누락).
+_PORTAL_GUIDE = "안내 프로필의 「포털 정보 가져오기」"
+_PROFILE_GUIDE = "안내 프로필의 「SSA에서 직접 입력하는 정보」"
+_BUTTONS = {
+    "required": "버튼 「충족해요」·「충족하지 않아요」",
+    "exclude": "버튼 「해당하지 않아요」·「해당해요」",
+}
+
+
+def _guide(reason: ConditionReason) -> str | None:
+    """정보 부족 → 입력할 곳, 직접 확인 → 자격 조건의 확인 버튼 이름. 그 밖에는 없음."""
+    if reason.waived or reason.type == "preferred":
+        return None
+    if reason.result == "missing":
+        return _PROFILE_GUIDE if reason.field in PROFILE_FIELDS else _PORTAL_GUIDE
+    if reason.result == "manual" and reason.check_key:
+        return _BUTTONS.get(reason.type)
+    return None
+
+
 def _met_item(reason: ConditionReason) -> str:
+    if reason.checked_by_student:  # 학생이 원문을 보고 직접 확인함 (PUT /judge/checks)
+        return f"{reason.label}(학생 확인)"
     return f"{reason.label}({_value(reason.actual)})"
 
 
@@ -409,11 +438,51 @@ def _overview_checks(item: OverviewItem) -> str:
     if not item.check_items:
         return "-"
     # 원문 한 문장에서 조건이 여러 개 나오면 문구가 같다(예: "만 24세 이하의 둘째아 이상 자녀"). 개수는 그대로, 문구는 한 번만
+    # 직접 확인에는 번호를 붙인다. 챗봇이 [확인 버튼 공고ID 번호]로 가리키면 서버가 manual_groups의 같은 번호로 찾는다
     unique = list(dict.fromkeys(item.check_items))
-    shown = [f"정보 없음: {c[: -len(_MISSING_SUFFIX)]}" if c.endswith(_MISSING_SUFFIX) else f"직접 확인: {_cut(c, _MAX_CHECK_CHARS)}"
-             for c in unique[:OVERVIEW_MAX_CHECKS]]
+    shown, number = [], 0
+    for c in unique:
+        if c.endswith(_MISSING_SUFFIX):
+            label = f"정보 없음: {c[: -len(_MISSING_SUFFIX)]}"
+        elif c == NO_CONDITIONS_NOTE:
+            label = f"직접 확인: {_cut(c, _MAX_CHECK_CHARS)}"
+        else:
+            number += 1
+            label = f"직접 확인 {number}: {_cut(c, _MAX_CHECK_CHARS)}"
+        if len(shown) < OVERVIEW_MAX_CHECKS:
+            shown.append(label)
     rest = len(unique) - len(shown)
     return f"확인할 것 {len(item.check_items)}개: " + ", ".join(shown) + (f" 외 {rest}개" if rest else "")
+
+
+_KEY_SUFFIX = re.compile(r"#\d+$")
+CHECK_TAG = re.compile(r"\[\s*확인 버튼\s+([A-Z]{2}-\d{4}-\d{3})(?:\s+(\d{1,2}))?\s*\]")
+MAX_SUGGESTIONS = 5  # 답 하나에 띄울 확인 버튼 묶음 수
+
+
+def manual_groups(result: Any) -> list[tuple[str, str, list[str]]]:
+    """판정 결과에서 학생이 확인할 수 있는 직접 확인 조건을 문구별로 묶는다: [(문구, 필수·제외, 조건 키들)].
+
+    순서와 묶음은 목록 맥락의 "직접 확인 n"과 같다 (check_items 순서, 같은 문구는 하나로).
+    한 문장에서 조건이 둘 나오면(예: "만 24세 이하의 둘째아 이상 자녀") 버튼 하나로 둘 다 확인한다.
+    """
+    groups: dict[str, tuple[str, list[str]]] = {}
+    for r in result.reasons:
+        if not r.check_key or r.result != "manual" or r.waived or r.type == "preferred":
+            continue
+        text = _KEY_SUFFIX.sub("", r.check_key)
+        kind, keys = groups.setdefault(text, (r.type, []))
+        keys.append(r.check_key)
+    return [(text, kind, keys) for text, (kind, keys) in groups.items()]
+
+
+def parse_check_tags(answer: str) -> tuple[str, list[tuple[str, int | None]]]:
+    """답에서 [확인 버튼 공고ID 번호] 표시를 찾아 지운다. 돌려주는 값: (표시를 지운 답, [(공고 ID, 번호 또는 None)])."""
+    tags = [(m.group(1), int(m.group(2)) if m.group(2) else None) for m in CHECK_TAG.finditer(answer)]
+    clean = CHECK_TAG.sub("", answer)
+    clean = re.sub(r"[ \t]+\n", "\n", clean)
+    clean = re.sub(r"\n{3,}", "\n\n", clean).strip()
+    return clean, list(dict.fromkeys(tags))
 
 
 def overview_profile_fields(items: Iterable[OverviewItem]) -> list[tuple[str, int]]:

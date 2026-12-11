@@ -21,7 +21,6 @@ import { StatusBadge } from "@/components/common/StatusBadge";
 import { ProfileSections } from "@/components/common/profile/ProfileSections";
 import { Button } from "@/components/ui/button";
 import { CheckItemsBadge } from "@/components/common/CheckItemsBadge";
-import { effectiveStatus } from "@/lib/selfCheck";
 import { useStudent } from "@/hooks/useStudent";
 import type { ScholarshipStatus } from "@/lib/constants";
 import { cn } from "@/lib/utils";
@@ -189,7 +188,7 @@ function ChatRoom({ studentId, scholarshipId }: { studentId: string; scholarship
   if (!judge) return <Loading label="판정 결과를 불러오고 있어요." />;
 
   const name = judge.scholarship_name ?? judge.scholarship_id;
-  const status = effectiveStatus(judge.student_id, judge);
+  const status = judge.status;
   const lastAnswerIndex = messages.length - 1;
 
   return (

@@ -6,9 +6,10 @@ from typing import Literal
 
 from fastapi import APIRouter, HTTPException, Query
 
-from app.judge_models import DdayResponse, ListResponse, ListSort
+from app.judge_models import ConditionCheckRequest, DdayResponse, ListResponse, ListSort
 from app.models import Category, JudgeResult, JudgeStatus
 from app.services.dates import dday_pair, deadline_text
+from app.services.condition_checks import CheckNotAllowed, checks_for, set_check
 from app.services.judge import judge
 from app.services.listing import build_list, filter_and_page, organization_index, to_dday_info
 from app.services.mock_portal import StudentDataError, get_student
@@ -29,7 +30,33 @@ def read_judge(student_id: str, scholarship_id: str) -> JudgeResult:
     scholarship = get_scholarship(scholarship_id)
     if scholarship is None:
         raise HTTPException(status_code=404, detail="장학금을 찾을 수 없습니다.")
-    return judge(student, scholarship, student_id=student_id)
+    return judge(student, scholarship, student_id=student_id, checks=checks_for(student_id, scholarship_id))
+
+
+@router.put("/judge/checks", response_model=JudgeResult)
+def put_condition_check(body: ConditionCheckRequest) -> JudgeResult:
+    """학생이 "직접 확인" 조건을 원문을 보고 확인한 결과를 저장하고, 다시 판정한 결과를 돌려준다.
+
+    직접 확인 조건만 받는다 (정보 부족·우대·판정 제외·없는 키는 422). 정보 부족은 프로필·포털 정보로 채운다.
+    """
+    try:
+        student = get_student(body.student_id)
+    except StudentDataError as exc:
+        raise HTTPException(status_code=500, detail="가상 학생 데이터가 올바르지 않습니다.") from exc
+    if student is None:
+        raise HTTPException(status_code=404, detail="가상 학생을 찾을 수 없습니다.")
+    scholarship = get_scholarship(body.scholarship_id)
+    if scholarship is None:
+        raise HTTPException(status_code=404, detail="장학금을 찾을 수 없습니다.")
+    base = judge(student, scholarship, student_id=body.student_id)
+    try:
+        checks = set_check(body.student_id, body.scholarship_id, body.key, body.value, base)
+    except CheckNotAllowed as exc:
+        raise HTTPException(
+            status_code=422,
+            detail="직접 확인할 조건이 아니에요. 정보가 없는 조건은 프로필이나 포털 정보로 채워 주세요.",
+        ) from exc
+    return judge(student, scholarship, student_id=body.student_id, checks=checks)
 
 
 @router.get("/list", response_model=ListResponse)

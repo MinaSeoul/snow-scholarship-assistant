@@ -4,7 +4,6 @@ import { ScholarshipCard } from "./ScholarshipCard";
 import { SOURCE_LABELS } from "@/lib/constants";
 import type { NextDeadline } from "@/lib/deadline";
 import { formatDeadline } from "@/lib/format";
-import { effectiveStatus } from "@/lib/selfCheck";
 import { useStudent } from "@/hooks/useStudent";
 
 interface ListItemCardProps {
@@ -26,7 +25,7 @@ export function ListItemCard({ item, deadline, footer, detailHref, actionLabel }
       amount={item.amount}
       quota={item.quota}
       rolling={item.rolling && !item.closed}
-      status={effectiveStatus(studentId, item)}
+      status={item.status}
       dday={deadline?.label ?? item.dday}
       deadline={formatDeadline(deadline?.deadline ?? item.deadline_school ?? item.deadline_foundation)}
       isClosed={item.closed}

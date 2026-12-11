@@ -1,5 +1,6 @@
 import { Link } from "react-router-dom";
 import { attachmentUrl, type ConditionReason, type JudgeResult, type ScholarshipDetail } from "@/api/client";
+import { CheckButtons, type CheckValue } from "@/components/common/CheckButtons";
 import { CollapsibleCard, DetailCard, DetailRow, DetailSection, Quote, SourceLink } from "@/components/common/DetailParts";
 import { cn } from "@/lib/utils";
 
@@ -94,21 +95,28 @@ function ConditionSource({ condition, scholarship }: { condition: ConditionReaso
   return <SourceLink file={evidence.file} page={evidence.page} href={attachmentUrl(scholarship, evidence.file, evidence.page)} />;
 }
 
-function AttentionRow({ condition, scholarship, checked, onToggle }: {
+/** 학생이 원문을 보고 확인할 수 있는 조건: 직접 확인이거나 이미 확인한 조건 (정보 부족은 프로필·포털로 채운다) */
+function checkable(condition: ConditionReason): boolean {
+  return Boolean(condition.check_key) && !condition.waived && condition.type !== "preferred"
+    && (condition.result === "manual" || condition.checked_by_student === true);
+}
+
+function AttentionRow({ condition, scholarship, busy, onCheck }: {
   condition: ConditionReason;
   scholarship: ScholarshipDetail;
-  checked?: boolean;
-  onToggle?: (checked: boolean) => void;
+  busy?: boolean;
+  onCheck?: (value: CheckValue | null) => void;
 }) {
   const preferred = condition.type === "preferred";
+  const checked = condition.checked_by_student === true;
   const { label, className } = condition.waived
     ? { label: "판정 제외", className: "" }
     : preferred
       ? { label: "우대", className: "" }
       : checked
-        ? { label: "확인 완료", className: "text-primary" }
+        ? { label: "직접 확인함", className: condition.result === "met" ? "text-primary" : "text-ineligible" }
         : RESULT_LABELS[condition.result];
-  const manual = condition.operator === "manual" && condition.actual == null;
+  const manual = (condition.operator === "manual" && condition.actual == null) || checked;
   return (
     <DetailRow label={label} labelClassName={cn(className && "font-bold", className)} side={<ConditionSource condition={condition} scholarship={scholarship} />}>
       <h3 className="text-wrap-ko font-bold leading-6 text-slate-900">
@@ -122,11 +130,17 @@ function AttentionRow({ condition, scholarship, checked, onToggle }: {
         </p>
       )}
       <Quote text={condition.evidence?.quote} />
-      {onToggle && (
-        <label className="mt-2.5 flex w-fit cursor-pointer items-center gap-2 text-sm font-bold text-slate-800">
-          <input type="checkbox" checked={checked} onChange={(event) => onToggle(event.target.checked)} className="h-4 w-4 accent-brand" />
-          {condition.type === "exclude" ? "확인했어요, 이 조건에 해당하지 않아요" : "확인했어요, 이 조건을 충족해요"}
-        </label>
+      {onCheck && (
+        <>
+          {!checked && <p className="mt-2.5 text-xs font-semibold text-slate-500">공고 원문을 확인한 뒤 골라 주세요. 고른 결과가 판정에 반영돼요.</p>}
+          <CheckButtons
+            kind={condition.type}
+            value={checked ? (condition.result as CheckValue) : null}
+            busy={busy}
+            onChoose={onCheck}
+            className="mt-1.5"
+          />
+        </>
       )}
     </DetailRow>
   );
@@ -155,41 +169,40 @@ function MetCard({ rows, scholarship }: { rows: MetRow[]; scholarship: Scholarsh
   );
 }
 
-export function ConditionsSection({ judge, scholarship, keyOf, checked, onToggle }: {
+export function ConditionsSection({ judge, scholarship, busyKey, onCheck }: {
   judge: JudgeResult;
   scholarship: ScholarshipDetail;
-  keyOf?: Map<ConditionReason, string>;
-  checked: ReadonlySet<string>;
-  onToggle: (key: string, value: boolean) => void;
+  /** 저장 중인 조건 키 */
+  busyKey?: string | null;
+  /** 직접 확인 조건을 확인·되돌리기 (없으면 버튼을 그리지 않음) */
+  onCheck?: (key: string, value: CheckValue | null) => void;
 }) {
   const reasons = judge.reasons ?? [];
   const main = reasons.filter((r) => !r.waived && r.type !== "preferred");
   const extra = reasons.filter((r) => r.waived || r.type === "preferred");
-  const attention = RESULT_ORDER.flatMap((result) => main.filter((r) => r.result === result));
-  const rows = metRows(main.filter((r) => r.result === "met"));
-  const confirmed = attention.filter((r) => {
-    const key = keyOf?.get(r);
-    return key !== undefined && checked.has(key);
-  }).length;
+  // 학생이 확인한 조건은 결과가 met·unmet이어도 위 카드에 남겨 되돌릴 수 있게 한다
+  const attention = [
+    ...RESULT_ORDER.flatMap((result) => main.filter((r) => r.result === result && !r.checked_by_student)),
+    ...main.filter((r) => r.checked_by_student),
+  ];
+  const rows = metRows(main.filter((r) => r.result === "met" && !r.checked_by_student));
+  const met = main.filter((r) => r.result === "met").length;
 
   return (
-    <DetailSection
-      title="자격 조건"
-      note={main.length > 0 && `${rows.length + confirmed} / ${rows.length + attention.length} 충족`}
-    >
+    <DetailSection title="자격 조건" note={main.length > 0 && `${met} / ${main.length} 충족`}>
       <div className="space-y-3">
         {attention.length > 0 && (
           <DetailCard className="border-purple-300">
             <ul className="divide-y divide-slate-100">
               {attention.map((condition, index) => {
-                const key = keyOf?.get(condition);
+                const key = condition.check_key;
                 return (
                   <AttentionRow
                     key={`${condition.field}-${index}`}
                     condition={condition}
                     scholarship={scholarship}
-                    checked={key !== undefined && checked.has(key)}
-                    onToggle={key !== undefined ? (value) => onToggle(key, value) : undefined}
+                    busy={busyKey != null && busyKey === key}
+                    onCheck={onCheck && key && checkable(condition) ? (value) => onCheck(key, value) : undefined}
                   />
                 );
               })}

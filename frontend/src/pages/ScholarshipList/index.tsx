@@ -10,6 +10,7 @@ import {
 import { EmptyState } from "@/components/common/EmptyState";
 import { Layout } from "@/components/common/Layout";
 import { ChatLauncher } from "@/components/chat/ChatLauncher";
+import { refreshStudentList } from "@/lib/notifications";
 import { PageTitle } from "@/components/common/PageTitle";
 import { Loading } from "@/components/common/Loading";
 import { ListItemCard } from "@/components/common/ListItemCard";
@@ -20,7 +21,6 @@ import { FilterPanel, FilterTabs, LIST_AREA, ResultBar, type FilterTab } from "@
 import { FilterSelect, readPeriod, readSource, type PeriodFilter, type SourceFilter } from "@/components/admin/QueueFilters";
 import { nextDeadline } from "@/lib/deadline";
 import { STATUS_LABELS, STATUS_ORDER, type ScholarshipStatus } from "@/lib/constants";
-import { effectiveStatus } from "@/lib/selfCheck";
 import { cn } from "@/lib/utils";
 import { useStudent } from "@/hooks/useStudent";
 
@@ -192,10 +192,7 @@ export default function ScholarshipListPage() {
     exportTimer.current = window.setTimeout(() => setExportState("idle"), 5000);
   }
 
-  const all = useMemo(
-    () => (data?.items ?? []).map((item) => ({ ...item, status: effectiveStatus(studentId, item) })),
-    [data, studentId],
-  );
+  const all = useMemo(() => [...(data?.items ?? [])], [data]);
   const matching = filter === "all" ? [...all] : all.filter((item) => item.status === filter);
   if (sortOrder === "recommended") {
     matching.sort((a, b) =>
@@ -304,7 +301,16 @@ export default function ScholarshipListPage() {
         </>
       )}
       {/* 학생이 바뀌면 대화를 새로 시작 */}
-      <ChatLauncher key={studentId ?? ""} studentId={studentId} entry="list" />
+      <ChatLauncher
+        key={studentId ?? ""}
+        studentId={studentId}
+        entry="list"
+        onJudgeChanged={() => {
+          if (!studentId) return;
+          refreshStudentList(studentId);
+          void load();
+        }}
+      />
     </Layout>
   );
 }

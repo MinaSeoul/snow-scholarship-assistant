@@ -90,3 +90,64 @@ def test_counsel_keeps_the_portal_judgment(fake):
     gpa = next(r for r in body["reasons"] if r["field"] == "gpa_total_43")
     assert gpa["result"] == "missing" and "supplements" not in body
     assert "[학생이 알려 준 값]" not in fake.context
+
+
+# ---------- 확인 버튼: 챗봇이 [확인 버튼 공고ID 번호]를 붙이면 서버가 검증해서 버튼 데이터로 ----------
+
+def _open_item_with_manual(student_id="VS-0008"):
+    """마감 전 확인 전 공고 중 직접 확인 조건이 2묶음 이상인 것 (날짜에 따라 바뀌어서 그때그때 고른다)."""
+    from app.services.judge import judge
+    from app.services.mock_portal import get_student
+    from app.services.scholarships import get_scholarship
+    from app.snowchat.messages import manual_groups
+
+    for item in client.get("/list", params={"student_id": student_id}).json()["items"]:
+        if item["closed"] or item["status"] != "needs_check":
+            continue
+        groups = manual_groups(judge(get_student(student_id), get_scholarship(item["scholarship_id"]), student_id=student_id))
+        if len(groups) >= 2:
+            return item, groups
+    pytest.skip("직접 확인 조건이 있는 마감 전 공고가 없음")
+
+
+def reply_with(fake, text):
+    fake.chat = lambda bot_id, messages: (fake.calls.append((bot_id, messages)), ChatCompletion(
+        content=text, credits=6.0, elapsed_ms=900, http_status=200))[1]
+
+
+def test_check_tag_becomes_a_verified_button_and_is_removed_from_answer(fake):
+    item, groups = _open_item_with_manual()
+    sid = item["scholarship_id"]
+    reply_with(fake, f"판정은 그대로 확인 전이에요. 아래 버튼으로 확인하면 판정에 반영돼요.\n[확인 버튼 {sid} 2]")
+    body = overview("저 그 조건 맞아요").json()
+    assert "[확인 버튼" not in body["answer"] and body["answer"].endswith("반영돼요.")
+    text, kind, keys = groups[1]
+    assert body["check_suggestions"] == [
+        {"scholarship_id": sid, "name": item["name"], "text": text, "type": kind, "keys": keys},
+    ]
+    # 맥락에도 같은 번호가 붙어 있다
+    line = next(l for l in fake.context.splitlines() if f"| {sid} |" in l and "확인할 것" in l)
+    assert "직접 확인 1:" in line
+
+
+def test_check_tag_without_number_lists_all_groups(fake):
+    item, groups = _open_item_with_manual()
+    reply_with(fake, f"상세 원문을 확인해 주세요. [확인 버튼 {item['scholarship_id']}]")
+    body = overview("이거 어떻게 확인해요?").json()
+    assert [s["text"] for s in body["check_suggestions"]] == [g[0] for g in groups][:5]
+
+
+def test_made_up_tags_are_dropped(fake):
+    reply_with(fake, "답이에요. [확인 버튼 XX-2026-999 1] [확인 버튼 EX-2026-001]")
+    body = overview("저 해당돼요").json()
+    assert body["answer"] == "답이에요."
+    # 목록에 없거나 확인 전이 아닌 공고는 버튼을 만들지 않는다
+    assert all(s["scholarship_id"] != "XX-2026-999" for s in body["check_suggestions"])
+
+
+def test_parse_check_tags():
+    from app.snowchat.messages import parse_check_tags
+
+    clean, tags = parse_check_tags("A예요.\n[확인 버튼 EX-2026-004 2]\n[확인 버튼 EX-2026-004 2] [확인 버튼 IN-2026-001]")
+    assert clean == "A예요."
+    assert tags == [("EX-2026-004", 2), ("IN-2026-001", None)]

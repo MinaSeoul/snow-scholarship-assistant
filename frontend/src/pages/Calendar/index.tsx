@@ -23,10 +23,9 @@ import {
   type CalendarEvent,
   type CalendarEventKind,
 } from "@/lib/calendar";
-import { effectiveStatus } from "@/lib/selfCheck";
 import { STATUS_LABELS, STATUS_ORDER, type ScholarshipStatus } from "@/lib/constants";
 import { formatMonthDay } from "@/lib/format";
-import { useStudentList } from "@/lib/notifications";
+import { refreshStudentList, useStudentList } from "@/lib/notifications";
 import { useScraps } from "@/lib/scraps";
 import { cn } from "@/lib/utils";
 
@@ -55,7 +54,7 @@ export default function CalendarPage() {
   const [hidden, setHidden] = useState<Set<ScholarshipStatus>>(() => new Set());
   const [details, setDetails] = useState<Map<string, ScholarshipDetail>>(() => new Map());
 
-  const visible = useMemo(() => (list?.items ?? []).map((item) => ({ ...item, status: effectiveStatus(studentId, item) })), [list, studentId]);
+  const visible = useMemo(() => [...(list?.items ?? [])], [list]);
 
   // 모집 시작·발표일은 공고 상세에만 있어서 따로 불러온다 (마감일은 먼저 보여 준다)
   useEffect(() => {
@@ -247,7 +246,7 @@ export default function CalendarPage() {
         </>
       )}
       {/* 학생이 바뀌면 대화를 새로 시작 */}
-      <ChatLauncher key={studentId ?? ""} studentId={studentId} entry="calendar" />
+      <ChatLauncher key={studentId ?? ""} studentId={studentId} entry="calendar" onJudgeChanged={() => studentId && refreshStudentList(studentId)} />
     </Layout>
   );
 }

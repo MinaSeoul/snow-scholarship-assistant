@@ -101,6 +101,28 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/judge/checks": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Put Condition Check
+         * @description 학생이 "직접 확인" 조건을 원문을 보고 확인한 결과를 저장하고, 다시 판정한 결과를 돌려준다.
+         *
+         *     직접 확인 조건만 받는다 (정보 부족·우대·판정 제외·없는 키는 422). 정보 부족은 프로필·포털 정보로 채운다.
+         */
+        put: operations["put_condition_check_judge_checks_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/list": {
         parameters: {
             query?: never;
@@ -1350,6 +1372,32 @@ export interface components {
             /** Content */
             content: string;
         };
+        /**
+         * CheckSuggestion
+         * @description 목록 상담 답 아래에 띄울 확인 버튼 하나. 누르면 keys마다 PUT /judge/checks를 보낸다.
+         */
+        CheckSuggestion: {
+            /** Scholarship Id */
+            scholarship_id: string;
+            /** Name */
+            name: string;
+            /**
+             * Text
+             * @description 조건 문구 (check_items와 같음)
+             */
+            text: string;
+            /**
+             * Type
+             * @description required: [충족해요][충족하지 않아요] / exclude: [해당하지 않아요][해당해요]
+             * @enum {string}
+             */
+            type: "required" | "exclude";
+            /**
+             * Keys
+             * @description 이 버튼으로 함께 확인하는 조건 키 (한 문장에서 나온 조건이 둘 이상이면 여러 개)
+             */
+            keys: string[];
+        };
         /** CoachRequest */
         CoachRequest: {
             /** Scholarship Id */
@@ -1450,6 +1498,26 @@ export interface components {
              */
             file?: string | null;
         };
+        /**
+         * ConditionCheckRequest
+         * @description PUT /judge/checks: 학생이 "직접 확인" 조건을 공고 원문을 보고 확인한 결과.
+         */
+        ConditionCheckRequest: {
+            /** Student Id */
+            student_id: string;
+            /** Scholarship Id */
+            scholarship_id: string;
+            /**
+             * Key
+             * @description 조건 키 (판정 결과 reasons[].check_key)
+             */
+            key: string;
+            /**
+             * Value
+             * @description met: 필수 조건 충족 / 제외 대상 아님. unmet: 필수 조건 충족 못 함 / 제외 대상에 해당. null: 되돌리기
+             */
+            value: ("met" | "unmet") | null;
+        };
         /** ConditionReason */
         ConditionReason: {
             /**
@@ -1502,6 +1570,17 @@ export interface components {
              * @default false
              */
             waived: boolean;
+            /**
+             * Check Key
+             * @description 정보 부족·직접 확인 조건의 키 (check_items 문구, 같은 문구가 또 나오면 '#2'). PUT /judge/checks에 쓴다. 학생이 확인한 뒤에도 같다
+             */
+            check_key?: string | null;
+            /**
+             * Checked By Student
+             * @description 직접 확인 조건을 학생이 원문을 보고 확인해 result가 met·unmet이 됨 (PUT /judge/checks). 되돌리면 manual로 돌아간다
+             * @default false
+             */
+            checked_by_student: boolean;
         };
         /** ConsentRequest */
         ConsentRequest: {
@@ -2939,6 +3018,11 @@ export interface components {
              * @description 확인 전 공고에서 비어 있는 프로필 직접 입력 칸 (많은 순). 맥락 블록 [프로필에서 입력할 정보]와 같음
              */
             profile_fields?: string[];
+            /**
+             * Check Suggestions
+             * @description 챗봇이 답에 붙인 [확인 버튼 공고ID 번호]를 서버가 검증한 결과. 표시는 answer에서 지운다. 지어낸 표시는 버린다
+             */
+            check_suggestions?: components["schemas"]["CheckSuggestion"][];
             /** Credits */
             credits?: number | null;
             /** Elapsed Ms */
@@ -3968,6 +4052,39 @@ export interface operations {
             cookie?: never;
         };
         requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["JudgeResult"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    put_condition_check_judge_checks_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ConditionCheckRequest"];
+            };
+        };
         responses: {
             /** @description Successful Response */
             200: {

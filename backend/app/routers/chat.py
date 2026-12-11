@@ -18,6 +18,7 @@ from pydantic import BaseModel, Field
 from app.models import ConditionReason, JudgeStatus
 from app.routers.judge import read_dday
 from app.services.dates import now_kst
+from app.services.condition_checks import checks_for
 from app.services.judge import judge
 from app.services.listing import build_list
 from app.services.mock_portal import StudentDataError, get_student
@@ -28,9 +29,12 @@ from app.snowchat.logs import log_llm_call, new_request_id
 from app.snowchat.messages import (
     build_context,
     build_counsel_messages,
+    MAX_SUGGESTIONS,
     build_overview_context,
+    manual_groups,
     overview_prep,
     overview_profile_fields,
+    parse_check_tags,
 )
 
 router = APIRouter(prefix="/chat", tags=["chat"])
@@ -82,6 +86,16 @@ class CounselResponse(BaseModel):
     elapsed_ms: int
 
 
+class CheckSuggestion(BaseModel):
+    """목록 상담 답 아래에 띄울 확인 버튼 하나. 누르면 keys마다 PUT /judge/checks를 보낸다."""
+
+    scholarship_id: str
+    name: str
+    text: str = Field(description="조건 문구 (check_items와 같음)")
+    type: Literal["required", "exclude"] = Field(description="required: [충족해요][충족하지 않아요] / exclude: [해당하지 않아요][해당해요]")
+    keys: list[str] = Field(description="이 버튼으로 함께 확인하는 조건 키 (한 문장에서 나온 조건이 둘 이상이면 여러 개)")
+
+
 class OverviewResponse(BaseModel):
     request_id: str
     answer: str
@@ -89,6 +103,10 @@ class OverviewResponse(BaseModel):
     profile_fields: list[str] = Field(
         default_factory=list,
         description="확인 전 공고에서 비어 있는 프로필 직접 입력 칸 (많은 순). 맥락 블록 [프로필에서 입력할 정보]와 같음",
+    )
+    check_suggestions: list[CheckSuggestion] = Field(
+        default_factory=list,
+        description="챗봇이 답에 붙인 [확인 버튼 공고ID 번호]를 서버가 검증한 결과. 표시는 answer에서 지운다. 지어낸 표시는 버린다",
     )
     credits: float | None = None
     elapsed_ms: int
@@ -135,7 +153,7 @@ def counsel(body: CounselRequest, client: SnowchatClient = Depends(get_snowchat_
     scholarship = get_scholarship(body.scholarship_id)
     if scholarship is None:
         raise HTTPException(status_code=404, detail="장학금을 찾을 수 없습니다.")
-    result = judge(student, scholarship, student_id=body.student_id)
+    result = judge(student, scholarship, student_id=body.student_id, checks=checks_for(body.student_id, scholarship.id))
     dday = read_dday(body.scholarship_id)
     context = build_context(result, dday.school, dday.foundation, scholarship)
     messages = build_counsel_messages(context, question, body.history)
@@ -153,6 +171,27 @@ def counsel(body: CounselRequest, client: SnowchatClient = Depends(get_snowchat_
         credits=reply.credits,
         elapsed_ms=reply.elapsed_ms,
     )
+
+
+def _check_suggestions(tags, student, student_id: str, open_items, scholarships) -> list[CheckSuggestion]:
+    """[확인 버튼 공고ID 번호]를 실제 직접 확인 조건으로 바꾼다. 목록에 없거나 확인 전이 아닌 공고는 버린다.
+
+    번호가 맞으면 그 조건만, 번호가 없거나 범위 밖이면 그 공고의 직접 확인 조건을 모두 (최대 MAX_SUGGESTIONS).
+    """
+    items = {i.scholarship_id: i for i in open_items if i.status == "needs_check"}
+    by_id = {s.id: s for s in scholarships}
+    out: list[CheckSuggestion] = []
+    for sid, number in tags:
+        if sid not in items or sid not in by_id:
+            continue
+        result = judge(student, by_id[sid], student_id=student_id, checks=checks_for(student_id, sid))
+        groups = manual_groups(result)
+        picked = [groups[number - 1]] if number and 1 <= number <= len(groups) else groups
+        for text, kind, keys in picked:
+            if any(o.scholarship_id == sid and o.text == text for o in out):
+                continue
+            out.append(CheckSuggestion(scholarship_id=sid, name=items[sid].name, text=text, type=kind, keys=keys))
+    return out[:MAX_SUGGESTIONS]
 
 
 @router.post("/overview", response_model=OverviewResponse, dependencies=[Depends(ai_guard)])
@@ -183,11 +222,13 @@ def overview(body: OverviewRequest, client: SnowchatClient = Depends(get_snowcha
     request_id = new_request_id()
     log = dict(request_id=request_id, feature="overview", scholarship_id=None, status=None)
     reply = _call_bot(client, bot_id, messages, log)
+    answer, tags = parse_check_tags(reply.content)
     return OverviewResponse(
         request_id=request_id,
-        answer=reply.content,
+        answer=answer,
         counts=counts,
         profile_fields=[label for label, _ in overview_profile_fields(open_items)],
+        check_suggestions=_check_suggestions(tags, student, body.student_id, open_items, loaded.items),
         credits=reply.credits,
         elapsed_ms=reply.elapsed_ms,
     )

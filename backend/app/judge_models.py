@@ -7,7 +7,7 @@
 """
 from typing import Literal
 
-from pydantic import BaseModel
+from pydantic import BaseModel, ConfigDict, Field
 
 from app.models import JudgeStatus, JudgeSummary
 
@@ -91,3 +91,16 @@ class DocumentsResponse(BaseModel):
     closed: bool                          # 모든 마감이 지났으면 true
     documents: list[DocumentItem]
     warnings: list[str] = []              # 읽지 못해 건너뛴 발급처 항목
+
+
+class ConditionCheckRequest(BaseModel):
+    """PUT /judge/checks: 학생이 "직접 확인" 조건을 공고 원문을 보고 확인한 결과."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    student_id: str = Field(max_length=40)
+    scholarship_id: str = Field(max_length=40)
+    key: str = Field(min_length=1, max_length=500, description="조건 키 (판정 결과 reasons[].check_key)")
+    value: Literal["met", "unmet"] | None = Field(
+        description="met: 필수 조건 충족 / 제외 대상 아님. unmet: 필수 조건 충족 못 함 / 제외 대상에 해당. null: 되돌리기",
+    )

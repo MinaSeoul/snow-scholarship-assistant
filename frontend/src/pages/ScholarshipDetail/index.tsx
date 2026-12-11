@@ -1,5 +1,5 @@
 import { ArrowLeft } from "lucide-react";
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import {
   ApiError,
@@ -19,8 +19,9 @@ import { PageTitle } from "@/components/common/PageTitle";
 import { PostAwardSection } from "@/components/common/PostAwardSection";
 import { ScrapButton } from "@/components/common/ScrapButton";
 import { Button } from "@/components/ui/button";
-import { checkProgress, readChecks, writeChecks } from "@/lib/selfCheck";
+import type { CheckValue } from "@/components/common/CheckButtons";
 import { useStudent } from "@/hooks/useStudent";
+import { refreshStudentList } from "@/lib/notifications";
 import { ConditionsSection } from "./ConditionsSection";
 import { DocumentsSection } from "./DocumentsSection";
 import { FormsSection } from "./FormsSection";
@@ -73,35 +74,24 @@ export default function ScholarshipDetailPage() {
     void load();
   }, [load]);
 
-  // 본인 확인 체크 (이 브라우저에 학생·공고별로 저장, 판정 상태는 그대로)
-  const [checked, setChecked] = useState<Set<string>>(() => new Set());
-  useEffect(() => {
-    if (studentId && id) setChecked(readChecks(studentId, id));
-  }, [studentId, id]);
-
-  const selfCheck = useMemo(() => {
-    if (!judge || judge.status !== "needs_check") return null;
-    const progress = checkProgress(judge.check_items ?? [], checked);
-    // reasons와 check_items는 같은 순서로 대응한다 (판정 제외·우대 빼고 정보 부족·직접 확인만)
-    const targets = (judge.reasons ?? []).filter(
-      (r) => !r.waived && r.type !== "preferred" && (r.result === "missing" || r.result === "manual"),
-    );
-    if (targets.length !== progress.keys.length) return null;
-    const keyOf = new Map(targets.map((reason, index) => [reason, progress.keys[index]]));
-    return { progress, keyOf };
-  }, [judge, checked]);
-
-  const toggleCheck = useCallback(
-    (key: string, value: boolean) => {
-      if (!studentId || !id || !selfCheck) return;
-      const current = new Set(selfCheck.progress.keys);
-      const next = new Set([...checked].filter((k) => current.has(k)));
-      if (value) next.add(key);
-      else next.delete(key);
-      setChecked(next);
-      writeChecks(studentId, id, next);
+  // 직접 확인 조건을 학생이 원문을 보고 확인 → 서버에 저장하고 다시 판정한 결과로 바꾼다
+  const [busyKey, setBusyKey] = useState<string | null>(null);
+  const [checkError, setCheckError] = useState<string | null>(null);
+  const saveCheck = useCallback(
+    async (key: string, value: CheckValue | null) => {
+      if (!studentId || !id) return;
+      setBusyKey(key);
+      setCheckError(null);
+      try {
+        setJudge(await scholarshipApi.setCheck(studentId, id, key, value));
+        refreshStudentList(studentId);
+      } catch (e) {
+        setCheckError(e instanceof ApiError ? e.message : "확인 결과를 저장하지 못했어요. 다시 시도해 주세요.");
+      } finally {
+        setBusyKey(null);
+      }
     },
-    [studentId, id, selfCheck, checked],
+    [studentId, id],
   );
 
   const back = (
@@ -159,7 +149,8 @@ export default function ScholarshipDetailPage() {
         </DetailSection>
       )}
 
-      <ConditionsSection judge={judge} scholarship={scholarship} keyOf={selfCheck?.keyOf} checked={checked} onToggle={toggleCheck} />
+      <ConditionsSection judge={judge} scholarship={scholarship} busyKey={busyKey} onCheck={(key, value) => void saveCheck(key, value)} />
+      {checkError && <p role="alert" className="-mt-4 mb-6 text-sm font-semibold text-ineligible">{checkError}</p>}
 
       <ExtraNotesSection notes={scholarship.extra_notes} />
 

@@ -19,6 +19,7 @@ from typing import Any, get_args
 from app.judge_models import DdayInfo, ListItem, ListResponse, ListSort
 from app.models import Category, JudgeStatus, Scholarship
 from app.services.dates import Dday, KST, dday_pair, deadline_text, now_kst
+from app.services.condition_checks import read_all as read_condition_checks
 from app.services.judge import judge
 from app.services.verification import read_verifications
 
@@ -49,8 +50,9 @@ def build_list(
     rows: list[tuple[tuple, ListItem]] = []
     counts = {s: 0 for s in get_args(JudgeStatus)}
     verified = read_verifications(scholarships)  # 마지막 확인 시각·변경 시각 (DB를 한 번만 읽는다)
+    checks = read_condition_checks(student_id)  # 학생이 직접 확인한 조건 (DB를 한 번만 읽는다)
     for sch in scholarships:
-        result = judge(student, sch, student_id=student_id)
+        result = judge(student, sch, student_id=student_id, checks=checks.get(sch.id))
         counts[result.status] += 1
         pair = dday_pair(_iso(sch.deadlines.school), _iso(sch.deadlines.foundation), now)
         given = [d for d in (pair.school, pair.foundation) if d]

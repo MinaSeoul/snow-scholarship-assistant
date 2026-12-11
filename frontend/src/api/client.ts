@@ -214,6 +214,13 @@ export const scholarshipApi = {
     request<JudgeResult>(
       `/judge?student_id=${encodeURIComponent(studentId)}&scholarship_id=${encodeURIComponent(scholarshipId)}`,
     ),
+  /** 직접 확인 조건을 학생이 원문을 보고 확인한 결과를 저장하고 다시 판정한다. value null은 되돌리기 */
+  setCheck: (studentId: string, scholarshipId: string, key: string, value: "met" | "unmet" | null) =>
+    request<JudgeResult>("/judge/checks", {
+      method: "PUT",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ student_id: studentId, scholarship_id: scholarshipId, key, value }),
+    }),
   dday: (scholarshipId: string) =>
     request<DdayResult>(`/dday?scholarship_id=${encodeURIComponent(scholarshipId)}`),
   documents: (scholarshipId: string) =>
@@ -559,6 +566,7 @@ export type CounselRequest = components["schemas"]["CounselRequest"];
 export type CounselResponse = components["schemas"]["CounselResponse"];
 export type OverviewRequest = components["schemas"]["OverviewRequest"];
 export type OverviewResponse = components["schemas"]["OverviewResponse"];
+export type CheckSuggestion = components["schemas"]["CheckSuggestion"];
 
 export const chatApi = {
   counsel: (body: CounselRequest) =>

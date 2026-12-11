@@ -481,10 +481,10 @@ def test_one_students_error_does_not_block_the_other_students(auth, monkeypatch)
     scrap(S2)
     real_judge = notif.judge
 
-    def judge_failing_for_s1(student, scholarship, *, student_id):
+    def judge_failing_for_s1(student, scholarship, *, student_id, checks=None):
         if student_id == S1:
             raise RuntimeError("boom")
-        return real_judge(student, scholarship, student_id=student_id)
+        return real_judge(student, scholarship, student_id=student_id, checks=checks)
 
     monkeypatch.setattr(notif, "judge", judge_failing_for_s1)
     edit_and_approve(auth, fields_of(deadline_foundation="2026-12-20T23:59"))

@@ -21,7 +21,8 @@ needs_check → 아니면 eligible.
 
 담당: ① 백엔드·판정
 """
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
+from collections.abc import Mapping
 from typing import Any
 
 from app.models import (
@@ -97,7 +98,7 @@ class _Outcome:
     result: str            # met / unmet / missing / manual
     actual: Any = None
     hit: bool | None = None  # 조건에 해당하는지 (met/unmet 계산 전의 값)
-    note: str = ""         # manual이 된 이유: "manual" / "mismatch" / "exception"
+    note: str = ""         # manual이 된 이유: "manual" / "mismatch" / "exception" / "uncertain", 학생이 확인했으면 "student"
     waived: bool = False
 
 
@@ -288,6 +289,10 @@ def _message(cond: Condition, label: str, out: _Outcome) -> str:
         return "이 조건은 코드로 판정하지 못해요. 공고 원문을 직접 확인해 주세요."
     if out.note == "mismatch":
         return "값을 비교하지 못했어요. 공고 원문을 직접 확인해 주세요."
+    if out.note == "student":
+        if cond.type == "exclude":
+            return "학생이 공고 원문을 보고 제외 대상이 아니라고 확인했어요." if out.result == "met" else "학생이 공고 원문을 보고 제외 대상에 해당한다고 확인했어요."
+        return "학생이 공고 원문을 보고 충족한다고 확인했어요." if out.result == "met" else "학생이 공고 원문을 보고 충족하지 않는다고 확인했어요."
     if out.note == "uncertain":
         return f"{_topic(label + ' ' + _value_text(cond.field, out.actual))} 이 조건에 해당하는지 프로필 정보만으로는 알 수 없어요. 공고 원문과 함께 직접 확인해 주세요."
 
@@ -329,16 +334,22 @@ def aggregate_status(reasons: list[ConditionReason]) -> JudgeStatus:
     return "eligible"
 
 
-def judge(student: Any, scholarship: Scholarship, *, student_id: str) -> JudgeResult:
-    conditions = effective_conditions(scholarship)
-    uncertain = uncertain_values(scholarship)
-    outcomes: list[_Outcome] = []
-    for index, cond in enumerate(conditions):
-        out = _evaluate(cond, student)
-        out = _resolve_known_exception(scholarship.id, index, student, out)
-        if index in uncertain and out.result in ("met", "unmet") and _is_uncertain(cond, out, uncertain[index]):
-            out = _Outcome("manual", actual=out.actual, hit=out.hit, note="uncertain")
-        outcomes.append(out)
+NO_CONDITIONS_NOTE = "자격 조건을 확인하지 못했어요. 공고 원문에서 확인해 주세요"  # check_items에 들어가지만 조건이 아니라 키가 없다
+
+
+def check_keys(items: list[str]) -> list[str]:
+    """check_items 순서대로 조건 키. 같은 문구가 또 나오면 "#2", "#3"을 붙인다 (프런트 lib/selfCheck.ts와 같은 규칙)."""
+    seen: dict[str, int] = {}
+    keys = []
+    for item in items:
+        seen[item] = seen.get(item, 0) + 1
+        keys.append(item if seen[item] == 1 else f"{item}#{seen[item]}")
+    return keys
+
+
+def _apply_alternatives(scholarship: Scholarship, raw: list[_Outcome]) -> list[_Outcome]:
+    """택일 조건: 하나라도 met이면 나머지는 판정 제외(waived). 원본은 그대로 두고 복사본을 돌려준다."""
+    outcomes = [replace(o) for o in raw]
     for indexes in alternative_groups(scholarship):
         if any(outcomes[i].result == "met" for i in indexes):
             for i in indexes:
@@ -346,6 +357,33 @@ def judge(student: Any, scholarship: Scholarship, *, student_id: str) -> JudgeRe
                     outcomes[i].waived = True
                     if outcomes[i].note == "exception":
                         outcomes[i].result, outcomes[i].note = "unmet", ""
+    return outcomes
+
+
+def _candidates(conditions: list[Condition], outcomes: list[_Outcome]) -> list[int]:
+    """check_items에 들어가는 조건의 번호 (판정 제외·우대가 아니고 정보 부족·직접 확인)."""
+    return [i for i, (cond, out) in enumerate(zip(conditions, outcomes))
+            if not out.waived and cond.type != "preferred" and out.result in ("manual", "missing")]
+
+
+def judge(
+    student: Any, scholarship: Scholarship, *, student_id: str, checks: Mapping[str, str] | None = None,
+) -> JudgeResult:
+    """checks: 학생이 "직접 확인" 조건을 원문을 보고 확인한 결과 {조건 키: "met" | "unmet"} (services/condition_checks.py).
+
+    직접 확인(manual) 조건에만 반영한다. 정보 부족(missing)은 프로필·포털 값으로만 채우므로 checks가 있어도 바꾸지 않는다.
+    조건 키는 checks 없이 판정했을 때의 check_items로 정해서, 확인한 뒤에도 같은 조건은 같은 키를 갖는다.
+    """
+    conditions = effective_conditions(scholarship)
+    uncertain = uncertain_values(scholarship)
+    raw: list[_Outcome] = []
+    for index, cond in enumerate(conditions):
+        out = _evaluate(cond, student)
+        out = _resolve_known_exception(scholarship.id, index, student, out)
+        if index in uncertain and out.result in ("met", "unmet") and _is_uncertain(cond, out, uncertain[index]):
+            out = _Outcome("manual", actual=out.actual, hit=out.hit, note="uncertain")
+        raw.append(out)
+    base = _apply_alternatives(scholarship, raw)
 
     # 대전제(정규학기 재학 등)를 먼저 검사한다. 지키지 않았거나 확인할 수 없을 때만 이유가 더해진다.
     prerequisites = check_prerequisites(student, scholarship)
@@ -355,7 +393,23 @@ def judge(student: Any, scholarship: Scholarship, *, student_id: str) -> JudgeRe
     for reason in prerequisites:
         if reason.result == "missing" and reason.field not in missing:
             missing.append(reason.field)
-    for cond, out in zip(conditions, outcomes):
+
+    # 조건 키: checks 없이 판정한 check_items 기준 (대전제 정보 없음이 앞에 온다)
+    prereq_items = [f"{FIELD_LABELS.get(r.field, r.field)} 정보 없음" for r in prerequisites if r.result == "missing"]
+    cand = _candidates(conditions, base)
+    keys = check_keys(prereq_items + [_check_item(conditions[i], base[i]) for i in cand])
+    key_of = dict(zip(cand, keys[len(prereq_items):]))
+
+    outcomes = base
+    if checks:
+        confirmed = {i: checks[k] for i, k in key_of.items() if base[i].result == "manual" and checks.get(k) in ("met", "unmet")}
+        if confirmed:
+            changed = [replace(o) for o in raw]
+            for i, value in confirmed.items():
+                changed[i] = _Outcome(value, actual=base[i].actual, hit=base[i].hit, note="student")
+            outcomes = _apply_alternatives(scholarship, changed)
+
+    for index, (cond, out) in enumerate(zip(conditions, outcomes)):
         label = _label(cond)
         if out.result == "missing" and cond.field not in missing and not out.waived:
             missing.append(cond.field)
@@ -373,6 +427,8 @@ def judge(student: Any, scholarship: Scholarship, *, student_id: str) -> JudgeRe
             message=message,
             evidence=JudgeEvidence(quote=cond.evidence, page=cond.page, source_id=scholarship.id, file=cond.file),
             waived=out.waived,
+            check_key=key_of.get(index),
+            checked_by_student=out.note == "student",
         )
         reasons.append(reason)
         if not out.waived:
@@ -391,7 +447,7 @@ def judge(student: Any, scholarship: Scholarship, *, student_id: str) -> JudgeRe
         # 판정할 자격 조건이 하나도 없으면(조건을 읽지 못했거나 우대 조건뿐) 모두에게 "지원 가능"이 나오지 않게 한다.
         status = "needs_check"
         to_check += 1
-        no_conditions_note = ["자격 조건을 확인하지 못했어요. 공고 원문에서 확인해 주세요"]
+        no_conditions_note = [NO_CONDITIONS_NOTE]
     return JudgeResult(
         student_id=student_id,
         scholarship_id=scholarship.id,

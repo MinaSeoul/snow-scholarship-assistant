@@ -370,6 +370,14 @@ class ConditionReason(_Base):
         default=False,
         description="택일 조건 중 다른 조건을 충족해 최종 판정에서 제외됨. result는 이 조건 자체의 판정 결과를 그대로 둔다",
     )
+    check_key: Optional[str] = Field(
+        default=None,
+        description="정보 부족·직접 확인 조건의 키 (check_items 문구, 같은 문구가 또 나오면 '#2'). PUT /judge/checks에 쓴다. 학생이 확인한 뒤에도 같다",
+    )
+    checked_by_student: bool = Field(
+        default=False,
+        description="직접 확인 조건을 학생이 원문을 보고 확인해 result가 met·unmet이 됨 (PUT /judge/checks). 되돌리면 manual로 돌아간다",
+    )
 
 
 class JudgeSummary(_Base):

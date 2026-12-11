@@ -1,7 +1,7 @@
 import { ArrowRight, LoaderCircle, MessageCircle, PenLine, RotateCcw, ShieldCheck, TriangleAlert, X } from "lucide-react";
 import { useEffect, useRef, useState, type FormEvent, type KeyboardEvent } from "react";
 import { Link } from "react-router-dom";
-import { chatApi, type ChatTurn, type OverviewResponse } from "@/api/client";
+import { ApiError, chatApi, scholarshipApi, type ChatTurn, type CheckSuggestion, type OverviewResponse } from "@/api/client";
 import {
   BotAvatar,
   BotBubble,
@@ -13,6 +13,7 @@ import {
   useCountdown,
   type ChatError,
 } from "@/components/chat/ChatParts";
+import { CheckButtons, type CheckValue } from "@/components/common/CheckButtons";
 import { Button } from "@/components/ui/button";
 import { STATUS_LABELS, STATUS_ORDER } from "@/lib/constants";
 import { cn } from "@/lib/utils";
@@ -78,7 +79,39 @@ function Summary({ counts, profileFields }: { counts: OverviewResponse["counts"]
   );
 }
 
-export function ChatLauncher({ studentId, entry }: { studentId: string | null | undefined; entry: Entry }) {
+type CheckState = { value: CheckValue | null; busy: boolean; label?: string; error?: string };
+
+/** 챗봇 답 아래의 확인 버튼 카드: 학생이 원문을 보고 고르면 서버 판정에 반영된다 (PUT /judge/checks) */
+function SuggestionCard({ suggestion, state, onChoose }: {
+  suggestion: CheckSuggestion;
+  state?: CheckState;
+  onChoose: (value: CheckValue | null) => void;
+}) {
+  return (
+    <div className="ml-10 grid gap-2 rounded-xl border border-purple-200 bg-white px-3.5 py-3 text-sm">
+      <div className="min-w-0">
+        <Link to={`/scholarships/${encodeURIComponent(suggestion.scholarship_id)}`} className="text-xs font-semibold text-brand-deep hover:underline">
+          {suggestion.name}
+        </Link>
+        <p className="text-wrap-ko mt-0.5 font-bold leading-6 text-ink">
+          {suggestion.type === "exclude" && <span className="mr-1.5 text-xs font-semibold text-slate-500">제외 조건</span>}
+          {suggestion.text.replace(/^제외 대상: /, "")}
+        </p>
+      </div>
+      {!state?.value && <p className="text-xs text-ink-muted">공고 원문을 확인한 뒤 골라 주세요. 고른 결과가 판정에 반영돼요.</p>}
+      <CheckButtons kind={suggestion.type} value={state?.value ?? null} busy={state?.busy} onChoose={onChoose} />
+      {state?.label && <p className="text-xs font-semibold text-ink-sub">지금 판정: {state.label}</p>}
+      {state?.error && <p role="alert" className="text-xs font-semibold text-ineligible">{state.error}</p>}
+    </div>
+  );
+}
+
+export function ChatLauncher({ studentId, entry, onJudgeChanged }: {
+  studentId: string | null | undefined;
+  entry: Entry;
+  /** 확인 버튼으로 판정이 바뀌면 부르는 함수 (목록·캘린더를 다시 불러온다) */
+  onJudgeChanged?: () => void;
+}) {
   const [open, setOpen] = useState(false);
   const [messages, setMessages] = useState<ChatTurn[]>([]);
   const [pending, setPending] = useState<string | null>(null);
@@ -86,6 +119,8 @@ export function ChatLauncher({ studentId, entry }: { studentId: string | null | 
   const [input, setInput] = useState("");
   const [counts, setCounts] = useState<OverviewResponse["counts"]>({});
   const [profileFields, setProfileFields] = useState<string[]>([]);
+  const [suggestions, setSuggestions] = useState<Record<number, CheckSuggestion[]>>({}); // 답 번호 → 확인 버튼
+  const [checks, setChecks] = useState<Record<string, CheckState>>({}); // "공고ID|문구" → 버튼 상태
   const requestSeq = useRef(0); // 늦게 온 응답(새 상담 이전 요청)을 버리는 요청 키
   const scrollRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLTextAreaElement>(null);
@@ -123,7 +158,11 @@ export function ChatLauncher({ studentId, entry }: { studentId: string | null | 
     try {
       const res = await chatApi.overview({ student_id: studentId, question, history, entry });
       if (seq !== requestSeq.current) return;
-      setMessages((prev) => [...prev, { role: "user", content: question }, { role: "assistant", content: res.answer }]);
+      setMessages((prev) => {
+        const found = res.check_suggestions ?? [];
+        if (found.length > 0) setSuggestions((old) => ({ ...old, [prev.length + 1]: found }));
+        return [...prev, { role: "user", content: question }, { role: "assistant", content: res.answer }];
+      });
       setCounts(res.counts);
       setProfileFields(res.profile_fields ?? []);
       setPending(null);
@@ -146,6 +185,25 @@ export function ChatLauncher({ studentId, entry }: { studentId: string | null | 
     setInput("");
     setCounts({});
     setProfileFields([]);
+    setSuggestions({});
+    setChecks({});
+  };
+
+  const choose = async (suggestion: CheckSuggestion, value: CheckValue | null) => {
+    const id = `${suggestion.scholarship_id}|${suggestion.text}`;
+    setChecks((old) => ({ ...old, [id]: { ...old[id], value: old[id]?.value ?? null, busy: true, error: undefined } }));
+    try {
+      // 한 문장에서 나온 조건이 둘 이상이면 같이 확인한다
+      let label: string | undefined;
+      for (const key of suggestion.keys) {
+        label = (await scholarshipApi.setCheck(studentId, suggestion.scholarship_id, key, value)).label;
+      }
+      setChecks((old) => ({ ...old, [id]: { value, busy: false, label } }));
+      onJudgeChanged?.();
+    } catch (e) {
+      const message = e instanceof ApiError ? e.message : "확인 결과를 저장하지 못했어요. 다시 시도해 주세요.";
+      setChecks((old) => ({ ...old, [id]: { ...old[id], value: old[id]?.value ?? null, busy: false, error: message } }));
+    }
   };
 
   const onSubmit = (e: FormEvent) => {
@@ -194,7 +252,7 @@ export function ChatLauncher({ studentId, entry }: { studentId: string | null | 
 
           <div ref={scrollRef} className="flex flex-1 flex-col gap-4 overflow-y-auto bg-sunken px-4 py-5" aria-live="polite">
             <BotBubble>
-              장학금에 관한 건 무엇이든 물어보세요. 내 맞춤 판정 결과를 보고 무엇부터 준비할지, 마감이 언제인지, 「확인 전」가 무슨 뜻인지 같은 것을 설명해 드려요.
+              장학금에 관한 건 무엇이든 물어보세요. 내 맞춤 판정 결과를 보고 무엇부터 준비할지, 마감이 언제인지, 「확인 전」이 무슨 뜻인지 같은 것을 설명해 드려요.
             </BotBubble>
             {messages.length === 0 && pending === null && (
               <div className="flex flex-wrap gap-2 pl-10">
@@ -214,9 +272,19 @@ export function ChatLauncher({ studentId, entry }: { studentId: string | null | 
               m.role === "user" ? (
                 <UserBubble key={i}>{m.content}</UserBubble>
               ) : (
-                <BotBubble key={i} wide>
-                  <p className="whitespace-pre-wrap">{m.content}</p>
-                </BotBubble>
+                <div key={i} className="grid gap-2">
+                  <BotBubble wide>
+                    <p className="whitespace-pre-wrap">{m.content}</p>
+                  </BotBubble>
+                  {(suggestions[i] ?? []).map((sg) => (
+                    <SuggestionCard
+                      key={`${sg.scholarship_id}|${sg.text}`}
+                      suggestion={sg}
+                      state={checks[`${sg.scholarship_id}|${sg.text}`]}
+                      onChoose={(value) => void choose(sg, value)}
+                    />
+                  ))}
+                </div>
               ),
             )}
             {pending !== null && <UserBubble>{pending}</UserBubble>}

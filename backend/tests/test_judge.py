@@ -44,6 +44,7 @@ def test_response_shape():
     assert set(body["summary"]) == {"met", "unmet", "missing", "manual", "waived", "total", "to_check", "auto_cleared"}
     assert set(body["reasons"][0]) == {
         "field", "type", "label", "operator", "required", "actual", "result", "message", "evidence", "waived",
+        "check_key", "checked_by_student",
     }
     assert set(body["reasons"][0]["evidence"]) == {"quote", "page", "source_id", "file"}
     assert all(r["type"] == "required" for r in body["reasons"])
