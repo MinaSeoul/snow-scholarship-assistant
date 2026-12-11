@@ -109,3 +109,15 @@ def test_missing_original_pdf_is_404_not_source_page(tmp_path, monkeypatch) -> N
 def test_unregistered_scholarship_file_is_404() -> None:
     response = client.get("/scholarships/EX-2026-017/files/other.pdf")
     assert response.status_code == 404
+
+
+def test_form_opens_as_pdf_when_only_the_pdf_exists(monkeypatch, tmp_path):
+    monkeypatch.setattr("app.services.notice_files.ORIGINALS_DIR", tmp_path)
+    (tmp_path / "EX-2026-019_recommendation_form.pdf").write_bytes(b"%PDF-1.4")
+    (tmp_path / "EX-2026-019_secret.pdf").write_bytes(b"%PDF-1.4")
+    name = "EX-2026-019_recommendation_form.docx"
+    item = next(a for a in client.get("/scholarships/EX-2026-019").json()["attachments"] if a["name"] == name)
+    assert item["available"] and item["inline"]
+    opened = client.get(f"/scholarships/EX-2026-019/files/{name}")
+    assert opened.status_code == 200 and opened.headers["content-type"] == "application/pdf"
+    assert client.get("/scholarships/EX-2026-019/files/EX-2026-019_secret.pdf").status_code == 404

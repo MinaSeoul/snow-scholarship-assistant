@@ -19,10 +19,10 @@ export function PostAwardSection({ scholarship }: { scholarship: ScholarshipDeta
     <DetailSection title="받은 뒤 지킬 것" note="선발 후 재단과 지켜야 하는 약속이에요">
       <DetailCard>
         <ul className="divide-y divide-slate-100">
-          {items.map((item) => {
+          {items.map((item, index) => {
             const Icon = KIND_ICONS[item.kind];
             return (
-              <DetailItem key={item.key} icon={<Icon className="h-5 w-5" />} title={item.title}>
+              <DetailItem key={index} icon={<Icon className="h-5 w-5" />} title={item.title}>
                 {item.detail && <p className={ITEM_TEXT}>{item.detail}</p>}
                 <SourceQuote
                   source={item.evidence && <SourceLink file={item.file} page={item.page} href={attachmentUrl(scholarship, item.file, item.page)} />}

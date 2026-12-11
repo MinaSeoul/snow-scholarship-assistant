@@ -1,20 +1,30 @@
 import { UserRound } from "lucide-react";
 import { NotificationBell } from "./NotificationBell";
-import { NavLink, useNavigate } from "react-router-dom";
+import { Link, NavLink, useLocation, useNavigate } from "react-router-dom";
+import { viewHref, type ViewGroup } from "@/lib/viewPreference";
 import { useStudent } from "@/hooks/useStudent";
 import { cn } from "@/lib/utils";
 
-const navigation = [
-  { to: "/scholarships", label: "내 맞춤 리스트" },
-  { to: "/saved", label: "관심 공고" },
-  { to: "/timing", label: "이맘때 공고" },
+const navigation: { to: string; label: string; group?: ViewGroup }[] = [
+  { to: "/scholarships", label: "내 맞춤 리스트", group: "scholarships" },
+  { to: "/saved", label: "관심 공고", group: "saved" },
+  { to: "/timing", label: "이맘때 공고", group: "timing" },
   { to: "/chat", label: "AI 자격 진단" },
   { to: "/prepare", label: "지원 준비" },
 ];
 
+function isActive(to: string, pathname: string, search: string): boolean {
+  const savedCalendar = pathname === "/calendar" && new URLSearchParams(search).get("scope") === "saved";
+  if (to === "/scholarships") return pathname.startsWith("/scholarships") || (pathname === "/calendar" && !savedCalendar);
+  if (to === "/saved") return pathname === "/saved" || savedCalendar;
+  return pathname === to || pathname.startsWith(`${to}/`);
+}
+
 export function Header() {
   const { student, studentId } = useStudent();
   const navigate = useNavigate();
+  const { pathname, search } = useLocation();
+  const links = navigation.map((item) => ({ ...item, href: item.group ? viewHref(item.group) : item.to, active: isActive(item.to, pathname, search) }));
 
   return (
     <header className="sticky top-0 z-30 border-b bg-white/95 backdrop-blur">
@@ -23,8 +33,8 @@ export function Header() {
           <img src="/brand/snow-logo-horizontal.svg" alt="SSA SNOW Scholarship Assistant" className="h-11 w-auto object-contain" />
         </NavLink>
         <nav className="hidden h-full items-center md:flex">
-          {navigation.map((item) => (
-            <NavLink key={item.to} to={item.to} className={({ isActive }) => cn("flex h-full w-24 items-center justify-center whitespace-nowrap border-b-2 text-sm font-semibold", isActive ? "border-brand font-bold text-brand" : "border-transparent text-ink-sub hover:text-ink")}>{item.label}</NavLink>
+          {links.map((item) => (
+            <Link key={item.to} to={item.href} aria-current={item.active ? "page" : undefined} className={cn("flex h-full w-24 items-center justify-center whitespace-nowrap border-b-2 text-sm font-semibold", item.active ? "border-brand font-bold text-brand" : "border-transparent text-ink-sub hover:text-ink")}>{item.label}</Link>
           ))}
         </nav>
         <div className="ml-auto flex items-center gap-2.5">
@@ -37,8 +47,8 @@ export function Header() {
       </div>
       {/* 모바일: 메뉴를 헤더 아래 한 줄로 */}
       <nav className="flex gap-1 overflow-x-auto border-t px-4 md:hidden" aria-label="주요 메뉴">
-        {navigation.map((item) => (
-          <NavLink key={item.to} to={item.to} className={({ isActive }) => cn("w-24 shrink-0 whitespace-nowrap border-b-2 py-2.5 text-center text-sm font-semibold", isActive ? "border-brand font-bold text-brand" : "border-transparent text-ink-sub")}>{item.label}</NavLink>
+        {links.map((item) => (
+          <Link key={item.to} to={item.href} aria-current={item.active ? "page" : undefined} className={cn("w-24 shrink-0 whitespace-nowrap border-b-2 py-2.5 text-center text-sm font-semibold", item.active ? "border-brand font-bold text-brand" : "border-transparent text-ink-sub")}>{item.label}</Link>
         ))}
       </nav>
     </header>

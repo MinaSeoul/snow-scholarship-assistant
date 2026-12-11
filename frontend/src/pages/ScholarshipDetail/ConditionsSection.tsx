@@ -60,7 +60,7 @@ interface MetRow {
   rule: string;
 }
 
-function metRows(conditions: ConditionReason[]): MetRow[] {
+export function metRows(conditions: ConditionReason[]): MetRow[] {
   const rows: MetRow[] = [];
   const used = new Set<ConditionReason>();
   for (const condition of conditions) {
@@ -123,6 +123,7 @@ function ConditionRow({ condition, rule, scholarship, busy, onCheck }: {
   onCheck?: (value: CheckValue | null) => void;
 }) {
   const tone = toneOf(condition);
+  const excluded = checkable(condition) && condition.type === "exclude";
   const style = TONES[tone];
   const checked = condition.checked_by_student === true;
   const manual = (condition.operator === "manual" && condition.actual == null) || checked;
@@ -132,10 +133,10 @@ function ConditionRow({ condition, rule, scholarship, busy, onCheck }: {
     <DetailItem
       icon={Icon ? <Icon className="h-5 w-5" strokeWidth={2.75} /> : "?"}
       iconClassName={style.icon}
-      title={<>{titleOf(condition)}<span className="sr-only"> ({style.label})</span></>}
+      title={<>{titleOf(condition)}{excluded && " (제외 조건)"}<span className="sr-only"> ({style.label})</span></>}
       aside={plainMet
         ? <>{rule ?? ruleText(condition)}<span className="font-bold text-eligible"> → 내 정보: {valueText(condition.field, condition.actual)}</span></>
-        : kindText(condition)}
+        : excluded ? null : kindText(condition)}
     >
       {!plainMet && !manual && condition.message && <p className={ITEM_TEXT}>{condition.message}</p>}
       {!plainMet && !manual && condition.operator !== "manual" && condition.result === "missing" && (

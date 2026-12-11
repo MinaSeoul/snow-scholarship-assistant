@@ -15,7 +15,7 @@ from typing import Any
 
 from pydantic import BaseModel, Field, ValidationError
 
-from app.models import ExtraNote, Scholarship
+from app.models import ExtraNote, PostAward, Scholarship
 
 KST = timezone(timedelta(hours=9))
 
@@ -37,6 +37,7 @@ class EditableFields(BaseModel):
     contact_phone: str = ""
     notice_text: str = Field(default="", max_length=20000, description="직접 등록한 공고의 본문")
     extra_notes: list[ExtraNote] = Field(default_factory=list, max_length=20, description="기타 확인 사항")
+    post_award: list[PostAward] | None = Field(default=None, max_length=20, description="받은 뒤 지킬 것. 비우면 기본 공고 값을 그대로 씀")
     conditions: list[str] = Field(default_factory=list, description="조건 순서대로 기준값 (목록은 ', '로 이어 씀)")
 
 
@@ -84,6 +85,33 @@ def notes_text(notes: list[ExtraNote]) -> str:
     return "\n".join(f"[{n.kind}] {n.text}" for n in clean_notes(notes))
 
 
+POST_AWARD_LABELS = {
+    "duplicate": "중복 수혜",
+    "grade": "성적 유지",
+    "leave": "휴학·학적",
+    "report": "제출",
+    "activity": "행사·활동",
+}
+
+
+def clean_post_award(items: list[PostAward]) -> list[PostAward]:
+    return [
+        item.model_copy(update={
+            "title": item.title.strip(),
+            "detail": (item.detail or "").strip() or None,
+            "evidence": (item.evidence or "").strip() or None,
+        })
+        for item in items if item.title.strip()
+    ]
+
+
+def post_award_text(items: list[PostAward]) -> str:
+    return "\n".join(
+        " / ".join(filter(None, [f"[{POST_AWARD_LABELS[item.kind]}] {item.title}", item.detail, item.evidence]))
+        for item in clean_post_award(items)
+    )
+
+
 # ---------- 공고 → 글자 ----------
 
 def _local(value: datetime | None) -> str:
@@ -116,6 +144,7 @@ def fields_from_scholarship(s: Scholarship) -> EditableFields:
         contact_phone=s.contact_phone or "",
         notice_text=s.notice_text or "",
         extra_notes=list(s.extra_notes),
+        post_award=s.post_award,
         conditions=[value_text(c.value) for c in s.conditions],
     )
 
@@ -211,6 +240,8 @@ def apply_fields(base: Scholarship, fields: EditableFields) -> Scholarship:
     data["contact_phone"] = fields.contact_phone.strip() or None
     data["notice_text"] = fields.notice_text.strip() or None
     data["extra_notes"] = [n.model_dump() for n in clean_notes(fields.extra_notes)]
+    if fields.post_award is not None:
+        data["post_award"] = [item.model_dump() for item in clean_post_award(fields.post_award)]
     for index, (text, condition) in enumerate(zip(fields.conditions, base.conditions)):
         label = f"조건 {index + 1}"
         data["conditions"][index]["value"] = _condition_value(text, condition.value, label)
@@ -237,6 +268,10 @@ def diff_fields(before: EditableFields, after: EditableFields, base: Scholarship
     old_notes, new_notes = notes_text(before.extra_notes), notes_text(after.extra_notes)
     if old_notes != new_notes:
         changes.append(ChangeItem(key="extra_notes", label="기타 확인 사항", before=old_notes, after=new_notes))
+    old_post = post_award_text((base.post_award if before.post_award is None else before.post_award) or [])
+    new_post = post_award_text((base.post_award if after.post_award is None else after.post_award) or [])
+    if old_post != new_post:
+        changes.append(ChangeItem(key="post_award", label="받은 뒤 지킬 것", before=old_post, after=new_post))
     for index in range(max(len(before.conditions), len(after.conditions))):
         old = before.conditions[index] if index < len(before.conditions) else ""
         new = after.conditions[index] if index < len(after.conditions) else ""

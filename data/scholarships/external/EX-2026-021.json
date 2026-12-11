@@ -188,6 +188,32 @@
     ]
   },
   "contact_phone": "02-521-2711",
+  "post_award": [
+    {
+      "kind": "grade",
+      "title": "직전 학기에 12학점 이상 들어야 계속 받아요",
+      "detail": "자기계발 성취도도 함께 봐요.",
+      "evidence": "선발장학생은 직전학기 12학점 이상 수강 및 자기계발 성취도 만족 시 졸업까지 장학혜택이 주어집니다.",
+      "file": "EX-2026-021_guide.pdf",
+      "page": 1
+    },
+    {
+      "kind": "activity",
+      "title": "2027년 2월 25일 증서수여식에 참석해야 해요",
+      "detail": "불참하거나 장학금 수혜증명서를 안 내면 선정이 취소될 수 있어요.",
+      "evidence": "장학생 합격자는 수여식에 불참 및 장학금 수혜증명서 미제출 시 장학생 선정이 취소될 수 있습니다.",
+      "file": "EX-2026-021_guide.pdf",
+      "page": 1
+    },
+    {
+      "kind": "duplicate",
+      "title": "다른 학업장려금은 함께 받을 수 없어요",
+      "detail": "국가·교내 장학금과 등록금 장학금은 괜찮아요.",
+      "evidence": "학업장려금성 장학금 중복수혜 불가",
+      "file": "EX-2026-021_guide.pdf",
+      "page": 1
+    }
+  ],
   "source_url": "https://hyds.hanyang.ac.kr/front/notice/unN/notice-view?id=1899&page=1",
   "raw_files": [
     "data/raw/originals/EX-2026-021_notice.pdf",

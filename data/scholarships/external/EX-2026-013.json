@@ -123,6 +123,48 @@
   },
   "contact_email": "foundation@stxfoundation.or.kr",
   "contact_phone": "02-2271-9351",
+  "post_award": [
+    {
+      "kind": "activity",
+      "title": "수여식과 재단 행사에 참석해야 해요",
+      "detail": "수여식에 빠지면 선발이 취소되고, 다른 행사에 빠져도 불이익이 있을 수 있어요.",
+      "evidence": "증서수여식, 워크샵, 하계행사 등 재단 행사에 필수 참석해야 하며, 불참시 불이익을 당할수도 있음. ★선발학기 장학생은 증서수여식 불참시 선발취소★ 됨.",
+      "file": "EX-2026-013_notice.pdf",
+      "page": 2
+    },
+    {
+      "kind": "grade",
+      "title": "매 학기 성적 심사를 통과해야 계속 받아요",
+      "detail": "매 학기 성적표를 내야 해요.",
+      "evidence": "매학기 성적 및 결격사유 등을 심사하여 계속 지원여부 결정",
+      "file": "EX-2026-013_notice.pdf",
+      "page": 1
+    },
+    {
+      "kind": "report",
+      "title": "매 학기 학업보조금 사용계획서를 내야 해요",
+      "detail": "다른 용도로는 쓸 수 없어요.",
+      "evidence": "장학금을 본래 목적 외 용도로 사용할 수 없음. 매학기 학업보조금 사용계획서 제출.",
+      "file": "EX-2026-013_notice.pdf",
+      "page": 2
+    },
+    {
+      "kind": "leave",
+      "title": "휴학은 최대 1년까지만 할 수 있어요",
+      "detail": "학교나 전공은 바꿀 수 없어요.",
+      "evidence": "휴학은 최대 1년까지 허용.",
+      "file": "EX-2026-013_notice.pdf",
+      "page": 2
+    },
+    {
+      "kind": "duplicate",
+      "title": "다른 재단 장학금은 함께 받을 수 없어요",
+      "detail": "국가·교내 장학금은 괜찮아요. 등록금 지원은 실제 등록금까지만 받을 수 있어요.",
+      "evidence": "당 재단 장학금 수혜기간 동안 타 재단의 장학금(학업보조금 포함)을 중복 수혜 할 수 없음.",
+      "file": "EX-2026-013_notice.pdf",
+      "page": 2
+    }
+  ],
   "source_url": "https://www.skku.edu/skku/campus/skk_comm/notice06.do?mode=view&articleNo=140524",
   "raw_files": [
     "data/raw/originals/EX-2026-013_notice.pdf",

@@ -110,6 +110,32 @@
   },
   "contact_email": "won204-19@naver.com",
   "contact_phone": "02-574-6282",
+  "post_award": [
+    {
+      "kind": "activity",
+      "title": "겨울·여름 청년마음훈련에 참여해야 해요",
+      "detail": "1월과 7월에 4박 5일씩이고, 훈련비는 일부만 지원돼요.",
+      "evidence": "최종 합격자는 2027 겨울청년마음훈련을 시작으로, 안내된 활동내용에 성실히 참여해야 합니다.",
+      "file": "EX-2026-012_guide.pdf",
+      "page": 1
+    },
+    {
+      "kind": "activity",
+      "title": "독서모임과 마음공부에 2주마다 참여해야 해요",
+      "detail": null,
+      "evidence": "장학생 독서모임 및 마음공부 : 격주(2주에 1번) 정기적으로 진행되며",
+      "file": "EX-2026-012_guide.pdf",
+      "page": 1
+    },
+    {
+      "kind": "activity",
+      "title": "청년법회에 월 1회 이상 참석해야 해요",
+      "detail": "매주 일요일 오후 4시에 원불교 강남교당에서 열려요.",
+      "evidence": "청년법회 참석 : 매주 일요일 오후 4시, 원불교 강남교당에서 진행되는 청년법회에 월 1회 이상 참석합니다.",
+      "file": "EX-2026-012_guide.pdf",
+      "page": 1
+    }
+  ],
   "source_url": "https://www.yonsei.ac.kr/bbs/sc/58/944647/artclView.do",
   "raw_files": [
     "data/raw/originals/EX-2026-012_notice.pdf",

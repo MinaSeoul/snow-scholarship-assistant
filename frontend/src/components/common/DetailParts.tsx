@@ -60,25 +60,26 @@ export function CollapsibleRow({ title, open, onToggle, children }: { title: Rea
 
 export const ITEM_TEXT = "text-wrap-ko text-sm font-medium leading-6 text-slate-600";
 
-export function DetailItem({ icon, iconClassName = "text-primary", title, aside, side, children }: {
+export function DetailItem({ icon, iconClassName = "text-primary", title, aside, side, href, children }: {
   icon: ReactNode;
   iconClassName?: string;
   title: ReactNode;
   aside?: ReactNode;
   side?: ReactNode;
+  href?: string | null;
   children?: ReactNode;
 }) {
   return (
-    <li className="flex gap-3 px-4 py-4 sm:px-5">
+    <li className={cn("flex gap-3 px-4 py-4 sm:px-5", href && "relative transition-colors hover:bg-purple-50")}>
       <span aria-hidden className={cn("grid h-7 w-6 shrink-0 place-items-center text-lg font-extrabold", iconClassName)}>{icon}</span>
       <div className="min-w-0 flex-1">
         <h3 className="text-wrap-ko text-[15px] font-semibold leading-7 text-ink-sub">
-          <b className="text-[17px] font-bold text-slate-900">{title}</b>
+          <b className="text-[17px] font-bold text-slate-900">{href ? <a href={href} target="_blank" rel="noreferrer" className="after:absolute after:inset-0 after:content-[''] focus-visible:outline-none focus-visible:after:outline focus-visible:after:outline-2 focus-visible:after:-outline-offset-2 focus-visible:after:outline-purple-300">{title}</a> : title}</b>
           {aside && <><span aria-hidden className="mx-2.5 inline-block h-3 w-px bg-purple-300" />{aside}</>}
         </h3>
         {children}
       </div>
-      {side !== undefined && <div className="min-w-[4rem] shrink-0 text-right text-sm leading-7">{side}</div>}
+      {side !== undefined && <div className="relative z-10 min-w-[4rem] shrink-0 self-start text-right text-sm leading-7">{side}</div>}
     </li>
   );
 }

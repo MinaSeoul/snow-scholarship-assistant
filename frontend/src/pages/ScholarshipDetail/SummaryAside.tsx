@@ -31,8 +31,8 @@ function Fact({ label, children, muted }: { label: string; children: ReactNode; 
 export function SummaryAside({ scholarship, dday, onAsk, onPrepare, chatOpen = false, chat }: {
   scholarship: ScholarshipDetail;
   dday: DdayResult;
-  onAsk: () => void;
-  onPrepare: () => void;
+  onAsk?: () => void;
+  onPrepare?: () => void;
   /** 상담 창이 열려 있으면 데스크톱에서 요약을 접고 그 아래를 상담 창이 채운다 */
   chatOpen?: boolean;
   /** 이 칸 안에 붙일 상담 창 (ChatLauncher docked) */
@@ -41,7 +41,6 @@ export function SummaryAside({ scholarship, dday, onAsk, onPrepare, chatOpen = f
   const sourceUrl = safeUrl(scholarship.source_url?.split(" | ")[0].trim());
   const attachments = scholarship.attachments ?? [];
   const files = attachments.filter((a) => a.available);
-  const hiddenCount = attachments.length - files.length;
   const verified = scholarship.last_verified_at ?? scholarship.review?.reviewed_at;
   const { contact_email: email, contact_phone: phone } = scholarship;
   const recommendation = recommendationText(scholarship);
@@ -68,15 +67,14 @@ export function SummaryAside({ scholarship, dday, onAsk, onPrepare, chatOpen = f
               <a key={file.name} href={attachmentUrl(scholarship, file.name) ?? undefined} target="_blank" rel="noreferrer" title={file.name} className="max-w-full truncate font-bold text-primary hover:underline">{file.label}</a>
             ))}
             {sourceUrl && <TextLink href={sourceUrl}>원문</TextLink>}
-            {hiddenCount > 0 && <span className="font-medium text-slate-500">{files.length > 0 && "나머지 "}{hiddenCount}개는 원문에서 확인</span>}
-            {files.length === 0 && !sourceUrl && hiddenCount === 0 && <span className="font-medium text-slate-400">{scholarship.notice_text ? "왼쪽 공고 내용을 확인해 주세요" : "등록된 자료가 없어요"}</span>}
+            {files.length === 0 && !sourceUrl && <span className="font-medium text-slate-400">{scholarship.notice_text ? "왼쪽 공고 내용을 확인해 주세요" : "등록된 자료가 없어요"}</span>}
           </span>
         </Fact>
       </dl>
   );
   const given = [dday.school, dday.foundation].filter((d) => d != null);
   const closed = given.length > 0 && given.every((d) => d.closed);
-  const saveButtons = (
+  const saveButtons = onAsk && (
     <span className="flex items-center">
       {!closed && <AlertToggle scholarshipId={scholarship.id} scholarshipName={scholarship.name} />}
       <ScrapButton scholarshipId={scholarship.id} scholarshipName={scholarship.name} />
@@ -154,10 +152,12 @@ export function SummaryAside({ scholarship, dday, onAsk, onPrepare, chatOpen = f
           <span className="ml-auto">{saveButtons}</span>
         </div>
         <div className="mb-5">{facts}</div>
-        <div className="grid gap-2">
-          <Button size="lg" className="h-12 text-base" onClick={onAsk}>AI 자격 진단</Button>
-          <Button size="lg" variant="outline" className="h-12 text-base" onClick={onPrepare}>지원 준비하기</Button>
-        </div>
+        {onAsk && (
+          <div className="grid gap-2">
+            <Button size="lg" className="h-12 text-base" onClick={onAsk}>AI 자격 진단</Button>
+            <Button size="lg" variant="outline" className="h-12 text-base" onClick={onPrepare}>지원 준비하기</Button>
+          </div>
+        )}
         {verified && <p className="mt-3 text-center text-[13px] font-medium leading-5 text-slate-500">정보 확인 {formatStamp(verified)}</p>}
       </div>
       {chat}
