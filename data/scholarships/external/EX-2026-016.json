@@ -135,7 +135,10 @@
       }
     ],
     "interview": null,
-    "recommendation": null,
+    "recommendation": {
+      "required": false,
+      "from": null
+    },
     "essays": [
       {
         "title": "지정양식 자기소개서",
@@ -144,6 +147,7 @@
       }
     ]
   },
+  "contact_email": "ilshin.scholarship@gmail.com",
   "source_url": "https://music.snu.ac.kr/notice/14159",
   "raw_files": [
     "data/raw/originals/EX-2026-016_notice.pdf",

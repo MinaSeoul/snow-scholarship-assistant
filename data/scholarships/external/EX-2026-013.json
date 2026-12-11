@@ -5,7 +5,7 @@
   "group_id": "STX-SCHOLARSHIP",
   "organization": "재단법인 STX장학재단",
   "category": "성적",
-  "quota": null,
+  "quota": "20명 이내",
   "amount": "학기 등록금 300만원 한도 + 월 50만원(최대 2년)",
   "purpose": "창의와 도전정신이 투철한 인재들의 지원 및 육성",
   "evaluation_points": [
@@ -127,9 +127,14 @@
       "required": true,
       "note": "2027년 1월 7일(목) 예정, 화상면접(ZOOM), 면접시간은 서류심사 합격자 발표 후 개별 공지"
     },
-    "recommendation": null,
+    "recommendation": {
+      "required": false,
+      "from": null
+    },
     "essays": []
   },
+  "contact_email": "foundation@stxfoundation.or.kr",
+  "contact_phone": "02-2271-9351",
   "source_url": "https://www.skku.edu/skku/campus/skk_comm/notice06.do?mode=view&articleNo=140524",
   "raw_files": [
     "data/raw/originals/EX-2026-013_notice.pdf",

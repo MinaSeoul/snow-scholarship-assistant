@@ -2,7 +2,7 @@ import { Count } from "@/components/common/SectionTitle";
 import { Clock, FileText } from "lucide-react";
 import type { DocumentItem, DocumentsResult } from "@/api/client";
 import { DetailCard, DetailItem, DetailSection, ItemFact, TextLink } from "@/components/common/DetailParts";
-import { formatKoreanDate, isPlaceholderDocument, safeUrl } from "@/lib/format";
+import { documentLabel, formatKoreanDate, isPlaceholderDocument, safeUrl } from "@/lib/format";
 
 function splitName(name: string): { title: string; detail: string | null } {
   const [head, ...tail] = name.trim().split(" / ");
@@ -60,7 +60,7 @@ function howText(item: DocumentItem): string {
 }
 
 function DocumentRow({ item }: { item: DocumentItem }) {
-  const { title, detail } = splitName(item.name);
+  const { title, detail } = splitName(documentLabel(item.name));
   const url = item.kind === "issuer" ? safeUrl(item.issuer?.url) : null;
   return (
     <DetailItem icon={<FileText className="h-5 w-5" />} title={title} side={url && <TextLink href={url}>발급처</TextLink>}>

@@ -21,7 +21,7 @@ import { PageTitle } from "@/components/common/PageTitle";
 import { Loading } from "@/components/common/Loading";
 import { Button } from "@/components/ui/button";
 import { useStudent } from "@/hooks/useStudent";
-import { formatDeadline, formatMonthDay, isPlaceholderDocument, safeUrl } from "@/lib/format";
+import { documentLabel, formatDeadline, formatMonthDay, isPlaceholderDocument, safeUrl } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import {
   EMPTY_ESSAY,
@@ -106,7 +106,7 @@ function DocumentStep({ item, done, first, onToggle }: { item: DocumentItem; don
 
       <div className="flex min-w-0 flex-1 flex-col gap-1">
         <div className="flex flex-wrap items-center gap-2">
-          <span className={cn("text-wrap-ko font-bold", done ? "text-ink-sub line-through" : "text-ink")}>{item.name}</span>
+          <span className={cn("text-wrap-ko font-bold", done ? "text-ink-sub line-through" : "text-ink")}>{documentLabel(item.name)}</span>
           <span className={cn("rounded-md px-2 py-0.5 text-xs", item.required ? "bg-brand-soft font-bold text-brand" : "bg-purple-100 text-ink-sub")}>{item.required ? "필수" : "선택"}</span>
           <span className="rounded-md bg-purple-100 px-2 py-0.5 text-xs text-ink-sub">{kindLabel}</span>
         </div>
@@ -405,7 +405,7 @@ function ScholarshipPicker({ studentId }: { studentId: string }) {
 /* ---------- 페이지 ---------- */
 
 function checklistText(name: string, documents: DocumentsResult | null): string {
-  const lines = sortDocuments((documents?.documents ?? []).filter((d) => !isPlaceholderDocument(d.name))).map((d) => `- [ ] ${d.name}${d.required ? "" : " (선택)"}${d.start_by ? ` · ${formatMonthDay(d.start_by)}까지 발급 시작` : ""}`);
+  const lines = sortDocuments((documents?.documents ?? []).filter((d) => !isPlaceholderDocument(d.name))).map((d) => `- [ ] ${documentLabel(d.name)}${d.required ? "" : " (선택)"}${d.start_by ? ` · ${formatMonthDay(d.start_by)}까지 발급 시작` : ""}`);
   return [`# ${name} 서류 체크리스트`, ...lines].join("\n");
 }
 

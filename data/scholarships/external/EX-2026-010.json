@@ -5,7 +5,7 @@
   "group_id": "GANGBUK-TALENT-SCHOLARSHIP",
   "organization": "강북구 꿈나무키움 장학재단",
   "category": "활동",
-  "quota": null,
+  "quota": "53명 내외(기존 장학생 포함)",
   "amount": "500만원 이내",
   "purpose": "유아 및 청소년을 발굴하여 재능계발에 필요한 교육을 받을 수 있도록 지원",
   "evaluation_points": [
@@ -191,6 +191,8 @@
     },
     "essays": []
   },
+  "contact_email": "jyjeong0106@gangbuk.go.kr",
+  "contact_phone": "02-901-6292",
   "source_url": "https://gangbuk.go.kr/portal/bbs/B0000145/view.do?menuNo=200081&nttId=186080",
   "raw_files": [
     "data/raw/originals/EX-2026-010_notice.pdf",

@@ -5,8 +5,8 @@
   "group_id": "NATIONAL-EXCELLENCE-STEM-ONETIME",
   "organization": "학생지원센터",
   "category": "성적",
-  "quota": null,
-  "amount": null,
+  "quota": "2명",
+  "amount": "등록금 전액(기수혜 장학금이 있으면 차액)",
   "purpose": "우수 재학생을 지원하여 이공계 학업 장려 및 진출 유도",
   "evaluation_points": [
     "성적(50%)",
@@ -230,6 +230,7 @@
     },
     "essays": []
   },
+  "contact_email": "scholarship@sookmyung.ac.kr",
   "source_url": "https://snowe.sookmyung.ac.kr/bbs5/boards/notice/1208112?boardKey=1&boardName=notice&viewType=noticeGeneric&rows=20&sort=sequence&order=desc&pageNumber=1&messageCategoryKey=3&status=&period=&starPointdt=&enddt=&queryField=&query=#.",
   "raw_files": [
     "data/raw/originals/IN-2026-001_notice.pdf",

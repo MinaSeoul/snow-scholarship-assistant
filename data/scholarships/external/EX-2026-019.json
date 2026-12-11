@@ -5,7 +5,7 @@
   "group_id": "DOOSAN-YEONKANG-SCHOLARSHIP",
   "organization": "(재)두산연강재단",
   "category": "생활",
-  "quota": null,
+  "quota": "00명",
   "amount": "학기당 400만원(졸업 시까지)",
   "purpose": "故연강 박두병 두산 초대 회장의 유지를 받들어 전국의 우수한 대학생을 장학생으로 선발하여 장학금을 지원",
   "evaluation_points": [],
@@ -191,6 +191,8 @@
     },
     "essays": []
   },
+  "contact_email": "jaegyeom.jo@doosan.com",
+  "contact_phone": "02-708-5514",
   "source_url": "https://www.skku.edu/skku/campus/skk_comm/notice06.do?mode=view&articleNo=140562 | https://snowe.sookmyung.ac.kr/bbs5/boards/notice/1207130?boardKey=1&sort=sequence&order=desc&rows=20&messageCategoryKey=3&pageNumber=1&viewType=noticeGeneric&targetType=12&targetKey=1&status=&period=&startdt=&enddt=&queryField=&query=&validDateType=1&processStatusType=&boardDiv=",
   "raw_files": [
     "data/raw/originals/EX-2026-019_notice.pdf",

@@ -11,7 +11,7 @@ import { formatKoreanDate, safeUrl } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import { Deadline, FactText, recommendationText } from "./SummaryCard";
 
-const UNKNOWN = "공고 확인 필요";
+const UNKNOWN = "문의 필요";
 /** lg:top-24 (위 메뉴 바 아래) */
 const STICKY_TOP = 96;
 

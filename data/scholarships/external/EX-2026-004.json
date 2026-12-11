@@ -153,9 +153,13 @@
     "ai_policy": null,
     "evaluation": [],
     "interview": null,
-    "recommendation": null,
+    "recommendation": {
+      "required": false,
+      "from": null
+    },
     "essays": []
   },
+  "contact_phone": "033-737-2309",
   "source_url": "https://www.wonju.go.kr/www/selectBbsNttView.do?key=211&bbsNo=1&nttNo=478878&searchCtgry=&searchCnd=all&searchKrwd=&pageIndex=3&integrDeptCode=",
   "raw_files": [
     "data/raw/originals/EX-2026-004_notice.pdf"

@@ -5,7 +5,7 @@
   "group_id": "JUMPUP-SCHOLARSHIP",
   "organization": "학사팀",
   "category": "성적",
-  "quota": "최상위 1명 / 상위 50% 이내 00명(원문 미기재, 예산 범위 내)",
+  "quota": "최상위 1명 / 상위 50% 이내 00명",
   "amount": "최상위 성적 100만원 / 성적 상위 50% 이내 20만원",
   "purpose": "직전 학기 성적경고를 받은 학생의 자기주도적 진로개발과 학업을 장려하고, 성적 향상을 위한 동기를 부여하기 위함",
   "evaluation_points": [
@@ -158,6 +158,7 @@
     },
     "essays": []
   },
+  "contact_phone": "02-710-9015",
   "source_url": "https://www.sookmyung.ac.kr/kr/news/important-notice.do?mode=view&articleNo=95085",
   "raw_files": [
     "data/raw/originals/IN-2026-005_notice.pdf",
