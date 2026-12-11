@@ -42,6 +42,7 @@
 | `SNOWCHAT_API_KEY` | ✔ | SNOWCHAT API 키 (배포용은 팀장 키). 없으면 `/chat/counsel`만 설정 오류가 나요 |
 | `SNOWCHAT_EXTRACT_API_KEY` | | 관리자 공고 자동 채우기용 키. 비우면 `SNOWCHAT_API_KEY` 사용 |
 | `SNOWCHAT_COUNSEL_CHATBOT_ID` | | 상담 챗봇 ID. 비우면 기본값 사용 |
+| `SNOWCHAT_LIST_CHATBOT_ID` | | 목록 상담 챗봇 ID(59859, 맞춤 목록·캘린더의 챗봇 버튼). 비우면 `/chat/overview`만 503 |
 | `SNOWCHAT_DRAFT_CHATBOT_ID` | | 지원서 초안 챗봇 ID. 비우면 `/feedback/draft`가 503 (점검·코치 챗봇은 `SNOWCHAT_FEEDBACK_CHATBOT_ID`, `SNOWCHAT_COACH_CHATBOT_ID`) |
 | `SNOWCHAT_DRAFT_API_KEY` | | 초안 챗봇이 `SNOWCHAT_API_KEY`와 **다른 계정**에 있을 때만, 그 계정의 키. 비우면 `SNOWCHAT_API_KEY` 사용 |
 | `CORS_ORIGINS` | ✔ | 배포한 프론트 주소. 예: `https://ssa.vercel.app` (끝에 `/` 없이, 여러 개는 쉼표로) |
