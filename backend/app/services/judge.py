@@ -382,6 +382,12 @@ def judge(student: Any, scholarship: Scholarship, *, student_id: str) -> JudgeRe
     results = [r.result for r in counted]
     deciding = [r.result for r in counted if r.type != "preferred"]
     to_check = deciding.count("manual") + deciding.count("missing")
+    no_conditions_note: list[str] = []
+    if status == "eligible" and not any(c.type != "preferred" for c in conditions):
+        # 판정할 자격 조건이 하나도 없으면(조건을 읽지 못했거나 우대 조건뿐) 모두에게 "지원 가능"이 나오지 않게 한다.
+        status = "needs_check"
+        to_check += 1
+        no_conditions_note = ["자격 조건을 확인하지 못했어요. 공고 원문에서 확인해 주세요"]
     return JudgeResult(
         student_id=student_id,
         scholarship_id=scholarship.id,
@@ -401,7 +407,7 @@ def judge(student: Any, scholarship: Scholarship, *, student_id: str) -> JudgeRe
         ),
         reasons=reasons,
         missing_fields=missing,
-        check_items=[f"{FIELD_LABELS.get(r.field, r.field)} 정보 없음" for r in prerequisites if r.result == "missing"] + [
+        check_items=no_conditions_note + [f"{FIELD_LABELS.get(r.field, r.field)} 정보 없음" for r in prerequisites if r.result == "missing"] + [
             _check_item(cond, out) for cond, out in zip(conditions, outcomes)
             if not out.waived and cond.type != "preferred" and out.result in ("manual", "missing")
         ],

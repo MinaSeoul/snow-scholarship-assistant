@@ -17,6 +17,8 @@ import {
   emptyDoc,
   errorText,
   essayStatus,
+  appendToDraft,
+  DRAFT_MAX,
   feedbackCriteria,
   findTotalLimit,
   localWritingStorage,
@@ -178,6 +180,7 @@ function Writer({
 
   // 저장하지 않는 것: 코치 대화(문항별). 경험 목록은 doc에 같이 저장
   const [turns, setTurns] = useState<Record<string, ChatTurn[]>>({});
+  const [insertNotice, setInsertNotice] = useState<string | null>(null); // 초안에 넣다가 6,000자를 넘겨 잘랐을 때 안내
   const [inserted, setInserted] = useState<Record<string, number[]>>({}); // 「초안에 넣기」 한 메시지 번호 (문항별)
   const hasChat = Object.values(turns).some((t) => t.length > 0);
 
@@ -277,6 +280,14 @@ function Writer({
 
   const essayCount = Math.max(essays.length, 1); // 문항이 없는 공고도 초안 하나는 쓸 수 있다
   const essayOf = (i: number) => doc.essays[i] ?? EMPTY_ESSAY;
+
+  /** 코치·초안 패널의 문단을 지금 문항의 초안 끝에 붙인다. 6,000자를 넘으면 들어가는 만큼만 붙이고 알려 준다. */
+  const insertIntoDraft = (text: string) => {
+    if (active === "all") return;
+    const { value, cut } = appendToDraft(essayOf(active).draft, text);
+    updateEssay(active, { draft: value });
+    setInsertNotice(cut ? `초안은 ${DRAFT_MAX.toLocaleString()}자까지 쓸 수 있어서 들어가는 만큼만 넣었어요. 나머지는 직접 줄여서 넣어 주세요.` : null);
+  };
   const limitTextOf = (i: number) => essays[i]?.limit ?? (essayOf(i).limitOverride.trim() || null);
   const titleOf = (i: number) => (essays[i] ? shortEssayTitle(essays[i].title, i) : "지원서");
 
@@ -404,10 +415,7 @@ function Writer({
       onInsertDraft={
         active === "all"
           ? undefined
-          : (text) => {
-              const current = essayOf(active).draft.trimEnd();
-              updateEssay(active, { draft: current ? `${current}\n\n${text.trim()}` : text.trim() });
-            }
+          : (text) => insertIntoDraft(text)
       }
       inserted={inserted[essayKey] ?? []}
       onInserted={(i) => setInserted((prev) => ({ ...prev, [essayKey]: [...(prev[essayKey] ?? []), i] }))}
@@ -441,6 +449,10 @@ function Writer({
       />
 
       {multi && <div className="mb-4"><EssayTabs items={rows.map(({ index, title, status, draft }) => ({ index, title, status, length: countChars(draft) }))} active={active} onChange={setActive} /></div>}
+
+      {insertNotice && (
+        <p role="status" className="text-wrap-ko mb-4 rounded-xl bg-check-soft px-4 py-2.5 text-[13px] font-bold text-check">{insertNotice}</p>
+      )}
 
       {totalLimit && (
         <div className="text-wrap-ko mb-4 flex flex-wrap items-center gap-x-2 gap-y-1 rounded-xl bg-sunken px-4 py-2.5" title={`공고 원문: ${totalLimit.source}`}>
@@ -515,12 +527,7 @@ function Writer({
                 error={draftErrors[active] ?? null}
                 result={draftResults[active] ?? null}
                 onGenerate={() => void generateDraft(active)}
-                onInsert={(text) => {
-                  const current = essayOf(active).draft.trimEnd();
-                  updateEssay(active, { draft: current ? `${current}
-
-${text.trim()}` : text.trim() });
-                }}
+                onInsert={(text) => insertIntoDraft(text)}
                 onClose={() => setDraftResults((r) => ({ ...r, [active]: null }))}
               />
               </div>
