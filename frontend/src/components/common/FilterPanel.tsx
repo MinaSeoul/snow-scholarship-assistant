@@ -2,6 +2,8 @@ import type { ReactNode } from "react";
 import { QueueFilters, type PeriodFilter, type SourceFilter } from "@/components/admin/QueueFilters";
 import { CategoryTabs, FixedWidthLabel, type Category } from "@/components/common/ListFilters";
 import { SearchBox } from "@/components/common/SearchBox";
+import { STATUS_CHIP, STATUS_DOT } from "@/lib/calendar";
+import { STATUS_LABELS, STATUS_ORDER, type ScholarshipStatus } from "@/lib/constants";
 import { cn } from "@/lib/utils";
 
 export type FilterTab<T extends string> = { key: T; label: string; n: number; active?: string; hint?: string };
@@ -67,6 +69,54 @@ export function FilterTabs<T extends string>({ label, tabs, value, onChange }: {
           <span className="ml-1 text-sm tabular-nums">{tab.n}</span>
         </button>
       ))}
+    </div>
+  );
+}
+
+/** 고르면 판정색으로 채워지는 버튼 색 (흰 글씨 대비 4.5:1 이상인 진한 색) */
+const STATUS_SELECTED: Record<ScholarshipStatus, string> = {
+  eligible: "border-eligible bg-eligible text-white",
+  needs_check: "border-check bg-check text-white",
+  ineligible: "border-ineligible bg-ineligible text-white",
+};
+
+/**
+ * 판정 상태 필터: 누르기 전에도 판정색이 있는 버튼 (캘린더 칩과 같은 색, 장학 유형 버튼과 같은 둥글기)
+ * 하나만 고른다. 고른 버튼은 판정색으로 채운다.
+ */
+export function StatusFilterChips<T extends "all" | ScholarshipStatus>({ counts, total, value, onChange }: {
+  counts: Record<ScholarshipStatus, number>;
+  total: number;
+  value: T;
+  onChange: (value: T) => void;
+}) {
+  const chips: { key: "all" | ScholarshipStatus; label: string; n: number }[] = [
+    { key: "all", label: "전체", n: total },
+    ...STATUS_ORDER.map((s) => ({ key: s, label: STATUS_LABELS[s], n: counts[s] })),
+  ];
+  return (
+    <div className="flex flex-wrap gap-1.5" role="group" aria-label="판정 상태 필터">
+      {chips.map(({ key, label, n }) => {
+        const selected = value === key;
+        return (
+          <button
+            key={key}
+            type="button"
+            aria-pressed={selected}
+            onClick={() => onChange(key as T)}
+            className={cn(
+              "inline-flex h-8 items-center gap-1.5 whitespace-nowrap rounded-lg border px-3 text-sm font-bold transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-purple-300",
+              key === "all"
+                ? selected ? "border-primary bg-primary text-white" : "border-purple-200 bg-purple-50 text-primary hover:bg-purple-100"
+                : selected ? STATUS_SELECTED[key] : cn(STATUS_CHIP[key], "hover:brightness-95"),
+            )}
+          >
+            {key !== "all" && <span aria-hidden className={cn("h-2 w-2 rounded-full", selected ? "bg-white" : STATUS_DOT[key])} />}
+            {label}
+            <span className="tabular-nums">{n}</span>
+          </button>
+        );
+      })}
     </div>
   );
 }

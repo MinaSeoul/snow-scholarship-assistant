@@ -16,11 +16,11 @@ import { Loading } from "@/components/common/Loading";
 import { ListItemCard } from "@/components/common/ListItemCard";
 import { Pagination } from "@/components/common/Pagination";
 import { ViewToggle } from "@/components/common/ViewToggle";
-import { CATEGORIES, RegularSemesterNote, type Category } from "@/components/common/ListFilters";
-import { FilterPanel, FilterTabs, LIST_AREA, ResultBar, type FilterTab } from "@/components/common/FilterPanel";
+import { CATEGORIES, CategoryTabs, RegularSemesterNote, type Category } from "@/components/common/ListFilters";
+import { FilterPanel, LIST_AREA, ResultBar, StatusFilterChips } from "@/components/common/FilterPanel";
 import { FilterSelect, readPeriod, readSource, type PeriodFilter, type SourceFilter } from "@/components/admin/QueueFilters";
 import { nextDeadline } from "@/lib/deadline";
-import { STATUS_LABELS, STATUS_ORDER, type ScholarshipStatus } from "@/lib/constants";
+import { STATUS_ORDER, type ScholarshipStatus } from "@/lib/constants";
 import { cn } from "@/lib/utils";
 import { useStudent } from "@/hooks/useStudent";
 
@@ -105,12 +105,6 @@ function toQuery(list: Pick<ListParams, "q" | "source" | "category" | "period" |
   };
 }
 
-
-const STATUS_UNDERLINE: Record<ScholarshipStatus, string> = {
-  eligible: "border-eligible-solid text-eligible",
-  needs_check: "border-check-solid text-check",
-  ineligible: "border-ineligible-solid text-ineligible",
-};
 
 export default function ScholarshipListPage() {
   const { studentId } = useStudent();
@@ -206,10 +200,9 @@ export default function ScholarshipListPage() {
   const categories = CATEGORIES.filter((option) => (data?.categories ?? []).includes(option));
   const noScholarships = Object.values(data?.counts ?? {}).reduce((sum, n) => sum + n, 0) === 0;
   const shown = items.map((item) => ({ item, deadline: nextDeadline(item) }));
-  const tabs: FilterTab<Filter>[] = [
-    { key: "all", label: "전체", n: all.length },
-    ...STATUS_ORDER.map((s) => ({ key: s, label: STATUS_LABELS[s], n: all.filter((item) => item.status === s).length, active: STATUS_UNDERLINE[s] })),
-  ];
+  const statusCounts = Object.fromEntries(
+    STATUS_ORDER.map((s) => [s, all.filter((item) => item.status === s).length]),
+  ) as Record<ScholarshipStatus, number>;
 
   return (
     <Layout>
@@ -240,10 +233,20 @@ export default function ScholarshipListPage() {
       {!error && data && (
         <>
         <FilterPanel
-          tabs={<FilterTabs label="판정 상태 필터" tabs={tabs} value={filter} onChange={setFilter} />}
+          tabs={
+            // 판정 버튼(왼쪽)과 장학 유형(오른쪽 끝)을 한 줄에
+            <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-3 px-4 pt-4 sm:px-6">
+              <StatusFilterChips counts={statusCounts} total={all.length} value={filter} onChange={setFilter} />
+              <div className="flex min-w-0 items-center gap-3 sm:ml-auto">
+                <span className="shrink-0 text-sm text-slate-500" aria-hidden>장학 유형</span>
+                <div className="min-w-0 overflow-x-auto">
+                  <CategoryTabs options={categories} value={category} onChange={setCategory} />
+                </div>
+              </div>
+            </div>
+          }
           search={{ value: q, onSearch: setQuery }}
           filters={{ source, period, onSource: setSource, onPeriod: setPeriod }}
-          category={{ options: categories, value: category, onChange: setCategory }}
         />
         <ResultBar total={total} query={q}>
               <FilterSelect label="장학 공고 정렬" value={sortOrder} options={SORTS} onChange={setSortOrder} className="rounded-md border-0 bg-transparent pl-0 font-medium [field-sizing:content] !bg-[position:right_0.125rem_center] !pr-5" />
@@ -282,7 +285,7 @@ export default function ScholarshipListPage() {
             ) : (
               <EmptyState
                 title="해당하는 장학금이 없어요"
-                description={noScholarships ? "아직 등록된 장학 공고가 없어요." : filter === "eligible" ? "상세 화면에서 확인할 조건을 모두 체크하면 여기에 모여요." : "선택한 조건에 맞는 공고가 없어요."}
+                description={noScholarships ? "아직 등록된 장학 공고가 없어요." : filter === "eligible" ? "상세 화면에서 직접 확인할 조건을 버튼으로 모두 확인하면 여기에 모여요." : "선택한 조건에 맞는 공고가 없어요."}
                 actionLabel={noScholarships ? undefined : "필터 초기화"}
                 onAction={noScholarships ? undefined : resetFilters}
               />
