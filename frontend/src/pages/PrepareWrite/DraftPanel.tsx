@@ -49,6 +49,8 @@ type Props = {
   onGenerate: () => void;
   /** 소재 찾기에서 정리한 소재·구성을 초안에 반영하는 중이면 true */
   planUsed?: boolean;
+  /** 소재 찾기(대화) 탭으로 간다. 분량을 못 채웠을 때 경험을 더 끌어내는 바로가기에 쓴다 */
+  onOpenCoach?: () => void;
   onInsert: (text: string) => void; // 초안 편집기 맨 뒤에 붙인다
   onClose: () => void;
 };
@@ -261,6 +263,11 @@ export function DraftPanel(props: Props) {
                 <p className="text-wrap-ko text-xs leading-5 text-ink-sub">공고는 전체 분량만 정해 두어 문항 수로 나눈 분량({result.count.limit})으로 썼어요.</p>
               )}
               {result.length_note && <p className="text-wrap-ko text-xs font-semibold leading-5 text-check">{result.length_note}</p>}
+              {result.count?.limit_status === "under" && props.onOpenCoach && (
+                <button type="button" onClick={props.onOpenCoach} className="self-start text-xs font-bold text-brand underline underline-offset-2">
+                  소재 찾기로 경험 더 끌어내기
+                </button>
+              )}
 
               {result.unfilled.length > 0 && (
                 <div className="rounded-xl border border-dashed border-line bg-white px-3.5 py-3">

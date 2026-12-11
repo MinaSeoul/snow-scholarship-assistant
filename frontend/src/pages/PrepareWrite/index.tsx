@@ -3,6 +3,7 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { ApiError, feedbackApi, profileMaterialsApi, scholarshipApi, type ChatTurn, type DdayResult, type ScholarshipDetail } from "@/api/client";
 import { EmptyState } from "@/components/common/EmptyState";
+import { Button } from "@/components/ui/button";
 import { Layout } from "@/components/common/Layout";
 import { PageTitle } from "@/components/common/PageTitle";
 import { Loading } from "@/components/common/Loading";
@@ -238,6 +239,8 @@ function Writer({
 
   // 소재 찾기 시작 버튼은 경험 목록 섹션 안에 두고, 누르면 오른쪽 코치 패널에 시작 신호를 보낸다
   const [startToken, setStartToken] = useState(0);
+  // 문항 탭 안에서 소재 찾기(대화)와 초안 받기 중 무엇을 볼지. 둘 다 화면에 두고 숨기기만 해 대화가 끊기지 않는다
+  const [helper, setHelper] = useState<"coach" | "draft">("draft");
   const experiencesBox = (
     <ExperiencesBox
       value={experiences}
@@ -250,7 +253,10 @@ function Writer({
       onToggleProfileLine={toggleProfileLine}
       composedChars={composed.text.length}
       truncated={composed.truncated}
-      onStart={() => setStartToken((n) => n + 1)}
+      onStart={() => {
+        setHelper("coach");
+        setStartToken((n) => n + 1);
+      }}
     />
   );
   const [usePlan, setUsePlan] = useState(true);
@@ -477,8 +483,9 @@ function Writer({
         </div>
       )}
 
-      <div className={cn("grid items-start gap-6", "lg:grid-cols-[minmax(0,1fr)_420px]")}>
+      <div className="flex flex-col gap-6">
         {active === "all" ? (
+          <>
           <OverviewTab
             rows={rows}
             onOpen={(i) => setActive(i)}
@@ -490,6 +497,8 @@ function Writer({
               setTurns({});
             }}
           />
+          {coach}
+          </>
         ) : (
           <EssayEditor
             key={active}
@@ -518,6 +527,31 @@ function Writer({
                 onRun={() => void runFit()}
                 onClose={() => setFitResult(null)}
               />
+              <div role="tablist" aria-label="초안 준비 방법" className="flex gap-2">
+                {([["coach", "① 소재 찾기 (대화)"], ["draft", "② 초안 받기"]] as const).map(([key, label]) => (
+                  <button
+                    key={key}
+                    type="button"
+                    role="tab"
+                    aria-selected={helper === key}
+                    onClick={() => setHelper(key)}
+                    className={cn(
+                      "rounded-full border px-4 py-1.5 text-[13px] font-bold transition-colors",
+                      helper === key ? "border-brand bg-brand text-white" : "border-line bg-white text-ink-sub hover:bg-purple-50",
+                    )}
+                  >
+                    {label}
+                    {key === "coach" && (turns[essayKey] ?? []).length > 0 ? " · 대화 중" : ""}
+                  </button>
+                ))}
+              </div>
+              <div className={cn(helper !== "coach" && "hidden")}>
+                {coach}
+                {(essayOf(active).plan || essayOf(active).carryOver) && (
+                  <Button className="mt-3" onClick={() => setHelper("draft")}>이 소재로 초안 받으러 가기</Button>
+                )}
+              </div>
+              <div className={cn(helper !== "draft" && "hidden")}>
               <DraftPanel
                 essayTitle={titleOf(active)}
                 aiPolicy={app?.ai_policy ?? null}
@@ -540,12 +574,13 @@ function Writer({
                 onInsert={(text) => insertIntoDraft(text)}
                 onClose={() => setDraftResults((r) => ({ ...r, [active]: null }))}
                 planUsed={usePlan && !!(essayOf(active).plan ?? essayOf(active).carryOver)}
+                onOpenCoach={() => setHelper("coach")}
               />
+              </div>
               </div>
             }
           />
         )}
-        <aside className="lg:sticky lg:top-4">{coach}</aside>
       </div>
 
       <p className="mt-6 text-xs text-ink-muted">
