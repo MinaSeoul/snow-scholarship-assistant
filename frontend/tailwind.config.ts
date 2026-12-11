@@ -32,6 +32,7 @@ export default {
         muted: { DEFAULT: slate[100], foreground: text.muted },
         card: { DEFAULT: surface.card, foreground: text.DEFAULT },
       },
+      borderColor: { slate: { ...slate, 100: purple[100], 200: surface.line, 300: surface.line } },
       fontFamily: {
         // 본문: Pretendard / 제목·큰 숫자: 숙명눈꽃체 (globals.css @font-face)
         sans: ['"Pretendard Variable"', "Pretendard", '"Apple SD Gothic Neo"', '"Noto Sans KR"', "system-ui", "sans-serif"],

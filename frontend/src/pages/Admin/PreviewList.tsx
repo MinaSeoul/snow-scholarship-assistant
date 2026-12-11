@@ -4,15 +4,14 @@ import { adminApi, scholarshipApi, type ScholarshipDetail } from "@/api/client";
 import { PreviewLayout } from "@/components/admin/PreviewLayout";
 import { PageHeader } from "@/components/admin/PageParts";
 import { EmptyState } from "@/components/common/EmptyState";
-import { FILTER_GRID, FILTER_SEARCH, QueueFilters, readPeriod, readSource, type PeriodFilter, type SourceFilter } from "@/components/admin/QueueFilters";
+import { readPeriod, readSource, type PeriodFilter, type SourceFilter } from "@/components/admin/QueueFilters";
 import { Loading } from "@/components/common/Loading";
 import { Pagination } from "@/components/common/Pagination";
-import { SearchBox } from "@/components/common/SearchBox";
+import { FilterPanel, ResultBar } from "@/components/common/FilterPanel";
 import { ScholarshipCard } from "@/components/common/ScholarshipCard";
 import {
   CATEGORIES,
   categoriesIn,
-  CategoryFilter,
   type Category,
 } from "@/components/common/ListFilters";
 import { nextPreviewDeadline } from "@/lib/admin/preview";
@@ -124,19 +123,12 @@ export default function AdminPreviewListPage() {
 
       {items && !error && (
         <>
-          <div className={FILTER_GRID}>
-            <div className="flex gap-1.5 overflow-x-auto sm:col-span-2 lg:col-span-1">
-              <CategoryFilter options={categories} value={category} onChange={(value) => update({ category: value })} />
-            </div>
-            <SearchBox value={q} onSearch={(value) => update({ q: value })} placeholder="공고명·기관명 검색" label="공고 검색" className={FILTER_SEARCH} />
-            <p role="status" className="whitespace-nowrap text-sm font-semibold text-slate-600">
-              장학 공고 {shown.length}건
-              {totalPages > 1 && <span className="ml-1.5 font-medium text-slate-400">({page}/{totalPages}페이지)</span>}
-            </p>
-            <div className="flex flex-wrap items-center gap-2 sm:min-w-[23.375rem] sm:justify-end">
-              <QueueFilters source={source} period={period} onSource={(value) => update({ source: value })} onPeriod={(value) => update({ period: value })} />
-            </div>
-          </div>
+          <FilterPanel
+            search={{ value: q, onSearch: (value) => update({ q: value }) }}
+            filters={{ source, period, onSource: (value) => update({ source: value }), onPeriod: (value) => update({ period: value }) }}
+            category={{ options: categories, value: category, onChange: (value) => update({ category: value }) }}
+          />
+          <ResultBar total={shown.length} query={q.trim()} />
           {shown.length === 0 ? (
             all.length === 0
               ? <EmptyState title="학생에게 보이는 공고가 없어요" description="검수 대기열에서 공고를 공개하면 여기에 나타나요." />

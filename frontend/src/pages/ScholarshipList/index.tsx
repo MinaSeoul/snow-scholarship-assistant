@@ -15,18 +15,10 @@ import { Loading } from "@/components/common/Loading";
 import { ListItemCard } from "@/components/common/ListItemCard";
 import { Pagination } from "@/components/common/Pagination";
 import { RecommendedScholarships } from "@/components/common/RecommendedScholarships";
-import { SearchBox } from "@/components/common/SearchBox";
 import { ViewToggle } from "@/components/common/ViewToggle";
-import {
-  CATEGORIES,
-  CategoryFilter,
-  FILTER_BUTTON,
-  NEUTRAL_OFF,
-  RegularSemesterNote,
-  TAB_OFF,
-  type Category,
-} from "@/components/common/ListFilters";
-import { FILTER_GRID, FILTER_SEARCH, FilterSelect, QueueFilters, readPeriod, readSource, type PeriodFilter, type SourceFilter } from "@/components/admin/QueueFilters";
+import { CATEGORIES, RegularSemesterNote, type Category } from "@/components/common/ListFilters";
+import { FilterPanel, FilterTabs, LIST_AREA, ResultBar, type FilterTab } from "@/components/common/FilterPanel";
+import { FilterSelect, readPeriod, readSource, type PeriodFilter, type SourceFilter } from "@/components/admin/QueueFilters";
 import { nextDeadline } from "@/lib/deadline";
 import { STATUS_LABELS, STATUS_ORDER, isStatusVisible, type ScholarshipStatus } from "@/lib/constants";
 import { checkProgress, readChecks, type CheckProgress } from "@/lib/selfCheck";
@@ -36,7 +28,7 @@ import { useStudent } from "@/hooks/useStudent";
 type ExportState = "idle" | "working" | "copied" | "downloaded" | "error";
 
 const EXPORT_LABELS: Record<ExportState, string> = {
-  idle: "Markdown으로 복사",
+  idle: "지원 목록 복사",
   working: "만드는 중…",
   copied: "복사했어요",
   downloaded: ".md 파일로 저장했어요",
@@ -118,13 +110,12 @@ function toQuery(list: ListParams): ScholarshipListQuery {
 }
 
 
-const STATUS_TAB: Record<Filter, { on: string; dot?: string }> = {
-  all: { on: "border-primary bg-primary text-white" },
-  eligible: { on: "border-eligible-solid bg-eligible-soft text-eligible", dot: "bg-eligible-solid" },
-  needs_check: { on: "border-check-solid bg-check-soft text-check", dot: "bg-check-solid" },
-  ineligible: { on: "border-ineligible-solid bg-ineligible-soft text-ineligible", dot: "bg-ineligible-solid" },
+const STATUS_DOT: Record<Filter, string | null> = {
+  all: null,
+  eligible: "bg-eligible-solid",
+  needs_check: "bg-check-solid",
+  ineligible: "bg-ineligible-solid",
 };
-
 
 export default function ScholarshipListPage() {
   const { studentId } = useStudent();
@@ -239,9 +230,9 @@ export default function ScholarshipListPage() {
     );
   }
   const counts = data?.filtered_counts ?? {};
-  const tabs: { key: Filter; label: string; n: number }[] = [
+  const tabs: FilterTab<Filter>[] = [
     { key: "all", label: "전체", n: STATUS_ORDER.reduce((sum, s) => sum + (counts[s] ?? 0), 0) },
-    ...STATUS_ORDER.filter((s) => isStatusVisible(s, counts[s] ?? 0)).map((s) => ({ key: s, label: STATUS_LABELS[s], n: counts[s] ?? 0 })),
+    ...STATUS_ORDER.filter((s) => isStatusVisible(s, data?.counts?.[s] ?? 0)).map((s) => ({ key: s, label: STATUS_LABELS[s], n: counts[s] ?? 0, dot: STATUS_DOT[s] })),
   ];
 
   return (
@@ -274,51 +265,27 @@ export default function ScholarshipListPage() {
 
       {!error && data && (
         <>
-        <div className={FILTER_GRID}>
-          <div className="flex flex-wrap gap-1.5 sm:col-span-2 lg:col-span-1" role="group" aria-label="판정 상태 필터">
-              {tabs.map((tab) => (
-                <button
-                  key={tab.key}
-                  type="button"
-                  aria-pressed={filter === tab.key}
-                  onClick={() => setFilter(tab.key)}
-                  className={cn(
-                    FILTER_BUTTON,
-                    "inline-flex h-9 items-center gap-1.5",
-                    filter === tab.key ? STATUS_TAB[tab.key].on : TAB_OFF,
-                  )}
-                >
-                  {STATUS_TAB[tab.key].dot && <span aria-hidden className={cn("h-2 w-2 rounded-full", STATUS_TAB[tab.key].dot)} />}
-                  {tab.label} <span className="opacity-80">{tab.n}</span>
-                </button>
-              ))}
-          </div>
-          <SearchBox value={q} onSearch={setQuery} placeholder="공고명·기관명 검색" label="장학 공고명·기관명 검색" className={FILTER_SEARCH} />
-          <div className="flex min-w-0 overflow-x-auto sm:col-span-2 lg:col-span-1">
-            <CategoryFilter options={categories} value={category} onChange={setCategory} />
-          </div>
-          <div className="flex flex-wrap items-center gap-2 sm:col-start-2 sm:justify-end">
-            <QueueFilters source={source} period={period} onSource={setSource} onPeriod={setPeriod} />
-            <FilterSelect label="장학 공고 정렬" value={sortOrder} options={SORTS} onChange={setSortOrder} />
-          </div>
-          <p role="status" className="text-sm font-semibold text-slate-600">
-            {q ? <>&lsquo;{q}&rsquo; 검색 결과 {total}건</> : <>장학 공고 {total}건</>}
-            {totalPages > 1 && <span className="ml-1.5 font-medium text-slate-400">({currentPage}/{totalPages}페이지)</span>}
-          </p>
-          <div className="flex items-center sm:justify-end">
+        <FilterPanel
+          tabs={<FilterTabs label="판정 상태 필터" tabs={tabs} value={filter} onChange={setFilter} />}
+          search={{ value: q, onSearch: setQuery }}
+          filters={{ source, period, onSource: setSource, onPeriod: setPeriod }}
+          category={{ options: categories, value: category, onChange: setCategory }}
+        />
+        <ResultBar total={total} query={q}>
+              <FilterSelect label="장학 공고 정렬" value={sortOrder} options={SORTS} onChange={setSortOrder} className="rounded-md border-0 bg-transparent pl-0 font-medium [field-sizing:content] !bg-[position:right_0.125rem_center] !pr-5" />
+              <span aria-hidden className="h-4 w-px bg-line" />
               <button
                 type="button"
                 onClick={() => void exportMarkdown()}
                 disabled={exportState === "working"}
                 title="마감 전 후보 장학금과 준비 서류를 Markdown으로 복사해요. 노션 등에 붙여 넣을 수 있어요."
                 className={cn(
-                  FILTER_BUTTON,
-                  "inline-flex h-9 items-center gap-1.5 disabled:cursor-wait disabled:opacity-60",
+                  "inline-flex h-9 items-center gap-1.5 whitespace-nowrap rounded-md text-sm font-medium transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-purple-300 disabled:cursor-wait disabled:opacity-60",
                   exportState === "error"
-                    ? "border-ineligible-line bg-white text-ineligible"
+                    ? "text-ineligible"
                     : exportState === "copied" || exportState === "downloaded"
-                      ? "border-eligible-line bg-eligible-soft text-eligible"
-                      : NEUTRAL_OFF,
+                      ? "text-eligible"
+                      : "text-slate-600 hover:text-primary",
                 )}
               >
                 {exportState === "copied" || exportState === "downloaded" ? <Check className="h-4 w-4" /> : <Copy className="h-4 w-4" />}
@@ -327,10 +294,9 @@ export default function ScholarshipListPage() {
               <span role="status" className="sr-only">
                 {exportState === "idle" || exportState === "working" ? "" : EXPORT_MESSAGES[exportState]}
               </span>
-          </div>
-        </div>
-        <div aria-busy={loading} className={cn("transition-opacity", loading && "pointer-events-none opacity-60")}>
-          {shown.some(({ item }) => item.source === "internal") && <RegularSemesterNote />}
+        </ResultBar>
+        <div aria-busy={loading} className={cn(LIST_AREA, loading && "pointer-events-none opacity-60")}>
+          {studentId && <RegularSemesterNote key={studentId} studentId={studentId} />}
           {shown.length === 0 ? (
             q && !noScholarships ? (
               <EmptyState
@@ -356,10 +322,6 @@ export default function ScholarshipListPage() {
           )}
 
           <Pagination page={currentPage} totalPages={totalPages} onChange={goToPage} className="mt-6" />
-
-          <p className="mt-6 text-xs text-slate-400">
-            자격 판정은 공고 조건과 가상 포털 정보를 코드로 비교한 결과이며, 지원 전 공고 원문을 꼭 확인해 주세요.
-          </p>
         </div>
         </>
       )}

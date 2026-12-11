@@ -43,7 +43,7 @@ export function RecommendedList({ items }: { items: RecommendedScholarship[] }) 
       </div>
       <ol className="grid gap-3 lg:grid-cols-3">
         {items.map((item, i) => (
-          <li key={item.scholarship_id} className="flex flex-col rounded-xl border border-line bg-white p-3.5">
+          <li key={item.scholarship_id} className="flex flex-col rounded-xl border border-purple-200 bg-white p-3.5">
             <div className="mb-1.5 flex flex-wrap items-center gap-2">
               <span className="grid h-5 w-5 place-items-center rounded-full bg-brand text-xs font-bold text-white">{i + 1}</span>
               <span

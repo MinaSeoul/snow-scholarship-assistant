@@ -1,0 +1,85 @@
+import type { ReactNode } from "react";
+import { QueueFilters, type PeriodFilter, type SourceFilter } from "@/components/admin/QueueFilters";
+import { CategoryTabs, FixedWidthLabel, type Category } from "@/components/common/ListFilters";
+import { SearchBox } from "@/components/common/SearchBox";
+import { cn } from "@/lib/utils";
+
+export type FilterTab<T extends string> = { key: T; label: string; n: number; dot?: string | null; hint?: string };
+
+export const LIST_AREA = "min-h-screen transition-opacity [overflow-anchor:none]";
+
+export function FilterPanel({ tabs, search, filters, category }: {
+  tabs?: ReactNode;
+  search: { value: string; onSearch: (value: string) => void };
+  filters: {
+    source: SourceFilter;
+    period: PeriodFilter;
+    onSource: (value: SourceFilter) => void;
+    onPeriod: (value: PeriodFilter) => void;
+  };
+  category?: { options: Category[]; value: Category | null; onChange: (value: Category | null) => void };
+}) {
+  return (
+    <section aria-label="장학 공고 검색·필터" className="mb-5 overflow-hidden rounded-2xl border border-purple-200 bg-page">
+      {tabs}
+      <div className="space-y-3 p-4 sm:px-6">
+        <div className="flex flex-col gap-2 sm:flex-row">
+          <SearchBox value={search.value} onSearch={search.onSearch} placeholder="공고명 또는 기관명 검색" label="장학 공고명·기관명 검색" className="h-11 rounded-xl px-4 sm:w-auto sm:min-w-0 sm:flex-1" />
+          <div className="grid grid-cols-2 gap-2 sm:flex">
+            <QueueFilters {...filters} selectClassName="h-11 min-w-0 rounded-xl font-medium" />
+          </div>
+        </div>
+        {category && (
+          <div className="flex items-center gap-3">
+            <span className="shrink-0 text-sm text-slate-500" aria-hidden>장학 유형</span>
+            <div className="min-w-0 overflow-x-auto">
+              <CategoryTabs {...category} />
+            </div>
+          </div>
+        )}
+      </div>
+    </section>
+  );
+}
+
+export function FilterTabs<T extends string>({ label, tabs, value, onChange }: {
+  label: string;
+  tabs: FilterTab<T>[];
+  value: T;
+  onChange: (value: T) => void;
+}) {
+  return (
+    <div className="flex gap-6 overflow-x-auto overflow-y-hidden px-4 sm:gap-8 sm:px-6" role="group" aria-label={label}>
+      {tabs.map((tab) => (
+        <button
+          key={tab.key}
+          type="button"
+          aria-pressed={value === tab.key}
+          title={tab.hint}
+          onClick={() => onChange(tab.key)}
+          className={cn(
+            "inline-flex h-14 shrink-0 items-center gap-1.5 whitespace-nowrap border-b-[3px] pt-[3px] text-base transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-purple-300",
+            value === tab.key ? "border-primary font-bold text-primary" : "border-transparent font-medium text-slate-600 hover:text-ink",
+          )}
+        >
+          {tab.dot && <span aria-hidden className={cn("h-2 w-2 rounded-full", tab.dot)} />}
+          <FixedWidthLabel>{tab.label}</FixedWidthLabel>
+          <span className="ml-1 min-w-6 text-left text-sm tabular-nums">{tab.n}</span>
+        </button>
+      ))}
+    </div>
+  );
+}
+
+export function ResultBar({ total, query, hint, children }: { total: number; query?: string; hint?: string; children?: ReactNode }) {
+  return (
+    <div className="mb-3 flex min-h-9 flex-wrap items-center justify-between gap-x-4 gap-y-1">
+      <p role="status" className="font-bold text-ink">
+        {query ? <>&lsquo;{query}&rsquo; 검색 결과 </> : "장학 공고 "}
+        <span className="text-primary">{total}건</span>
+        {hint && <span className="ml-2 text-xs font-medium text-slate-500">{hint}</span>}
+      </p>
+      {children && <div className="ml-auto flex items-center gap-3">{children}</div>}
+    </div>
+  );
+}

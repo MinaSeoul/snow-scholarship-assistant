@@ -17,8 +17,8 @@ export const palette = {
   ivory: "#ECE8E2", // 원본 아이보리 (로고 등). 페이지 배경은 아래 pageBg (연한 회색)
 } as const;
 
-/** 페이지 배경: 연한 회색에 연보라 기운을 아주 살짝 넣은 값 (흐린 글씨 5.1:1) */
-export const pageBg = "#F2F1F4";
+/** 페이지 배경: 연한 회색에 연보라 기운을 아주 살짝 넣은 값 (흐린 글씨 5.3:1) */
+export const pageBg = "#F8F7FA";
 
 /** 보라 단계. 200~700 중 5칸이 팔레트 원본 값 */
 export const purple = {
@@ -44,11 +44,11 @@ export const blue = purple;
 /** 따뜻한 회색 (Tailwind slate 자리). 글씨·테두리용, 노란 기운을 살짝 넣음 */
 export const slate = {
   50: "#F7F5F2",
-  100: pageBg,
+  100: "#F2F1F4",
   200: "#DDD8D0",
   300: "#C7C1B8",
   400: "#A29C93",
-  500: "#6B665F", // 흐린 글씨 최소값 (페이지 배경 위 5.1:1, 흰 바탕 5.7:1)
+  500: "#6B665F", // 흐린 글씨 최소값 (페이지 배경 위 5.3:1, 흰 바탕 5.7:1)
   600: "#5D5852",
   700: "#4F4A45",
   800: "#3A3632",
@@ -95,7 +95,7 @@ export const surface = {
   page: pageBg, // 페이지 배경
   card: "#FFFFFF",
   sunken: slate[50], // 대화 영역처럼 한 단계 들어간 곳
-  line: slate[200], // 카드 테두리
+  line: purple[200], // 카드 테두리
 } as const;
 
 export const text = {

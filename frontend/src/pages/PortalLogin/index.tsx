@@ -138,11 +138,11 @@ export default function PortalLoginPage() {
                 ))}
               </div>
               <p className="text-xs font-extrabold tracking-[0.18em] text-[var(--sm-royal-blue)]">{role === "student" ? "SSA DEMO PORTAL" : "SSA ADMIN"}</p>
-              <h2 className="mt-2 text-3xl font-extrabold text-slate-800">{role === "student" ? "포털 계정 로그인" : "장학팀 관리자"}</h2>
+              <h2 className="mt-2 text-3xl font-extrabold text-slate-800">{role === "student" ? "포털 계정 로그인" : "관리자 계정 로그인"}</h2>
               <p className="mt-3 text-sm leading-6 text-slate-500">
                 {role === "student"
                   ? "가상 학생 아이디와 데모 비밀번호를 입력해 주세요."
-                  : "공고를 검수·수정하고, 승인한 공고만 학생 화면과 챗봇에 보이도록 관리해요."}
+                  : "장학팀 관리자 아이디와 비밀번호를 입력해 주세요."}
               </p>
             </div>
 
@@ -166,8 +166,9 @@ export default function PortalLoginPage() {
                 {adminError && <p role="alert" className="rounded-xl bg-ineligible-soft px-4 py-3 text-sm font-semibold text-ineligible">{adminError}</p>}
 
                 <Button className="h-14 w-full bg-[var(--sm-royal-blue)] text-base hover:bg-[var(--sm-royal-blue-deep)]" size="lg" type="submit" disabled={!adminId.trim() || !adminPassword || adminLoading}>
-                  관리자로 로그인
+                  {adminLoading ? "관리자 정보 확인 중..." : "로그인하고 공고 관리하기"}
                 </Button>
+                <p className="text-center text-xs text-slate-400">장학팀 계정으로만 로그인할 수 있어요.</p>
               </form>
             ) : (
             <form className="space-y-5" onSubmit={handleSubmit}>

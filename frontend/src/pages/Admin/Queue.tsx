@@ -4,13 +4,13 @@ import { Link, useSearchParams } from "react-router-dom";
 import { adminApi, type AdminListQuery, type AdminListResponse } from "@/api/client";
 import { AdminLayout } from "@/components/admin/AdminLayout";
 import { ReviewStateBadge } from "@/components/admin/ReviewStateBadge";
-import { FILTER_GRID, FILTER_SEARCH, QueueFilters, readPeriod, readSource } from "@/components/admin/QueueFilters";
+import { readPeriod, readSource } from "@/components/admin/QueueFilters";
 import { PageHeader } from "@/components/admin/PageParts";
 import { EmptyState } from "@/components/common/EmptyState";
 import { Button } from "@/components/ui/button";
 import { Loading } from "@/components/common/Loading";
 import { Pagination } from "@/components/common/Pagination";
-import { SearchBox } from "@/components/common/SearchBox";
+import { FilterPanel, FilterTabs, LIST_AREA, ResultBar, type FilterTab } from "@/components/common/FilterPanel";
 import { formatStamp } from "@/lib/admin/format";
 import { errorMessage, REVIEW_STATE_LABELS, REVIEW_TAB_HINTS, REVIEW_TAB_ORDER, TAB_STATES, type ReviewTab } from "@/lib/admin/store";
 import { SOURCE_LABELS } from "@/lib/constants";
@@ -111,11 +111,12 @@ export default function AdminQueuePage() {
   const items = data?.items ?? null;
   const shown = items ?? [];
   const counts = data?.filtered_counts;
-  const tabs: { key: Tab; label: string; n: number }[] = [
+  const tabs: FilterTab<Tab>[] = [
     { key: "all", label: "전체", n: Object.values(counts ?? {}).reduce((sum, n) => sum + n, 0) },
     ...REVIEW_TAB_ORDER.map((key) => ({
       key,
       label: REVIEW_STATE_LABELS[TAB_STATES[key][0]],
+      hint: REVIEW_TAB_HINTS[key],
       n: TAB_STATES[key].reduce((sum, state) => sum + (counts?.[state] ?? 0), 0),
     })),
   ];
@@ -154,45 +155,20 @@ export default function AdminQueuePage() {
       {error && <EmptyState title="공고 목록을 불러오지 못했어요" description={error} actionLabel="다시 불러오기" onAction={() => void reload()} />}
 
       {items && !error && (
-        <div aria-busy={loading} className={cn("transition-opacity", loading && "opacity-60")}>
-          <div className={FILTER_GRID}>
-            <div className="flex flex-wrap gap-2 sm:col-span-2 lg:col-span-1" role="group" aria-label="검수 상태 필터">
-              {tabs.map((t) => (
-                <button
-                  key={t.key}
-                  type="button"
-                  aria-pressed={tab === t.key}
-                  title={t.key === "all" ? undefined : REVIEW_TAB_HINTS[t.key]}
-                  onClick={() => setTab(t.key)}
-                  className={cn(
-                    "h-9 whitespace-nowrap rounded-full border px-3.5 text-sm font-bold transition-colors",
-                    tab === t.key ? "border-primary bg-primary text-white" : "bg-white text-slate-600 hover:bg-slate-50",
-                  )}
-                >
-                  {t.label} <span className="ml-1 opacity-80">{t.n}</span>
-                </button>
-              ))}
-            </div>
-            <SearchBox value={params.q} onSearch={setQuery} placeholder="공고명·기관명 검색" label="공고 검색" className={FILTER_SEARCH} />
-            <div className="min-w-0">
-              {tab !== "all" && <p className="mb-1 text-xs text-slate-500">{REVIEW_TAB_HINTS[tab]}</p>}
-              <p role="status" className="text-sm font-semibold text-slate-600">
-                장학 공고 {data?.total ?? 0}건
-                {(data?.total_pages ?? 1) > 1 && (
-                  <span className="ml-1.5 font-medium text-slate-400">({data?.page}/{data?.total_pages}페이지)</span>
-                )}
-              </p>
-            </div>
-            <div className="flex flex-wrap items-center gap-2">
-              <QueueFilters source={source} period={period} onSource={(value) => update({ source: value })} onPeriod={(value) => update({ period: value })} />
-              <Button asChild className="h-9 shrink-0"><Link to="/admin/register"><Plus className="h-4 w-4" />공고 직접 등록</Link></Button>
-            </div>
-          </div>
+        <div aria-busy={loading} className={cn(LIST_AREA, loading && "opacity-60")}>
+          <FilterPanel
+            tabs={<FilterTabs label="검수 상태 필터" tabs={tabs} value={tab} onChange={setTab} />}
+            search={{ value: params.q, onSearch: setQuery }}
+            filters={{ source, period, onSource: (value) => update({ source: value }), onPeriod: (value) => update({ period: value }) }}
+          />
+          <ResultBar total={data?.total ?? 0} query={params.q.trim()} hint={tab === "all" ? undefined : REVIEW_TAB_HINTS[tab]}>
+            <Button asChild className="h-9 shrink-0"><Link to="/admin/register"><Plus className="h-4 w-4" />공고 직접 등록</Link></Button>
+          </ResultBar>
 
           {shown.length === 0 ? (
             <EmptyState title="해당하는 공고가 없어요" description="다른 상태나 검색어로 찾아보세요." />
           ) : (
-            <ul className="surface divide-y overflow-hidden">
+            <ul className="surface divide-y divide-purple-100 overflow-hidden border-purple-200">
               {shown.map((s) => {
                 const deadline = formatDeadline(s.deadline_school ?? s.deadline_foundation);
                 return (

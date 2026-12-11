@@ -37,7 +37,7 @@ interface ScholarshipCardProps {
 
 export function ScholarshipCard({ id, name, sourceLabel, category, amount, quota, rolling, status, dday, deadline, isClosed, conditions, checkCount, autoCleared, selfConfirmed, showScrap = true, detailHref, footer, actionLabel = "상세 보기", changedAt }: ScholarshipCardProps) {
   return (
-    <article className="surface flex h-full flex-col gap-3 p-4 sm:p-5">
+    <article className="surface flex border-purple-200 h-full flex-col gap-3 p-4 sm:p-5">
       <div className="flex items-start gap-3.5">
         <DdayBadge label={dday} deadline={deadline} isClosed={isClosed} rolling={rolling} className="h-12 min-w-[4.25rem] shrink-0 text-base" />
         <div className="min-w-0 flex-1">
