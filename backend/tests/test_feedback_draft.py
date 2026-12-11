@@ -419,10 +419,40 @@ def test_other_essays_and_their_drafts_reach_the_request_so_experiences_are_not_
     fake = use(SeqClient(long_draft(800)))
     post(experiences=EXP, memo="수련회를 강조", other_drafts=["자기소개서 1: 청년회 총무로 수련회를 기획했습니다."])
     msg = fake.calls[0][1][0]["content"]
-    memo_line, others = msg.split("[학생 메모] ")[1].split(chr(10) + "[다른 문항] ")
+    memo_line = msg.split("[학생 메모] ")[1].split(chr(10))[0]
+    others = msg.split("[다른 문항] ")[1]
     assert memo_line == "수련회를 강조"  # 학생 메모는 그대로, 다른 문항 정보는 별도 블록
     assert "자기소개서 2 (자기소개서 양식 3쪽)" in others and "되풀이하지 마세요" in others  # 다른 문항 제목
     assert "- 자기소개서 1: 청년회 총무로 수련회를 기획했습니다." in others
+
+
+PLAN = (
+    "소재 메모" + chr(10) + '- 문항: "지원 동기를 써 주세요 원문 질문"' + chr(10)
+    + '- 학생이 말한 소재: "수련회 2회 기획하며 후배를 챙긴 일" → 문항' + chr(10)
+    + "글의 구성 제안" + chr(10) + '1. 계기: "수련회 2회 기획하며 후배를 챙긴 일" → 보여 주기'
+)
+
+
+def test_coach_plan_is_sent_as_its_own_block_and_defaults_to_none(configured):
+    fake = use(SeqClient(long_draft(800), long_draft(800)))
+    post(experiences=EXP, plan=PLAN)
+    msg = fake.calls[0][1][0]["content"]
+    assert "[소재 계획]" + chr(10) + "소재 메모" in msg and "글의 구성 제안" in msg
+    post(experiences=EXP)
+    assert "[소재 계획] 없음" in fake.calls[1][1][0]["content"]
+
+
+def test_plan_quotes_exclude_the_essay_question_and_are_accepted_as_evidence(configured):
+    from app.routers.feedback import _plan_quotes
+    assert _plan_quotes(PLAN) == "수련회 2회 기획하며 후배를 챙긴 일"  # 문항 원문 줄은 학생 말이 아니라 뺀다
+    quote = "수련회 2회 기획하며 후배를 챙긴 일"
+    text = ("가" * 799) + "."
+    reply = draft_json(paragraphs=[{"text": text, "shows": "문항", "sources": [{"from": "plan", "quote": quote}]}])
+    use(SeqClient(reply))
+    para = post(experiences=EXP, plan=PLAN).json()["paragraphs"][0]
+    assert para["sources"] == [{"source": "plan", "label": "소재 찾기 대화", "quote": quote}]
+    use(SeqClient(reply))  # 계획이 없으면 같은 인용은 재료에 없어 근거에서 지워진다
+    assert post(experiences=EXP).json()["paragraphs"][0]["sources"] == []
 
 
 def test_single_essay_application_adds_no_spread_note(configured, monkeypatch):

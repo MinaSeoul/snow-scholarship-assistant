@@ -180,12 +180,12 @@ export function EssayEditor(props: Props) {
 
       {/* 점검 */}
       <div className="flex flex-col gap-2">
-        {(essay.plan || props.otherTitles.length > 0) && (
+        {(essay.plan || essay.carryOver || props.otherTitles.length > 0) && (
           <div className="flex flex-col gap-1 text-xs text-ink-sub">
-            {essay.plan && (
+            {(essay.plan || essay.carryOver) && (
               <label className="flex items-center gap-1.5">
                 <input type="checkbox" checked={props.usePlan} onChange={(e) => props.onUsePlan(e.target.checked)} />
-                소재 찾기에서 만든 글의 구성대로 썼는지도 점검해요
+                소재 찾기에서 정리한 소재·구성을 초안 만들기와 점검에 반영해요
               </label>
             )}
             {props.otherTitles.length > 0 && <span>다른 문항 초안({props.otherTitles.join(", ")})과 겹치거나 어긋나는 곳도 함께 봐요.</span>}

@@ -322,6 +322,7 @@ function Writer({
         memo: draftMemos[index]?.trim() || null,
         limit_override: !essays[index]?.limit && essay.limitOverride.trim() ? essay.limitOverride.trim() : null,
         other_drafts: otherDrafts(index),
+        plan: usePlan ? (essay.plan ?? essay.carryOver ?? null) : null,
       });
       setDraftResults((r) => ({ ...r, [index]: toDraftResult(res) }));
     } catch (e) {
@@ -538,6 +539,7 @@ function Writer({
                 onGenerate={() => void generateDraft(active)}
                 onInsert={(text) => insertIntoDraft(text)}
                 onClose={() => setDraftResults((r) => ({ ...r, [active]: null }))}
+                planUsed={usePlan && !!(essayOf(active).plan ?? essayOf(active).carryOver)}
               />
               </div>
             }

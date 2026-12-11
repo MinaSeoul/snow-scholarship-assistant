@@ -224,6 +224,10 @@ class EssayDraftRequest(BaseModel):
     )
     memo: str | None = Field(default=None, max_length=300, description="이번 초안에서 강조하고 싶은 점 (선택)")
     limit_override: str | None = Field(default=None, max_length=40, description="공고에 분량이 없을 때 학생이 입력한 분량. 공고 분량이 있으면 무시")
+    plan: str | None = Field(
+        default=None, max_length=3000,
+        description="소재 찾기에서 정리한 소재 메모·글의 구성(또는 전체 소재 배분). 있으면 초안이 그 소재를 중심으로 쓴다. 저장하지 않음",
+    )
     other_drafts: list[str] = Field(
         default_factory=list, max_length=8,
         description="같은 지원서의 다른 문항에 이미 쓴 글(편집기 글 또는 받은 초안). 같은 경험을 되풀이하지 않게 AI에 알린다. 저장하지 않음",
@@ -723,6 +727,16 @@ def _split_total_limit(rules: list[str], essays: list, essay_index: int) -> tupl
     return None
 
 
+def _plan_quotes(plan: str | None) -> str:
+    """소재 찾기 정리에서 학생이 한 말(큰따옴표 인용)만 모은다. 문항 원문 줄은 학생의 말이 아니라 뺀다. 근거 확인용."""
+    quotes: list[str] = []
+    for line in (plan or "").splitlines():
+        if line.lstrip("-• ").startswith("문항:"):
+            continue
+        quotes += [q.strip() for q in re.findall(r'["“]([^"”]{4,})["”]', line)]
+    return chr(10).join(dict.fromkeys(quotes))
+
+
 def _spread_note(essays: list, essay_index: int, others: list[str]) -> str | None:
     """같은 지원서의 다른 문항 제목과 이미 쓴 글을 알려 문항마다 다른 경험·이력을 고르게 한다."""
     titles = [(e.title or f"문항 {i + 1}") for i, e in enumerate(essays) if i != essay_index]
@@ -939,11 +953,15 @@ def draft(body: EssayDraftRequest, client: SnowchatClient = Depends(get_draft_cl
     bot_id = get_settings().snowchat_draft_chatbot_id
 
     spread = _spread_note(essays, essay_index, body.other_drafts)
+    plan = (body.plan or "").strip() or None
+    plan_quotes = _plan_quotes(plan)
+    if plan_quotes:  # 소재 찾기에서 학생이 말한 소재도 근거로 쓸 수 있다
+        sources["plan"], labels["plan"] = plan_quotes, "소재 찾기 대화"
 
     def write(adjust: str | None):
         messages = build_draft_messages(
             context, masters, experiences, body.memo, _limit_phrase(limit) if limit else None, adjust,
-            notes=extra_notes_block(scholarship), others=spread,
+            notes=extra_notes_block(scholarship), others=spread, plan=plan,
         )
         request_id, result = _call(client, bot_id, "feedback_draft", scholarship.id, messages)
         try:

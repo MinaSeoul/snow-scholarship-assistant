@@ -2006,6 +2006,11 @@ export interface components {
              * @description 같은 지원서의 다른 문항에 이미 쓴 글(편집기 글 또는 받은 초안). 같은 경험을 되풀이하지 않게 AI에 알린다. 저장하지 않음
              */
             other_drafts?: string[];
+            /**
+             * Plan
+             * @description 소재 찾기에서 정리한 소재 메모·글의 구성(또는 전체 소재 배분). 있으면 초안이 그 소재를 중심으로 쓴다. 저장하지 않음
+             */
+            plan?: string | null;
         };
         /** EssayDraftResponse */
         EssayDraftResponse: {

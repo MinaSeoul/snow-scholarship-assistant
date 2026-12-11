@@ -47,6 +47,8 @@ type Props = {
   error: string | null;
   result: DraftResult | null;
   onGenerate: () => void;
+  /** 소재 찾기에서 정리한 소재·구성을 초안에 반영하는 중이면 true */
+  planUsed?: boolean;
   onInsert: (text: string) => void; // 초안 편집기 맨 뒤에 붙인다
   onClose: () => void;
 };
@@ -179,6 +181,9 @@ export function DraftPanel(props: Props) {
         </label>
       </div>
 
+      {props.planUsed && (
+        <p className="text-wrap-ko text-xs leading-5 text-ink-sub">소재 찾기에서 정리한 소재와 글의 구성을 이 초안에 반영해요. 반영하지 않으려면 편집기 아래의 체크를 풀어 주세요.</p>
+      )}
       <div className="flex flex-wrap items-center gap-2">
         <Button onClick={props.onGenerate} disabled={props.generating || noMaterials || !props.hasEssay}>
           {props.generating ? <LoaderCircle className="h-4 w-4 animate-spin" /> : <Sparkles className="h-4 w-4" />}
