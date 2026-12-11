@@ -83,7 +83,7 @@ export function LastYearSection({ items, studentId }: { items: ScholarshipListIt
   const shift = (delta: number) => setMonth((m) => monthOf(addDays(`${m.year}-${String(m.month).padStart(2, "0")}-15`, delta * 31)));
 
   return (
-    <section aria-label="작년 이맘때 열린 공고">
+    <section aria-label="작년 이맘때 열렸던 공고">
       {allRows && (
         <FilterPanel
           tabs={<StatusTabs counts={countByStatus(base.map(({ item }) => item))} total={base.length} value={status} onChange={setStatus} />}

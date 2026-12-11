@@ -33,7 +33,7 @@ export default function TimingPage() {
     <Layout>
       <PageTitle
         eyebrow="LAST YEAR"
-        title="작년 이맘때 열린 공고"
+        title="작년 이맘때 열렸던 공고"
         description={`${windowLabel(kstToday())} 사이에 열렸던 공고예요. 올해 일정에 참고하세요.`}
       />
       {!items && !error && <Loading label="공고를 불러오고 있어요." />}
