@@ -47,8 +47,8 @@ def _ask(sid: str, question: str = "지원할 수 있어요?", history=None, nid
 @pytest.mark.parametrize(
     "sid,nid,status,head,ask",
     [
-        ("VS-0001", "EX-2026-017", "needs_check", "[판정] 확인 필요 (needs_check) — 충족 1 · 미충족 0 · 정보 부족 0 · 직접 확인 1", "[프로필에서 입력할 정보] 없음"),
-        ("VS-0012", "EX-2026-017", "ineligible", "[판정] 미충족 (ineligible) — 충족 0 · 미충족 1 · 정보 부족 0", "[프로필에서 입력할 정보] 없음"),
+        ("VS-0001", "EX-2026-017", "needs_check", "[판정] 확인 전 (needs_check) — 충족 1 · 미충족 0 · 정보 부족 0 · 직접 확인 1", "[프로필에서 입력할 정보] 없음"),
+        ("VS-0012", "EX-2026-017", "ineligible", "[판정] 지원 불가 (ineligible) — 충족 0 · 미충족 1 · 정보 부족 0", "[프로필에서 입력할 정보] 없음"),
     ],
 )
 def test_counsel_context_per_demo_student(fake, sid, nid, status, head, ask):
@@ -74,7 +74,7 @@ def test_counsel_context_asks_for_missing_department(fake, monkeypatch):
     res = _ask("VS-0001", nid="IN-2026-002")
     assert res.status_code == 200 and res.json()["status"] == "needs_check"
     content = fake.calls[0][1][0]["content"]
-    assert "[판정] 확인 필요 (needs_check) — 충족 1 · 미충족 0 · 정보 부족 1 · 직접 확인 1" in content
+    assert "[판정] 확인 전 (needs_check) — 충족 1 · 미충족 0 · 정보 부족 1 · 직접 확인 1" in content
     # 학과는 포털 칸이라 프로필 입력으로 안내하지 않는다. 정보 부족 조건은 [확인할 조건]에 남는다
     assert "[프로필에서 입력할 정보] 없음" in content and "| 정보 부족 |" in content
 

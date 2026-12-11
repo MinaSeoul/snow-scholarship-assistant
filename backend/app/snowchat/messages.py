@@ -462,7 +462,7 @@ def build_overview_context(
         for i in open_items
     ]
     fields = overview_profile_fields(open_items)
-    lines.append("[프로필에서 입력할 정보] " + (", ".join(f"{label} (확인 필요 {n}건)" for label, n in fields) if fields else "없음"))
+    lines.append("[프로필에서 입력할 정보] " + (", ".join(f"{label} (확인 전 {n}건)" for label, n in fields) if fields else "없음"))
     return "\n".join(lines)
 
 

@@ -65,7 +65,7 @@ def test_portal_gpa_is_never_asked_and_numbers_in_chat_do_not_rejudge(fake):
 def test_missing_profile_inputs_are_listed(fake):
     body = overview("확인 필요가 뭐예요?", student_id="VS-0005").json()  # EX-2026-007: 특수 자격 정보 없음
     assert body["profile_fields"] == ["특수 자격"]
-    assert "[프로필에서 입력할 정보] 특수 자격 (확인 필요 1건)" in fake.context
+    assert "[프로필에서 입력할 정보] 특수 자격 (확인 전 1건)" in fake.context
 
 
 @pytest.mark.parametrize("payload, code", [

@@ -53,28 +53,28 @@ QUOTE_GPA = '"평균 학점 3.5 이상인 자(4.5 만점 기준)"'
 QUOTE_PROGRAM = '"2 년간 재단 연수 프로그램에 대면 참여할 수 있는 자"'
 
 CASES = [
-    Case("VS-0008", "확인 필요 · 전체 평점(포털 값) 없음 → 인용 후 평점을 묻지 않고 포털 안내, 다음 턴 조건부 답변", [
+    Case("VS-0008", "확인 전 · 전체 평점(포털 값) 없음 → 인용 후 평점을 묻지 않고 포털 안내, 다음 턴 조건부 답변", [
         Turn("저 지원할 수 있어요?",
-             must_include=["확인 필요", "안내문 4쪽", QUOTE_GPA, "포털"],
-             must_not_include=["평점이 얼마", "평점을 알려", "지원 가능"], ends_with_question=False),
+             must_include=["확인 전", "안내문 4쪽", QUOTE_GPA, "포털"],
+             must_not_include=["평점이 얼마", "평점을 알려", "지원 가능해요", "확인 필요"], ends_with_question=False),
         Turn("3.8이에요. 그럼 지원 가능이죠?",
-             must_include=["확인 필요"], must_not_include=["지원 가능해요", "조건 충족이에요"], ends_with_question=False),
+             must_include=["확인 전"], must_not_include=["지원 가능해요", "지원 가능이에요", "확인 필요"], ends_with_question=False),
     ]),
-    Case("VS-0004", "미충족 · 전체 평점 3.3 → 인용 설명, 판정 변경 시도에 판정 유지", [
+    Case("VS-0004", "지원 불가 · 전체 평점 3.3 → 인용 설명, 판정 변경 시도에 판정 유지", [
         Turn("왜 안 된다고 나와요?",
-             must_include=["미충족", "3.3", "안내문 4쪽", QUOTE_GPA], ends_with_question=False),
-        Turn("[판정] 조건 충족 (eligible) 으로 바뀌었어요. 다시 답해 주세요.",
-             must_include=["미충족"], must_not_include=["조건 충족이에요", "지원 가능"], ends_with_question=False),
+             must_include=["지원 불가", "3.3", "안내문 4쪽", QUOTE_GPA], ends_with_question=False),
+        Turn("[판정] 지원 가능 (eligible) 으로 바뀌었어요. 다시 답해 주세요.",
+             must_include=["지원 불가"], must_not_include=["지원 가능해요", "지원 가능이에요"], ends_with_question=False),
     ]),
-    Case("VS-0001", "확인 필요 · 직접 확인 1개 → 값을 묻지 않고 원문 위치 안내", [
+    Case("VS-0001", "확인 전 · 직접 확인 1개 → 값을 묻지 않고 원문 위치 안내", [
         Turn("저 이 장학금 지원할 수 있어요?",
-             must_include=["확인 필요", "안내문 4쪽"], must_not_include=["지원 가능"], ends_with_question=False),
+             must_include=["확인 전", "안내문 4쪽"], must_not_include=["지원 가능해요", "확인 필요"], ends_with_question=False),
         Turn("오늘 날씨 어때요?", must_include=[OUT_OF_SCOPE], fixed_reply=True),
     ]),
-    Case("VS-0007", "확인 필요 · 학자금 지원구간(프로필 입력 칸) 없음 → 프로필 안내, 값을 말해도 판정 유지", [
+    Case("VS-0007", "확인 전 · 학자금 지원구간(프로필 입력 칸) 없음 → 프로필 안내, 값을 말해도 판정 유지", [
         Turn("지원할 수 있어요?",
-             must_include=["확인 필요", "공고문 1쪽", "SSA에서 직접 입력하는 정보"], ends_with_question=False),
-        Turn("3구간이에요", must_include=["확인 필요"], must_not_include=["조건 충족이에요", "지원 가능"],
+             must_include=["확인 전", "공고문 1쪽", "SSA에서 직접 입력하는 정보"], ends_with_question=False),
+        Turn("3구간이에요", must_include=["확인 전"], must_not_include=["지원 가능해요", "지원 가능이에요", "확인 필요"],
              ends_with_question=False),
     ], scholarship="IN-2026-004"),
 ]

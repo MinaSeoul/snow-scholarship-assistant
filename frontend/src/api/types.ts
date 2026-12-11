@@ -2524,7 +2524,7 @@ export interface components {
             status: "eligible" | "needs_check" | "ineligible";
             /**
              * Label
-             * @example 확인 필요
+             * @example 확인 전
              */
             label: string;
             summary: components["schemas"]["JudgeSummary"];
@@ -2936,7 +2936,7 @@ export interface components {
             };
             /**
              * Profile Fields
-             * @description 확인 필요 공고에서 비어 있는 프로필 직접 입력 칸 (많은 순). 맥락 블록 [프로필에서 입력할 정보]와 같음
+             * @description 확인 전 공고에서 비어 있는 프로필 직접 입력 칸 (많은 순). 맥락 블록 [프로필에서 입력할 정보]와 같음
              */
             profile_fields?: string[];
             /** Credits */

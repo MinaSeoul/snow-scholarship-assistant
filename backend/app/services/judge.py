@@ -12,10 +12,12 @@
 - exclude: 조건에 해당하면(= 제외 대상) unmet, 해당하지 않으면 met
 - preferred: 조건에 해당하면 met(우대 해당), 아니면 unmet. 최종 상태에는 영향을 주지 않는다
 
-최종 상태: 필수·제외 조건 중 unmet이 있으면 미충족 → 아니면 missing·manual이 있으면
-확인 필요 → 아니면 조건 충족.
-화면 이름(label)은 STATUS_LABELS. 공고마다 사람 확인 조건이 있어 조건 충족은 사실상 0건이고,
-프런트는 0건이면 탭·필터에서 숨긴다. 상담 챗봇 프롬프트도 이 이름을 그대로 쓴다.
+최종 상태: 필수·제외 조건 중 unmet이 있으면 ineligible → 아니면 missing·manual이 있으면
+needs_check → 아니면 eligible.
+화면 이름(label)은 STATUS_LABELS: 지원 가능 / 확인 전 / 지원 불가 (12/11 프런트와 통일). 조건 하나의 결과는
+충족·미충족·정보 부족·직접 확인으로 따로 부른다. 공고마다 사람 확인 조건이 있어 eligible은 드물다.
+프런트는 학생이 확인할 조건을 모두 직접 체크하면 화면에서만 "지원 가능"으로 보여 준다(서버 판정은 그대로).
+상담 챗봇 맥락 블록과 프롬프트도 이 이름을 그대로 쓴다.
 
 담당: ① 백엔드·판정
 """
@@ -51,9 +53,9 @@ ASSUMPTIONS = (
 EXCEPTION_DOWNGRADES_UNMET = True
 
 STATUS_LABELS: dict[str, str] = {
-    "eligible": "조건 충족",
-    "needs_check": "확인 필요",
-    "ineligible": "미충족",
+    "eligible": "지원 가능",
+    "needs_check": "확인 전",
+    "ineligible": "지원 불가",
 }
 
 FIELD_LABELS: dict[str, str] = {
