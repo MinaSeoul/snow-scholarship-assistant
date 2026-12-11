@@ -12,8 +12,12 @@ import os
 from fastapi import APIRouter, Header, HTTPException
 from pydantic import BaseModel, Field
 
-from app.db.session import db_enabled
+from app.db import repository
+from app.db.session import db_enabled, get_engine
 from app.services import deadline_alerts, mail
+from app.services.dates import demo_today, now_kst
+from app.services.mock_portal import get_student
+from app.services.scholarships import get_scholarship
 
 router = APIRouter(prefix="/internal", tags=["internal"])
 
@@ -45,8 +49,52 @@ def run_deadline_alerts(x_cron_token: str | None = Header(default=None)) -> RunR
     _require_cron_token(x_cron_token)
     if not db_enabled():
         raise HTTPException(status_code=503, detail="마감 알림은 DB가 필요해요")
+    if demo_today() is not None:
+        # 시연 모드에서는 '오늘'이 실제 날짜가 아니라서 실제 메일을 보내지 않는다 (알림함 알림은 화면을 열 때 만들어진다)
+        raise HTTPException(status_code=409, detail="시연 모드(DEMO_TODAY)에서는 마감 알림 메일을 보내지 않아요")
     result = deadline_alerts.run_daily()
     return RunResponse(
         alerts_created=result["alerts_created"], mail=MailCounts(**result["mail"]),
         mail_configured=mail.mail_settings().configured,
     )
+
+
+# ---------- 시연 직전 초기화 ----------
+
+DEMO_STUDENT = "VS-0001"
+DEMO_AWARD_SCHOLARSHIP = "EX-2026-021"  # 결과 발표(11/23)가 지난 공고 → 시연 기준일 11/24에 수혜 여부 알림이 뜬다
+
+
+class DemoResetRequest(BaseModel):
+    student_id: str = Field(default=DEMO_STUDENT, description="지원 준비 중 1건을 넣을 시연 학생")
+    scholarship_id: str = Field(default=DEMO_AWARD_SCHOLARSHIP, description="결과 발표가 지난 공고 (수혜 여부 알림 시연용)")
+
+
+class DemoResetResponse(BaseModel):
+    demo_today: str
+    cleared: dict[str, int] = Field(description="비운 기록 수 (applications, scraps, notifications, deadline_alerts)")
+    student_id: str
+    scholarship_id: str
+
+
+@router.post("/demo/reset", response_model=DemoResetResponse)
+def reset_demo(body: DemoResetRequest | None = None, x_cron_token: str | None = Header(default=None)) -> DemoResetResponse:
+    """시연 직전 초기화. 시연 모드(DEMO_TODAY)에서만 동작한다 (실제 운영 데이터를 실수로 지우지 않게).
+
+    테스트로 쌓인 지원·수혜 기록, 관심 공고, 알림함, 마감 알림 기록을 비우고,
+    시연 학생에게 '결과 발표가 지난 공고'를 지원 준비 중으로 1건 넣는다. 학생이 알림함을 열면 수혜 여부 알림이 생긴다.
+    """
+    _require_cron_token(x_cron_token)
+    today = demo_today()
+    if today is None:
+        raise HTTPException(status_code=409, detail="시연 모드(DEMO_TODAY)일 때만 초기화할 수 있어요")
+    engine = get_engine()
+    if engine is None or not db_enabled():
+        raise HTTPException(status_code=503, detail="초기화는 DB가 필요해요")
+    body = body or DemoResetRequest()
+    if get_student(body.student_id) is None:
+        raise HTTPException(status_code=404, detail="가상 학생을 찾을 수 없습니다.")
+    if get_scholarship(body.scholarship_id) is None:
+        raise HTTPException(status_code=404, detail="장학금을 찾을 수 없습니다.")
+    cleared = repository.reset_demo_state(engine, body.student_id, body.scholarship_id, now_kst().isoformat(timespec="seconds"))
+    return DemoResetResponse(demo_today=today.isoformat(), cleared=cleared, student_id=body.student_id, scholarship_id=body.scholarship_id)

@@ -2,11 +2,12 @@ import { PencilLine, ShieldCheck } from "lucide-react";
 import type { ScholarshipDetail } from "@/api/client";
 import { formatStamp } from "@/lib/admin/format";
 import { cn } from "@/lib/utils";
+import { nowMs } from "@/lib/today";
 
 const CHANGED_BADGE_DAYS = 7;
 
 /** 장학팀이 최근 7일 안에 고쳐 승인했는가 */
-export function isRecentlyChanged(changedAt: string | null | undefined, now = Date.now()): boolean {
+export function isRecentlyChanged(changedAt: string | null | undefined, now = nowMs()): boolean {
   if (!changedAt) return false;
   return now - Date.parse(changedAt) < CHANGED_BADGE_DAYS * 24 * 60 * 60 * 1000;
 }
