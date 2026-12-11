@@ -474,3 +474,22 @@ def test_build_text_without_status_change():
 def test_build_text_shows_missing_values_as_none():
     _, body = notif.build_text("공고", ["info_changed"], [("선발 규모", "", "30명")], "확인 필요", "확인 필요", False)
     assert "선발 규모: 없음 → 30명" in body
+
+
+def test_one_students_error_does_not_block_the_other_students(auth, monkeypatch):
+    scrap(S1)
+    scrap(S2)
+    real_judge = notif.judge
+
+    def judge_failing_for_s1(student, scholarship, *, student_id):
+        if student_id == S1:
+            raise RuntimeError("boom")
+        return real_judge(student, scholarship, student_id=student_id)
+
+    monkeypatch.setattr(notif, "judge", judge_failing_for_s1)
+    edit_and_approve(auth, fields_of(deadline_foundation="2026-12-20T23:59"))
+    assert inbox(S2)["unread_count"] == 1  # S1 때문에 S2의 알림이 막히지 않는다
+    assert inbox(S1)["items"] == []
+    monkeypatch.setattr(notif, "judge", real_judge)
+    notif.process_pending()  # 실패한 작업이 다시 시도되어 S1도 받는다 (S2는 중복되지 않는다)
+    assert inbox(S1)["unread_count"] == 1 and inbox(S2)["unread_count"] == 1

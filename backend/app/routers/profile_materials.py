@@ -130,10 +130,11 @@ def read_experience_files(student_id: str) -> ExperienceListResponse:
 
 
 @router.post("/experience-files", response_model=ExperienceEntry, status_code=201)
-async def upload_experience_file(student_id: str, file: UploadFile = File(...)) -> ExperienceEntry:
+def upload_experience_file(student_id: str, file: UploadFile = File(...)) -> ExperienceEntry:
     """이력 파일을 올린다. 서버가 텍스트로 바꿔 저장하고 파일 자체는 저장하지 않는다 (규칙은 /feedback/experiences/convert와 같다)."""
     _require_student(student_id)
-    data = await file.read(MAX_FILE_BYTES + 1)
+    # def(동기)로 둬서 FastAPI가 스레드풀에서 실행한다: 파일 변환(PDF·문서 해석)이 오래 걸려도 다른 요청이 멈추지 않는다.
+    data = file.file.read(MAX_FILE_BYTES + 1)
     try:
         converted = convert_experience_file(file.filename or "", data, materials.MAX_EXPERIENCE_CHARS)
         row = materials.add_experience_file(student_id, (file.filename or "이력 파일")[:80], converted.kind, converted.text)

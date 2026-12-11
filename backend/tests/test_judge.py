@@ -295,3 +295,12 @@ def test_a_notice_without_deciding_conditions_asks_for_a_check_instead_of_saying
 
 def test_a_notice_with_a_real_condition_is_unchanged():
     assert run([cond("gpa_prev", ">=", 3.0)], gpa_prev=3.5).status == "eligible"
+
+
+def test_a_condition_lowered_by_an_exception_is_not_reported_as_auto_cleared():
+    """기준을 못 채웠지만 예외 조항 때문에 확인 필요가 된 조건은 "자동 판정 조건 모두 충족"이 아니다."""
+    result = run([cond("gpa_prev", ">=", 3.0), cond("gpa_prev", ">=", 4.0, exception="휴학생은 예외")], gpa_prev=3.5)
+    assert result.status == "needs_check"
+    assert result.summary.to_check == 1 and result.summary.auto_cleared is False
+    plain = run([cond("gpa_prev", ">=", 3.0), manual("추천서 제출")], gpa_prev=3.5)
+    assert plain.summary.auto_cleared is True  # 사람 확인 조건만 남은 경우는 그대로

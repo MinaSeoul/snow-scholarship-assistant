@@ -58,6 +58,13 @@ def deadline_text(value: datetime | None) -> str | None:
     return value.astimezone(KST).date().isoformat() if value.second else value.isoformat()
 
 
+def is_past_deadline(end: datetime, now: datetime) -> bool:
+    """마감 시각이 지났는가. 분 단위로 적힌 마감("23:59")은 그 분이 끝날 때까지(23:59:59) 유효하다."""
+    if end.second == 0 and end.microsecond == 0:
+        end = end + timedelta(minutes=1) - timedelta(microseconds=1)
+    return now > end
+
+
 def dday(deadline: str | date | datetime | None, now: datetime | None = None) -> Dday | None:
     """마감 정보가 없거나 형식이 틀리면 None."""
     if not deadline:
@@ -68,7 +75,7 @@ def dday(deadline: str | date | datetime | None, now: datetime | None = None) ->
         return None
     now = (now or now_kst()).astimezone(KST)
     days_left = (d - now.date()).days
-    closed = now > end
+    closed = is_past_deadline(end, now)
     if closed:
         label = "마감"
     elif days_left == 0:
