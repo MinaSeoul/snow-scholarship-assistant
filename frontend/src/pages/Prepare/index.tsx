@@ -321,12 +321,9 @@ function WritingSummary({ scholarship, studentId }: { scholarship: ScholarshipDe
       )}
 
       {hasWriting && (
-        <div className="flex flex-col gap-1.5">
-          <Button size="lg" className="w-fit" onClick={() => open(essays.length > 1 ? undefined : 0)}>
-            <PenLine className="h-4 w-4" />{written ? "지원서 이어서 쓰기" : "지원서 작성하기"}
-          </Button>
-          <span className="text-xs text-ink-muted">소재 찾기 대화, 문항별 초안 쓰기와 점검을 한 화면에서 해요. 초안은 이 브라우저에만 저장돼요.</span>
-        </div>
+        <Button size="lg" className="w-fit" onClick={() => open(essays.length > 1 ? undefined : 0)}>
+          <PenLine className="h-4 w-4" />{written ? "지원서 이어서 쓰기" : "지원서 작성하기"}
+        </Button>
       )}
 
       {app?.ai_policy && (
