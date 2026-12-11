@@ -249,7 +249,7 @@ export function ExperiencesBox({ value, fileName, onChange, profileFiles, profil
         <div className="flex flex-wrap items-center gap-2 border-t border-line pt-3">
           <Button type="button" onClick={onStart}>
             <MessageCircleQuestion className="h-4 w-4" />
-            {hasAny ? "경험 목록으로 소재 찾기 시작" : "소재 찾기 대화 시작"}
+            대화로 소재 찾기 시작
           </Button>
           <span className="text-xs text-ink-muted">{hasAny ? "목록에서 문항에 맞는 경험을 먼저 추천해 드려요." : "목록 없이도 질문으로 소재를 찾아 드려요."}</span>
         </div>

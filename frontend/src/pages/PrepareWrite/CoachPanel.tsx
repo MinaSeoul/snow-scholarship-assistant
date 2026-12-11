@@ -124,7 +124,7 @@ export function CoachPanel({ scholarshipId, scope, essayIndex, turns, onTurns, e
         ) : (
           <Button onClick={() => void send(COACH_START)}>
             <MessageCircleQuestion className="h-4 w-4" />
-            {carryOver && !whole ? "나눈 소재로 이어서 시작" : experiences.trim() ? "경험 목록으로 소재 찾기 시작" : "소재 찾기 대화 시작"}
+            {carryOver && !whole ? "나눈 소재로 이어서 시작" : "대화로 소재 찾기 시작"}
           </Button>
         )}
         {error && <p className="text-[13px] text-ineligible">{error}</p>}
