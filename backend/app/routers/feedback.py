@@ -83,6 +83,9 @@ def _proof_status(criterion: str) -> str | None:
         return "서류로 평가"
     return None
 NOT_CONFIGURED = (503, "지원서 AI 기능이 아직 준비되지 않았어요. 평가 요소를 보며 직접 점검해 주세요.")
+# 크레딧이 떨어졌거나 AI 서버가 점검 중일 때: 상담용 문구("판정 결과 참고")가 아니라 지원서 기능에 맞는 안내
+UNAVAILABLE_KINDS = ("no_credits", "maintenance")
+UNAVAILABLE = (503, "지원서 AI 기능을 지금은 이용할 수 없어요. 직접 작성하거나 잠시 뒤 다시 시도해 주세요.")
 
 
 # ---------- 요청·응답 ----------
@@ -334,6 +337,8 @@ def _call(client: SnowchatClient, bot_id: str | None, feature: str, scholarship_
         status_code, detail = ERROR_RESPONSES.get(exc.kind, (502, "AI 응답을 받지 못했어요."))
         if exc.kind == "not_configured":
             status_code, detail = NOT_CONFIGURED
+        elif exc.kind in UNAVAILABLE_KINDS:
+            status_code, detail = UNAVAILABLE
         headers = {"Retry-After": str(exc.retry_after)} if exc.retry_after is not None else None
         raise HTTPException(status_code=status_code, detail=detail, headers=headers) from exc
     log_llm_call(

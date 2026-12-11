@@ -234,10 +234,19 @@ def test_bad_json_and_guardrail_fail_are_502(configured):
 def test_snowchat_errors_are_mapped(configured):
     from app.routers.chat import ERROR_RESPONSES
 
-    for kind in ("no_credits", "timeout", "rate_limited"):
+    for kind in ("timeout", "rate_limited"):
         use(SeqClient(error=SnowchatError(kind, "x", http_status=402)))
         r = post(experiences=EXP)
         assert (r.status_code, r.json()["detail"]) == ERROR_RESPONSES[kind]
+
+
+def test_no_credits_and_maintenance_say_the_feature_is_unavailable(configured):
+    """크레딧이 떨어져도 상담용 문구("판정 결과 참고")가 아니라 지원서 기능에 맞는 안내가 나간다."""
+    for kind in ("no_credits", "maintenance"):
+        use(SeqClient(error=SnowchatError(kind, "x", http_status=402)))
+        r = post(experiences=EXP)
+        assert r.status_code == 503
+        assert "지원서 AI 기능을 지금은 이용할 수 없어요" in r.json()["detail"] and "판정 결과" not in r.json()["detail"]
 
 
 def test_draft_text_is_not_logged(configured, caplog):
