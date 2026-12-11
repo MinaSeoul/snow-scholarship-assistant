@@ -47,19 +47,19 @@ export function FitCard(props: Props) {
 
   return (
     <section aria-label="공고 평가 기준과 비교" className={cn("flex flex-col gap-3", props.embedded ? "border-t border-line pt-4" : "rounded-2xl border border-line bg-white p-4")}>
-      <div className="flex flex-col gap-1">
+      {/* 제목과 버튼을 한 줄에: 제목은 왼쪽, 버튼(과 결과 닫기)은 오른쪽 */}
+      <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
         <p className="flex items-center gap-1.5 text-sm font-extrabold text-ink"><Search className="h-4 w-4 text-brand" />공고 평가 기준과 비교 <span className="text-xs font-normal text-ink-muted">(선택)</span></p>
-      </div>
-
-      <div className="flex flex-wrap items-center gap-2">
-        <Button size="sm" variant="outline" onClick={props.onRun} disabled={props.busy || props.noMaterials}>
-          {props.busy ? <LoaderCircle className="h-3.5 w-3.5 animate-spin" /> : <Search className="h-3.5 w-3.5" />}
-          {props.busy ? "비교하는 중 (10초 안팎)" : result ? "다시 비교" : "비교해 보기"}
-        </Button>
-        {props.noMaterials && <span className="text-xs text-ink-muted">쓸 재료가 없어요. 마스터 자소서나 경험을 먼저 채워 주세요.</span>}
-        {result && !props.busy && (
-          <button type="button" onClick={props.onClose} className="ml-auto inline-flex items-center gap-1 text-xs font-semibold text-ink-sub hover:text-ink"><X className="h-3.5 w-3.5" />결과 닫기</button>
-        )}
+        <div className="ml-auto flex flex-wrap items-center gap-2">
+          {props.noMaterials && <span className="text-xs text-ink-muted">쓸 재료가 없어요. 마스터 자소서나 경험을 먼저 채워 주세요.</span>}
+          {result && !props.busy && (
+            <button type="button" onClick={props.onClose} className="inline-flex items-center gap-1 text-xs font-semibold text-ink-sub hover:text-ink"><X className="h-3.5 w-3.5" />결과 닫기</button>
+          )}
+          <Button size="sm" variant="outline" onClick={props.onRun} disabled={props.busy || props.noMaterials}>
+            {props.busy ? <LoaderCircle className="h-3.5 w-3.5 animate-spin" /> : <Search className="h-3.5 w-3.5" />}
+            {props.busy ? "비교하는 중 (10초 안팎)" : result ? "다시 비교" : "비교해 보기"}
+          </Button>
+        </div>
       </div>
       {props.error && <p className="text-wrap-ko text-[13px] text-ineligible" role="alert">{props.error}</p>}
 
