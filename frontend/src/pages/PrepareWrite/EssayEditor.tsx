@@ -168,7 +168,7 @@ export function EssayEditor(props: Props) {
           rows={14}
           aria-label={`${props.title} 초안`}
           placeholder="직접 쓴 초안을 입력하세요."
-          className="text-wrap-ko min-h-[320px] w-full resize-y rounded-t-2xl bg-transparent px-5 py-4 text-[15px] leading-8 text-ink outline-none placeholder:text-ink-muted"
+          className="text-wrap-ko h-[520px] w-full resize-none overflow-y-auto rounded-t-2xl bg-transparent px-5 py-4 text-[15px] leading-8 text-ink outline-none placeholder:text-ink-muted"
         />
         <div className="flex flex-wrap items-center justify-end gap-x-3 gap-y-2 border-t border-line px-4 py-2.5">
           {/* 현재 글자 수 / 분량. 넘치면 빨강, 최소에 못 미치면 노랑 */}
