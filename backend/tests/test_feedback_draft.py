@@ -162,7 +162,7 @@ def test_dedicated_key_is_used_for_the_call_and_other_bots_keep_the_team_key(mon
     assert post(experiences=EXP).status_code == 200
     r = client.post("/feedback/coach", json={"scholarship_id": SID, "essay_index": 0, "message": "시작"})
     assert r.status_code == 200  # 코치는 답을 글 그대로 돌려준다
-    assert sent[0] == ("mine", "333") and sent[1] == ("team", "222")
+    assert sent[0] == ("mine", "333") and sent[-1] == ("team", "222")  # 분량 목표가 있으면 초안이 한 번 더 불릴 수 있음
 
 
 # ---------- 정상 흐름 ----------
@@ -172,18 +172,17 @@ def test_draft_with_experiences_only(configured):
     r = post(experiences=EXP, memo="수련회를 강조해 주세요")
     assert r.status_code == 200
     body = r.json()
-    assert body["blocked"] is False and body["retried"] is False and len(fake.calls) == 1
-    assert fake.calls[0][0] == "333"
+    assert body["blocked"] is False and fake.calls[0][0] == "333"
     para = body["paragraphs"][0]
     assert para["status"] == "ok" and para["sources"] == [{"source": "list", "label": "경험 목록", "quote": Q1}]
     assert body["text"] == para["text"]
     assert body["unfilled"][0]["topic"] == "장학금 활용 계획"
-    assert body["count"]["chars_with_spaces"] == len(para["text"]) and body["count"]["limit_status"] is None
+    assert body["count"]["chars_with_spaces"] == len(para["text"]) and body["count"]["limit_status"] == "under"  # 분량이 없어도 기본 목표(700~1,000자)와 비교
     assert "AI가 쓴 초안" in body["notice"]
-    assert body["credits"] == 4.0
+    assert body["credits"] == 8.0  # 기본 목표(700~1,000자)에 못 미쳐 한 번 더 씀
     msg = fake.last
     assert "[마스터 자소서] 없음" in msg and "[경험 목록]\n" + EXP in msg
-    assert "[학생 메모] 수련회를 강조해 주세요" in msg and "[분량] 없음" in msg and "[분량 조정] 없음" in msg
+    assert "[학생 메모] 수련회를 강조해 주세요" in msg and "[분량] 공백 포함 글자 700~1,000자" in msg
     assert "[AI 활용 규정] 없음" in msg and "[문항]" in msg
 
 
@@ -341,7 +340,7 @@ def test_over_limit_retries_once_with_code_counted_adjust_line(configured):
     body = post(experiences=EXP, limit_override="100자 이내").json()
     assert len(fake.calls) == 2 and body["retried"] is True
     first, second = (c[1][0]["content"] for c in fake.calls)
-    assert "[분량] 공백 포함 글자 100자 이내" in first and "[분량 조정] 없음" in first
+    assert "[분량] 공백 포함 글자 80~100자" in first and "[분량 조정] 없음" in first
     assert "[분량 조정] 지난 초안 130자: 30자 넘침" in second  # 글자 수는 코드가 센다
     assert body["count"]["chars_with_spaces"] == 95 and body["count"]["limit_status"] == "ok"
     assert body["length_note"] is None
@@ -373,7 +372,7 @@ def test_under_limit_asks_to_expand_and_ok_needs_no_retry(configured):
     body = post(experiences=EXP, limit_override="100자 이상").json()
     assert "[분량 조정] 지난 초안 40자: 60자 모자람" in fake.calls[1][1][0]["content"]
     assert "못 채웠어요" in body["length_note"]
-    ok = use(SeqClient(long_draft(150)))
+    ok = use(SeqClient(long_draft(120)))
     assert post(experiences=EXP, limit_override="100자 이상").json()["retried"] is False and len(ok.calls) == 1
 
 
@@ -387,8 +386,47 @@ def test_no_retry_without_limit_or_when_only_unfilled(configured):
 def test_bytes_limit_uses_cp949_bytes(configured):
     fake = use(SeqClient(long_draft(60)))
     body = post(experiences=EXP, limit_override="100byte").json()
-    assert "[분량] CP949 바이트 100바이트 이내" in fake.calls[0][1][0]["content"]
+    assert "[분량] CP949 바이트 80~100바이트" in fake.calls[0][1][0]["content"]
     assert body["count"]["limit_unit"] == "bytes" and body["count"]["limit_status"] == "over"
+
+
+def test_announced_max_only_aims_for_at_least_80_percent(configured):
+    fake = use(SeqClient(long_draft(300), long_draft(790)))
+    body = post(experiences=EXP, limit_override="800자 이내").json()
+    assert "[분량] 공백 포함 글자 640~800자" in fake.calls[0][1][0]["content"]
+    assert "[분량 조정] 지난 초안 300자: 340자 모자람" in fake.calls[1][1][0]["content"]
+    assert body["count"]["chars_with_spaces"] == 790 and body["count"]["limit"] == "800자 이내" and body["count"]["limit_source"] == "직접 입력"
+
+
+def test_no_announced_limit_uses_default_target_and_says_so(configured):
+    fake = use(SeqClient(long_draft(300), long_draft(800)))
+    body = post(experiences=EXP).json()
+    assert "[분량] 공백 포함 글자 700~1,000자" in fake.calls[0][1][0]["content"]
+    assert body["retried"] is True and body["count"]["chars_with_spaces"] == 800
+    assert body["count"]["limit_source"] == "기본 목표" and body["count"]["limit"] == "공백 포함 700~1,000자"
+    assert body["length_note"] is None
+
+
+def test_document_total_is_split_across_its_essays(configured):
+    """「자기소개서 총 1,500자 이상」은 4문항이라 문항당 375자 이상(최대 525자)을 겨냥한다."""
+    fake = use(SeqClient(long_draft(400)))
+    body = client.post("/feedback/draft", json={"student_id": "VS-0001", "scholarship_id": "EX-2026-021", "essay_index": 1, "experiences": EXP}).json()
+    assert "[분량] 공백 포함 글자 375~525자" in fake.calls[0][1][0]["content"]
+    assert body["count"]["limit_source"] == "합계 배분" and "÷ 4문항" in body["count"]["limit"] and body["retried"] is False
+
+
+def test_other_essays_and_their_drafts_reach_the_request_so_experiences_are_not_repeated(configured):
+    fake = use(SeqClient(long_draft(800)))
+    post(experiences=EXP, memo="수련회를 강조", other_drafts=["자기소개서 1: 청년회 총무로 수련회를 기획했습니다."])
+    msg = fake.calls[0][1][0]["content"]
+    assert "[학생 메모] 수련회를 강조" in msg
+    assert "자기소개서 1 (자기소개서 양식 3쪽)" in msg and "되풀이하지 마세요" in msg  # 다른 문항 제목
+    assert "- 자기소개서 1: 청년회 총무로 수련회를 기획했습니다." in msg
+
+
+def test_single_essay_application_adds_no_spread_note(configured, monkeypatch):
+    from app.routers import feedback as fr
+    assert fr._spread_note([type("E", (), {"title": "지정양식"})()], 0, []) is None
 
 
 def test_extra_notes_reach_the_draft_request(configured, monkeypatch):

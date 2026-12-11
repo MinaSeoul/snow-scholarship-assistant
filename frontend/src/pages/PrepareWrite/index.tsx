@@ -300,6 +300,14 @@ function Writer({
     }
   };
 
+  /** 같은 지원서의 다른 문항에 이미 있는 글(편집기 글, 없으면 받아 둔 초안). 서버가 같은 경험을 되풀이하지 않게 AI에 알린다 */
+  const otherDrafts = (index: number) =>
+    essays.flatMap((e, i) => {
+      if (i === index) return [];
+      const text = (essayOf(i).draft.trim() || draftResults[i]?.text?.trim() || "").slice(0, 500);
+      return text ? [`${e.title ?? `문항 ${i + 1}`}: ${text}`] : [];
+    });
+
   const generateDraft = async (index: number) => {
     const essay = essayOf(index);
     setDraftBusy((b) => ({ ...b, [index]: true }));
@@ -313,6 +321,7 @@ function Writer({
         experiences: composed.text || null,
         memo: draftMemos[index]?.trim() || null,
         limit_override: !essays[index]?.limit && essay.limitOverride.trim() ? essay.limitOverride.trim() : null,
+        other_drafts: otherDrafts(index),
       });
       setDraftResults((r) => ({ ...r, [index]: toDraftResult(res) }));
     } catch (e) {
