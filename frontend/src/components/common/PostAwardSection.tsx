@@ -1,4 +1,4 @@
-import { CalendarCheck, CircleAlert, Copy, FileText, GraduationCap, type LucideIcon } from "lucide-react";
+import { CalendarCheck, CalendarX2, Copy, FileText, GraduationCap, type LucideIcon } from "lucide-react";
 import { attachmentUrl, type ScholarshipDetail } from "@/api/client";
 import { DetailCard, DetailItem, DetailSection, ITEM_TEXT, SourceLink, SourceQuote } from "./DetailParts";
 import { postAwardItems, type PostAwardKind } from "@/lib/postAward";
@@ -7,8 +7,8 @@ const KIND_ICONS: Record<PostAwardKind, LucideIcon> = {
   activity: CalendarCheck,
   duplicate: Copy,
   grade: GraduationCap,
+  leave: CalendarX2,
   report: FileText,
-  other: CircleAlert,
 };
 
 export function PostAwardSection({ scholarship }: { scholarship: ScholarshipDetail }) {
@@ -24,7 +24,6 @@ export function PostAwardSection({ scholarship }: { scholarship: ScholarshipDeta
             return (
               <DetailItem key={item.key} icon={<Icon className="h-5 w-5" />} title={item.title}>
                 {item.detail && <p className={ITEM_TEXT}>{item.detail}</p>}
-                {item.penalty && <p className="text-sm font-bold leading-6 text-ineligible">어기면 반환·자격 정지 등 불이익이 있어요</p>}
                 <SourceQuote
                   source={item.evidence && <SourceLink file={item.file} page={item.page} href={attachmentUrl(scholarship, item.file, item.page)} />}
                   quote={item.evidence}

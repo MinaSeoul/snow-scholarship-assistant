@@ -47,18 +47,6 @@
       "evidence": "재학증명서",
       "page": 2,
       "file": "EX-2026-012_notice.pdf"
-    },
-    {
-      "type": "required",
-      "field": "activities",
-      "op": "manual",
-      "value": "2027년 장학 활동(2027 겨울청년마음훈련, 2027 여름청년마음훈련, 장학생 독서모임 및 마음공부, 청년법회 월 1회 이상 참석)에 성실히 참여",
-      "unit": null,
-      "exception": null,
-      "judgeable": false,
-      "evidence": "최종 합격자는 2027 겨울청년마음훈련을 시작으로, 안내된 활동내용에 성실히 참여해야 합니다.",
-      "page": 1,
-      "file": "EX-2026-012_guide.pdf"
     }
   ],
   "duplicate_policy": null,

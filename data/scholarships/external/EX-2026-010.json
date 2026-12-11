@@ -55,42 +55,6 @@
       "evidence": "가. 음악, 미술, 무용, 체육, 연극, 학습 분야에서 재능을 보이는 학생 중",
       "page": 1,
       "file": "EX-2026-010_notice.pdf"
-    },
-    {
-      "type": "required",
-      "field": "activities",
-      "op": "manual",
-      "value": "장학증서 수여식 참석 (2027년 2월 마지막 주 예정)",
-      "unit": null,
-      "exception": null,
-      "judgeable": false,
-      "evidence": "가. 장학증서 수여식 참석: 2027년 2월 마지막 주 예정",
-      "page": 2,
-      "file": "EX-2026-010_notice.pdf"
-    },
-    {
-      "type": "required",
-      "field": "activities",
-      "op": "manual",
-      "value": "재단 주관 행사 참여 (연 1~2회)",
-      "unit": null,
-      "exception": null,
-      "judgeable": false,
-      "evidence": "다. 재단에서 주관하는 행사에 참여(연 1〜2회 진행 예정, 상세 일정은 추후 안내)",
-      "page": 2,
-      "file": "EX-2026-010_notice.pdf"
-    },
-    {
-      "type": "required",
-      "field": "activities",
-      "op": "manual",
-      "value": "행사 재능기부, 대학생 멘토링 등 지역사회 공헌 활동 필수 참여",
-      "unit": null,
-      "exception": null,
-      "judgeable": false,
-      "evidence": "라. 행사 재능기부, 대학생 멘토링 등 지역사회 공헌 활동 필수 참여",
-      "page": 2,
-      "file": "EX-2026-010_notice.pdf"
     }
   ],
   "duplicate_policy": {

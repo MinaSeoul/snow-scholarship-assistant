@@ -61,7 +61,7 @@ export function ScholarshipCard({ id, name, sourceLabel, category, amount, quota
         )}
       </div>
       <div className={cn(!compact && "min-h-[4.625rem] sm:min-h-0")}>
-        <h3 title={name} className={cn("font-bold text-slate-900", compact ? "text-wrap-ko text-sm leading-5" : "line-clamp-2 break-keep text-lg leading-7 sm:line-clamp-1 sm:break-all")}>
+        <h3 title={name} className={cn("font-bold text-slate-900", compact ? "text-wrap-ko text-sm leading-5" : "break-keep text-lg leading-7 [overflow-wrap:anywhere]")}>
           {/* compact는 「상세 보기」 버튼 대신 카드 전체가 상세 링크 (링크 영역을 카드 크기로 늘림, 책갈피는 그 위에) */}
           {compact ? (
             <Link

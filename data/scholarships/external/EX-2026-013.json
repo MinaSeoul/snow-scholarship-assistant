@@ -55,18 +55,6 @@
       "evidence": "예체능계, 의대, 약대, 간호대, 사범대 등 특수.전문계열 및 전공 제외",
       "page": 1,
       "file": "EX-2026-013_notice.pdf"
-    },
-    {
-      "type": "required",
-      "field": "other",
-      "op": "manual",
-      "value": "증서수여식 등 재단 행사 필수 참석",
-      "unit": null,
-      "exception": "선발학기 장학생은 증서수여식 불참시 선발취소",
-      "judgeable": false,
-      "evidence": "증서수여식, 워크샵, 하계행사 등 재단 행사에 필수 참석해야 하며, 불참시 불이익을 당할수도 있음.",
-      "page": 2,
-      "file": "EX-2026-013_notice.pdf"
     }
   ],
   "duplicate_policy": {

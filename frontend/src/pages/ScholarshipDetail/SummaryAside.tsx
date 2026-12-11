@@ -56,9 +56,9 @@ export function SummaryAside({ scholarship, dday, onAsk, onPrepare, chatOpen = f
         <Fact label="추천서" muted={recommendation === UNKNOWN}><FactText value={recommendation} /></Fact>
         {(email || phone) && (
           <Fact label="제출·문의">
-            <span className="flex flex-wrap gap-x-3 font-medium">
-              {email && <a href={`mailto:${email}`} className="break-all text-primary hover:underline">{email}</a>}
+            <span className="grid justify-items-start font-medium">
               {phone && <span>{phone}</span>}
+              {email && <a href={`mailto:${email}`} className="break-all text-primary hover:underline">{email}</a>}
             </span>
           </Fact>
         )}

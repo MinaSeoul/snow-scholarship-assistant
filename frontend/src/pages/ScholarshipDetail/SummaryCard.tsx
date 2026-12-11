@@ -122,9 +122,9 @@ export function SummaryCard({ scholarship, dday }: { scholarship: ScholarshipDet
         <Fact label="기관" wide={!email && !phone}>{scholarship.organization}</Fact>
         {(email || phone) && (
           <Fact label="제출·문의">
-            <span className="flex flex-wrap gap-x-3">
-              {email && <a href={`mailto:${email}`} className="break-all text-primary hover:underline">{email}</a>}
+            <span className="grid justify-items-start">
               {phone && <span>{phone}</span>}
+              {email && <a href={`mailto:${email}`} className="break-all text-primary hover:underline">{email}</a>}
             </span>
           </Fact>
         )}

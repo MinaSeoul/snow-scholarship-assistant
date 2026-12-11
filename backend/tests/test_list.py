@@ -111,7 +111,7 @@ def test_list_api():
     assert item["status"] == "needs_check" and item["deadline_foundation"] == "2026-11-13T23:59:00+09:00"
     assert item["dday_foundation"]["deadline"] == "2026-11-13T23:59:00+09:00" and "dday" in item
     assert len(body["items"]) == 31
-    assert body["counts"]["eligible"] == 0 and body["counts"]["needs_check"] >= 1
+    assert [i["scholarship_id"] for i in body["items"] if i["status"] == "eligible"] == ["EX-2026-012"] and body["counts"]["needs_check"] >= 1
     open_checks = [i for i in body["items"] if i["status"] == "needs_check" and not i["closed"]]
     keys = [(not i["summary"]["auto_cleared"], i["summary"]["to_check"]) for i in open_checks]
     assert keys == sorted(keys) and any(i["summary"]["auto_cleared"] for i in open_checks)
