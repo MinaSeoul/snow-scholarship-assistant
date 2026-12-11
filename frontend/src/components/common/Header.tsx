@@ -1,6 +1,6 @@
-import { UserRound } from "lucide-react";
 import { NotificationBell } from "./NotificationBell";
-import { Link, NavLink, useLocation, useNavigate } from "react-router-dom";
+import { ProfileMenu } from "./ProfileMenu";
+import { Link, NavLink, useLocation } from "react-router-dom";
 import { viewHref, type ViewGroup } from "@/lib/viewPreference";
 import { useStudent } from "@/hooks/useStudent";
 import { cn } from "@/lib/utils";
@@ -21,15 +21,14 @@ function isActive(to: string, pathname: string, search: string): boolean {
 }
 
 export function Header() {
-  const { student, studentId } = useStudent();
-  const navigate = useNavigate();
+  const { studentId } = useStudent();
   const { pathname, search } = useLocation();
   const links = navigation.map((item) => ({ ...item, href: item.group ? viewHref(item.group) : item.to, active: isActive(item.to, pathname, search) }));
 
   return (
     <header className="sticky top-0 z-30 border-b bg-white/95 backdrop-blur">
       <div className="mx-auto flex h-16 max-w-[1180px] items-center gap-5 px-4 sm:px-6">
-        <NavLink to={studentId ? "/profile" : "/login"} aria-label="내 장학 프로필" title="내 장학 프로필" className="flex shrink-0 items-center">
+        <NavLink to={studentId ? "/scholarships" : "/login"} aria-label="내 맞춤 리스트로 이동" title="내 맞춤 리스트" className="flex shrink-0 items-center">
           <img src="/brand/snow-logo-horizontal.svg" alt="SSA SNOW Scholarship Assistant" className="h-11 w-auto object-contain" />
         </NavLink>
         <nav className="hidden h-full items-center md:flex">
@@ -39,10 +38,7 @@ export function Header() {
         </nav>
         <div className="ml-auto flex items-center gap-2.5">
           <NotificationBell />
-          <button type="button" aria-label={student ? `${student.display_name} 프로필` : "학생 선택"} onClick={() => navigate(student ? "/profile" : "/login")} className="flex h-9 items-center gap-1.5 rounded-full px-2 hover:bg-purple-50 text-xs font-semibold">
-            <UserRound aria-hidden strokeWidth={1.8} className="h-[22px] w-[22px] text-primary" />
-            <span className="hidden sm:inline">{student?.display_name || "학생 선택"}</span>
-          </button>
+          <ProfileMenu />
         </div>
       </div>
       {/* 모바일: 메뉴를 헤더 아래 한 줄로 */}

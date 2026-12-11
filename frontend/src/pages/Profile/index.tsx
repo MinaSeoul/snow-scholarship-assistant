@@ -1,7 +1,7 @@
 import { SECTION_TITLE } from "@/components/common/SectionTitle";
-import { Download, GraduationCap, LogOut } from "lucide-react";
+import { Download, FileText, GraduationCap, LogOut, UserRound } from "lucide-react";
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { profileApi, type ProfileEdits } from "@/api/client";
 import { DetailCard, DetailSection } from "@/components/common/DetailParts";
 import { EmptyState } from "@/components/common/EmptyState";
@@ -14,10 +14,21 @@ import { ProfileEditContext } from "@/components/common/profile/ProfileEditConte
 import { PROFILE_SECTION_TITLES, ProfileSections } from "@/components/common/profile/ProfileSections";
 import { Button } from "@/components/ui/button";
 import { useStudent } from "@/hooks/useStudent";
+import { cn } from "@/lib/utils";
 import { SsaFieldsForm } from "./SsaFieldsForm";
 
+/** 마이페이지 탭. 헤더 프로필 박스의 바로가기가 ?tab= 으로 바로 연다 */
+const TABS = [
+  { key: "info", label: "학생 정보", icon: UserRound },
+  { key: "materials", label: "마스터 자소서·이력", icon: FileText },
+] as const;
+type TabKey = (typeof TABS)[number]["key"];
+
 export default function ProfilePage() {
-  const navigate = useNavigate(); const { student, isLoading, error, reloadStudent, clearStudent, replaceStudent } = useStudent();
+  const navigate = useNavigate(); const [searchParams, setSearchParams] = useSearchParams();
+  const tab: TabKey = searchParams.get("tab") === "materials" ? "materials" : "info";
+  const selectTab = (key: TabKey) => setSearchParams(key === "info" ? {} : { tab: key }, { replace: true });
+  const { student, isLoading, error, reloadStudent, clearStudent, replaceStudent } = useStudent();
   const [edits, setEdits] = useState<ProfileEdits | null>(null);
   const studentId = student?.student_id;
   const [openSections, setOpenSections] = useState<string[]>([]);
@@ -44,5 +55,35 @@ export default function ProfilePage() {
   const logout = () => { clearStudent(); navigate("/login", { replace: true }); };
   if (isLoading) return <Layout><Loading label="학생 프로필을 불러오고 있어요." /></Layout>;
   if (!student) return <Layout><EmptyState title="선택된 학생이 없습니다" description={error || "가상 포털에서 체험할 학생을 먼저 선택해 주세요."} actionLabel={error ? "다시 불러오기" : "학생 선택하기"} onAction={error ? () => void reloadStudent() : () => navigate("/login")} /></Layout>;
-  return <Layout><PageTitle eyebrow="MY PROFILE" title="내 장학 프로필" description="장학금 자격 확인에 쓰는 학생 정보예요." /><div className="mb-9 flex flex-wrap items-center gap-4 rounded-xl border bg-white px-4 py-6 sm:px-5"><div className="grid h-12 w-12 shrink-0 place-items-center rounded-xl bg-primary text-white"><GraduationCap className="h-6 w-6" /></div><div className="min-w-0 flex-1"><h2 className={SECTION_TITLE}>{student.display_name}</h2><p className="text-xs font-semibold text-slate-600">{student.student_id}</p></div><div className="flex flex-wrap gap-2"><Button asChild variant="outline" className="h-8 border-purple-200 px-3.5 text-[13px] text-primary hover:bg-purple-50"><Link to="/profile/import"><Download className="h-4 w-4" />포털 정보 가져오기</Link></Button><Button variant="outline" className="h-8 border-purple-200 px-3.5 text-[13px] text-primary hover:bg-purple-50" onClick={logout}><LogOut className="h-4 w-4" />로그아웃</Button></div></div><DetailSection title="학생 정보" note={<button type="button" onClick={() => setOpenSections(allOpen ? [] : PROFILE_SECTION_TITLES)} className="font-bold text-primary hover:underline">{allOpen ? "모두 접기" : "모두 펼치기"}</button>}><DetailCard><ProfileEditContext.Provider value={edits ? { student, save: saveField } : null}><ProfileSections student={student} sources={sources} toggle={toggle} /></ProfileEditContext.Provider></DetailCard></DetailSection>{edits && <SsaFieldsForm key={student.student_id} student={student} edits={edits} onSaved={handleSaved} />}<ProfileMaterials studentId={student.student_id} /></Layout>;
+  const importButton = <Button asChild variant="outline" className="h-8 border-purple-200 px-3.5 text-[13px] text-primary hover:bg-purple-50"><Link to="/profile/import"><Download className="h-4 w-4" />포털 정보 가져오기</Link></Button>;
+  return (
+    <Layout>
+      <PageTitle eyebrow="MY PAGE" title="마이페이지" description="장학금 자격 확인에 쓰는 학생 정보와 지원서 작성에 쓰는 내 자료를 관리해요." />
+      <div className="mb-6 flex flex-wrap items-center gap-4 rounded-xl border bg-white px-4 py-6 sm:px-5">
+        <div className="grid h-12 w-12 shrink-0 place-items-center rounded-xl bg-primary text-white"><GraduationCap className="h-6 w-6" /></div>
+        <div className="min-w-0 flex-1"><h2 className={SECTION_TITLE}>{student.display_name}</h2><p className="text-xs font-semibold text-slate-600">{student.student_id}</p></div>
+        <Button variant="outline" className="h-8 border-purple-200 px-3.5 text-[13px] text-primary hover:bg-purple-50" onClick={logout}><LogOut className="h-4 w-4" />로그아웃</Button>
+      </div>
+      <div role="tablist" aria-label="마이페이지 메뉴" className="mb-8 grid grid-cols-2 rounded-xl bg-slate-100 p-1 sm:inline-grid sm:min-w-[24rem]">
+        {TABS.map(({ key, label, icon: Icon }) => (
+          <button key={key} type="button" role="tab" id={`profile-tab-${key}`} aria-selected={tab === key} aria-controls={`profile-panel-${key}`} onClick={() => selectTab(key)}
+            className={cn("inline-flex h-10 items-center justify-center gap-1.5 rounded-lg px-4 text-sm font-bold transition-colors", tab === key ? "bg-white text-primary shadow-sm" : "text-slate-500 hover:text-slate-700")}>
+            <Icon className="h-4 w-4" />{label}
+          </button>
+        ))}
+      </div>
+      {tab === "info" ? (
+        <div role="tabpanel" id="profile-panel-info" aria-labelledby="profile-tab-info">
+          <DetailSection title="학생 정보" note={<span className="flex flex-wrap items-center gap-3">{importButton}<button type="button" onClick={() => setOpenSections(allOpen ? [] : PROFILE_SECTION_TITLES)} className="font-bold text-primary hover:underline">{allOpen ? "모두 접기" : "모두 펼치기"}</button></span>}>
+            <DetailCard><ProfileEditContext.Provider value={edits ? { student, save: saveField } : null}><ProfileSections student={student} sources={sources} toggle={toggle} /></ProfileEditContext.Provider></DetailCard>
+          </DetailSection>
+          {edits && <SsaFieldsForm key={student.student_id} student={student} edits={edits} onSaved={handleSaved} />}
+        </div>
+      ) : (
+        <div role="tabpanel" id="profile-panel-materials" aria-labelledby="profile-tab-materials">
+          <ProfileMaterials studentId={student.student_id} />
+        </div>
+      )}
+    </Layout>
+  );
 }
