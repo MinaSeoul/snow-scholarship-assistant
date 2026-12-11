@@ -490,6 +490,15 @@ function Writer({
               setTurns({});
             }}
           />
+              <FitCard
+                aiPolicy={app?.ai_policy ?? null}
+                noMaterials={masterItems.every((m) => masterOff.includes(m.id)) && composed.text.length === 0}
+                busy={fitBusy}
+                error={fitError}
+                result={fitResult}
+                onRun={() => void runFit()}
+                onClose={() => setFitResult(null)}
+              />
           {coach}
           </>
         ) : (
@@ -511,15 +520,6 @@ function Writer({
             essayTitle={titleOf}
             draftPanel={
               <div className="flex flex-col gap-4">
-              <FitCard
-                aiPolicy={app?.ai_policy ?? null}
-                noMaterials={masterItems.every((m) => masterOff.includes(m.id)) && composed.text.length === 0}
-                busy={fitBusy}
-                error={fitError}
-                result={fitResult}
-                onRun={() => void runFit()}
-                onClose={() => setFitResult(null)}
-              />
               <div role="tablist" aria-label="초안 준비 방법" className="flex gap-2">
                 {([["coach", "① 소재 찾기 (대화)"], ["draft", "② 초안 받기"]] as const).map(([key, label]) => (
                   <button
