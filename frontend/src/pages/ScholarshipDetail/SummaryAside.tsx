@@ -73,9 +73,11 @@ export function SummaryAside({ scholarship, dday, onAsk, onPrepare, chatOpen = f
         </Fact>
       </dl>
   );
+  const given = [dday.school, dday.foundation].filter((d) => d != null);
+  const closed = given.length > 0 && given.every((d) => d.closed);
   const saveButtons = (
-    <span className="flex items-center gap-1.5">
-      <AlertToggle scholarshipId={scholarship.id} />
+    <span className="flex items-center">
+      {!closed && <AlertToggle scholarshipId={scholarship.id} scholarshipName={scholarship.name} />}
       <ScrapButton scholarshipId={scholarship.id} scholarshipName={scholarship.name} />
     </span>
   );
@@ -128,7 +130,7 @@ export function SummaryAside({ scholarship, dday, onAsk, onPrepare, chatOpen = f
               type="button"
               onClick={() => setExpanded((v) => !v)}
               aria-expanded={expanded}
-              className="flex min-w-0 flex-1 items-center gap-2 rounded-xl px-2.5 py-2 text-left hover:bg-purple-100"
+              className="flex min-w-0 flex-1 items-center gap-2 rounded-xl px-2.5 py-2 text-left hover:bg-purple-50"
             >
               <span className="shrink-0 text-[13px] font-bold text-slate-500">장학금 요약</span>
               {deadline && <span className="truncate text-[13px] font-bold text-primary">{deadline}</span>}

@@ -1,3 +1,4 @@
+import { SectionTitle } from "@/components/common/SectionTitle";
 import { ArrowUpRight } from "lucide-react";
 import { useState, type ReactNode } from "react";
 import { sourceLabel } from "@/lib/format";
@@ -7,7 +8,7 @@ export function DetailSection({ title, note, children }: { title: ReactNode; not
   return (
     <section className="mb-9">
       <div className="mb-3 flex flex-wrap items-end justify-between gap-x-4 gap-y-1">
-        <h2 className="text-lg font-extrabold">{title}</h2>
+        <SectionTitle>{title}</SectionTitle>
         {note && <p className="text-wrap-ko text-xs text-slate-500">{note}</p>}
       </div>
       {children}

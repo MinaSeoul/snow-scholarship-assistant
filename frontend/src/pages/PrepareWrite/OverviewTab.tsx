@@ -1,3 +1,4 @@
+import { SectionTitle } from "@/components/common/SectionTitle";
 import { CheckCircle2, LoaderCircle, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { REVIEW_MIN, STATUS_DOT, STATUS_LABELS, countChars, type EssayStatus } from "@/pages/Prepare/writing";
@@ -29,11 +30,11 @@ export function OverviewTab({ rows, onOpen, experiencesBox, onReviewAll, reviewi
   return (
     <div className="flex min-w-0 flex-col gap-5">
       <section aria-label="문항별 요약" className="flex flex-col gap-2">
-        <p className="text-[13px] font-bold text-ink-sub">문항 {rows.length}개</p>
+        <SectionTitle count={rows.length} unit="개">문항</SectionTitle>
         <ul className="flex flex-col gap-2">
           {rows.map((r) => (
             <li key={r.index}>
-              <button type="button" onClick={() => onOpen(r.index)} className="flex w-full items-start gap-3 rounded-xl border border-line px-4 py-3 text-left hover:border-brand-line hover:bg-brand-soft/40">
+              <button type="button" onClick={() => onOpen(r.index)} className="flex w-full items-start gap-3 rounded-xl border border-line px-4 py-3 text-left hover:border-brand-line hover:bg-purple-50">
                 <span className="grid h-8 w-8 shrink-0 place-items-center rounded-full border border-line font-display text-sm font-bold tabular-nums text-ink">{String(r.index + 1).padStart(2, "0")}</span>
                 <span className="min-w-0 flex-1">
                   <span className="text-wrap-ko block text-sm font-bold text-ink">{r.title}</span>

@@ -34,11 +34,9 @@ def notification_text(name: str, stage: str, kind: str, deadline: str, days_left
     label = KIND_LABELS.get(kind, "마감")
     if stage == "d1":
         title = f"{'오늘 마감' if days_left <= 0 else '내일 마감'} · {name}"
-        body = f"{label} {when}이에요. 제출 서류와 공고 원문을 다시 확인해 주세요."
     else:
         title = f"{days_text(days_left)} 마감이 다가와요 · {name}"
-        body = f"{label} {when}이에요. 미리 서류를 준비해 두세요. 공고 원문도 다시 확인해 주세요."
-    return title, body
+    return title, f"{label} {when}이에요."
 
 
 def render_deadline_mail(

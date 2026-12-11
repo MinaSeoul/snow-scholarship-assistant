@@ -1,3 +1,4 @@
+import { Count, SECTION_TITLE } from "@/components/common/SectionTitle";
 import type { ReactNode } from "react";
 import { QueueFilters, type PeriodFilter, type SourceFilter } from "@/components/admin/QueueFilters";
 import { CategoryTabs, FixedWidthLabel, type Category } from "@/components/common/ListFilters";
@@ -50,7 +51,7 @@ export function FilterTabs<T extends string>({ label, tabs, value, onChange }: {
   onChange: (value: T) => void;
 }) {
   return (
-    <div className="flex gap-1 overflow-x-auto overflow-y-hidden px-4 sm:gap-3 sm:px-6" role="group" aria-label={label}>
+    <div className="flex overflow-x-auto overflow-y-hidden px-4 sm:gap-1 sm:px-6" role="group" aria-label={label}>
       {tabs.map((tab) => (
         <button
           key={tab.key}
@@ -58,9 +59,8 @@ export function FilterTabs<T extends string>({ label, tabs, value, onChange }: {
           aria-pressed={value === tab.key}
           title={tab.hint}
           onClick={() => onChange(tab.key)}
-          style={{ marginRight: `${Math.max(0, 2 - String(tab.n).length) * 0.6}em` }}
           className={cn(
-            "inline-flex h-14 shrink-0 items-center gap-1.5 whitespace-nowrap border-b-[3px] px-2.5 pt-[3px] text-base transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-purple-300",
+            "inline-flex h-14 w-[6.5rem] shrink-0 items-center justify-center gap-1.5 whitespace-nowrap border-b-[3px] pt-[3px] text-base transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-purple-300",
             value === tab.key ? cn("font-bold", tab.active ?? "border-primary text-primary") : "border-transparent font-medium text-slate-600 hover:text-ink",
           )}
         >
@@ -94,10 +94,10 @@ export function StatusTabs({ counts, total, value, onChange }: {
 export function ResultBar({ total, query, hint, children }: { total: number; query?: string; hint?: string; children?: ReactNode }) {
   return (
     <div className="mb-3 flex min-h-9 flex-wrap items-center justify-between gap-x-4 gap-y-1">
-      <p role="status" className="font-bold text-ink">
+      <p role="status" className={SECTION_TITLE}>
         {query ? <>&lsquo;{query}&rsquo; 검색 결과 </> : "장학 공고 "}
-        <span className="text-primary">{total}건</span>
-        {hint && <span className="ml-2 text-xs font-medium text-slate-500">{hint}</span>}
+        <Count>{total}건</Count>
+        {hint && <span className="ml-2 font-sans text-xs font-medium tracking-normal text-slate-500">{hint}</span>}
       </p>
       {children && <div className="ml-auto flex items-center gap-3">{children}</div>}
     </div>

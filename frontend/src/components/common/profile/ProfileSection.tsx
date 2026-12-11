@@ -1,3 +1,4 @@
+import { SectionTitle } from "@/components/common/SectionTitle";
 import { useContext, useState, type FormEvent, type ReactNode } from "react";
 import type { LucideIcon } from "lucide-react";
 import { ApiError } from "@/api/client";
@@ -92,7 +93,7 @@ export function ProfileSection({ title, icon: Icon, variant, toggle, editable = 
     <section className="surface overflow-hidden">
       <div className={cn("flex items-center gap-3 border-b bg-slate-50/70", variant === "compact" ? "px-4 py-3" : "px-5 py-4")}>
         <Icon className="h-4 w-4 text-primary" />
-        <h2 className={cn("font-extrabold", variant === "compact" && "text-sm")}>{title}</h2>
+        <SectionTitle>{title}</SectionTitle>
       </div>
       <dl className={cn("grid", variant === "compact" ? "grid-cols-2 gap-x-4 gap-y-4 p-4" : "gap-x-6 gap-y-5 p-5 sm:grid-cols-2 lg:grid-cols-3")}>
         {children}

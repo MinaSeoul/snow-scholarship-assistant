@@ -1,3 +1,4 @@
+import { SectionTitle } from "@/components/common/SectionTitle";
 import { CheckCircle2, Download, ExternalLink, EyeOff, History, Save, Trash2, Undo2 } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
@@ -229,7 +230,7 @@ export default function AdminEditPage() {
         <aside className="space-y-5 lg:sticky lg:top-20 lg:flex lg:max-h-[calc(100vh-6.5rem)] lg:flex-col lg:self-start">
           <section className="surface shrink-0 p-5">
             <div className="flex items-center justify-between gap-2">
-              <h2 className="font-bold">검수 처리</h2>
+              <SectionTitle>검수 처리</SectionTitle>
               <ReviewStateBadge state={record.state} />
             </div>
             <p className="mt-2 text-xs text-slate-500">{savedAt ? "임시저장" : "마지막 확인"} <b className="font-semibold text-slate-700">{formatStamp(savedAt ?? record.last_verified_at)}</b></p>
@@ -280,7 +281,7 @@ export default function AdminEditPage() {
           </section>
 
           <section className="surface flex min-h-0 flex-col p-5">
-            <h2 className="flex items-center gap-1.5 font-bold"><History className="h-4 w-4" />수정 내역</h2>
+            <SectionTitle count={history.length > 0 ? history.length : undefined} className="flex items-center gap-1.5"><History className="h-4 w-4" />수정 내역</SectionTitle>
             {history.length === 0 ? (
               <p className="mt-3 text-sm text-slate-500">아직 내역이 없어요.</p>
             ) : (

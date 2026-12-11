@@ -1,3 +1,4 @@
+import { Count } from "@/components/common/SectionTitle";
 import { Check, Minus, Star, X } from "lucide-react";
 import { Link } from "react-router-dom";
 import { attachmentUrl, type ConditionReason, type JudgeResult, type ScholarshipDetail } from "@/api/client";
@@ -220,7 +221,7 @@ export function ConditionsSection({ judge, scholarship, busyKey, onCheck }: {
   return (
     <DetailSection
       title={<span className="flex items-center gap-2.5">자격 조건 <StatusBadge status={judge.status} /></span>}
-      note={main.length > 0 && <span className="text-sm">{main.length}개 중 <b className="text-slate-900">{met}개 충족</b></span>}
+      note={main.length > 0 && <span className="text-sm">{main.length}개 중 <Count>{met}개</Count> 충족</span>}
     >
       {reasons.length === 0 ? (
         <DetailCard className="p-4 text-sm text-slate-600 sm:px-5">등록된 자격 조건이 없어요. 공고 원문을 확인해 주세요.</DetailCard>

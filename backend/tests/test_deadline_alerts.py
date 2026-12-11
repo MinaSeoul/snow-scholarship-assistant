@@ -178,7 +178,7 @@ def test_enabled_scrap_gets_a_d7_notification(db, now):
     assert [i["kind"] for i in items] == ["deadline_d7"]
     item = items[0]
     assert item["scholarship_id"] == SID and BASE[SID].name in item["title"] and "D-7" in item["title"]
-    assert "재단 마감 2026-12-11 23:59" in item["body"] and "공고 원문" in item["body"]
+    assert item["body"] == "재단 마감 2026-12-11 23:59이에요."
     assert item["data"] == {"stage": "d7", "deadline": "2026-12-11T23:59:00+09:00", "deadline_kind": "foundation", "days_left": 7}
     assert item["read_at"] is None
 

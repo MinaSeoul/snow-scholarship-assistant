@@ -1,3 +1,4 @@
+import { SectionTitle } from "@/components/common/SectionTitle";
 import { BookOpen, CalendarCheck, FileText, LoaderCircle, PencilLine, Plus, Sprout, Target, Trash2, WalletCards, X, type LucideIcon } from "lucide-react";
 import { useCallback, useEffect, useState } from "react";
 import { profileMaterialsApi, type ExperienceEntry, type MasterItem } from "@/api/client";
@@ -36,7 +37,7 @@ export function ProfileMaterials({ studentId }: { studentId: string }) {
   if (error && !items) {
     return (
       <section className="surface mt-6 p-5">
-        <h2 className="text-base font-extrabold">내 지원서 자료</h2>
+        <SectionTitle>내 지원서 자료</SectionTitle>
         <p className="mt-2 text-[13px] text-ineligible">{error}</p>
         <Button className="mt-3 h-8 px-3.5 text-[13px]" variant="outline" onClick={() => void load()}>다시 불러오기</Button>
       </section>

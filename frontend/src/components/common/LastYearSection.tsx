@@ -1,4 +1,5 @@
-import { ChevronLeft, ChevronRight, History } from "lucide-react";
+import { SectionTitle } from "@/components/common/SectionTitle";
+import { CalendarCheck, ChevronLeft, ChevronRight, Megaphone } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 import type { ScholarshipListItem } from "@/api/client";
 import { FilterPanel, StatusTabs } from "./FilterPanel";
@@ -8,9 +9,10 @@ import { addDays, kstToday, monthGrid, monthOf, CHIP_BASE, STATUS_CHIP, STATUS_D
 import { STATUS_ORDER, type ScholarshipStatus } from "@/lib/constants";
 import { nextDeadline } from "@/lib/deadline";
 import { formatMonthDay } from "@/lib/format";
-import { BASIS_LABELS, findAroundNow, roundWhen, useHistories, WINDOW_AFTER_DAYS, WINDOW_BEFORE_DAYS } from "@/lib/history";
+import { BASIS_LABELS, findAroundNow, roundDate, roundsByBasis, useHistories, WINDOW_AFTER_DAYS, WINDOW_BEFORE_DAYS } from "@/lib/history";
 import { cn } from "@/lib/utils";
 
+const BASIS_ICONS = { recruit_start: CalendarCheck, posted_at: Megaphone } as const;
 const WEEKDAYS = ["일", "월", "화", "수", "목", "금", "토"];
 
 const monthKey = (m: Month) => m.year * 12 + m.month;
@@ -35,7 +37,7 @@ export function LastYearSection({ items, studentId }: { items: ScholarshipListIt
         const h = histories.get(item.scholarship_id);
         const match = h ? findAroundNow(h, today) : null;
         // 예년 회차를 올해 달력의 같은 시기로 옮긴 날짜
-        return h && match ? [{ item, history: h, match, date: addDays(today, match.offsetDays) }] : [];
+        return h && match ? [{ item, match, date: addDays(today, match.offsetDays) }] : [];
       })
       .sort((a, b) => a.date.localeCompare(b.date));
   }, [histories, items, today]);
@@ -99,11 +101,11 @@ export function LastYearSection({ items, studentId }: { items: ScholarshipListIt
           <div className="surface self-start overflow-hidden">
             <div className="flex items-center justify-between gap-3 border-b px-3 py-2.5 sm:px-4">
               <div className="flex items-center gap-1">
-                <button type="button" onClick={() => shift(-1)} disabled={!canPrev} aria-label="이전 달" className="grid h-9 w-9 place-items-center rounded-lg text-slate-600 hover:bg-purple-100 disabled:opacity-30"><ChevronLeft className="h-5 w-5" /></button>
+                <button type="button" onClick={() => shift(-1)} disabled={!canPrev} aria-label="이전 달" className="grid h-9 w-9 place-items-center rounded-lg text-slate-600 hover:bg-purple-50 disabled:opacity-30"><ChevronLeft className="h-5 w-5" /></button>
                 <p className="min-w-[7.5rem] text-center text-lg font-extrabold tabular-nums text-slate-900" aria-live="polite">{month.year}년 {month.month}월</p>
-                <button type="button" onClick={() => shift(1)} disabled={!canNext} aria-label="다음 달" className="grid h-9 w-9 place-items-center rounded-lg text-slate-600 hover:bg-purple-100 disabled:opacity-30"><ChevronRight className="h-5 w-5" /></button>
+                <button type="button" onClick={() => shift(1)} disabled={!canNext} aria-label="다음 달" className="grid h-9 w-9 place-items-center rounded-lg text-slate-600 hover:bg-purple-50 disabled:opacity-30"><ChevronRight className="h-5 w-5" /></button>
               </div>
-              <button type="button" onClick={goToday} className="h-8 rounded-lg border bg-white px-3 text-sm font-bold text-slate-600 hover:bg-purple-100">오늘</button>
+              <button type="button" onClick={goToday} className="h-8 rounded-lg border bg-white px-3 text-sm font-bold text-slate-600 hover:bg-purple-50">오늘</button>
             </div>
             <div className="grid grid-cols-7 border-b bg-purple-50 text-center text-xs font-bold text-slate-500">
               {WEEKDAYS.map((d, i) => <div key={d} className={cn("py-2", i === 0 && "text-ineligible", i === 6 && "text-purple-600")}>{d}</div>)}
@@ -141,7 +143,7 @@ export function LastYearSection({ items, studentId }: { items: ScholarshipListIt
                             return matched.length === 0 ? [] : [(
                               <span
                                 key={s}
-                                title={matched.map((r) => `${r.item.name} · ${roundWhen(r.match.round, today)} ${BASIS_LABELS[r.match.round.basis]}`).join("\n")}
+                                title={matched.map((r) => `${r.item.name} · ${BASIS_LABELS[r.match.round.basis]} ${roundDate(r.match.round)}`).join("\n")}
                                 className={cn(CHIP_BASE, "font-bold", STATUS_CHIP[s], cell.date < today && "opacity-60")}
                               >
                                 공고 {matched.length}
@@ -161,29 +163,32 @@ export function LastYearSection({ items, studentId }: { items: ScholarshipListIt
           </div>
 
           <aside className="surface self-start p-3 lg:sticky lg:top-24">
-            <h2 className="font-bold">{formatMonthDay(selected)}{selected === today && <span className="ml-1.5 text-xs font-semibold text-brand">오늘</span>}</h2>
+            <SectionTitle count={dayRows.length > 0 ? dayRows.length : undefined}>{formatMonthDay(selected)}{selected === today && <span className="ml-1.5 text-xs font-semibold text-brand">오늘</span>}</SectionTitle>
             {dayRows.length === 0 && <p role="status" className="mt-3 text-sm text-slate-500">{emptyMessage}</p>}
             <div className={cn("grid gap-3", dayRows.length > 0 && "mt-3")}>
-              {dayRows.map(({ item, history, match }) => {
-                const everyYear = match.years.length >= 2;
-                return (
-                  <ListItemCard
-                    key={item.scholarship_id}
-                    item={item}
-                    deadline={nextDeadline(item)}
-                    compact
-                    footer={
-                      <div className="-mx-4 -mb-4 flex flex-wrap items-center gap-x-2 gap-y-1 rounded-b-xl border-t border-purple-200 bg-purple-50 px-4 py-2.5 text-[11px]">
-                        <History aria-hidden className="h-3.5 w-3.5 shrink-0 text-brand-light" />
-                        <span className="font-bold text-purple-700">{roundWhen(match.round, today)} {BASIS_LABELS[match.round.basis]}</span>
-                        <span className="text-wrap-ko text-slate-500">
-                          {everyYear ? `${match.years.slice().sort().join("·")}년 모두 이맘때 열렸어요` : history.message}
-                        </span>
-                      </div>
-                    }
-                  />
-                );
-              })}
+              {dayRows.map(({ item, match }) => (
+                <ListItemCard
+                  key={item.scholarship_id}
+                  item={item}
+                  deadline={nextDeadline(item)}
+                  compact
+                  footer={
+                    <div className="-mx-4 -mb-4 flex items-start gap-2 rounded-b-xl border-t border-purple-200 bg-purple-50 px-4 py-2.5 text-[11px] leading-4">
+                      <dl className="grid gap-1">
+                        {roundsByBasis(match.rounds).map(({ basis, label, dates }) => {
+                          const Icon = BASIS_ICONS[basis];
+                          return (
+                          <div key={label} className="flex gap-2">
+                            <dt className="flex shrink-0 items-center gap-1.5 font-bold text-purple-700"><Icon className="h-3.5 w-3.5" aria-hidden />{label}</dt>
+                            <dd className="tabular-nums text-slate-500">{dates.join(" · ")}</dd>
+                          </div>
+                          );
+                        })}
+                      </dl>
+                    </div>
+                  }
+                />
+              ))}
             </div>
           </aside>
         </div>

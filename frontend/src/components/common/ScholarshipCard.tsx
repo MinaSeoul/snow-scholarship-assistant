@@ -1,6 +1,7 @@
 import { ChevronRight } from "lucide-react";
 import type { ReactNode } from "react";
 import { Link } from "react-router-dom";
+import { AlertToggle } from "./AlertToggle";
 import { DdayBadge } from "./DdayBadge";
 import { StatusBadge } from "./StatusBadge";
 import { ScrapButton } from "./ScrapButton";
@@ -35,6 +36,8 @@ interface ScholarshipCardProps {
   compact?: boolean;
 }
 
+const LONG_FACT = 40;
+
 export function ScholarshipCard({ id, name, sourceLabel, category, amount, quota, rolling, status, dday, deadline, isClosed, showScrap = true, detailHref, footer, actionLabel = "상세 보기", changedAt, compact = false }: ScholarshipCardProps) {
   const badge = compact ? BADGE_COMPACT : BADGE;
   const facts = [
@@ -43,16 +46,21 @@ export function ScholarshipCard({ id, name, sourceLabel, category, amount, quota
   ].filter(({ text }) => text);
 
   return (
-    <article className={cn("surface flex border-purple-200 h-full flex-col p-4", compact ? "gap-2" : "gap-3 sm:p-5", compact && "relative transition-colors hover:border-brand-line hover:bg-purple-50/40")}>
+    <article className={cn("surface flex border-purple-200 h-full flex-col p-4", compact ? "gap-2" : "gap-3 sm:p-5", compact && "relative transition-colors hover:border-brand-line hover:bg-purple-50")}>
       <div className="flex items-start justify-between gap-2">
         <div className="flex min-w-0 flex-wrap items-center gap-1.5">
           <DdayBadge label={dday} deadline={deadline} isClosed={isClosed} rolling={rolling} className={badge} />
           {status && <StatusBadge status={status} className={badge} />}
           <ChangedBadge changedAt={changedAt} className={badge} />
         </div>
-        {showScrap && <ScrapButton scholarshipId={id} scholarshipName={name} className={cn("-my-1 -mr-2", compact && "relative z-10")} />}
+        {showScrap && (
+          <div className={cn("-my-1 -mr-2 flex shrink-0 items-center", compact && "relative z-10")}>
+            {!isClosed && <AlertToggle scholarshipId={id} scholarshipName={name} />}
+            <ScrapButton scholarshipId={id} scholarshipName={name} />
+          </div>
+        )}
       </div>
-      <div>
+      <div className={cn(!compact && "min-h-[4.625rem] sm:min-h-0")}>
         <h3 title={name} className={cn("font-bold text-slate-900", compact ? "text-wrap-ko text-sm leading-5" : "line-clamp-2 break-keep text-lg leading-7 sm:line-clamp-1 sm:break-all")}>
           {/* compact는 「상세 보기」 버튼 대신 카드 전체가 상세 링크 (링크 영역을 카드 크기로 늘림, 책갈피는 그 위에) */}
           {compact ? (
@@ -67,13 +75,13 @@ export function ScholarshipCard({ id, name, sourceLabel, category, amount, quota
         <p className={cn("mt-0.5 font-semibold text-slate-500", compact ? "text-[11px]" : "text-xs")}>{sourceLabel} · {category}</p>
       </div>
       <div className="relative mt-auto">
-        <div className={cn("min-w-0", !compact && "min-h-[3.125rem]")}>
+        <div className={cn("min-w-0", !compact && "h-[4.625rem] overflow-hidden sm:h-[3.125rem]")}>
           {facts.length > 0 && (
             <dl className="grid gap-0.5 text-slate-600">
               {facts.map(({ label, text, className }, index) => (
                 <div key={label} title={text ?? undefined} className={cn("flex min-w-0", compact ? "gap-2 text-xs leading-5" : "gap-2.5 text-sm leading-6", index > 0 && !compact && "pr-24")}>
                   <dt className={cn("flex shrink-0 items-center font-medium text-slate-500", compact ? "h-5 gap-2" : "h-6 gap-2.5")}>{label}<span aria-hidden className="h-3 w-px bg-purple-300" /></dt>
-                  <dd className={cn("min-w-0", compact ? "text-wrap-ko" : "truncate", className)}>{text}</dd>
+                  <dd className={cn("min-w-0", compact ? "text-wrap-ko" : index > 0 ? "truncate" : cn("line-clamp-2 break-keep [overflow-wrap:anywhere]", (text ?? "").length > LONG_FACT ? "sm:pr-24" : "sm:line-clamp-1 sm:break-all"), className)}>{text}</dd>
                 </div>
               ))}
             </dl>

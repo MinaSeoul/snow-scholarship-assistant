@@ -22,9 +22,9 @@ export function Header() {
         <NavLink to={studentId ? "/profile" : "/login"} aria-label="내 장학 프로필" title="내 장학 프로필" className="flex shrink-0 items-center">
           <img src="/brand/snow-logo-horizontal.svg" alt="SSA SNOW Scholarship Assistant" className="h-11 w-auto object-contain" />
         </NavLink>
-        <nav className="hidden h-full items-center gap-1 md:flex">
+        <nav className="hidden h-full items-center md:flex">
           {navigation.map((item) => (
-            <NavLink key={item.to} to={item.to} className={({ isActive }) => cn("flex h-full items-center whitespace-nowrap border-b-2 px-3 text-sm font-semibold", isActive ? "border-brand font-bold text-brand" : "border-transparent text-ink-sub hover:text-ink")}>{item.label}</NavLink>
+            <NavLink key={item.to} to={item.to} className={({ isActive }) => cn("flex h-full w-24 items-center justify-center whitespace-nowrap border-b-2 text-sm font-semibold", isActive ? "border-brand font-bold text-brand" : "border-transparent text-ink-sub hover:text-ink")}>{item.label}</NavLink>
           ))}
         </nav>
         <div className="ml-auto flex items-center gap-2.5">
@@ -38,7 +38,7 @@ export function Header() {
       {/* 모바일: 메뉴를 헤더 아래 한 줄로 */}
       <nav className="flex gap-1 overflow-x-auto border-t px-4 md:hidden" aria-label="주요 메뉴">
         {navigation.map((item) => (
-          <NavLink key={item.to} to={item.to} className={({ isActive }) => cn("shrink-0 border-b-2 px-3 py-2.5 text-sm font-semibold", isActive ? "border-brand font-bold text-brand" : "border-transparent text-ink-sub")}>{item.label}</NavLink>
+          <NavLink key={item.to} to={item.to} className={({ isActive }) => cn("w-24 shrink-0 whitespace-nowrap border-b-2 py-2.5 text-center text-sm font-semibold", isActive ? "border-brand font-bold text-brand" : "border-transparent text-ink-sub")}>{item.label}</NavLink>
         ))}
       </nav>
     </header>

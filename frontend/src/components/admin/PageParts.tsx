@@ -1,4 +1,5 @@
 /** 관리자 화면과 학생 화면(관리자용)이 함께 쓰는 부품. 화면 전환 때 제목·본문 위치가 맞도록 같은 부품만 쓴다. */
+import { SectionTitle } from "@/components/common/SectionTitle";
 import type { ReactNode } from "react";
 import { PageTitle } from "@/components/common/PageTitle";
 
@@ -18,7 +19,7 @@ export function PageTop({ eyebrow, title }: { eyebrow: string; title: string }) 
 export function Section({ title, children }: { title: ReactNode; children: ReactNode }) {
   return (
     <section className="surface p-5">
-      <h2 className="font-bold">{title}</h2>
+      <SectionTitle>{title}</SectionTitle>
       <div className="mt-4">{children}</div>
     </section>
   );

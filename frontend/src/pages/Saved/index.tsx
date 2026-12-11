@@ -1,3 +1,4 @@
+import { SectionTitle } from "@/components/common/SectionTitle";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { ApiError, scholarshipApi, type ScholarshipListResponse } from "@/api/client";
@@ -5,7 +6,6 @@ import { EmptyState } from "@/components/common/EmptyState";
 import { Layout } from "@/components/common/Layout";
 import { PageTitle } from "@/components/common/PageTitle";
 import { ListItemCard } from "@/components/common/ListItemCard";
-import { AlertToggle } from "@/components/common/AlertToggle";
 import { ViewToggle } from "@/components/common/ViewToggle";
 import { FilterPanel, StatusTabs } from "@/components/common/FilterPanel";
 import { Loading } from "@/components/common/Loading";
@@ -94,12 +94,6 @@ export default function SavedPage() {
           key={item.scholarship_id}
           item={item}
           deadline={deadline}
-          footer={
-            <div className="-mx-4 -mb-4 flex min-h-[53px] flex-wrap items-center justify-between gap-2 rounded-b-xl border-t border-purple-200 bg-purple-50 px-4 py-2.5 sm:-mx-5 sm:-mb-5 sm:px-5">
-              <span className="text-xs text-slate-500">{item.closed ? "이미 마감된 공고예요" : item.rolling ? "마감일이 생기면 7일 전 · 1일 전에 알려 드려요" : "마감 7일 전 · 1일 전에 알려 드려요"}</span>
-              {!item.closed && <AlertToggle scholarshipId={item.scholarship_id} rolling={item.rolling} />}
-            </div>
-          }
         />
       ))}
     </div>
@@ -152,13 +146,13 @@ export default function SavedPage() {
           <div className="space-y-8">
             {openItems.length > 0 && (
               <section aria-labelledby="saved-open">
-                <h2 id="saved-open" className="mb-3 font-bold text-ink">마감 전 <span className="text-primary">{open.length}건</span></h2>
+                <SectionTitle id="saved-open" count={open.length} className="mb-3">마감 전</SectionTitle>
                 {renderGrid(openItems)}
               </section>
             )}
             {closedItems.length > 0 && (
               <section aria-labelledby="saved-closed">
-                <h2 id="saved-closed" className="mb-3 font-bold text-ink">마감된 공고 <span className="text-primary">{closed.length}건</span></h2>
+                <SectionTitle id="saved-closed" count={closed.length} className="mb-3">마감된 공고</SectionTitle>
                 {renderGrid(closedItems)}
               </section>
             )}

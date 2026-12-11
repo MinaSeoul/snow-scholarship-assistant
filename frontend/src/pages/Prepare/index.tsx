@@ -1,3 +1,4 @@
+import { Count, SectionTitle } from "@/components/common/SectionTitle";
 import { ArrowLeft, Check, CheckCircle2, ClipboardCopy, Clock, ExternalLink, FileText, Info, PenLine, ShieldCheck } from "lucide-react";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
@@ -162,10 +163,10 @@ function ChecklistSection({ documents, failed, studentId, scholarship }: { docum
     <section aria-label="서류 체크리스트와 준비 일정" className="surface flex min-w-0 flex-col gap-[18px] rounded-[18px] p-6">
       <div className="flex flex-col gap-2.5">
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <h2 className="text-lg font-bold">서류 체크리스트</h2>
+          <SectionTitle>서류 체크리스트</SectionTitle>
           {items.length > 0 && (
             <span className="text-sm text-ink-sub">
-              <strong className="tabular-nums text-ink">{doneCount} / {items.length}</strong> 완료
+              <Count>{doneCount} / {items.length}</Count> 완료
             </span>
           )}
         </div>
@@ -219,7 +220,7 @@ function ChecklistSection({ documents, failed, studentId, scholarship }: { docum
               const href = safeUrl(form.download_url) ?? attachmentUrl(scholarship, form.raw_file, null, true);
               return href ? (
                 <li key={`${form.name}-${index}`}>
-                  <a href={href} target="_blank" rel="noreferrer" className="inline-flex min-h-9 items-center gap-1 rounded-full border border-brand-line bg-white px-3 text-xs font-semibold text-brand hover:bg-brand-soft">
+                  <a href={href} target="_blank" rel="noreferrer" className="inline-flex min-h-9 items-center gap-1 rounded-full border border-brand-line bg-white px-3 text-xs font-semibold text-brand hover:bg-purple-50">
                     <FileText className="h-3.5 w-3.5" />{form.name}
                   </a>
                 </li>
@@ -265,10 +266,10 @@ function WritingSummary({ scholarship, studentId }: { scholarship: ScholarshipDe
   return (
     <section aria-label="지원서" className="surface flex min-w-0 flex-col gap-4 rounded-[18px] p-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <h2 className="text-lg font-bold">지원서 준비</h2>
+        <SectionTitle>지원서 준비</SectionTitle>
         {essays.length > 0 && (
           <span className="text-[13px] text-ink-sub">
-            문항 {essays.length}개 중 {written}개 작성{reviewed ? ` · ${reviewed}개 점검 완료` : ""}
+            문항 {essays.length}개 중 <Count>{written}개</Count> 작성{reviewed > 0 && <> · <Count>{reviewed}개</Count> 점검 완료</>}
           </span>
         )}
       </div>
@@ -290,7 +291,7 @@ function WritingSummary({ scholarship, studentId }: { scholarship: ScholarshipDe
         <ul className="flex flex-col gap-2">
           {essays.map((e, i) => (
             <li key={i}>
-              <button type="button" onClick={() => open(i)} className="flex w-full items-start gap-3 rounded-xl border border-line px-3.5 py-3 text-left hover:border-brand-line hover:bg-brand-soft/40">
+              <button type="button" onClick={() => open(i)} className="flex w-full items-start gap-3 rounded-xl border border-line px-3.5 py-3 text-left hover:border-brand-line hover:bg-purple-50">
                 <span className="grid h-7 w-7 shrink-0 place-items-center rounded-full border border-line font-display text-xs font-bold tabular-nums text-ink">{String(i + 1).padStart(2, "0")}</span>
                 <span className="min-w-0 flex-1">
                   <span className="text-wrap-ko block text-sm font-bold text-ink">{shortEssayTitle(e.title, i)}</span>
@@ -384,6 +385,7 @@ function ScholarshipPicker({ studentId }: { studentId: string }) {
   if (data.total === 0) return <EmptyState title="준비할 장학금이 없어요" description="마감 전인 공고가 없어요." />;
   return (
     <div aria-busy={loading} className={cn("transition-opacity", loading && "pointer-events-none opacity-60")}>
+      <SectionTitle count={data.total} className="mb-3">장학 공고</SectionTitle>
       <div className="grid gap-3 lg:grid-cols-2 lg:gap-4">
         {data.items.map((item) => (
           <ListItemCard

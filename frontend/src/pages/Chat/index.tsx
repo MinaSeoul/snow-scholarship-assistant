@@ -233,7 +233,7 @@ function ChatRoom({ studentId, scholarshipId }: { studentId: string; scholarship
             type="button"
             onClick={resetChat}
             disabled={messages.length === 0 && pending === null}
-            className="ml-auto min-h-10 rounded-[10px] border border-line bg-white px-3.5 text-[13px] font-medium text-ink-sub hover:bg-purple-100 disabled:opacity-50"
+            className="ml-auto min-h-10 rounded-[10px] border border-line bg-white px-3.5 text-[13px] font-medium text-ink-sub hover:bg-purple-50 disabled:opacity-50"
           >
             새 상담
           </button>
@@ -251,7 +251,7 @@ function ChatRoom({ studentId, scholarshipId }: { studentId: string; scholarship
                   key={q}
                   type="button"
                   onClick={() => void send(q)}
-                  className="rounded-full bg-slate-100 px-3 py-[7px] text-[13px] text-ink-sub transition-colors hover:bg-purple-100"
+                  className="rounded-full bg-slate-100 px-3 py-[7px] text-[13px] text-ink-sub transition-colors hover:bg-purple-50"
                 >
                   {q}
                 </button>

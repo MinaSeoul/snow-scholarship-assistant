@@ -79,7 +79,7 @@ export function EmailField({ label, value, check, onChange }: {
                   e.preventDefault();
                   pick(s.email);
                 }}
-                className={cn("cursor-pointer px-3 py-2 text-sm hover:bg-brand-soft", i === active && "bg-brand-soft")}
+                className={cn("cursor-pointer px-3 py-2 text-sm hover:bg-purple-50", i === active && "bg-brand-soft")}
               >
                 <span className="font-semibold">{s.email}</span>
                 {s.label && <span className="ml-2 text-xs text-slate-500">{s.label}</span>}

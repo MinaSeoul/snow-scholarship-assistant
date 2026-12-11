@@ -1,3 +1,4 @@
+import { SectionTitle } from "@/components/common/SectionTitle";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 import { useSearchParams } from "react-router-dom";
@@ -168,11 +169,11 @@ export default function CalendarPage() {
                 {/* 달 이동은 달력 바로 위에: 「‹ 2026년 12월 ›」 왼쪽, 「오늘」 오른쪽 */}
                 <div className="flex items-center justify-between gap-3 border-b px-3 py-2.5 sm:px-4">
                   <div className="flex items-center gap-1">
-                    <button type="button" onClick={() => setMonth((m) => shiftMonth(m, -1))} aria-label="이전 달" className="grid h-9 w-9 place-items-center rounded-lg text-slate-600 hover:bg-purple-100"><ChevronLeft className="h-5 w-5" /></button>
+                    <button type="button" onClick={() => setMonth((m) => shiftMonth(m, -1))} aria-label="이전 달" className="grid h-9 w-9 place-items-center rounded-lg text-slate-600 hover:bg-purple-50"><ChevronLeft className="h-5 w-5" /></button>
                     <p className="min-w-[7.5rem] text-center text-lg font-extrabold tabular-nums text-slate-900" aria-live="polite">{month.year}년 {month.month}월</p>
-                    <button type="button" onClick={() => setMonth((m) => shiftMonth(m, 1))} aria-label="다음 달" className="grid h-9 w-9 place-items-center rounded-lg text-slate-600 hover:bg-purple-100"><ChevronRight className="h-5 w-5" /></button>
+                    <button type="button" onClick={() => setMonth((m) => shiftMonth(m, 1))} aria-label="다음 달" className="grid h-9 w-9 place-items-center rounded-lg text-slate-600 hover:bg-purple-50"><ChevronRight className="h-5 w-5" /></button>
                   </div>
-                  <button type="button" onClick={goToday} className="h-8 rounded-lg border bg-white px-3 text-sm font-bold text-slate-600 hover:bg-purple-100">오늘</button>
+                  <button type="button" onClick={goToday} className="h-8 rounded-lg border bg-white px-3 text-sm font-bold text-slate-600 hover:bg-purple-50">오늘</button>
                 </div>
                 <div className="grid grid-cols-7 border-b bg-purple-50 text-center text-xs font-bold text-slate-500">
                   {WEEKDAYS.map((d, i) => <div key={d} className={cn("py-2", i === 0 && "text-ineligible", i === 6 && "text-purple-600")}>{d}</div>)}
@@ -232,7 +233,7 @@ export default function CalendarPage() {
               </div>
 
               <aside className="surface self-start p-3 lg:sticky lg:top-24">
-                <h2 className="font-bold">{formatMonthDay(selected)}{selected === today && <span className="ml-1.5 text-xs font-semibold text-brand">오늘</span>}</h2>
+                <SectionTitle count={dayEvents.length > 0 ? dayEvents.length : undefined}>{formatMonthDay(selected)}{selected === today && <span className="ml-1.5 text-xs font-semibold text-brand">오늘</span>}</SectionTitle>
                 {dayEvents.length === 0 ? (
                   <p className="mt-3 text-sm text-slate-500">이날은 일정이 없어요.</p>
                 ) : (

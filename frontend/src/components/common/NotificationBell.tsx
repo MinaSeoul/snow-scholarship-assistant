@@ -27,6 +27,11 @@ function isStatus(value: unknown): value is ScholarshipStatus {
   return value === "eligible" || value === "needs_check" || value === "ineligible";
 }
 
+function bodyText(n: ServerNotification, hideStatus: boolean): string {
+  if (n.kind === "deadline_d1" || n.kind === "deadline_d7") return n.body.replace(/(이에요\.)[\s\S]*$/, "$1");
+  return hideStatus ? n.body.split("\n").filter((line) => !line.startsWith("내 판정:")).join("\n") : n.body;
+}
+
 function statusChange(n: ServerNotification): { before: ScholarshipStatus; after: ScholarshipStatus } | null {
   const { status_changed, status_before, status_after } = n.data ?? {};
   if (status_changed !== true || !isStatus(status_before) || !isStatus(status_after)) return null;
@@ -120,7 +125,7 @@ export function NotificationBell() {
                 const cut = n.title.indexOf(" · ");
                 const headline = cut >= 0 ? n.title.slice(0, cut) : n.title;
                 const scholarshipName = cut >= 0 ? n.title.slice(cut + 3) : null;
-                const body = change ? n.body.split("\n").filter((line) => !line.startsWith("내 판정:")).join("\n") : n.body;
+                const body = bodyText(n, change !== null);
                 return (
                   <li key={n.id}>
                     <button
@@ -130,7 +135,7 @@ export function NotificationBell() {
                         setOpen(false);
                         navigate(`/scholarships/${encodeURIComponent(n.scholarship_id)}`);
                       }}
-                      className={cn("flex w-full gap-3 px-4 py-3 text-left hover:bg-purple-100", !isRead && "bg-purple-50/40")}
+                      className={cn("flex w-full gap-3 px-4 py-3 text-left hover:bg-purple-50", !isRead && "bg-purple-50/40")}
                     >
                       <span className={cn("mt-0.5 grid h-7 w-7 shrink-0 place-items-center rounded-full", style.className)}><Icon className="h-3.5 w-3.5" /></span>
                       <span className="min-w-0 flex-1">
@@ -156,7 +161,7 @@ export function NotificationBell() {
             </ul>
           )}
 
-          <Link to="/saved" onClick={() => setOpen(false)} className="block border-t px-4 py-2.5 text-center text-xs font-semibold text-slate-500 hover:bg-purple-100">
+          <Link to="/saved" onClick={() => setOpen(false)} className="block border-t px-4 py-2.5 text-center text-xs font-semibold text-slate-500 hover:bg-purple-50">
             관심 공고에서 알림 설정하기
           </Link>
         </div>

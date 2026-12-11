@@ -62,7 +62,7 @@ export function ConsentDialog({ studentId, terms, renewal = false, busy = false,
               {renewal ? "동의 내용이 바뀌어서 한 번 더 확인할게요." : "이 계정으로 처음 로그인할 때 한 번만 받아요."} 동의해야 로그인할 수 있어요.
             </p>
           </div>
-          <button type="button" onClick={onDecline} disabled={busy} aria-label="닫기 (동의하지 않음)" className="grid h-8 w-8 place-items-center rounded-lg text-slate-400 hover:bg-purple-100 hover:text-slate-600 disabled:opacity-40">
+          <button type="button" onClick={onDecline} disabled={busy} aria-label="닫기 (동의하지 않음)" className="grid h-8 w-8 place-items-center rounded-lg text-slate-400 hover:bg-purple-50 hover:text-slate-600 disabled:opacity-40">
             <X className="h-4 w-4" />
           </button>
         </div>

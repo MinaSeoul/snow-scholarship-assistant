@@ -30,34 +30,38 @@ export interface AroundNowMatch {
   round: HistoryRound;
   /** 예년 같은 날짜와의 차이 (음수 = 오늘보다 이른 시기) */
   offsetDays: number;
-  years: number[];
+  rounds: HistoryRound[];
 }
 
 /** 이맘때 열린 회차를 찾는다. 여러 해에 걸쳐 있으면 가장 최근 회차를 대표로 */
 export function findAroundNow(history: HistoryResponse, today: string): AroundNowMatch | null {
   if (history.status !== "has_history") return null;
   const thisYear = Number(today.slice(0, 4));
-  const matches: { round: HistoryRound; offset: number; year: number }[] = [];
+  const matches: { round: HistoryRound; offset: number }[] = [];
   for (const round of history.rounds ?? []) {
     const year = Number(round.date.slice(0, 4));
     if (year >= thisYear) continue;
     const offset = dayNumber(round.date) - dayNumber(sameDateInYear(today, year));
-    if (offset >= -WINDOW_BEFORE_DAYS && offset <= WINDOW_AFTER_DAYS) matches.push({ round, offset, year });
+    if (offset >= -WINDOW_BEFORE_DAYS && offset <= WINDOW_AFTER_DAYS) matches.push({ round, offset });
   }
   if (matches.length === 0) return null;
   matches.sort((a, b) => b.round.date.localeCompare(a.round.date));
   return {
     round: matches[0].round,
     offsetDays: matches[0].offset,
-    years: Array.from(new Set(matches.map((m) => m.year))),
+    rounds: matches.map((m) => m.round),
   };
 }
 
-/** "작년 12/04" / "2024년 12/02" */
-export function roundWhen(round: HistoryRound, today: string): string {
-  const year = Number(round.date.slice(0, 4));
-  const md = `${Number(round.date.slice(5, 7))}/${round.date.slice(8, 10)}`;
-  return year === Number(today.slice(0, 4)) - 1 ? `작년 ${md}` : `${year}년 ${md}`;
+export function roundDate(round: HistoryRound): string {
+  return round.date.slice(0, 10).replaceAll("-", ".");
+}
+
+export function roundsByBasis(rounds: HistoryRound[]): { basis: HistoryRound["basis"]; label: string; dates: string[] }[] {
+  return (Object.keys(BASIS_LABELS) as HistoryRound["basis"][]).flatMap((basis) => {
+    const dates = rounds.filter((round) => round.basis === basis).map(roundDate);
+    return dates.length > 0 ? [{ basis, label: BASIS_LABELS[basis], dates }] : [];
+  });
 }
 
 /** "11/16 ~ 12/30": 올해 달력 기준 이맘때 범위 */

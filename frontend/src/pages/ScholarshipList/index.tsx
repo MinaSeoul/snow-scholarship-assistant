@@ -16,7 +16,7 @@ import { Loading } from "@/components/common/Loading";
 import { ListItemCard } from "@/components/common/ListItemCard";
 import { Pagination } from "@/components/common/Pagination";
 import { ViewToggle } from "@/components/common/ViewToggle";
-import { CATEGORIES, RegularSemesterNote, type Category } from "@/components/common/ListFilters";
+import { AlertNote, CATEGORIES, RegularSemesterNote, type Category } from "@/components/common/ListFilters";
 import { FilterPanel, LIST_AREA, ResultBar, StatusTabs } from "@/components/common/FilterPanel";
 import { FilterSelect, readPeriod, readSource, type PeriodFilter, type SourceFilter } from "@/components/admin/QueueFilters";
 import { nextDeadline } from "@/lib/deadline";
@@ -263,7 +263,8 @@ export default function ScholarshipListPage() {
               </span>
         </ResultBar>
         <div aria-busy={loading} className={cn(LIST_AREA, loading && "pointer-events-none opacity-60")}>
-          {studentId && <RegularSemesterNote key={studentId} studentId={studentId} />}
+          {studentId && <RegularSemesterNote key={`semester:${studentId}`} studentId={studentId} />}
+          {studentId && <AlertNote key={`alert:${studentId}`} studentId={studentId} />}
           {shown.length === 0 ? (
             q && !noScholarships ? (
               <EmptyState

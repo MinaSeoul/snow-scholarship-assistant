@@ -1,3 +1,4 @@
+import { SectionTitle } from "@/components/common/SectionTitle";
 import { Eye, Save, Sparkles } from "lucide-react";
 import { useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
@@ -234,7 +235,7 @@ export default function AdminRegisterPage() {
 
         <aside className="lg:sticky lg:top-24 lg:self-start">
           <section className="surface p-5">
-            <h2 className="font-bold">등록</h2>
+            <SectionTitle>등록</SectionTitle>
             <div className="mt-4 grid gap-2">
               <Button disabled={busy || reading} onClick={() => void submit(true)}><Eye className="h-4 w-4" />{busy ? "등록하는 중…" : "공개하기"}</Button>
               <Button variant="outline" disabled={busy || reading} onClick={() => void submit(false)}><Save className="h-4 w-4" />임시저장</Button>

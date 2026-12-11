@@ -75,7 +75,7 @@ function Summary({ counts, profileFields }: { counts: OverviewResponse["counts"]
       {profileFields.length > 0 && (
         <Link
           to="/profile"
-          className="flex items-start gap-1.5 rounded-lg bg-purple-50 px-2.5 py-1.5 leading-5 text-brand-deep hover:bg-purple-100"
+          className="flex items-start gap-1.5 rounded-lg bg-purple-50 px-2.5 py-1.5 leading-5 text-brand-deep hover:underline"
         >
           <PenLine className="mt-0.5 h-3.5 w-3.5 shrink-0" />
           <span>
@@ -276,11 +276,11 @@ export function ChatLauncher({ studentId, entry, scholarship, open: openProp, on
               type="button"
               onClick={reset}
               disabled={messages.length === 0 && pending === null}
-              className="ml-auto min-h-9 shrink-0 whitespace-nowrap rounded-[10px] border border-line bg-white px-3 text-xs font-medium text-ink-sub hover:bg-purple-100 disabled:opacity-50"
+              className="ml-auto min-h-9 shrink-0 whitespace-nowrap rounded-[10px] border border-line bg-white px-3 text-xs font-medium text-ink-sub hover:bg-purple-50 disabled:opacity-50"
             >
               새 상담
             </button>
-            <button type="button" onClick={() => setOpen(false)} aria-label="상담 닫기" className="grid h-9 w-9 shrink-0 place-items-center rounded-[10px] text-ink-sub hover:bg-purple-100">
+            <button type="button" onClick={() => setOpen(false)} aria-label="상담 닫기" className="grid h-9 w-9 shrink-0 place-items-center rounded-[10px] text-ink-sub hover:bg-purple-50">
               <X className="h-4 w-4" />
             </button>
           </header>
@@ -296,7 +296,7 @@ export function ChatLauncher({ studentId, entry, scholarship, open: openProp, on
                     key={q}
                     type="button"
                     onClick={() => void send(q)}
-                    className="rounded-full bg-slate-100 px-3 py-[7px] text-[13px] text-ink-sub transition-colors hover:bg-purple-100"
+                    className="rounded-full bg-slate-100 px-3 py-[7px] text-[13px] text-ink-sub transition-colors hover:bg-purple-50"
                   >
                     {q}
                   </button>

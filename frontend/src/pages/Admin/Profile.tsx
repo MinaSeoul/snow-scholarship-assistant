@@ -1,3 +1,4 @@
+import { SectionTitle } from "@/components/common/SectionTitle";
 import { ClipboardCheck } from "lucide-react";
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
@@ -51,7 +52,7 @@ export default function AdminProfilePage() {
       </div>
 
       <section aria-labelledby="admin-stats" className="mb-8">
-        <h2 id="admin-stats" className="mb-3 text-lg font-extrabold">검수 현황</h2>
+        <SectionTitle id="admin-stats" className="mb-3">검수 현황</SectionTitle>
         <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
           <div className="surface p-4">
             <p className="text-xs font-bold text-slate-500">전체 공고</p>
@@ -67,7 +68,7 @@ export default function AdminProfilePage() {
       </section>
 
       <section aria-labelledby="admin-recent">
-        <h2 id="admin-recent" className="mb-3 text-lg font-extrabold">최근 처리 기록</h2>
+        <SectionTitle id="admin-recent" className="mb-3">최근 처리 기록</SectionTitle>
         {recent === null ? (
           <p className="surface p-4 text-sm text-slate-500">처리 기록을 불러오고 있어요.</p>
         ) : recent.length === 0 ? (
@@ -76,7 +77,7 @@ export default function AdminProfilePage() {
           <ul className="surface divide-y overflow-hidden">
             {recent.map(({ id, name, h }) => (
               <li key={`${id}-${h.id ?? h.at}`}>
-                <Link to={`/admin/scholarships/${encodeURIComponent(id)}`} className="flex flex-wrap items-center gap-x-3 gap-y-1 px-4 py-3 text-sm hover:bg-purple-100 sm:px-5">
+                <Link to={`/admin/scholarships/${encodeURIComponent(id)}`} className="flex flex-wrap items-center gap-x-3 gap-y-1 px-4 py-3 text-sm hover:bg-purple-50 sm:px-5">
                   <span className="w-32 shrink-0 text-xs text-slate-500">{formatStamp(h.at)}</span>
                   <span className="font-bold">{HISTORY_ACTION_LABELS[h.action]}{h.changes.length > 0 ? ` · ${h.changes.length}건` : ""}</span>
                   <span className="text-wrap-ko min-w-0 flex-1 truncate text-slate-700">{name}</span>
