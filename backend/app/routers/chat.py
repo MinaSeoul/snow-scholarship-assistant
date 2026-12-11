@@ -22,6 +22,7 @@ from app.services.judge import judge
 from app.services.listing import build_list
 from app.services.mock_portal import StudentDataError, get_student
 from app.services.scholarships import get_scholarship, load_scholarships
+from app.services.guards import ai_guard
 from app.snowchat.client import ChatCompletion, SnowchatClient, SnowchatError, get_settings, get_snowchat_client
 from app.snowchat.logs import log_llm_call, new_request_id
 from app.snowchat.messages import (
@@ -126,7 +127,7 @@ def _call_bot(client: SnowchatClient, bot_id: str, messages: list[dict[str, str]
     return result
 
 
-@router.post("/counsel", response_model=CounselResponse)
+@router.post("/counsel", response_model=CounselResponse, dependencies=[Depends(ai_guard)])
 def counsel(body: CounselRequest, client: SnowchatClient = Depends(get_snowchat_client)) -> CounselResponse:
     """학생 질문에 판정 근거를 설명한다 (판정은 코드, 설명은 SNOWCHAT 상담 챗봇)."""
     question = _question(body)
@@ -154,7 +155,7 @@ def counsel(body: CounselRequest, client: SnowchatClient = Depends(get_snowchat_
     )
 
 
-@router.post("/overview", response_model=OverviewResponse)
+@router.post("/overview", response_model=OverviewResponse, dependencies=[Depends(ai_guard)])
 def overview(body: OverviewRequest, client: SnowchatClient = Depends(get_snowchat_client)) -> OverviewResponse:
     """맞춤 목록·캘린더에서 내 장학금 전체를 상담한다 (목록·판정은 코드, 설명은 SNOWCHAT 목록 상담 챗봇)."""
     question = _question(body)
