@@ -34,6 +34,7 @@ export function OverviewTab({ rows, onOpen, experiencesBox, fitCard, onReviewAll
   const ready = rows.filter((r) => countChars(r.draft) >= REVIEW_MIN);
   const [openSet, setOpenSet] = useState<Set<number>>(new Set());
   const [copied, setCopied] = useState(false);
+  const [confirmClear, setConfirmClear] = useState(false);
   const toggleOpen = (i: number) =>
     setOpenSet((prev) => {
       const next = new Set(prev);
@@ -65,6 +66,27 @@ export function OverviewTab({ rows, onOpen, experiencesBox, fitCard, onReviewAll
             {copied ? <Check className="h-3.5 w-3.5" /> : <ClipboardCopy className="h-3.5 w-3.5" />}
             {copied ? "복사했어요" : "전체 복사"}
           </Button>
+          {/* 한 번 누르면 바로 지우지 않고, 그 자리에서 다시 확인한 뒤에만 지운다 */}
+          {confirmClear ? (
+            <span role="alertdialog" aria-label="작성 내용 삭제 확인" className="ml-auto flex flex-wrap items-center gap-2 rounded-lg border border-ineligible-line bg-ineligible-soft px-3 py-1">
+              <span className="text-xs font-bold text-ineligible">초안·구성·소재·점검 결과·경험 목록이 이 브라우저에서 모두 지워져요. 정말 지울까요?</span>
+              <Button
+                size="sm"
+                className="bg-ineligible-solid text-white hover:bg-ineligible"
+                onClick={() => {
+                  setConfirmClear(false);
+                  onClearAll();
+                }}
+              >
+                지우기
+              </Button>
+              <Button size="sm" variant="outline" onClick={() => setConfirmClear(false)}>취소</Button>
+            </span>
+          ) : (
+            <Button variant="outline" size="sm" className="ml-auto border-ineligible-line text-ineligible hover:bg-ineligible-soft" onClick={() => setConfirmClear(true)}>
+              <Trash2 className="h-3.5 w-3.5" />이 장학금 작성 내용 모두 지우기
+            </Button>
+          )}
         </div>
         <ul className="divide-y divide-line overflow-hidden rounded-xl border border-line">
           {rows.map((r) => {
@@ -110,15 +132,6 @@ export function OverviewTab({ rows, onOpen, experiencesBox, fitCard, onReviewAll
             {reviewingAll ? `점검하고 있어요 (${reviewingAll.done}/${reviewingAll.total})` : `작성한 문항 모두 점검 (${ready.length}개)`}
           </Button>
           <span className="text-xs text-ink-muted">문항마다 한 번씩 점검해서 문항 수만큼 크레딧이 들어요.</span>
-          <Button
-            variant="outline"
-            className="ml-auto border-ineligible-line text-ineligible hover:bg-ineligible-soft"
-            onClick={() => {
-              if (window.confirm("이 장학금에서 쓴 초안, 구성, 나눈 소재, 점검 결과, 경험 목록을 모두 지울까요? 이 브라우저에서만 지워져요.")) onClearAll();
-            }}
-          >
-            <Trash2 className="h-4 w-4" />이 장학금 작성 내용 모두 지우기
-          </Button>
         </div>
       </section>
 
