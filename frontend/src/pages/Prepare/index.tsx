@@ -1,5 +1,5 @@
 import { Count, SectionTitle } from "@/components/common/SectionTitle";
-import { ArrowLeft, Check, CheckCircle2, ClipboardCopy, Clock, ExternalLink, FileText, Info, PenLine } from "lucide-react";
+import { ArrowLeft, Check, CheckCircle2, ClipboardCopy, Clock, ExternalLink, FileText, Info, MessageCircleQuestion, PenLine } from "lucide-react";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import {
@@ -156,6 +156,7 @@ function DocumentStep({ item, done, first, onToggle }: { item: DocumentItem; don
 
 function ChecklistSection({ documents, failed, studentId, scholarship }: { documents: DocumentsResult | null; failed: boolean; studentId: string; scholarship: ScholarshipDetail }) {
   const { checked, toggle } = useCheckedDocuments(studentId, scholarship.id);
+  const [copied, setCopied] = useState(false);
   const items = useMemo(() => sortDocuments((documents?.documents ?? []).filter((d) => !isPlaceholderDocument(d.name))), [documents]);
   const doneCount = items.filter((item, i) => checked.includes(docKey(item, i))).length;
   const firstOpen = items.findIndex((item, i) => !checked.includes(docKey(item, i)) && item.start_by);
@@ -163,6 +164,15 @@ function ChecklistSection({ documents, failed, studentId, scholarship }: { docum
   const app = scholarship.application;
   const submitUrl = safeUrl(app?.submit_url);
   const basisName = documents?.basis === "school" ? "교내" : documents?.basis === "foundation" ? "재단" : null;
+  const copyChecklist = async () => {
+    try {
+      await navigator.clipboard.writeText(checklistText(scholarship.name, documents));
+      setCopied(true);
+      window.setTimeout(() => setCopied(false), 2000);
+    } catch {
+      setCopied(false);
+    }
+  };
 
   return (
     <section aria-label="서류 체크리스트와 준비 일정" className="surface flex min-w-0 flex-col gap-[18px] rounded-[18px] p-6">
@@ -170,8 +180,12 @@ function ChecklistSection({ documents, failed, studentId, scholarship }: { docum
         <div className="flex flex-wrap items-center justify-between gap-3">
           <SectionTitle>서류 체크리스트</SectionTitle>
           {items.length > 0 && (
-            <span className="text-sm text-ink-sub">
-              <Count>{doneCount} / {items.length}</Count> 완료
+            <span className="flex items-center gap-3 text-sm text-ink-sub">
+              <span><Count>{doneCount} / {items.length}</Count> 완료</span>
+              <Button variant="outline" size="sm" onClick={() => void copyChecklist()}>
+                {copied ? <Check className="h-3.5 w-3.5" /> : <ClipboardCopy className="h-3.5 w-3.5" />}
+                {copied ? "복사했어요" : "체크리스트 복사"}
+              </Button>
             </span>
           )}
         </div>
@@ -416,7 +430,6 @@ export default function PreparePage() {
   const [documents, setDocuments] = useState<DocumentsResult | null>(null);
   const [documentsFailed, setDocumentsFailed] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [copied, setCopied] = useState(false);
 
   const load = useCallback(async () => {
     if (!scholarshipId) return;
@@ -437,17 +450,6 @@ export default function PreparePage() {
   useEffect(() => {
     void load();
   }, [load]);
-
-  const copyChecklist = async () => {
-    if (!scholarship) return;
-    try {
-      await navigator.clipboard.writeText(checklistText(scholarship.name, documents));
-      setCopied(true);
-      window.setTimeout(() => setCopied(false), 2000);
-    } catch {
-      setCopied(false);
-    }
-  };
 
   if (!studentId) return null;
 
@@ -490,9 +492,8 @@ export default function PreparePage() {
                   <span className="text-[13px] text-purple-100">{deadlineTitle} {formatDeadline(deadline.deadline)}</span>
                 </span>
               ) : null}
-              <Button variant="outline" className="h-12 rounded-xl border-brand-deep px-4 text-sm font-bold text-brand-deep hover:bg-purple-50" onClick={() => void copyChecklist()} disabled={!documents?.documents.some((d) => !isPlaceholderDocument(d.name))}>
-                {copied ? <Check className="h-4 w-4" /> : <ClipboardCopy className="h-4 w-4" />}
-                {copied ? "복사했어요" : "체크리스트 복사"}
+              <Button variant="outline" className="h-12 rounded-xl border-brand-deep px-4 text-sm font-bold text-brand-deep hover:bg-purple-50" onClick={() => navigate(`/chat?scholarship_id=${encodeURIComponent(scholarshipId)}`)}>
+                <MessageCircleQuestion className="h-4 w-4" />AI에게 자격 묻기
               </Button>
             </>}
           />
@@ -505,9 +506,6 @@ export default function PreparePage() {
           ) : (
             <ChecklistSection key={`${studentId}:${scholarship.id}`} documents={documents} failed={documentsFailed} studentId={studentId} scholarship={scholarship} />
           )}
-          <div className="mt-6 flex flex-wrap gap-3">
-            <Button variant="outline" onClick={() => navigate(`/chat?scholarship_id=${encodeURIComponent(scholarshipId)}`)}>AI에게 자격 묻기</Button>
-          </div>
         </>
       )}
     </Layout>
