@@ -249,6 +249,12 @@ export function DraftPanel(props: Props) {
                   {result.retried ? " · 분량을 맞추려고 한 번 다시 썼어요" : ""}
                 </p>
               )}
+              {result.count?.limit_source === "기본 목표" && (
+                <p className="text-wrap-ko text-xs leading-5 text-ink-sub">이 문항은 공고에 분량이 없어 기본 목표({result.count.limit})로 썼어요. 양식에 분량이 있다면 「글자수 변경」에 넣어 다시 받아 보세요.</p>
+              )}
+              {result.count?.limit_source === "합계 배분" && (
+                <p className="text-wrap-ko text-xs leading-5 text-ink-sub">공고는 전체 분량만 정해 두어 문항 수로 나눈 분량({result.count.limit})으로 썼어요.</p>
+              )}
               {result.length_note && <p className="text-wrap-ko text-xs font-semibold leading-5 text-check">{result.length_note}</p>}
 
               {result.unfilled.length > 0 && (
