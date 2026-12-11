@@ -10,6 +10,7 @@ import {
 } from "@/api/client";
 import { EmptyState } from "@/components/common/EmptyState";
 import { Layout } from "@/components/common/Layout";
+import { ChatLauncher } from "@/components/chat/ChatLauncher";
 import { PageTitle } from "@/components/common/PageTitle";
 import { Loading } from "@/components/common/Loading";
 import { ListItemCard } from "@/components/common/ListItemCard";
@@ -369,6 +370,8 @@ export default function ScholarshipListPage() {
         </div>
         </>
       )}
+      {/* 학생이 바뀌면 대화를 새로 시작 */}
+      <ChatLauncher key={studentId ?? ""} studentId={studentId} entry="list" />
     </Layout>
   );
 }

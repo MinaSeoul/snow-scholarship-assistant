@@ -522,10 +522,22 @@ export const adminApi = {
 export type ChatTurn = components["schemas"]["ChatTurn"];
 export type CounselRequest = components["schemas"]["CounselRequest"];
 export type CounselResponse = components["schemas"]["CounselResponse"];
+/** 학생이 상담 중에 알려 준 값 (지금은 전체 평점). 서버가 저장하지 않으므로 응답에서 받아 다음 요청에 그대로 보냄 */
+export type Supplements = components["schemas"]["Supplements"];
+export type OverviewRequest = components["schemas"]["OverviewRequest"];
+export type OverviewResponse = components["schemas"]["OverviewResponse"];
+export type ChangedItem = components["schemas"]["ChangedItem"];
 
 export const chatApi = {
   counsel: (body: CounselRequest) =>
     request<CounselResponse>("/chat/counsel", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(body),
+    }),
+  /** 맞춤 목록·캘린더의 목록 상담 (내 장학금 전체) */
+  overview: (body: OverviewRequest) =>
+    request<OverviewResponse>("/chat/overview", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(body),

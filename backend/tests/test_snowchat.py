@@ -70,7 +70,7 @@ def test_counsel_context_per_demo_student(fake, sid, nid, status, head, ask):
 
 def test_counsel_context_asks_for_missing_department(fake, monkeypatch):
     # 전공이 비어 있는 학생은 가상 학생 12명에 없어서, 그 상황을 직접 만들어 쓴다
-    monkeypatch.setattr("app.routers.judge.get_student", lambda student_id: profile(majors=None))
+    monkeypatch.setattr("app.routers.chat.get_student", lambda student_id: profile(majors=None))
     res = _ask("VS-0001", nid="IN-2026-002")
     assert res.status_code == 200 and res.json()["status"] == "needs_check"
     content = fake.calls[0][1][0]["content"]
