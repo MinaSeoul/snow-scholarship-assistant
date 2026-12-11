@@ -138,12 +138,17 @@ function DocumentStep({ item, done, first, onToggle }: { item: DocumentItem; don
         type="button"
         onClick={onToggle}
         aria-pressed={done}
-        className={cn(
-          "min-h-9 shrink-0 rounded-full border px-3 text-xs font-bold transition-colors",
-          done ? "border-eligible-line bg-eligible-soft text-eligible" : "border-slate-300 bg-white text-ink-sub hover:border-brand hover:text-brand",
-        )}
+        aria-label={done ? `${documentLabel(item.name)} 준비 완료 (눌러서 해제)` : `${documentLabel(item.name)} 준비했으면 체크`}
+        title={done ? "준비 완료 (눌러서 해제)" : "준비했으면 체크"}
+        className="grid h-9 w-9 shrink-0 place-items-center self-center rounded-lg transition-colors hover:bg-purple-50"
       >
-        {done ? "완료" : "할 일"}
+        {/* 글자 없이 체크박스 모양만 보여 눌러서 체크하는 칸임을 알린다 */}
+        <span
+          aria-hidden
+          className={cn("grid h-6 w-6 place-items-center rounded-md border-2 transition-colors", done ? "border-eligible-solid bg-eligible-solid text-white" : "border-slate-400 bg-white")}
+        >
+          {done && <Check className="h-4 w-4" strokeWidth={3} />}
+        </span>
       </button>
     </li>
   );
