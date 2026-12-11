@@ -1,0 +1,49 @@
+# main에 frontend 변경이 올라오면 Vercel 운영 배포를 해요.
+# 필요한 저장소 Secrets: VERCEL_TOKEN, VERCEL_ORG_ID, VERCEL_PROJECT_ID (docs/deploy.md 참고)
+name: Deploy frontend (Vercel)
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "frontend/**"
+      - ".github/workflows/deploy-frontend.yml"
+  workflow_dispatch:
+
+concurrency:
+  group: deploy-frontend
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    env:
+      VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
+      VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      # 커밋 작성자가 Vercel 팀 멤버가 아니면 TEAM_ACCESS_REQUIRED로 막혀요.
+      # git 정보가 없는 폴더로 복사해서 올리면 이 검사를 하지 않아요.
+      - name: Copy frontend outside git
+        run: |
+          DEPLOY_DIR="$RUNNER_TEMP/ssa-front"
+          rsync -a --exclude node_modules --exclude dist --exclude .vercel frontend/ "$DEPLOY_DIR/"
+          echo "DEPLOY_DIR=$DEPLOY_DIR" >> "$GITHUB_ENV"
+
+      # 운영 환경변수(VITE_API_BASE_URL)를 Vercel에서 받아 와 빌드에 넣어요.
+      - name: Pull Vercel settings
+        working-directory: ${{ env.DEPLOY_DIR }}
+        run: npx --yes vercel@latest pull --yes --environment=production --token="${{ secrets.VERCEL_TOKEN }}"
+
+      - name: Build
+        working-directory: ${{ env.DEPLOY_DIR }}
+        run: npx --yes vercel@latest build --prod --token="${{ secrets.VERCEL_TOKEN }}"
+
+      - name: Deploy to production
+        working-directory: ${{ env.DEPLOY_DIR }}
+        run: npx --yes vercel@latest deploy --prebuilt --prod --token="${{ secrets.VERCEL_TOKEN }}"

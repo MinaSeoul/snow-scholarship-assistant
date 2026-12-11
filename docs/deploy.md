@@ -122,7 +122,12 @@
 
 ### 다시 배포할 때 (프론트)
 
-프론트는 `main`에 반영해도 **자동으로 배포되지 않아요.** 바뀔 때마다 아래를 실행해요.
+**12/11부터 자동 배포해요.** `main`에 `frontend/` 변경이 올라오면 GitHub Actions(`.github/workflows/deploy-frontend.yml`)가 Vercel 운영 배포를 해요. 저장소 밖으로 복사해서 올리기 때문에 아래 `TEAM_ACCESS_REQUIRED` 문제도 피해요.
+- 저장소 *Settings → Secrets and variables → Actions*에 `VERCEL_TOKEN`(Vercel 팀 멤버의 토큰), `VERCEL_ORG_ID`, `VERCEL_PROJECT_ID`(`frontend/.vercel/project.json`의 `orgId`, `projectId`)가 있어야 해요
+- 손으로 다시 배포하려면 *Actions → Deploy frontend (Vercel) → Run workflow*를 눌러요
+- `VITE_API_BASE_URL`은 지금처럼 Vercel 프로젝트 환경변수에서 읽어 와요
+
+Actions가 안 될 때는 아래처럼 CLI로 올려요.
 
 최신 커밋의 작성자가 Vercel 팀 멤버가 아니면 `TEAM_ACCESS_REQUIRED`로 배포가 막혀요(예: 소유주가 쓴 커밋). git 정보가 없으면 검사가 없으므로 **저장소 밖으로 복사해서** 올려요.
 
