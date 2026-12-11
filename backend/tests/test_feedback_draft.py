@@ -380,3 +380,23 @@ def test_bytes_limit_uses_cp949_bytes(configured):
     body = post(experiences=EXP, limit_override="100byte").json()
     assert "[분량] CP949 바이트 100바이트 이내" in fake.calls[0][1][0]["content"]
     assert body["count"]["limit_unit"] == "bytes" and body["count"]["limit_status"] == "over"
+
+
+def test_extra_notes_reach_the_draft_request(configured, monkeypatch):
+    from app.models import ExtraNote
+    from app.routers import feedback as fr
+
+    real = fr.get_scholarship
+    monkeypatch.setattr(
+        fr, "get_scholarship",
+        lambda sid: (lambda s: s.model_copy(update={"extra_notes": [ExtraNote(kind="기타", text="분량은 800자 이내")]}) if s else s)(real(sid)),
+    )
+    fake = use(SeqClient(draft_json()))
+    assert post(experiences=EXP).status_code == 200
+    assert "[기타 확인 사항]\n- [기타] 분량은 800자 이내" in fake.calls[0][1][0]["content"]
+
+
+def test_draft_request_says_none_without_extra_notes(configured):
+    fake = use(SeqClient(draft_json()))
+    assert post(experiences=EXP).status_code == 200
+    assert "[기타 확인 사항] 없음" in fake.calls[0][1][0]["content"]
