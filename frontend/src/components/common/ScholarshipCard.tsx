@@ -52,12 +52,12 @@ export function ScholarshipCard({ id, name, sourceLabel, category, amount, quota
         <h3 title={name} className="line-clamp-2 break-keep sm:line-clamp-1 sm:break-all text-lg font-bold leading-7 text-slate-900">{name}</h3>
         <p className="mt-0.5 text-xs font-semibold text-slate-500">{sourceLabel} · {category}</p>
       </div>
-      <div className="mt-auto flex items-end justify-between gap-3">
+      <div className="relative mt-auto">
         <div className="min-h-[3.125rem] min-w-0">
           {facts.length > 0 && (
             <dl className="grid gap-0.5 text-slate-600">
-              {facts.map(({ label, text, className }) => (
-                <div key={label} title={text ?? undefined} className="flex min-w-0 gap-2.5 text-sm leading-6">
+              {facts.map(({ label, text, className }, index) => (
+                <div key={label} title={text ?? undefined} className={cn("flex min-w-0 gap-2.5 text-sm leading-6", index > 0 && "pr-24")}>
                   <dt className="flex h-6 shrink-0 items-center gap-2.5 font-medium text-slate-500">{label}<span aria-hidden className="h-3 w-px bg-purple-300" /></dt>
                   <dd className={cn("min-w-0 truncate", className)}>{text}</dd>
                 </div>
@@ -68,7 +68,7 @@ export function ScholarshipCard({ id, name, sourceLabel, category, amount, quota
         <Link
           to={detailHref ?? `/scholarships/${id}`}
           aria-label={`${name} ${actionLabel}`}
-          className="-my-1.5 -mr-2 inline-flex h-9 shrink-0 items-center gap-0.5 rounded-lg px-2 text-sm font-bold text-primary transition-colors hover:bg-purple-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-purple-300"
+          className="absolute -bottom-1.5 -right-2 inline-flex h-9 shrink-0 items-center gap-0.5 rounded-lg px-2 text-sm font-bold text-primary transition-colors hover:bg-purple-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-purple-300"
         >
           {actionLabel}
           <ChevronRight className="h-4 w-4" aria-hidden />

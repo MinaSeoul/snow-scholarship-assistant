@@ -14,7 +14,6 @@ import { PageTitle } from "@/components/common/PageTitle";
 import { Loading } from "@/components/common/Loading";
 import { ListItemCard } from "@/components/common/ListItemCard";
 import { Pagination } from "@/components/common/Pagination";
-import { RecommendedScholarships } from "@/components/common/RecommendedScholarships";
 import { ViewToggle } from "@/components/common/ViewToggle";
 import { CATEGORIES, RegularSemesterNote, type Category } from "@/components/common/ListFilters";
 import { FilterPanel, FilterTabs, LIST_AREA, ResultBar, type FilterTab } from "@/components/common/FilterPanel";
@@ -235,8 +234,6 @@ export default function ScholarshipListPage() {
           </ul>
         </details>
       )}
-
-      {!error && data && studentId && <RecommendedScholarships studentId={studentId} />}
 
       {loading && !data && <Loading label="맞춤 장학금을 찾고 있어요." />}
 

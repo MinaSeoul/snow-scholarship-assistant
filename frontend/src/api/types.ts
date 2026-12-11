@@ -123,29 +123,6 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/list/recommended": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * Read Recommended
-         * @description 맞춤 목록 위에 보여 줄 추천 공고. 학생 개인 조건이 맞고 직접 확인할 것이 적은 순 (코드 판정, AI 호출 없음).
-         *
-         *     "지원 가능"이라는 뜻이 아니다. 자동으로 확인된 조건이 모두 맞고 지역 조건을 사람이 확인해야 하지 않은 공고만 고른다.
-         *     추천할 공고가 없으면 items가 빈 배열이다.
-         */
-        get: operations["read_recommended_list_recommended_get"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
     "/dday": {
         parameters: {
             query?: never;
@@ -3175,53 +3152,6 @@ export interface components {
             /** From */
             from?: string | null;
         };
-        /**
-         * RecommendedItem
-         * @description 맞춤 목록 위에 보여 줄 추천 공고 한 건. 판정 결과로만 고른다 (코드 판정, AI 호출 없음).
-         */
-        RecommendedItem: {
-            /** Scholarship Id */
-            scholarship_id: string;
-            /** Name */
-            name: string;
-            /**
-             * Source
-             * @enum {string}
-             */
-            source: "internal" | "external";
-            /** Category */
-            category: string;
-            /** Amount */
-            amount?: string | null;
-            /** Dday */
-            dday?: string | null;
-            /**
-             * Status
-             * @enum {string}
-             */
-            status: "eligible" | "needs_check" | "ineligible";
-            /** Label */
-            label: string;
-            /**
-             * Matched
-             * @default []
-             */
-            matched: string[];
-            /**
-             * To Check
-             * @default []
-             */
-            to_check: string[];
-            /** Personal Match */
-            personal_match: boolean;
-        };
-        /** RecommendedResponse */
-        RecommendedResponse: {
-            /** Student Id */
-            student_id: string;
-            /** Items */
-            items: components["schemas"]["RecommendedItem"][];
-        };
         /** RetryResponse */
         RetryResponse: {
             /**
@@ -4094,38 +4024,6 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ListResponse"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    read_recommended_list_recommended_get: {
-        parameters: {
-            query: {
-                student_id: string;
-                limit?: number;
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["RecommendedResponse"];
                 };
             };
             /** @description Validation Error */
