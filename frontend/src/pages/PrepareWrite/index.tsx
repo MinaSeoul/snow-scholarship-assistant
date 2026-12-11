@@ -243,6 +243,7 @@ function Writer({
   const [coachOpen, setCoachOpen] = useState(false);
   const [coachStart, setCoachStart] = useState(0);
   const [coachReset, setCoachReset] = useState(0);
+  const [confirmDraft, setConfirmDraft] = useState(false);
   const experiencesBox = (
     <ExperiencesBox
       value={experiences}
@@ -312,7 +313,7 @@ function Writer({
       return text ? [`${e.title ?? `문항 ${i + 1}`}: ${text}`] : [];
     });
 
-  const generateDraft = async (index: number) => {
+  const generateDraft = async (index: number, withPlan: boolean = usePlan) => {
     const essay = essayOf(index);
     setDraftBusy((b) => ({ ...b, [index]: true }));
     setDraftErrors((e) => ({ ...e, [index]: null }));
@@ -326,7 +327,7 @@ function Writer({
         memo: draftMemos[index]?.trim() || null,
         limit_override: !essays[index]?.limit && essay.limitOverride.trim() ? essay.limitOverride.trim() : null,
         other_drafts: otherDrafts(index),
-        plan: usePlan ? (essay.plan ?? essay.carryOver ?? null) : null,
+        plan: withPlan ? (essay.plan ?? essay.carryOver ?? null) : null,
       });
       setDraftResults((r) => ({ ...r, [index]: toDraftResult(res) }));
     } catch (e) {
@@ -568,7 +569,7 @@ function Writer({
       />
       <CoachWindow
         open={coachOpen}
-        onClose={() => setCoachOpen(false)}
+        onClose={() => { setCoachOpen(false); setConfirmDraft(false); }}
         title={active === "all" ? "지원서 전체 소재 찾기" : "대화로 소재 찾기"}
         subtitle={active === "all" ? "경험을 모아 문항마다 나눠 줘요 · 글은 대신 써 주지 않아요" : `${titleOf(active)} · 글은 대신 써 주지 않아요`}
         canReset={(turns[essayKey] ?? []).length > 0}
@@ -578,9 +579,37 @@ function Writer({
           setCoachReset((n) => n + 1);
         }}
         footer={
-          active !== "all" && (essayOf(active).plan || essayOf(active).carryOver) ? (
-            <Button className="w-full" onClick={() => setCoachOpen(false)}>이 소재로 초안 받으러 가기</Button>
-          ) : undefined
+          active === "all" || !(essayOf(active).plan || essayOf(active).carryOver) ? undefined : confirmDraft ? (
+            <div className="flex flex-col gap-2">
+              <p className="text-[13px] font-bold text-ink">이 내용을 반영해 「{titleOf(active)}」 초안을 만들까요?</p>
+              <ul className="flex flex-col gap-1 text-xs leading-5 text-ink-sub">
+                <li>· 소재·구성: 이 대화에서 정리한 내용이 중심이 돼요.</li>
+                <li>· 내 자료: 마스터 자소서 {masterItems.filter((m) => !masterOff.includes(m.id)).length}개{composed.text ? ` · 경험 목록 ${composed.text.length.toLocaleString()}자` : ""}</li>
+                {otherDrafts(active).length > 0 && <li>· 다른 문항 {otherDrafts(active).length}개의 글과 겹치지 않게 써요.</li>}
+              </ul>
+              <details className="rounded-lg border border-line bg-sunken px-3 py-2">
+                <summary className="cursor-pointer text-xs font-semibold text-ink-sub">반영될 소재·구성 보기</summary>
+                <p className="text-wrap-ko mt-1.5 max-h-40 overflow-y-auto whitespace-pre-wrap text-xs leading-5 text-ink-sub">{essayOf(active).plan ?? essayOf(active).carryOver}</p>
+              </details>
+              <div className="flex gap-2">
+                <Button
+                  className="flex-1"
+                  onClick={() => {
+                    const i = active;
+                    setConfirmDraft(false);
+                    setCoachOpen(false);
+                    setUsePlan(true);
+                    void generateDraft(i, true);
+                  }}
+                >
+                  초안 만들기
+                </Button>
+                <Button variant="outline" onClick={() => setConfirmDraft(false)}>취소</Button>
+              </div>
+            </div>
+          ) : (
+            <Button className="w-full" onClick={() => setConfirmDraft(true)}>이 소재로 초안 받기</Button>
+          )
         }
       >
         {coach}
