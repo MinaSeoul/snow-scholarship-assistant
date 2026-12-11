@@ -132,7 +132,7 @@
       {
         "name": "자기소개서 양식",
         "required": true,
-        "raw_file": "data/raw/originals/EX-2026-021_essay_form.pdf",
+        "raw_file": "data/raw/originals/EX-2026-021_essay_form.hwp",
         "download_url": null,
         "feedback_upload": true
       }
@@ -191,7 +191,7 @@
   "raw_files": [
     "data/raw/originals/EX-2026-021_notice.pdf",
     "data/raw/originals/EX-2026-021_guide.pdf",
-    "data/raw/originals/EX-2026-021_essay_form.pdf"
+    "data/raw/originals/EX-2026-021_essay_form.hwp"
   ],
   "posted_at": null,
   "collected_at": null,

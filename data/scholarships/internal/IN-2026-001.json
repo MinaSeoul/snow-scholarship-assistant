@@ -130,7 +130,7 @@
       "judgeable": false,
       "evidence": "국가우수장학금(이공계) 자격유지자",
       "page": 1,
-      "file": "IN-2026-001_guide.pdf"
+      "file": "IN-2026-001_guide.hwp"
     },
     {
       "type": "exclude",
@@ -142,7 +142,7 @@
       "judgeable": false,
       "evidence": "정규수업연한초과이수자(복수전공, 미졸업등)",
       "page": 1,
-      "file": "IN-2026-001_guide.pdf"
+      "file": "IN-2026-001_guide.hwp"
     },
     {
       "type": "exclude",
@@ -154,7 +154,7 @@
       "judgeable": false,
       "evidence": "지원종료된자(조기졸업, 정규졸업등)",
       "page": 1,
-      "file": "IN-2026-001_guide.pdf"
+      "file": "IN-2026-001_guide.hwp"
     },
     {
       "type": "exclude",
@@ -166,7 +166,7 @@
       "judgeable": false,
       "evidence": "국가우수장학금(이공계) 영구탈락자",
       "page": 1,
-      "file": "IN-2026-001_guide.pdf"
+      "file": "IN-2026-001_guide.hwp"
     }
   ],
   "duplicate_policy": null,
@@ -233,7 +233,7 @@
   "source_url": "https://snowe.sookmyung.ac.kr/bbs5/boards/notice/1208112?boardKey=1&boardName=notice&viewType=noticeGeneric&rows=20&sort=sequence&order=desc&pageNumber=1&messageCategoryKey=3&status=&period=&starPointdt=&enddt=&queryField=&query=#.",
   "raw_files": [
     "data/raw/originals/IN-2026-001_notice.pdf",
-    "data/raw/originals/IN-2026-001_guide.pdf"
+    "data/raw/originals/IN-2026-001_guide.hwp"
   ],
   "posted_at": null,
   "collected_at": null,
