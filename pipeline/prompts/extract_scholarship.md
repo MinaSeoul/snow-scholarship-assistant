@@ -38,7 +38,7 @@ JSON 객체 하나만 출력해. 설명, 마크다운 울타리(```)는 쓰지 �
 - 지원 자격, 지원 제외, 우대 조건을 빠짐없이 넣어. 선발 후 의무(활동 참여 등)도 지원 전에 약속해야 하면 required로 넣어.
 - `type`: 지원 자격 → required, 지원 제외 대상 → exclude, 가산점·우대 → preferred.
 - `field` 허용 목록(학생 정보 이름과 같아야 해):
-  - 학적·성적: degree(학부/대학원), enrollment_status(재학/휴학/수료/졸업), current_year(지금 몇 학년, 숫자), current_semester(지금 몇 학기째), completed_semesters(이수한 학기 수), department(학과), gpa_prev(직전 학기 평점), gpa_total(전체 평점), prev_semester_credits(직전 학기 이수 학점), is_graduating_semester, admission_type
+  - 학적·성적: degree(학부/대학원), enrollment_status(재학/휴학/수료/졸업), current_year(지금 몇 학년, 숫자), current_semester(지금 몇 학기째), completed_semesters(이수한 학기 수), department(학과), gpa_prev(직전 학기 평점, 4.5 만점), gpa_total(전체 평점, 4.5 만점), gpa_prev_43(직전 학기 평점, 4.3 만점), gpa_total_43(전체 평점, 4.3 만점), prev_semester_credits(직전 학기 이수 학점), is_graduating_semester, admission_type
   - 경제: income_bracket(한국장학재단 학자금 지원구간 숫자)
   - 지역: hometown_region(출신 지역), residence_region(본인·보호자 거주지), housing_type
   - 특수 자격: special_status (값은 다자녀, 국가보훈, 장애, 다문화, 한부모가족, 기초생활수급, 차상위 중에서만)
@@ -46,7 +46,7 @@ JSON 객체 하나만 출력해. 설명, 마크다운 울타리(```)는 쓰지 �
   - 위에 맞는 게 없으면 other
 - 코드가 숫자·목록으로 비교할 수 있을 때만 `judgeable: true`. field가 other이거나 op가 manual이면 반드시 `judgeable: false`.
 - 값 변환:
-  - 평점은 4.5 만점 숫자로(`unit: "4.5 만점"`). 4.3 만점이나 백분위로만 적혀 있으면 변환하지 말고 other/manual.
+  - 평점은 적힌 척도 그대로: 4.5 만점이면 gpa_prev·gpa_total(`unit: "4.5 만점"`), 4.3 만점이면 gpa_prev_43·gpa_total_43(`unit: "4.3 만점"`). 척도를 바꿔 계산하지 마. 백분위로만 적혀 있으면 other/manual.
   - "N구간(분위) 이하" → income_bracket, op "<=", value N. "중위소득 N% 이하"처럼 구간이 아니면 other/manual.
   - 여러 값 중 하나면 op "in"과 목록. 학적·학제 값은 위 괄호 안 단어만.
   - 학년 조건("2, 3학년", "3학년 재학생")은 current_year로(예: op "in", value [2, 3]). "N학년 M학기"처럼 학기까지 정해지면 current_semester로.

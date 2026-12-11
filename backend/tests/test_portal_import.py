@@ -32,6 +32,7 @@ TODAYS = [date(2026, 12, 1), date(2027, 1, 20), date(2027, 3, 10), date(2026, 7,
 PORTAL_FIELDS = [
     "student_id", "display_name", "email", "degree", "enrollment_status", "current_year", "current_semester",
     "completed_semesters", "college", "department", "majors", "academic_fields", "gpa_prev", "gpa_total",
+    "gpa_prev_43", "gpa_total_43",
     "prev_semester_credits", "current_semester_credits", "is_graduating_semester", "program_length_years",
     "residence_region", "volunteer_hours", "scholarship_history",
 ]

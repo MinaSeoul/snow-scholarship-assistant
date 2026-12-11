@@ -186,6 +186,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/chat/overview": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Overview
+         * @description 맞춤 목록·캘린더에서 내 장학금 전체를 상담한다 (목록·판정은 코드, 설명은 SNOWCHAT 목록 상담 챗봇).
+         */
+        post: operations["overview_chat_overview_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/documents": {
         parameters: {
             query?: never;
@@ -587,6 +607,7 @@ export interface paths {
         get: operations["read_scholarship_admin_scholarships__scholarship_id__get"];
         put?: never;
         post?: never;
+        /** Delete Scholarship */
         delete: operations["delete_scholarship_admin_scholarships__scholarship_id__delete"];
         options?: never;
         head?: never;
@@ -600,6 +621,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
+        /** Download Recipients */
         get: operations["download_recipients_admin_scholarships__scholarship_id__recipients_csv_get"];
         put?: never;
         post?: never;
@@ -1059,6 +1081,11 @@ export interface components {
              * @description 첨부파일 (올린 파일과 공고에 등록된 원문 파일)
              */
             attachments?: components["schemas"]["Attachment"][];
+            /**
+             * Recipient Count
+             * @description 수혜 학생 수 (학생의 장학금 수혜 이력 기준)
+             * @default 0
+             */
             recipient_count: number;
             /**
              * Manual
@@ -1092,6 +1119,10 @@ export interface components {
             manual: boolean;
             /** Last Verified At */
             last_verified_at: string | null;
+            /**
+             * Saved At
+             * @description 임시저장 상태(pending·changed)인 공고의 마지막 저장 시각. 그 밖에는 null
+             */
             saved_at?: string | null;
             /** Changed At */
             changed_at: string | null;
@@ -1227,8 +1258,14 @@ export interface components {
             /** Essays */
             essays?: components["schemas"]["Essay"][];
         };
+        /** ApproveRequest */
         ApproveRequest: {
+            /**
+             * Note
+             * @default
+             */
             note: string;
+            /** @description 저장하지 않은 수정본. 주면 이 값으로 바로 반영하고 이력은 한 건만 남아요 */
             fields?: components["schemas"]["EditableFields"] | null;
         };
         /** Attachment */
@@ -1326,6 +1363,23 @@ export interface components {
             /** After */
             after: string;
         };
+        /** ChangedItem */
+        ChangedItem: {
+            /** Scholarship Id */
+            scholarship_id: string;
+            /** Name */
+            name: string;
+            /**
+             * Before
+             * @description 보충값 반영 전 판정 (예: 확인 필요)
+             */
+            before: string;
+            /**
+             * After
+             * @description 반영 후 판정 (예: 확인 필요 · 내 조건 충족)
+             */
+            after: string;
+        };
         /** ChatTurn */
         ChatTurn: {
             /**
@@ -1395,7 +1449,7 @@ export interface components {
              * Field
              * @enum {string}
              */
-            field: "degree" | "enrollment_status" | "current_year" | "current_semester" | "completed_semesters" | "college" | "department" | "majors" | "academic_fields" | "gpa_prev" | "gpa_total" | "prev_semester_credits" | "current_semester_credits" | "is_graduating_semester" | "admission_type" | "program_length_years" | "income_bracket" | "nationality" | "hometown_region" | "residence_region" | "housing_type" | "special_status" | "employed" | "volunteer_hours" | "activities" | "other";
+            field: "degree" | "enrollment_status" | "current_year" | "current_semester" | "completed_semesters" | "college" | "department" | "majors" | "academic_fields" | "gpa_prev" | "gpa_total" | "gpa_prev_43" | "gpa_total_43" | "prev_semester_credits" | "current_semester_credits" | "is_graduating_semester" | "admission_type" | "program_length_years" | "income_bracket" | "nationality" | "hometown_region" | "residence_region" | "housing_type" | "special_status" | "employed" | "volunteer_hours" | "activities" | "other";
             /**
              * Op
              * @enum {string}
@@ -1551,8 +1605,6 @@ export interface components {
         CounselRequest: {
             /** Student Id */
             student_id: string;
-            /** Scholarship Id */
-            scholarship_id: string;
             /** Question */
             question: string;
             /**
@@ -1560,6 +1612,10 @@ export interface components {
              * @description 이전 대화 (오래된 것부터)
              */
             history?: components["schemas"]["ChatTurn"][];
+            /** @description 이전 응답에서 받은 보충값 그대로. 서버는 저장하지 않으므로 매번 보낸다 */
+            supplements?: components["schemas"]["Supplements"] | null;
+            /** Scholarship Id */
+            scholarship_id: string;
         };
         /** CounselResponse */
         CounselResponse: {
@@ -1576,6 +1632,10 @@ export interface components {
             label: string;
             /** Missing Fields */
             missing_fields: string[];
+            /** Reasons */
+            reasons?: components["schemas"]["ConditionReason"][];
+            /** @description 다음 요청에 그대로 보낼 보충값 */
+            supplements?: components["schemas"]["Supplements"];
             /** Credits */
             credits?: number | null;
             /** Elapsed Ms */
@@ -1650,7 +1710,12 @@ export interface components {
              */
             foundation?: string | null;
         };
+        /** DeleteResponse */
         DeleteResponse: {
+            /**
+             * Deleted
+             * @description 삭제한 공고 id
+             */
             deleted: string;
         };
         /** Document */
@@ -1718,6 +1783,11 @@ export interface components {
              * @description 첨부파일 (올린 파일과 공고에 등록된 원문 파일)
              */
             attachments?: components["schemas"]["Attachment"][];
+            /**
+             * Recipient Count
+             * @description 수혜 학생 수 (학생의 장학금 수혜 이력 기준)
+             * @default 0
+             */
             recipient_count: number;
             /**
              * Manual
@@ -2153,7 +2223,7 @@ export interface components {
              * Field
              * @enum {string}
              */
-            field: "degree" | "enrollment_status" | "current_year" | "current_semester" | "completed_semesters" | "college" | "department" | "majors" | "academic_fields" | "gpa_prev" | "gpa_total" | "prev_semester_credits" | "current_semester_credits" | "is_graduating_semester" | "admission_type" | "program_length_years" | "income_bracket" | "nationality" | "hometown_region" | "residence_region" | "housing_type" | "special_status" | "employed" | "volunteer_hours" | "activities" | "other";
+            field: "degree" | "enrollment_status" | "current_year" | "current_semester" | "completed_semesters" | "college" | "department" | "majors" | "academic_fields" | "gpa_prev" | "gpa_total" | "gpa_prev_43" | "gpa_total_43" | "prev_semester_credits" | "current_semester_credits" | "is_graduating_semester" | "admission_type" | "program_length_years" | "income_bracket" | "nationality" | "hometown_region" | "residence_region" | "housing_type" | "special_status" | "employed" | "volunteer_hours" | "activities" | "other";
             /**
              * Op
              * @enum {string}
@@ -2876,6 +2946,52 @@ export interface components {
             /** Draft */
             draft: string;
         };
+        /** OverviewRequest */
+        OverviewRequest: {
+            /** Student Id */
+            student_id: string;
+            /** Question */
+            question: string;
+            /**
+             * History
+             * @description 이전 대화 (오래된 것부터)
+             */
+            history?: components["schemas"]["ChatTurn"][];
+            /** @description 이전 응답에서 받은 보충값 그대로. 서버는 저장하지 않으므로 매번 보낸다 */
+            supplements?: components["schemas"]["Supplements"] | null;
+            /**
+             * Entry
+             * @description 챗봇을 연 화면: 맞춤 목록 / 캘린더
+             * @default list
+             * @enum {string}
+             */
+            entry: "list" | "calendar";
+        };
+        /** OverviewResponse */
+        OverviewResponse: {
+            /** Request Id */
+            request_id: string;
+            /** Answer */
+            answer: string;
+            /**
+             * Counts
+             * @description 마감 전 공고의 판정별 개수 (보충값 반영). 맥락 블록 [내 판정 요약]과 같음
+             */
+            counts: {
+                [key: string]: number;
+            };
+            /**
+             * Changed
+             * @description 보충값으로 판정이 바뀐 공고. 맥락 블록 [알려 준 값으로 바뀐 장학금]과 같음
+             */
+            changed: components["schemas"]["ChangedItem"][];
+            /** @description 다음 요청에 그대로 보낼 보충값 */
+            supplements?: components["schemas"]["Supplements"];
+            /** Credits */
+            credits?: number | null;
+            /** Elapsed Ms */
+            elapsed_ms: number;
+        };
         /** PlanStep */
         PlanStep: {
             /**
@@ -2966,6 +3082,16 @@ export interface components {
              * @description 전체 평점 (4.5 만점)
              */
             gpa_total?: number | null;
+            /**
+             * Gpa Prev 43
+             * @description 직전 학기 평점 (4.3 만점)
+             */
+            gpa_prev_43?: number | null;
+            /**
+             * Gpa Total 43
+             * @description 전체 평점 (4.3 만점)
+             */
+            gpa_total_43?: number | null;
             /**
              * Prev Semester Credits
              * @description 직전 학기 이수 학점
@@ -3473,6 +3599,10 @@ export interface components {
         ScholarshipHistoryItem: {
             /** Scholarship Name */
             scholarship_name: string;
+            /**
+             * Scholarship Id
+             * @description 이 앱에 있는 공고면 그 id (이름이 같은 공고를 구분할 때 씀)
+             */
             scholarship_id?: string | null;
             /**
              * Benefit Type
@@ -3566,6 +3696,22 @@ export interface components {
             enrollment_status: ("재학" | "휴학" | "수료" | "졸업") | null;
             /** Gpa Prev */
             gpa_prev: number | null;
+        };
+        /**
+         * Supplements
+         * @description 학생이 알려 준 값. 허용하지 않은 칸이 오면 422.
+         */
+        Supplements: {
+            /**
+             * Gpa Total
+             * @description 전체 평점, 4.5 만점
+             */
+            gpa_total?: number | null;
+            /**
+             * Gpa Total 43
+             * @description 전체 평점, 4.3 만점
+             */
+            gpa_total_43?: number | null;
         };
         /** TestSendRequest */
         TestSendRequest: {
@@ -3747,6 +3893,16 @@ export interface components {
              * @description 전체 평점, 4.5 만점
              */
             gpa_total?: number | null;
+            /**
+             * Gpa Prev 43
+             * @description 직전 학기 평점, 4.3 만점
+             */
+            gpa_prev_43?: number | null;
+            /**
+             * Gpa Total 43
+             * @description 전체 평점, 4.3 만점
+             */
+            gpa_total_43?: number | null;
             /** Prev Semester Credits */
             prev_semester_credits?: number | null;
             /**
@@ -4073,6 +4229,39 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["CounselResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    overview_chat_overview_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["OverviewRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OverviewResponse"];
                 };
             };
             /** @description Validation Error */
@@ -4552,6 +4741,7 @@ export interface operations {
     list_scholarships_admin_scholarships_get: {
         parameters: {
             query?: {
+                /** @description 검수 상태. draft는 임시저장(pending·changed)을 함께 보낸다 */
                 state?: ("pending" | "approved" | "changed" | "needs_check" | "draft") | null;
                 /** @description 교내·교외 장학 */
                 source?: ("internal" | "external") | null;
@@ -4875,12 +5065,14 @@ export interface operations {
                 authorization?: string | null;
             };
             path: {
+                /** @description 공고 id */
                 scholarship_id: string;
             };
             cookie?: never;
         };
         requestBody?: never;
         responses: {
+            /** @description Successful Response */
             200: {
                 headers: {
                     [name: string]: unknown;
@@ -4889,6 +5081,7 @@ export interface operations {
                     "application/json": components["schemas"]["DeleteResponse"];
                 };
             };
+            /** @description Validation Error */
             422: {
                 headers: {
                     [name: string]: unknown;
@@ -4906,18 +5099,21 @@ export interface operations {
                 authorization?: string | null;
             };
             path: {
+                /** @description 공고 id */
                 scholarship_id: string;
             };
             cookie?: never;
         };
         requestBody?: never;
         responses: {
+            /** @description Successful Response */
             200: {
                 headers: {
                     [name: string]: unknown;
                 };
                 content?: never;
             };
+            /** @description Validation Error */
             422: {
                 headers: {
                     [name: string]: unknown;

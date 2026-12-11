@@ -8,8 +8,10 @@ export function formatBoolean(value: boolean | null | undefined, trueLabel = "�
   return value ? trueLabel : falseLabel;
 }
 
-export function formatGpa(value: number | null | undefined) {
-  return value === null || value === undefined ? "미입력" : `${value.toFixed(1)} / 4.5`;
+export function formatGpa(value: number | null | undefined, scale: 4.5 | 4.3 = 4.5) {
+  if (value === null || value === undefined) return "미입력";
+  // 4.3 만점은 포털이 소수 둘째 자리까지 줘요 (예: 3.54)
+  return `${scale === 4.3 ? Number(value.toFixed(2)) : value.toFixed(1)} / ${scale}`;
 }
 
 export function formatDate(value: string | null | undefined) {
