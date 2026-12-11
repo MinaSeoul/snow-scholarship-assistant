@@ -233,6 +233,64 @@ export const scrapApi = {
     request<ScrapStateResponse>(scrapPath(studentId, scholarshipId), { method: "DELETE" }),
 };
 
+/** /applications 응답 (서버 app/routers/applications.py): 나의 장학금 (지원중·수혜 여부) */
+export type ApplicationStatus = "applying" | "awarded" | "not_awarded";
+
+export interface ApplicationState {
+  scholarship_id: string;
+  /** applying(지원 준비 중) / awarded(수혜 확정) / not_awarded(선발되지 않음). 지원하지 않았으면 null */
+  status: ApplicationStatus | null;
+  /** 마감 알림(D-7·D-1). 지원을 시작하면 켜짐 */
+  alert_enabled: boolean;
+  /** 관심 공고에서 옮겨 왔는지. 취소하면 관심 공고로 돌아간다 */
+  from_scrap: boolean;
+  applied_at: string | null;
+  result_at: string | null;
+  /** 수혜 금액(원). 학생이 적은 값 */
+  amount: number | null;
+  /** 수혜 여부를 묻기 시작하는 날 (YYYY-MM-DD) */
+  ask_from: string | null;
+  /** 지원 준비 중이고 물어볼 날이 지났으면 true */
+  ask_due: boolean;
+}
+
+export interface ApplicationEntry extends ApplicationState {
+  /** /list의 한 줄과 같은 모양. 공고를 더 볼 수 없으면 null */
+  item: ScholarshipListItem | null;
+}
+
+export interface ApplicationListResponse {
+  student_id: string;
+  count: number;
+  items: ApplicationEntry[];
+}
+
+export interface ApplicationPatch {
+  alert_enabled?: boolean;
+  status?: ApplicationStatus;
+  amount?: number | null;
+}
+
+function applicationPath(studentId: string, scholarshipId: string) {
+  return `/applications/${encodeURIComponent(scholarshipId)}?student_id=${encodeURIComponent(studentId)}`;
+}
+
+export const applicationApi = {
+  list: (studentId: string) => request<ApplicationListResponse>(`/applications?student_id=${encodeURIComponent(studentId)}`),
+  /** 지원 시작 (관심 공고에 있던 공고는 관심 공고에서 빠진다) */
+  start: (studentId: string, scholarshipId: string) =>
+    request<ApplicationState>(applicationPath(studentId, scholarshipId), { method: "PUT" }),
+  update: (studentId: string, scholarshipId: string, patch: ApplicationPatch) =>
+    request<ApplicationState>(applicationPath(studentId, scholarshipId), {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(patch),
+    }),
+  /** 지원 취소 (관심 공고에서 왔으면 관심 공고로 되돌린다) */
+  cancel: (studentId: string, scholarshipId: string) =>
+    request<{ scholarship_id: string; restored_to_saved: boolean }>(applicationPath(studentId, scholarshipId), { method: "DELETE" }),
+};
+
 /** /notifications 응답 (서버 app/routers/notifications.py) */
 export type NotificationKind =
   | "deadline_d7"
@@ -240,7 +298,8 @@ export type NotificationKind =
   | "deadline_shortened"
   | "condition_changed"
   | "deadline_extended"
-  | "info_changed";
+  | "info_changed"
+  | "award_check";
 
 export interface ServerNotification {
   id: number;

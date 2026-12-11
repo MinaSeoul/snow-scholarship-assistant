@@ -24,6 +24,7 @@ import { PageTitle } from "@/components/common/PageTitle";
 import { Loading } from "@/components/common/Loading";
 import { StatusBadge } from "@/components/common/StatusBadge";
 import { ScrapButton } from "@/components/common/ScrapButton";
+import { ApplyButton } from "@/components/common/ApplyButton";
 import { PostAwardSection } from "@/components/common/PostAwardSection";
 import { AlertToggle } from "@/components/common/AlertToggle";
 import { LastVerifiedNote } from "@/components/common/ReviewFreshness";
@@ -386,6 +387,7 @@ export default function ScholarshipDetailPage() {
           <>
             <AlertToggle scholarshipId={judge.scholarship_id} />
             <ScrapButton scholarshipId={judge.scholarship_id} variant="label" />
+            <ApplyButton scholarshipId={judge.scholarship_id} />
           </>
         }
       />

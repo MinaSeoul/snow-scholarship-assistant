@@ -260,3 +260,31 @@ class DeadlineAlertRow(Base):
     mail_attempts: Mapped[int] = mapped_column(Integer, default=0)
     mail_error: Mapped[str | None] = mapped_column(String, nullable=True)
     mail_sent_at: Mapped[str | None] = mapped_column(String, nullable=True)
+
+
+class ApplicationRow(Base):
+    """나의 장학금: 학생이 지원하기로 한 공고와 결과(수혜 여부). 시드가 지우지 않는다 (외래키 없음).
+
+    관심 공고(scraps)와 따로 둔다. 관심 공고에서 지원을 시작하면 그 공고는 관심 공고에서 빠지고 여기로 옮겨 온다
+    (from_scrap = true). 지원을 취소하면 관심 공고로 돌아간다. 관심 공고를 거치지 않고 바로 지원할 수도 있다.
+
+    status: applying(지원 준비 중) / awarded(수혜 확정) / not_awarded(선발되지 않음)
+    asked_at: 수혜 여부를 묻는 알림을 알림함에 만든 시각 (한 번만 묻는다)
+    수혜 확정(awarded)한 학생은 관리자 수혜 학생 CSV에 들어간다 (services/recipients.py).
+    """
+
+    __tablename__ = "applications"
+    __table_args__ = (UniqueConstraint("student_id", "scholarship_id", name="uq_application_student_scholarship"),)
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
+    student_id: Mapped[str] = mapped_column(String, index=True)
+    scholarship_id: Mapped[str] = mapped_column(String, index=True)
+    status: Mapped[str] = mapped_column(String)
+    alert_enabled: Mapped[bool] = mapped_column(Boolean, default=True)  # 마감 알림(D-7·D-1). 지원을 시작하면 켜짐
+    from_scrap: Mapped[bool] = mapped_column(Boolean, default=False)  # 관심 공고에서 옮겨 왔는지 (취소하면 되돌린다)
+    scrap_created_at: Mapped[str | None] = mapped_column(String, nullable=True)  # 되돌릴 때 쓰는 관심 공고 저장 시각
+    scrap_alert: Mapped[bool] = mapped_column(Boolean, default=False)  # 되돌릴 때 쓰는 관심 공고 알림 설정
+    applied_at: Mapped[str] = mapped_column(String)  # ISO 시각 문자열(+09:00)
+    result_at: Mapped[str | None] = mapped_column(String, nullable=True)  # 수혜 여부를 입력한 시각
+    amount: Mapped[int | None] = mapped_column(Integer, nullable=True)  # 수혜 금액(원). 학생이 적은 값, 모르면 null
+    asked_at: Mapped[str | None] = mapped_column(String, nullable=True)

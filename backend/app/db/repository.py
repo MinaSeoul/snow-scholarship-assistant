@@ -16,7 +16,7 @@ from sqlalchemy.orm import Session
 
 from app.db.migrate import ensure_columns
 from app.db.tables import (
-    Base, ConsentRow, DeadlineAlertRow, DeletedScholarshipRow, ExperienceFileRow, HistoryTableRow, IssuerRow, ManualScholarshipRow, MasterEssayRow,
+    ApplicationRow, Base, ConsentRow, DeadlineAlertRow, DeletedScholarshipRow, ExperienceFileRow, HistoryTableRow, IssuerRow, ManualScholarshipRow, MasterEssayRow,
     NotificationJobRow, NotificationRow, ProfileEditRow, ScholarshipChangeRow, ScholarshipEditRow, ScholarshipFileRow,
     ScholarshipRow, ScrapRow, VirtualStudentRow,
 )
@@ -138,9 +138,13 @@ def read_scraps(engine: Engine, student_id: str) -> list[tuple[str, str, bool]]:
 
 
 def read_scrapers(engine: Engine, scholarship_id: str) -> list[str]:
-    """그 공고를 스크랩한 학생 id."""
+    """그 공고를 관심 공고에 둔 학생과 지원 준비 중인 학생의 id (변경 알림 대상)."""
     with Session(engine) as db:
-        return sorted(db.scalars(select(ScrapRow.student_id).where(ScrapRow.scholarship_id == scholarship_id)).all())
+        saved = db.scalars(select(ScrapRow.student_id).where(ScrapRow.scholarship_id == scholarship_id)).all()
+        applying = db.scalars(select(ApplicationRow.student_id).where(
+            ApplicationRow.scholarship_id == scholarship_id, ApplicationRow.status == "applying"
+        )).all()
+        return sorted(set(saved) | set(applying))
 
 
 def add_scrap(
@@ -172,6 +176,163 @@ def add_scrap(
 def remove_scrap(engine: Engine, student_id: str, scholarship_id: str) -> None:
     with Session(engine) as db, db.begin():
         db.execute(delete(ScrapRow).where(ScrapRow.student_id == student_id, ScrapRow.scholarship_id == scholarship_id))
+
+
+# ---------- 나의 장학금: 지원중·수혜 여부 (시드가 건드리지 않는 테이블) ----------
+
+# 수혜 여부 확인 알림의 change_id는 -(AWARD_CHECK_OFFSET + 지원 id)로 둔다.
+# 변경 알림(양수)·마감 알림(-(알림 기록 id))과 겹치지 않고 (학생, change_id) 유일 키를 지킨다.
+AWARD_CHECK_OFFSET = 1_000_000_000
+
+
+def award_check_change_id(application_id: int) -> int:
+    return -(AWARD_CHECK_OFFSET + application_id)
+
+
+def _application_dict(r: ApplicationRow) -> dict:
+    return {
+        "id": r.id, "student_id": r.student_id, "scholarship_id": r.scholarship_id, "status": r.status,
+        "alert_enabled": bool(r.alert_enabled), "from_scrap": bool(r.from_scrap), "applied_at": r.applied_at,
+        "result_at": r.result_at, "amount": r.amount, "asked_at": r.asked_at,
+    }
+
+
+def _get_application(db: Session, student_id: str, scholarship_id: str) -> ApplicationRow | None:
+    return db.scalar(select(ApplicationRow).where(
+        ApplicationRow.student_id == student_id, ApplicationRow.scholarship_id == scholarship_id
+    ))
+
+
+def read_applications(engine: Engine, student_id: str) -> list[dict]:
+    """그 학생의 지원 목록. 최근 지원한 순서, 시각이 같으면 공고 id 순."""
+    with Session(engine) as db:
+        rows = [_application_dict(r) for r in db.scalars(
+            select(ApplicationRow).where(ApplicationRow.student_id == student_id)
+        ).all()]
+    rows.sort(key=lambda r: r["scholarship_id"])
+    rows.sort(key=lambda r: r["applied_at"], reverse=True)
+    return rows
+
+
+def read_application(engine: Engine, student_id: str, scholarship_id: str) -> dict | None:
+    with Session(engine) as db:
+        row = _get_application(db, student_id, scholarship_id)
+        return _application_dict(row) if row else None
+
+
+def start_application(engine: Engine, student_id: str, scholarship_id: str, now: str) -> dict:
+    """지원을 시작한다 (지원 준비 중). 이미 있으면 그대로 돌려준다.
+
+    관심 공고에 있던 공고면 관심 공고에서 빼고, 되돌릴 수 있게 저장 시각·알림 설정을 함께 남긴다.
+    마감 알림은 켜진 상태로 시작한다. 한 트랜잭션이라 관심 공고에서만 빠지고 지원이 안 생기는 일은 없다.
+    """
+    with Session(engine) as db:
+        existing = _get_application(db, student_id, scholarship_id)
+        if existing:
+            return _application_dict(existing)
+        scrap = db.get(ScrapRow, (student_id, scholarship_id))
+        row = ApplicationRow(
+            student_id=student_id, scholarship_id=scholarship_id, status="applying", alert_enabled=True,
+            from_scrap=scrap is not None, scrap_created_at=scrap.created_at if scrap else None,
+            scrap_alert=bool(scrap.alert_enabled) if scrap else False, applied_at=now,
+        )
+        try:
+            db.add(row)
+            if scrap is not None:
+                db.delete(scrap)
+            db.commit()
+            return _application_dict(row)
+        except IntegrityError:  # 동시에 같은 요청이 들어온 경우
+            db.rollback()
+            existing = _get_application(db, student_id, scholarship_id)
+            if existing is None:
+                raise
+            return _application_dict(existing)
+
+
+def _mark_award_check_read(db: Session, student_id: str, application_id: int, now: str) -> None:
+    db.execute(update(NotificationRow).where(
+        NotificationRow.student_id == student_id,
+        NotificationRow.change_id == award_check_change_id(application_id),
+        NotificationRow.read_at.is_(None),
+    ).values(read_at=now))
+
+
+def cancel_application(engine: Engine, student_id: str, scholarship_id: str, now: str) -> bool:
+    """지원을 취소한다. 관심 공고에서 옮겨 온 공고면 관심 공고로 되돌리고 True. 없으면 아무것도 하지 않는다."""
+    with Session(engine) as db, db.begin():
+        row = _get_application(db, student_id, scholarship_id)
+        if row is None:
+            return False
+        restored = False
+        if row.from_scrap and db.get(ScrapRow, (student_id, scholarship_id)) is None:
+            db.add(ScrapRow(student_id=student_id, scholarship_id=scholarship_id,
+                            created_at=row.scrap_created_at or now, alert_enabled=bool(row.scrap_alert)))
+            restored = True
+        _mark_award_check_read(db, student_id, row.id, now)
+        db.delete(row)
+        return restored
+
+
+def update_application(
+    engine: Engine, student_id: str, scholarship_id: str, now: str, *,
+    alert_enabled: bool | None = None, status: str | None = None, amount: int | None = None,
+) -> dict | None:
+    """마감 알림 설정이나 결과(수혜 여부·금액)를 바꾼다. 지원이 없으면 None.
+
+    status를 applying으로 되돌리면 결과 시각과 금액을 지운다. 결과를 입력하면 수혜 여부 확인 알림은 읽음으로 바꾼다.
+    """
+    with Session(engine) as db, db.begin():
+        row = _get_application(db, student_id, scholarship_id)
+        if row is None:
+            return None
+        if alert_enabled is not None:
+            row.alert_enabled = alert_enabled
+        if status is not None:
+            row.status = status
+            if status == "applying":
+                row.result_at, row.amount = None, None
+            else:
+                row.result_at = now
+                row.amount = amount if status == "awarded" else None
+                _mark_award_check_read(db, student_id, row.id, now)
+        db.flush()
+        return _application_dict(row)
+
+
+def read_award_ask_targets(engine: Engine, student_id: str) -> list[dict]:
+    """아직 수혜 여부를 묻지 않은 지원 준비 중 공고."""
+    with Session(engine) as db:
+        rows = db.scalars(select(ApplicationRow).where(
+            ApplicationRow.student_id == student_id, ApplicationRow.status == "applying",
+            ApplicationRow.asked_at.is_(None),
+        )).all()
+        return sorted((_application_dict(r) for r in rows), key=lambda r: r["id"])
+
+
+def create_award_check(engine: Engine, application_id: int, notification: dict, now: str) -> bool:
+    """수혜 여부 확인 알림을 만들고 물어본 시각을 남긴다 (한 트랜잭션). 이미 물어봤으면 아무것도 하지 않고 False."""
+    with Session(engine) as db:
+        try:
+            row = db.get(ApplicationRow, application_id)
+            if row is None or row.asked_at is not None or row.status != "applying":
+                return False
+            row.asked_at = now
+            db.add(NotificationRow(**{**notification, "change_id": award_check_change_id(application_id)}))
+            db.commit()
+            return True
+        except IntegrityError:
+            db.rollback()
+            return False
+
+
+def read_awarded(engine: Engine, scholarship_id: str) -> list[tuple[str, int | None]]:
+    """그 공고에 수혜 확정을 입력한 (학생 id, 금액). 학생 id 순."""
+    with Session(engine) as db:
+        rows = db.execute(select(ApplicationRow.student_id, ApplicationRow.amount).where(
+            ApplicationRow.scholarship_id == scholarship_id, ApplicationRow.status == "awarded"
+        )).all()
+        return sorted((s, a) for s, a in rows)
 
 
 # ---------- 개인정보 활용 동의·SSA 직접 입력 프로필 (시드가 건드리지 않는 테이블) ----------
@@ -466,12 +627,16 @@ def mark_notifications_read(engine: Engine, student_id: str, ids: list[int] | No
 # ---------- 마감 알림 (스크랩 중 알림을 켠 것) ----------
 
 def read_alert_scraps(engine: Engine, student_id: str | None = None) -> list[tuple[str, str]]:
-    """알림을 켠 스크랩의 (학생 id, 공고 id). student_id를 주면 그 학생 것만."""
+    """마감 알림을 켠 (학생 id, 공고 id): 관심 공고와 지원 준비 중인 공고(나의 장학금). student_id를 주면 그 학생 것만."""
     with Session(engine) as db:
         query = select(ScrapRow.student_id, ScrapRow.scholarship_id).where(ScrapRow.alert_enabled.is_(True))
+        applying = select(ApplicationRow.student_id, ApplicationRow.scholarship_id).where(
+            ApplicationRow.alert_enabled.is_(True), ApplicationRow.status == "applying"
+        )
         if student_id is not None:
             query = query.where(ScrapRow.student_id == student_id)
-        return sorted((s, c) for s, c in db.execute(query).all())
+            applying = applying.where(ApplicationRow.student_id == student_id)
+        return sorted({(s, c) for s, c in db.execute(query).all()} | {(s, c) for s, c in db.execute(applying).all()})
 
 
 def create_deadline_alert(engine: Engine, alert: dict, notification: dict) -> int | None:

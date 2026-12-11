@@ -43,7 +43,7 @@ export function RecommendedList({ items }: { items: RecommendedScholarship[] }) 
       </div>
       <ol className="grid gap-3 lg:grid-cols-3">
         {items.map((item, i) => (
-          <li key={item.scholarship_id} className="flex flex-col rounded-xl border border-purple-200 bg-white p-3.5">
+          <li key={item.scholarship_id} className="group relative flex flex-col rounded-xl border border-purple-200 bg-white p-3.5 transition-colors hover:border-purple-400">
             <div className="mb-1.5 flex flex-wrap items-center gap-2">
               <span className="grid h-5 w-5 place-items-center rounded-full bg-brand text-xs font-bold text-white">{i + 1}</span>
               <span
@@ -58,7 +58,8 @@ export function RecommendedList({ items }: { items: RecommendedScholarship[] }) 
             </div>
             <Link
               to={`/scholarships/${encodeURIComponent(item.scholarship_id)}`}
-              className="text-wrap-ko text-sm font-bold leading-5 text-slate-900 hover:text-brand hover:underline"
+              // 카드 어디를 눌러도 상세로 간다 (제목 링크를 카드 전체로 넓힘, 키보드는 제목 링크 그대로)
+              className="text-wrap-ko text-sm font-bold leading-5 text-slate-900 after:absolute after:inset-0 after:rounded-xl after:content-[''] group-hover:text-brand group-hover:underline"
             >
               {item.name}
             </Link>

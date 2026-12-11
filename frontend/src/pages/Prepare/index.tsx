@@ -9,17 +9,15 @@ import {
   type DocumentItem,
   type DocumentsResult,
   type ScholarshipDetail,
-  type ScholarshipListResponse,
 } from "@/api/client";
-import { ListItemCard } from "@/components/common/ListItemCard";
-import { Pagination } from "@/components/common/Pagination";
-import { nextDeadline } from "@/lib/deadline";
 import { EmptyState } from "@/components/common/EmptyState";
 import { Layout } from "@/components/common/Layout";
 import { PageTitle } from "@/components/common/PageTitle";
 import { Loading } from "@/components/common/Loading";
 import { Button } from "@/components/ui/button";
 import { useStudent } from "@/hooks/useStudent";
+import { ApplyButton } from "@/components/common/ApplyButton";
+import { MyScholarships } from "./MyScholarships";
 import { formatDeadline, formatMonthDay, isPlaceholderDocument, safeUrl } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import {
@@ -332,69 +330,6 @@ function WritingSummary({ scholarship, studentId }: { scholarship: ScholarshipDe
   );
 }
 
-/* ---------- 공고를 고르지 않았을 때 ---------- */
-
-/** 공고 고르기 한 페이지에 보여 줄 공고 수 */
-const PICKER_PAGE_SIZE = 10;
-
-function ScholarshipPicker({ studentId }: { studentId: string }) {
-  // 마감 전 공고만, 서버 추천순(지원 가능 → 확인 필요 → 미충족)으로 페이지를 나눠 받는다
-  // 지금 페이지는 주소(?page=)에 둬서 공고를 골랐다가 뒤로 와도 같은 페이지
-  const [searchParams, setSearchParams] = useSearchParams();
-  const requested = Number(searchParams.get("page"));
-  const page = Number.isInteger(requested) && requested >= 1 ? requested : 1;
-  const [data, setData] = useState<ScholarshipListResponse | null>(null);
-  const [error, setError] = useState<string | null>(null);
-  const [loading, setLoading] = useState(true);
-  useEffect(() => {
-    let alive = true;
-    setLoading(true);
-    setError(null);
-    scholarshipApi.list(studentId, { exclude_closed: true, page, size: PICKER_PAGE_SIZE }).then(
-      (res) => {
-        if (!alive) return;
-        setData(res);
-        setLoading(false);
-        // 마지막 페이지보다 큰 번호로 들어오면 서버가 마지막 페이지를 보내 준다 → 주소도 맞춘다
-        if (res.page && res.page !== page) setSearchParams(res.page > 1 ? { page: String(res.page) } : {}, { replace: true });
-      },
-      (e) => {
-        if (!alive) return;
-        setError(e instanceof ApiError ? e.message : "장학 리스트를 불러오지 못했어요.");
-        setLoading(false);
-      },
-    );
-    return () => {
-      alive = false;
-    };
-  }, [studentId, page, setSearchParams]);
-
-  function goToPage(next: number) {
-    setSearchParams(next > 1 ? { page: String(next) } : {});
-    window.scrollTo({ top: 0, behavior: "smooth" });
-  }
-
-  if (error) return <EmptyState title="리스트를 불러오지 못했어요" description={error} />;
-  if (!data) return <Loading label="준비할 장학금을 불러오고 있어요." />;
-  if (data.total === 0) return <EmptyState title="준비할 장학금이 없어요" description="마감 전인 공고가 없어요." />;
-  return (
-    <div aria-busy={loading} className={cn("transition-opacity", loading && "pointer-events-none opacity-60")}>
-      <div className="grid gap-3 lg:grid-cols-2 lg:gap-4">
-        {data.items.map((item) => (
-          <ListItemCard
-            key={item.scholarship_id}
-            item={item}
-            deadline={nextDeadline(item)}
-            detailHref={`/prepare?scholarship_id=${encodeURIComponent(item.scholarship_id)}`}
-            actionLabel="준비하기"
-          />
-        ))}
-      </div>
-      <Pagination page={data.page ?? page} totalPages={data.total_pages ?? 1} onChange={goToPage} className="mt-6" />
-    </div>
-  );
-}
-
 /* ---------- 페이지 ---------- */
 
 function checklistText(name: string, documents: DocumentsResult | null): string {
@@ -450,8 +385,13 @@ export default function PreparePage() {
   if (!scholarshipId) {
     return (
       <Layout>
-        <PageTitle eyebrow="APPLICATION PREP" title="지원 준비" description="지원해 볼 만한 공고부터 모았어요. 준비할 장학금을 골라 주세요." />
-        <ScholarshipPicker studentId={studentId} />
+        <PageTitle
+          eyebrow="MY SCHOLARSHIPS"
+          title="나의 장학금"
+          description="지원하기로 한 장학금과 결과를 모아 보여 드려요. 카드를 누르면 서류 체크리스트와 지원서 작성으로 이어져요."
+          action={<Button variant="outline" size="sm" onClick={() => navigate("/saved")}>관심 공고 보기</Button>}
+        />
+        <MyScholarships studentId={studentId} />
       </Layout>
     );
   }
@@ -478,6 +418,7 @@ export default function PreparePage() {
             description={scholarship.name}
             back={{ to: `/scholarships/${encodeURIComponent(scholarshipId)}`, label: "결과 상세로" }}
             action={<>
+              <ApplyButton scholarshipId={scholarship.id} />
               {scholarship.rolling ? (
                 <span className="rounded-xl bg-brand-deep px-4 py-2.5 text-sm font-bold text-white">상시 모집</span>
               ) : deadline ? (

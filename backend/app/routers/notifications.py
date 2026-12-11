@@ -12,6 +12,7 @@ from pydantic import BaseModel, Field
 
 from app.db import repository
 from app.db.session import db_enabled, get_engine
+from app.services.applications import generate_award_checks
 from app.services.dates import now_kst
 from app.services.deadline_alerts import generate_for_student
 from app.services.mock_portal import StudentDataError, get_student
@@ -22,7 +23,7 @@ router = APIRouter(prefix="/notifications", tags=["notifications"])
 
 class NotificationOut(BaseModel):
     id: int
-    kind: str = Field(description="변경 알림: deadline_shortened / condition_changed / deadline_extended / info_changed. 마감 알림: deadline_d7 / deadline_d1")
+    kind: str = Field(description="변경 알림: deadline_shortened / condition_changed / deadline_extended / info_changed. 마감 알림: deadline_d7 / deadline_d1. 수혜 여부 확인: award_check")
     scholarship_id: str
     title: str
     body: str = Field(description="화면에 그대로 보여 줄 문구 (줄바꿈 포함)")
@@ -72,6 +73,7 @@ def read_notifications(
     engine = _engine()
     process_pending()
     generate_for_student(student_id)  # 알림을 켠 관심 공고 중 지금 알릴 마감 알림을 만든다 (실패해도 조회는 계속)
+    generate_award_checks(student_id)  # 지원 준비 중 공고 중 결과가 나왔을 시기인 것에 수혜 여부를 묻는다 (실패해도 계속)
     items = repository.read_notifications(engine, student_id, unread_only, limit)
     return NotificationListResponse(
         student_id=student_id,

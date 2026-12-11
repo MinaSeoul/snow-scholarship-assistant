@@ -36,8 +36,12 @@ interface ScholarshipCardProps {
 }
 
 export function ScholarshipCard({ id, name, sourceLabel, category, amount, quota, rolling, status, dday, deadline, isClosed, conditions, checkCount, autoCleared, selfConfirmed, showScrap = true, detailHref, footer, actionLabel = "상세 보기", changedAt }: ScholarshipCardProps) {
+  const href = detailHref ?? `/scholarships/${id}`;
   return (
-    <article className="surface flex border-purple-200 h-full flex-col gap-3 p-4 sm:p-5">
+    <article className="surface relative flex h-full flex-col gap-3 border-purple-200 p-4 transition-colors hover:border-purple-400 sm:p-5">
+      {/* 카드 어디를 눌러도 상세로 간다. 안쪽 버튼(책갈피·하단 버튼)은 relative z-10으로 이 링크 위에 둔다.
+          키보드·화면 낭독기는 아래 "상세 보기" 버튼을 쓰므로 이 링크는 건너뛴다 */}
+      <Link to={href} aria-hidden tabIndex={-1} className="absolute inset-0 rounded-[inherit]" />
       <div className="flex items-start gap-3.5">
         <DdayBadge label={dday} deadline={deadline} isClosed={isClosed} rolling={rolling} className="h-12 min-w-[4.25rem] shrink-0 text-base" />
         <div className="min-w-0 flex-1">
@@ -49,7 +53,7 @@ export function ScholarshipCard({ id, name, sourceLabel, category, amount, quota
           </div>
           <h3 className="text-wrap-ko font-bold leading-6 text-slate-900">{name}</h3>
         </div>
-        {showScrap && <ScrapButton scholarshipId={id} scholarshipName={name} />}
+        {showScrap && <ScrapButton scholarshipId={id} scholarshipName={name} className="relative z-10" />}
       </div>
       {(amount || quota) && (
         <dl className="text-wrap-ko grid gap-1 text-xs text-slate-600">
@@ -79,9 +83,9 @@ export function ScholarshipCard({ id, name, sourceLabel, category, amount, quota
         ) : (
           <ul className="text-wrap-ko flex flex-wrap gap-x-4 gap-y-1 text-xs text-slate-500">{conditions.map((condition) => <li key={condition}>• {condition}</li>)}</ul>
         )}
-        <Button asChild size="sm" className="shrink-0"><Link to={detailHref ?? `/scholarships/${id}`}>{actionLabel}</Link></Button>
+        <Button asChild size="sm" className="relative z-10 shrink-0"><Link to={href}>{actionLabel}</Link></Button>
       </div>
-      {footer}
+      {footer && <div className="relative z-10">{footer}</div>}
     </article>
   );
 }

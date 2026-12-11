@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
+import { ArrowRight } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import { ApiError, scholarshipApi, type ScholarshipListResponse } from "@/api/client";
 import { EmptyState } from "@/components/common/EmptyState";
@@ -11,6 +12,8 @@ import { LastYearSection } from "@/components/common/LastYearSection";
 import { Loading } from "@/components/common/Loading";
 import { deadlineRank, nextDeadline } from "@/lib/deadline";
 import { useScraps } from "@/lib/scraps";
+import { useApplications } from "@/lib/applications";
+import { Button } from "@/components/ui/button";
 import { checkProgress, readChecks } from "@/lib/selfCheck";
 import { useStudent } from "@/hooks/useStudent";
 
@@ -18,6 +21,7 @@ export default function SavedPage() {
   const navigate = useNavigate();
   const { studentId } = useStudent();
   const { scraps, loading: scrapsLoading, error: scrapsError, actionError, reload: reloadScraps } = useScraps(studentId);
+  const { start, isBusy, actionError: applyError } = useApplications(studentId);
   const [data, setData] = useState<ScholarshipListResponse | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
@@ -76,10 +80,19 @@ export default function SavedPage() {
           deadline={deadline}
           progress={progressOf(item.scholarship_id, item.check_items, item.status)}
           footer={
-            !item.closed && !item.rolling && (
+            !item.closed && (
               <div className="-mx-4 -mb-4 flex flex-wrap items-center justify-between gap-2 rounded-b-xl border-t border-slate-100 bg-slate-50/70 px-4 py-2.5 sm:-mx-5 sm:-mb-5 sm:px-5">
-                <span className="text-xs text-slate-500">마감 7일 전 · 1일 전에 알려 드려요</span>
-                <AlertToggle scholarshipId={item.scholarship_id} />
+                {item.rolling ? <span className="text-xs text-slate-500">상시 모집 공고예요</span> : <AlertToggle scholarshipId={item.scholarship_id} />}
+                <Button
+                  size="sm"
+                  variant="outline"
+                  disabled={isBusy(item.scholarship_id)}
+                  onClick={() => void start(item.scholarship_id)}
+                  title="나의 장학금으로 옮겨 서류와 지원서를 준비해요"
+                >
+                  지원 준비 시작
+                  <ArrowRight className="h-3.5 w-3.5" aria-hidden />
+                </Button>
               </div>
             )
           }
@@ -93,13 +106,13 @@ export default function SavedPage() {
       <PageTitle
         eyebrow="SAVED SCHOLARSHIPS"
         title="내 관심 공고"
-        description="저장한 공고를 마감이 가까운 순서로 모아 보여 드려요. 마감 알림은 기본으로 꺼져 있어요. 필요한 공고만 켜 주세요."
+        description="저장한 공고를 마감이 가까운 순서로 모아 보여 드려요. 지원하기로 정한 공고는 「지원 준비 시작」을 누르면 나의 장학금으로 옮겨 가요."
         action={<ViewToggle current="list" listHref="/saved" calendarHref="/calendar?scope=saved" />}
       />
 
-      {actionError && (
+      {(actionError || applyError) && (
         <p role="alert" className="mb-4 rounded-lg border border-ineligible-line bg-ineligible-soft px-4 py-2.5 text-sm text-ineligible">
-          {actionError}
+          {actionError ?? applyError}
         </p>
       )}
 
