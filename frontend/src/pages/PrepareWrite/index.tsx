@@ -393,6 +393,7 @@ function Writer({
     draft: essayOf(i).draft,
     status: essayStatus(essayOf(i), limitTextOf(i)),
     hasCarryOver: !!essayOf(i).carryOver,
+    plan: essayOf(i).plan ?? essayOf(i).carryOver ?? null,
   }));
 
   // 자기소개서 전체 분량: 모든 문항 초안 합계

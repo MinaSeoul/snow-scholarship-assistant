@@ -13,6 +13,8 @@ export type OverviewRow = {
   draft: string;
   status: EssayStatus;
   hasCarryOver: boolean;
+  /** 소재 찾기에서 정리한 소재 메모·구성 또는 전체에서 나눈 소재 */
+  plan: string | null;
 };
 
 type Props = {
@@ -48,6 +50,20 @@ export function OverviewTab({ rows, onOpen, experiencesBox, onReviewAll, reviewi
                   <span className="text-xs tabular-nums text-ink-muted">{countChars(r.draft).toLocaleString()}자{r.limitText ? ` · ${r.limitText}` : ""}</span>
                 </span>
               </button>
+              {/* 이 장학금에 작성한 내용을 여기서 모두 볼 수 있게 문항마다 글과 소재 정리를 보여 준다 */}
+              <div className="ml-11 mt-1.5 flex flex-col gap-1.5">
+                {r.draft.trim() ? (
+                  <p className="text-wrap-ko whitespace-pre-wrap rounded-lg bg-sunken px-3 py-2.5 text-[13px] leading-6 text-ink">{r.draft}</p>
+                ) : (
+                  <p className="text-xs text-ink-muted">아직 쓴 글이 없어요.</p>
+                )}
+                {r.plan && (
+                  <details className="text-xs text-ink-sub">
+                    <summary className="cursor-pointer font-semibold text-brand">소재 찾기에서 정리한 소재·구성 보기</summary>
+                    <p className="text-wrap-ko mt-1 whitespace-pre-wrap rounded-lg bg-brand-soft/50 px-3 py-2 text-[13px] leading-6">{r.plan}</p>
+                  </details>
+                )}
+              </div>
             </li>
           ))}
         </ul>
