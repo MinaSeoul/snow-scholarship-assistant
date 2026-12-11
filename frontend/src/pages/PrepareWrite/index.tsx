@@ -238,7 +238,6 @@ function Writer({
   const composed = composeExperiences(profileFiles, profileOff, profileLinesOff, experiences);
 
   // 소재 찾기 시작 버튼은 경험 목록 섹션 안에 두고, 누르면 오른쪽 코치 패널에 시작 신호를 보낸다
-  const [startToken, setStartToken] = useState(0);
   // 문항 탭 안에서 소재 찾기(대화)와 초안 받기 중 무엇을 볼지. 둘 다 화면에 두고 숨기기만 해 대화가 끊기지 않는다
   const [helper, setHelper] = useState<"coach" | "draft">("draft");
   const experiencesBox = (
@@ -253,10 +252,6 @@ function Writer({
       onToggleProfileLine={toggleProfileLine}
       composedChars={composed.text.length}
       truncated={composed.truncated}
-      onStart={() => {
-        setHelper("coach");
-        setStartToken((n) => n + 1);
-      }}
     />
   );
   const [usePlan, setUsePlan] = useState(true);
@@ -426,8 +421,6 @@ function Writer({
       carryOver={active === "all" ? null : essayOf(active).carryOver}
       onAnswer={onAnswer(active)}
       intro={!multi ? experiencesBox : undefined}
-      startToken={startToken}
-      startInExperiences={!multi || active === "all"}
       onInsertDraft={
         active === "all"
           ? undefined
