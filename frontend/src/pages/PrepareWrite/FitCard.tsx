@@ -27,6 +27,8 @@ function levelOf(value: string): Level {
 }
 
 type Props = {
+  /** 경험 목록 카드 안에 넣을 때 true (바깥 테두리 없이 구분선만) */
+  embedded?: boolean;
   /** 공고 원문의 AI 활용 규정. 있으면 분석을 쓰지 않는다 (초안 만들기와 같은 이유) */
   aiPolicy: string | null;
   noMaterials: boolean;
@@ -44,7 +46,7 @@ export function FitCard(props: Props) {
   if (props.aiPolicy) return null; // 초안 만들기 카드가 같은 이유를 안내한다
 
   return (
-    <section aria-label="내 자료가 이 공고에 맞는지 보기" className="flex flex-col gap-3 rounded-2xl border border-line bg-white p-4">
+    <section aria-label="내 자료가 이 공고에 맞는지 보기" className={cn("flex flex-col gap-3", props.embedded ? "border-t border-line pt-4" : "rounded-2xl border border-line bg-white p-4")}>
       <div className="flex flex-col gap-1">
         <p className="flex items-center gap-1.5 text-sm font-extrabold text-ink"><Search className="h-4 w-4 text-brand" />내 자료가 이 공고에 얼마나 맞는지 보기 <span className="text-xs font-normal text-ink-muted">(선택)</span></p>
       </div>

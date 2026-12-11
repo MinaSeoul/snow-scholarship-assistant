@@ -22,13 +22,15 @@ type Props = {
   rows: OverviewRow[];
   onOpen: (index: number) => void;
   experiencesBox: ReactNode;
+  /** 경험 목록 카드 안, 경험 입력 아래에 붙는 「내 자료가 이 공고에 맞는지 보기」 */
+  fitCard?: ReactNode;
   onReviewAll: () => void;
   reviewingAll: { done: number; total: number } | null;
   onClearAll: () => void;
 };
 
 /** 「전체」 탭 왼쪽: 문항별 요약, 경험 목록(모든 탭 공유), 모든 문항 점검, 전체 지우기 */
-export function OverviewTab({ rows, onOpen, experiencesBox, onReviewAll, reviewingAll, onClearAll }: Props) {
+export function OverviewTab({ rows, onOpen, experiencesBox, fitCard, onReviewAll, reviewingAll, onClearAll }: Props) {
   const ready = rows.filter((r) => countChars(r.draft) >= REVIEW_MIN);
   const [openSet, setOpenSet] = useState<Set<number>>(new Set());
   const [copied, setCopied] = useState(false);
@@ -121,7 +123,10 @@ export function OverviewTab({ rows, onOpen, experiencesBox, onReviewAll, reviewi
       </section>
 
       <section aria-label="경험 목록" className="rounded-2xl border border-line bg-sunken px-[18px] py-4">
-        {experiencesBox}
+        <div className="flex flex-col gap-4">
+          {experiencesBox}
+          {fitCard}
+        </div>
       </section>
     </div>
   );

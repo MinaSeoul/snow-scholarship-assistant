@@ -483,14 +483,9 @@ function Writer({
             rows={rows}
             onOpen={(i) => setActive(i)}
             experiencesBox={experiencesBox}
-            onReviewAll={() => void reviewAll()}
-            reviewingAll={reviewingAll}
-            onClearAll={() => {
-              clearAll();
-              setTurns({});
-            }}
-          />
+            fitCard={
               <FitCard
+                embedded
                 aiPolicy={app?.ai_policy ?? null}
                 noMaterials={masterItems.every((m) => masterOff.includes(m.id)) && composed.text.length === 0}
                 busy={fitBusy}
@@ -499,6 +494,14 @@ function Writer({
                 onRun={() => void runFit()}
                 onClose={() => setFitResult(null)}
               />
+            }
+            onReviewAll={() => void reviewAll()}
+            reviewingAll={reviewingAll}
+            onClearAll={() => {
+              clearAll();
+              setTurns({});
+            }}
+          />
           {coach}
           </>
         ) : (
