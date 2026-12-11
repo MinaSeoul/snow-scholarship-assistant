@@ -144,7 +144,7 @@ export function SummaryAside({ scholarship, dday, onAsk, onPrepare, chatOpen = f
           {expanded && (
             <div className="max-h-[45vh] overflow-y-auto border-t border-slate-100 px-5 pb-5 pt-4">
               {facts}
-              <PrepareButton scholarshipId={scholarship.id} onPrepare={onPrepare} className="mt-5 h-11 w-full text-base" />
+              <PrepareButton scholarshipId={scholarship.id} scholarshipName={scholarship.name} onPrepare={onPrepare} className="mt-5 h-11 w-full text-base" />
             </div>
           )}
         </div>
@@ -158,7 +158,7 @@ export function SummaryAside({ scholarship, dday, onAsk, onPrepare, chatOpen = f
         <div className="mb-5">{facts}</div>
         <div className="grid gap-2">
           <Button size="lg" className="h-12 text-base" onClick={onAsk}>AI 자격 진단</Button>
-          <PrepareButton scholarshipId={scholarship.id} onPrepare={onPrepare} className="h-12 text-base" />
+          <PrepareButton scholarshipId={scholarship.id} scholarshipName={scholarship.name} onPrepare={onPrepare} className="h-12 text-base" />
         </div>
         {verified && <p className="mt-3 text-center text-[13px] font-medium leading-5 text-slate-500">정보 확인 {formatStamp(verified)}</p>}
       </div>

@@ -412,7 +412,7 @@ export default function PreparePage() {
             description={scholarship.name}
             back={{ to: `/scholarships/${encodeURIComponent(scholarshipId)}`, label: "결과 상세로" }}
             action={<>
-              <ApplyButton scholarshipId={scholarship.id} />
+              <ApplyButton scholarshipId={scholarship.id} scholarshipName={scholarship.name} />
               {scholarship.rolling ? (
                 <span className="rounded-xl bg-brand-deep px-4 py-2.5 text-sm font-bold text-white">상시 모집</span>
               ) : deadline ? (

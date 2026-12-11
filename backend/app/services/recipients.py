@@ -12,16 +12,25 @@ from app.services.mock_portal import get_student, list_students
 from app.services.scholarships import load_base_scholarships
 
 
+SOURCE_PORTAL = "포털"
+SOURCE_STUDENT = "학생 입력"
+SOURCE_PORTAL_AMOUNT_BY_STUDENT = "포털 (금액은 학생 입력)"
+
+
 class Recipient(BaseModel):
     name: str
     student_id: str
     amount: int | None
+    # 장학팀이 공식 기록(포털 장학 이력)과 학생 자기 신고(나의 장학금의 수혜 확정)를 구분하게 한다.
+    # 학생 API는 인증 없이 student_id만 받으므로(가상 포털), 학생 입력은 확인 전 자료로 본다.
+    source: str = SOURCE_PORTAL
 
 
 def list_recipients(base: Scholarship) -> list[Recipient]:
     """수혜 학생: 포털 장학 이력 + 학생이 '나의 장학금'에서 수혜 확정을 입력한 것.
 
     같은 학생이 양쪽에 있으면 한 줄로 합친다. 금액은 포털 값을 먼저 쓰고, 없으면 학생이 적은 값을 쓴다.
+    출처(source)는 포털 / 학생 입력 / 포털 (금액은 학생 입력) 중 하나다.
     """
     name = normalize_query(base.name)
     unique = sum(normalize_query(s.name) == name for s in load_base_scholarships()) == 1
@@ -36,13 +45,13 @@ def list_recipients(base: Scholarship) -> list[Recipient]:
         if student_id in index:
             row = rows[index[student_id]]
             if row.amount is None and amount is not None:
-                rows[index[student_id]] = row.model_copy(update={"amount": amount})
+                rows[index[student_id]] = row.model_copy(update={"amount": amount, "source": SOURCE_PORTAL_AMOUNT_BY_STUDENT})
             continue
         student = get_student(student_id)
         if student is None:  # 가상 학생 목록에서 빠진 학생
             continue
         index[student_id] = len(rows)
-        rows.append(Recipient(name=student.display_name, student_id=student_id, amount=amount))
+        rows.append(Recipient(name=student.display_name, student_id=student_id, amount=amount, source=SOURCE_STUDENT))
     return rows
 
 
@@ -53,6 +62,8 @@ def _cell(value: str) -> str:
 def to_csv(recipients: list[Recipient]) -> bytes:
     out = io.StringIO()
     writer = csv.writer(out)
-    writer.writerow(["이름", "학번", "금액"])
-    writer.writerows([_cell(r.name), _cell(r.student_id), "" if r.amount is None else r.amount] for r in recipients)
+    writer.writerow(["이름", "학번", "금액", "출처"])
+    writer.writerows(
+        [_cell(r.name), _cell(r.student_id), "" if r.amount is None else r.amount, r.source] for r in recipients
+    )
     return out.getvalue().encode("utf-8-sig")

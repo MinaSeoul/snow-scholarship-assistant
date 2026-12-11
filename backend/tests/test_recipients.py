@@ -55,7 +55,7 @@ def test_csv_format():
         recipients.Recipient(name="가, 나", student_id="VS-0002", amount=1000000),
     ])
     assert data.startswith(b"\xef\xbb\xbf")
-    assert data.decode("utf-8-sig").splitlines() == ["이름,학번,금액", "'=1+1,VS-0001,", '"가, 나",VS-0002,1000000']
+    assert data.decode("utf-8-sig").splitlines() == ["이름,학번,금액,출처", "'=1+1,VS-0001,,포털", '"가, 나",VS-0002,1000000,포털']
 
 
 def test_api(auth):
@@ -66,5 +66,6 @@ def test_api(auth):
     rows = res.content.decode("utf-8-sig").splitlines()
     assert res.headers["content-type"].startswith("text/csv")
     assert detail["recipient_count"] == len(rows) - 1 == 3
-    assert "가상 학생 06,VS-0006,2000000" in rows
+    assert rows[0] == "이름,학번,금액,출처"
+    assert "가상 학생 06,VS-0006,2000000,포털" in rows
     assert client.get("/admin/scholarships/NONE/recipients.csv", headers=auth).status_code == 404

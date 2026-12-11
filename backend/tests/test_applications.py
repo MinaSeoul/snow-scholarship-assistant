@@ -260,6 +260,8 @@ def test_awarded_students_join_the_recipient_csv(db, monkeypatch):
     patch(A, {"status": "awarded", "amount": 700000}, student)
     rows = {r.student_id: r for r in recipients.list_recipients(base)}
     assert rows[student].amount == 700000
+    assert rows[student].source == "학생 입력"
+    assert all(r.source == "포털" for sid, r in rows.items() if sid != student)
     assert rows[student].name == mock_portal.get_student(student).display_name
     patch(A, {"status": "not_awarded"}, student)
     assert student not in {r.student_id for r in recipients.list_recipients(base)}
@@ -276,4 +278,4 @@ def test_reported_amount_fills_a_missing_portal_amount(db, monkeypatch):
     apply(A)
     patch(A, {"status": "awarded", "amount": 300000})
     rows = recipients.list_recipients(base)
-    assert [(r.student_id, r.amount) for r in rows] == [(S1, 300000)]
+    assert [(r.student_id, r.amount, r.source) for r in rows] == [(S1, 300000, "포털 (금액은 학생 입력)")]

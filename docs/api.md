@@ -387,7 +387,7 @@
 | `POST /admin/scholarships` | **공고 직접 등록** (multipart: `payload`=`NewNotice` JSON, `files`=첨부파일 여러 개). `publish: true`면 바로 공개, `false`면 미검수. 하나라도 잘못되면 아무것도 저장하지 않고 422. id는 `IN-2026-901`처럼 900번대 |
 | `POST /admin/scholarships/{id}/files` · `DELETE .../files/{file_id}` | 첨부파일 올리기·지우기. **승인 없이 바로** 학생 화면에 반영. PDF·이미지·한글·오피스·텍스트(.txt·.md·.csv)·ZIP, 파일당 10MB, 공고당 10개 |
 | `GET /admin/scholarships/{id}/files/{이름}` | 첨부파일 열기 (숨긴 공고의 파일도 열려요) |
-| `GET /admin/scholarships/{id}/recipients.csv` | 수혜 학생 CSV (이름·학번·금액). 학생의 `scholarship_history`에서 `scholarship_id`가 같은 이력만, id가 없으면 이름이 같은 이력만 (같은 이름의 공고가 둘 이상이면 제외). **학생이 나의 장학금(`/applications`)에서 수혜 확정을 입력한 것도 들어가요** (같은 학생은 한 줄, 금액은 포털 값 우선·없으면 학생이 적은 값). 인원은 공고 상세의 `recipient_count` |
+| `GET /admin/scholarships/{id}/recipients.csv` | 수혜 학생 CSV (이름·학번·금액·**출처**). 출처는 `포털`(포털 장학 이력) / `학생 입력`(나의 장학금의 수혜 확정, 학생 자기 신고) / `포털 (금액은 학생 입력)`. 학생의 `scholarship_history`에서 `scholarship_id`가 같은 이력만, id가 없으면 이름이 같은 이력만 (같은 이름의 공고가 둘 이상이면 제외). **학생이 나의 장학금(`/applications`)에서 수혜 확정을 입력한 것도 들어가요** (같은 학생은 한 줄, 금액은 포털 값 우선·없으면 학생이 적은 값). 인원은 공고 상세의 `recipient_count` |
 | `GET /admin/contacts` | 메일 자동완성용 목록 (공고에서 쓴 메일) |
 
 - 직접 등록한 공고·첨부파일은 DB에만 있고 **시드가 지우지 않아요**. 글로 적은 조건은 모두 "직접 확인"이고, 조건을 안 적으면 원문 확인 조건이 하나 들어가서 "지원 가능"으로 나오지 않아요

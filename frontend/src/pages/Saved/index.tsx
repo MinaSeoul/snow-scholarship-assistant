@@ -14,6 +14,7 @@ import { Pagination } from "@/components/common/Pagination";
 import { deadlineRank, nextDeadline } from "@/lib/deadline";
 import { useScraps } from "@/lib/scraps";
 import { useApplications } from "@/lib/applications";
+import { StartApplicationDialog } from "@/components/common/StartApplicationDialog";
 import { countByStatus, useListFilters } from "@/hooks/useListFilters";
 import { useStudent } from "@/hooks/useStudent";
 
@@ -24,7 +25,8 @@ export default function SavedPage() {
   const [searchParams, setSearchParams] = useSearchParams();
   const { studentId } = useStudent();
   const { scraps, loading: scrapsLoading, error: scrapsError, actionError, reload: reloadScraps } = useScraps(studentId);
-  const { start: startApplication, isBusy, actionError: applyError } = useApplications(studentId);
+  const { isBusy } = useApplications(studentId);
+  const [starting, setStarting] = useState<{ id: string; name: string } | null>(null);
   const { status, matches, searching, searchFailed, setStatus, clearSearch, reset, search, filters, categoryFor } = useListFilters(studentId);
   const [data, setData] = useState<ScholarshipListResponse | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -103,7 +105,7 @@ export default function SavedPage() {
                 <button
                   type="button"
                   disabled={isBusy(item.scholarship_id)}
-                  onClick={() => void startApplication(item.scholarship_id)}
+                  onClick={() => setStarting({ id: item.scholarship_id, name: item.name })}
                   title="나의 장학금으로 옮겨 서류와 지원서를 준비해요"
                   className="-mb-1 -mr-2 inline-flex h-9 items-center gap-0.5 rounded-lg px-2 text-sm font-bold text-primary transition-colors hover:bg-purple-100 disabled:opacity-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-purple-300"
                 >
@@ -127,9 +129,9 @@ export default function SavedPage() {
         action={<ViewToggle current="list" listHref="/saved" calendarHref="/calendar?scope=saved" />}
       />
 
-      {(actionError || applyError) && (
+      {actionError && (
         <p role="alert" className="mb-4 rounded-lg border border-ineligible-line bg-ineligible-soft px-4 py-2.5 text-sm text-ineligible">
-          {actionError ?? applyError}
+          {actionError}
         </p>
       )}
 
@@ -184,6 +186,14 @@ export default function SavedPage() {
 
       {!busy && !failure && missing > 0 && (
         <p className="mt-6 text-xs text-slate-500">저장한 공고 중 {missing}건은 장학팀이 확인 중이거나 내려간 공고라 보여 드리지 못했어요.</p>
+      )}
+      {starting && (
+        <StartApplicationDialog
+          scholarshipId={starting.id}
+          scholarshipName={starting.name}
+          onStarted={() => navigate(`/prepare?scholarship_id=${encodeURIComponent(starting.id)}`)}
+          onClose={() => setStarting(null)}
+        />
       )}
     </Layout>
   );
