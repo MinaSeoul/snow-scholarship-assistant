@@ -247,3 +247,19 @@ def test_contacts_list_used_emails(auth):
     items = client.get("/admin/contacts", headers=auth).json()["items"]
     assert [c["email"] for c in items] == ["used@sookmyung.ac.kr"]
     assert client.get("/admin/contacts").status_code == 401
+
+
+def test_text_and_presentation_files_can_be_attached():
+    """관리자가 받은 그대로 올리는 파일: 텍스트·CSV·파워포인트도 올릴 수 있다."""
+    names = ["안내.txt", "메모.md", "명단.csv", "설명.ppt", "설명.pptx"]
+    ok = notice_files.validate([(n, b"x") for n in names], set())
+    assert [n for n, _ in ok] == names
+    with pytest.raises(notice_files.FileError):
+        notice_files.validate([("실행.exe", b"x")], set())
+
+
+def test_only_plain_text_among_the_new_types_opens_in_the_browser():
+    assert notice_files.opens_inline("안내.txt") and notice_files.media_type("안내.txt") == "text/plain; charset=utf-8"
+    for name in ("메모.md", "명단.csv", "설명.ppt", "설명.pptx"):
+        assert not notice_files.opens_inline(name)
+    assert notice_files.media_type("명단.csv").startswith("text/csv")

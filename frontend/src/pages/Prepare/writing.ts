@@ -10,6 +10,22 @@ import { ApiError, type CriterionFeedback, type ReviewResponse, type Scholarship
 
 export const REVIEW_MIN = 30; // 서버 /feedback/review 최소 글자 수
 export const DRAFT_MAX = 6000; // 서버 ReviewRequest.draft 최대 길이
+/**
+ * 초안 끝에 문단을 붙인다. 합친 글이 DRAFT_MAX를 넘으면 들어가는 만큼(문장 끝까지)만 붙이고 cut을 true로 돌려준다.
+ * 상한을 넘긴 글은 서버 점검(/feedback/review)이 422로 거절하기 때문이다.
+ */
+export function appendToDraft(current: string, text: string): { value: string; cut: boolean } {
+  const base = current.trimEnd();
+  const add = text.trim();
+  const gap = base ? "\n\n" : "";
+  if (base.length + gap.length + add.length <= DRAFT_MAX) return { value: `${base}${gap}${add}`, cut: false };
+  const room = DRAFT_MAX - base.length - gap.length;
+  if (room < 30) return { value: base, cut: true };
+  const head = add.slice(0, room);
+  const end = Math.max(head.lastIndexOf("."), head.lastIndexOf("!"), head.lastIndexOf("?"), head.lastIndexOf("。"));
+  return { value: `${base}${gap}${end > 0 ? head.slice(0, end + 1) : head}`, cut: true };
+}
+
 export const COACH_START = "소재 찾기를 시작할게요.";
 export const EXPERIENCES_MAX = 4000; // 서버 CoachRequest.experiences 최대 길이
 export const COACH_MESSAGE_MAX = 3000; // 서버 CoachRequest.message 최대 길이 (문단 쓰기 단계의 문단 포함)

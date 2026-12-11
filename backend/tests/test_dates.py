@@ -92,3 +92,10 @@ def test_business_days_before_across_year_boundary():
 def test_negative_lead_days_rejected():
     with pytest.raises(ValueError):
         business_days_before(date(2026, 11, 23), -1)
+
+
+def test_a_minute_precision_deadline_stays_open_until_the_minute_ends():
+    deadline = "2026-11-19T23:59"
+    assert not dday(deadline, datetime(2026, 11, 19, 23, 59, 30, tzinfo=KST)).closed
+    assert dday(deadline, kst(2026, 11, 20, 0, 0)).closed
+    assert dday("2026-11-19T18:00", kst(2026, 11, 19, 18, 1)).closed

@@ -5,8 +5,8 @@
 - 단계: 마감까지 1일 이내(당일 포함)면 d1, 2~7일이면 d7. 같은 (학생, 공고, 마감, 단계)에는 한 번만 알린다.
   마감일이 바뀌면(관리자가 수정) 새 알림이 간다. 알림을 늦게 켜거나 호출이 며칠 빠져도 그 시점의 단계 알림이 한 번 간다.
 - 알림함 알림은 학생이 알림함을 열 때 바로 만든다 (외부 서비스와 호출 주기에 의존하지 않는다).
-- 메일은 하루 1회 보호된 호출(POST /internal/deadline-alerts/run)로 보낸다. 이메일이 없는 학생, 마감이 지난 알림,
-  메일 설정이 없는 환경에서는 보내지 않는다. 실패하면 3번까지 다시 시도한다.
+- 메일은 하루 1회 보호된 호출(POST /internal/deadline-alerts/run)로 보낸다. 이메일이 없는 학생, 마감이 지난 알림, 보내기 직전에 스크랩·알림을 껐거나
+  마감이 바뀐 알림, 메일 설정이 없는 환경에서는 보내지 않는다. 실패하면 3번까지 다시 시도한다.
 
 담당: ① 백엔드·판정
 """
@@ -21,7 +21,7 @@ from app.db import repository
 from app.db.session import db_enabled, get_engine
 from app.models import Scholarship
 from app.services import mail, mail_templates
-from app.services.dates import dday_pair, deadline_text, now_kst, parse_deadline
+from app.services.dates import dday_pair, deadline_text, is_past_deadline, now_kst, parse_deadline
 from app.services.mock_portal import get_student
 from app.services.scholarships import get_scholarship
 
@@ -115,7 +115,7 @@ def generate_all(now: datetime | None = None) -> int:
 
 def _expired(deadline: str, now: datetime) -> bool:
     try:
-        return parse_deadline(deadline)[1] < now
+        return is_past_deadline(parse_deadline(deadline)[1], now)
     except Exception:
         return False
 
@@ -146,8 +146,17 @@ def send_pending_mails(now: datetime | None = None, limit: int = 50) -> dict[str
                 repository.update_alert_mail(engine, alert_id, "skipped", reason)
                 result["skipped"] += 1
                 continue
+            # 알림을 만든 뒤 학생이 스크랩·알림을 껐거나 관리자가 마감을 바꿨으면 옛 알림을 메일로 보내지 않는다.
+            if (alert["student_id"], alert["scholarship_id"]) not in repository.read_alert_scraps(engine, alert["student_id"]):
+                repository.update_alert_mail(engine, alert_id, "skipped", "alert_off")
+                result["skipped"] += 1
+                continue
             due = due_stage(scholarship, now)
-            days_left = due["days_left"] if due and due["deadline"] == alert["deadline"] else _days_left(alert["deadline"], now)
+            if due is None or due["deadline"] != alert["deadline"]:
+                repository.update_alert_mail(engine, alert_id, "skipped", "deadline_changed")
+                result["skipped"] += 1
+                continue
+            days_left = due["days_left"]
             subject, text, html = mail_templates.render_deadline_mail(
                 student_name=student.display_name, scholarship_id=scholarship.id, name=scholarship.name,
                 stage=alert["stage"], kind=alert["deadline_kind"], deadline=alert["deadline"], days_left=days_left,

@@ -986,12 +986,13 @@ def fit(body: FitRequest, client: SnowchatClient = Depends(get_draft_client)) ->
 
 
 @router.post("/experiences/convert", response_model=ExperienceFileResponse)
-async def convert_experiences(file: UploadFile = File(...)) -> ExperienceFileResponse:
+def convert_experiences(file: UploadFile = File(...)) -> ExperienceFileResponse:
     """경험 목록 파일을 텍스트로 바꾼다. AI를 부르지 않고, 파일은 저장하지 않는다.
 
     결과는 화면의 경험 목록 입력칸에 채워지고, 학생이 확인한 뒤 /feedback/coach의 experiences로 보낸다.
     """
-    data = await file.read(MAX_FILE_BYTES + 1)
+    # def(동기)로 둬서 FastAPI가 스레드풀에서 실행한다: 파일 변환(PDF·문서 해석)이 오래 걸려도 다른 요청이 멈추지 않는다.
+    data = file.file.read(MAX_FILE_BYTES + 1)
     try:
         result = convert_experience_file(file.filename or "", data, MAX_EXPERIENCES_CHARS)
     except ExperienceFileError as exc:

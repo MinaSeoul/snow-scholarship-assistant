@@ -2,12 +2,13 @@
 # 사용법과 설명: docs/deploy.md
 services:
   - type: web
-    name: ssa-api
+    name: snow-scholarship-assistant
     runtime: docker
     dockerfilePath: ./Dockerfile
     dockerContext: .
-    # 시연에는 starter 이상을 권장해요. free는 한동안 요청이 없으면 잠들어서 첫 접속이 느려요.
-    plan: starter
+    # 지금 배포는 free예요(카드 등록 없이 만들 수 있어요). free는 한동안 요청이 없으면 잠들어서 첫 접속이 느려요.
+    # 시연 기간에는 starter 이상으로 올리면 잠들지 않아요.
+    plan: free
     healthCheckPath: /health
     autoDeploy: true
     envVars:
@@ -26,4 +27,26 @@ services:
         sync: false
       # 배포한 프론트 주소 (예: https://ssa.vercel.app). 쉼표로 여러 개 가능
       - key: CORS_ORIGINS
+        sync: false
+      # 운영 DB (공고·학생·알림·첨부 원문). 비우면 파일에서 읽어요
+      - key: DATABASE_URL
+        sync: false
+      - key: SNOWCHAT_DRAFT_CHATBOT_ID
+        sync: false
+      # 초안 챗봇이 다른 계정에 있을 때만
+      - key: SNOWCHAT_DRAFT_API_KEY
+        sync: false
+      # 관리자 로그인. ADMIN_SECRET은 로그인 토큰 서명용 (ADMIN_PASSWORD와 다른 긴 임의 문자열)
+      - key: ADMIN_PASSWORD
+        sync: false
+      - key: ADMIN_SECRET
+        sync: false
+      # 마감 알림 메일 (비우면 메일은 보내지 않고 알림함 알림만 가요)
+      - key: MAIL_PROVIDER
+        sync: false
+      - key: MAIL_API_KEY
+        sync: false
+      - key: MAIL_FROM
+        sync: false
+      - key: CRON_TOKEN
         sync: false

@@ -1,5 +1,5 @@
-export const FILE_ACCEPT = ".pdf,.png,.jpg,.jpeg,.hwp,.hwpx,.doc,.docx,.xls,.xlsx,.zip";
-export const FILE_HINT = "PDF·이미지·한글·워드·엑셀·ZIP, 파일당 10MB, 공고당 10개까지";
+export const FILE_ACCEPT = ".pdf,.png,.jpg,.jpeg,.hwp,.hwpx,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.txt,.md,.csv,.zip";
+export const FILE_HINT = "PDF·이미지·한글·워드·엑셀·파워포인트·텍스트·CSV·ZIP, 파일당 10MB, 공고당 10개까지";
 export const NOTICE_ACCEPT = ".pdf,.png,.jpg,.jpeg";
 export const NOTICE_HINT = "PDF·이미지, 파일당 10MB";
 export const MAX_FILES = 10;

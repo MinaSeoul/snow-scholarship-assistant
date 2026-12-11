@@ -122,43 +122,50 @@ def _process_job(engine, job: dict) -> int:
     after_s = apply_fields(base, EditableFields.model_validate(payload["after"]))
     labeled = [(change_label(c, base), c.before, c.after) for c in changes]
     created = 0
+    failed: list[str] = []
     now = now_kst().isoformat(timespec="seconds")
     for student_id in repository.read_scrapers(engine, job["scholarship_id"]):
-        student = get_student(student_id)
-        if student is None:
-            continue
-        result_before = judge(student, before_s, student_id=student_id)
-        result_after = judge(student, after_s, student_id=student_id)
-        status_changed = result_before.status != result_after.status
-        title, body = build_text(
-            after_s.name, kinds, labeled, result_before.label, result_after.label, status_changed
-        )
-        row = {
-            "student_id": student_id,
-            "scholarship_id": job["scholarship_id"],
-            "change_id": job["change_id"],
-            "kind": kinds[0],
-            "title": title,
-            "body": body,
-            "data": {
-                "kinds": kinds,
-                "changes": [
-                    {"key": c.key, "label": label, "before": c.before[:300], "after": c.after[:300]}
-                    for c, (label, _, _) in zip(changes, labeled)
-                ][:MAX_CHANGES_IN_DATA],
-                "status_before": result_before.status,
-                "status_after": result_after.status,
-                "label_before": result_before.label,
-                "label_after": result_after.label,
-                "status_changed": status_changed,
+        try:
+            student = get_student(student_id)
+            if student is None:
+                continue
+            result_before = judge(student, before_s, student_id=student_id)
+            result_after = judge(student, after_s, student_id=student_id)
+            status_changed = result_before.status != result_after.status
+            title, body = build_text(
+                after_s.name, kinds, labeled, result_before.label, result_after.label, status_changed
+            )
+            row = {
+                "student_id": student_id,
+                "scholarship_id": job["scholarship_id"],
                 "change_id": job["change_id"],
-            },
-            "created_at": now,
-            "read_at": None,
-        }
-        if repository.insert_notification(engine, row):
-            created += 1
-        repository.trim_notifications(engine, student_id, KEEP_PER_STUDENT)
+                "kind": kinds[0],
+                "title": title,
+                "body": body,
+                "data": {
+                    "kinds": kinds,
+                    "changes": [
+                        {"key": c.key, "label": label, "before": c.before[:300], "after": c.after[:300]}
+                        for c, (label, _, _) in zip(changes, labeled)
+                    ][:MAX_CHANGES_IN_DATA],
+                    "status_before": result_before.status,
+                    "status_after": result_after.status,
+                    "label_before": result_before.label,
+                    "label_after": result_after.label,
+                    "status_changed": status_changed,
+                    "change_id": job["change_id"],
+                },
+                "created_at": now,
+                "read_at": None,
+            }
+            if repository.insert_notification(engine, row):
+                created += 1
+            repository.trim_notifications(engine, student_id, KEEP_PER_STUDENT)
+        except Exception as exc:  # 한 학생의 오류가 뒤 학생의 알림을 막지 않게 한다
+            log.exception("학생 %s의 변경 알림을 만들지 못했어요", student_id)
+            failed.append(f"{student_id}: {type(exc).__name__}")
+    if failed:  # 나머지는 모두 처리한 뒤 실패로 올려 작업을 다시 시도하게 한다 (이미 만든 알림은 중복으로 만들어지지 않는다)
+        raise RuntimeError("일부 학생의 알림 생성 실패: " + ", ".join(failed[:5]))
     return created
 
 
