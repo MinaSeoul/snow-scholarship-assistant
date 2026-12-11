@@ -57,22 +57,21 @@ export function OverviewTab({ rows, onOpen, experiencesBox, onReviewAll, reviewi
             {reviewingAll ? `점검하고 있어요 (${reviewingAll.done}/${reviewingAll.total})` : `작성한 문항 모두 점검 (${ready.length}개)`}
           </Button>
           <span className="text-xs text-ink-muted">문항마다 한 번씩 점검해서 문항 수만큼 크레딧이 들어요.</span>
+          <Button
+            variant="outline"
+            className="ml-auto border-ineligible-line text-ineligible hover:bg-ineligible-soft"
+            onClick={() => {
+              if (window.confirm("이 장학금에서 쓴 초안, 구성, 나눈 소재, 점검 결과, 경험 목록을 모두 지울까요? 이 브라우저에서만 지워져요.")) onClearAll();
+            }}
+          >
+            <Trash2 className="h-4 w-4" />이 장학금 작성 내용 모두 지우기
+          </Button>
         </div>
       </section>
 
       <section aria-label="경험 목록" className="rounded-2xl border border-line bg-sunken px-[18px] py-4">
         {experiencesBox}
       </section>
-
-      <button
-        type="button"
-        onClick={() => {
-          if (window.confirm("이 장학금에서 쓴 초안, 구성, 나눈 소재, 점검 결과, 경험 목록을 모두 지울까요? 이 브라우저에서만 지워져요.")) onClearAll();
-        }}
-        className="flex items-center gap-1 self-start text-xs text-ink-muted hover:text-ineligible"
-      >
-        <Trash2 className="h-3.5 w-3.5" />이 장학금 작성 내용 모두 지우기
-      </button>
     </div>
   );
 }
