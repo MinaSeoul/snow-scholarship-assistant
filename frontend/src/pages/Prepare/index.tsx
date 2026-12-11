@@ -1,5 +1,5 @@
 import { Count, SectionTitle } from "@/components/common/SectionTitle";
-import { ArrowLeft, Check, CheckCircle2, ClipboardCopy, Clock, ExternalLink, FileText, Info, PenLine, ShieldCheck } from "lucide-react";
+import { ArrowLeft, Check, CheckCircle2, ClipboardCopy, Clock, ExternalLink, FileText, Info, PenLine } from "lucide-react";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import {
@@ -334,11 +334,6 @@ function WritingSummary({ scholarship, studentId }: { scholarship: ScholarshipDe
           <Info className="mt-0.5 h-4 w-4 shrink-0" /><span><strong>AI 활용 규정(공고 원문)</strong> {app.ai_policy}</span>
         </p>
       )}
-
-      <p className="flex items-start gap-2 rounded-xl bg-purple-100 px-3.5 py-3 text-[13px] text-ink-sub">
-        <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0" />
-        SSA는 지원서를 대신 써 드리지 않아요. 소재를 함께 찾고, 직접 쓴 초안이 평가 요소를 보여 주는지만 알려 드려요.
-      </p>
     </section>
   );
 }
