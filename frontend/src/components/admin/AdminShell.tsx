@@ -1,10 +1,9 @@
 import type { ReactNode } from "react";
-import { LogOut } from "lucide-react";
-import { NavLink, useNavigate } from "react-router-dom";
-import { useAdminSession } from "@/lib/admin/session";
+import { NavLink } from "react-router-dom";
 import { cn } from "@/lib/utils";
 import { viewHref } from "@/lib/viewPreference";
 import { PAGE_CONTAINER } from "./PageParts";
+import { AdminMenu } from "./AdminMenu";
 import { ViewSwitch } from "./ViewSwitch";
 
 type View = "admin" | "student";
@@ -15,8 +14,6 @@ const NAV: Record<View, { to: string; label: string }> = {
 };
 
 export function AdminShell({ view, children }: { view: View; children: ReactNode }) {
-  const { leaveAdmin } = useAdminSession();
-  const navigate = useNavigate();
   const nav = NAV[view];
 
   return (
@@ -33,17 +30,8 @@ export function AdminShell({ view, children }: { view: View; children: ReactNode
             </NavLink>
           </nav>
           <div className="ml-auto flex items-center gap-2">
-            <button
-              type="button"
-              onClick={() => {
-                leaveAdmin();
-                navigate("/login?role=admin");
-              }}
-              className="inline-flex h-9 items-center gap-1.5 whitespace-nowrap rounded-full border bg-white px-3 text-xs font-semibold text-slate-600 hover:bg-purple-50"
-            >
-              <LogOut className="h-4 w-4" />로그아웃
-            </button>
             <ViewSwitch />
+            <AdminMenu />
           </div>
         </div>
       </header>
