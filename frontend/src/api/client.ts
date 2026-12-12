@@ -281,7 +281,7 @@ export type ApplicationStatus = "applying" | "awarded" | "not_awarded";
 
 export interface ApplicationState {
   scholarship_id: string;
-  /** applying(지원 준비 중) / awarded(수혜 확정) / not_awarded(선발되지 않음). 지원하지 않았으면 null */
+  /** applying(지원 준비 중) / awarded(수혜 확정) / not_awarded(미수혜). 지원하지 않았으면 null */
   status: ApplicationStatus | null;
   /** 마감 알림(D-7·D-1). 지원을 시작하면 켜짐 */
   alert_enabled: boolean;

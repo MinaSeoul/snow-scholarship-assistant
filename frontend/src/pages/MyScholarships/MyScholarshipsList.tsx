@@ -12,17 +12,17 @@ import { APPLICATION_STATUS_LABELS, formatWon, useApplications } from "@/lib/app
 import { deadlineRank, nextDeadline } from "@/lib/deadline";
 import { cn } from "@/lib/utils";
 
-// 나의 장학금: 지원하기로 한 장학금(지원 준비 중)과 결과(수혜 확정·선발되지 않음)
+// 나의 장학금: 지원하기로 한 장학금(지원 준비 중)과 결과(수혜 확정·미수혜)
 // 결과가 나왔을 시기(합격 발표 다음 날, 없으면 마감 뒤 30일)가 지난 공고는 맨 위에서 수혜 결과를 묻는다
 
 type Row = ApplicationEntry & { item: NonNullable<ApplicationEntry["item"]> };
 
-/** 상태 탭: 결과 입력(결과 발표 시기가 지난 지원 준비 중) / 준비 중 / 수혜 확정 / 선발 안 됨 */
+/** 상태 탭: 준비 중 / 결과 확인 필요(결과 발표 시기가 지난 지원 준비 중) / 수혜 확정 / 미수혜 */
 type Tab = "all" | "ask" | "applying" | "awarded" | "not_awarded";
 type Sort = "deadline" | "recent";
 
-const TAB_KEYS: Tab[] = ["all", "ask", "applying", "awarded", "not_awarded"];
-const TAB_LABELS: Record<Tab, string> = { all: "전체", ask: "결과 입력", applying: "준비 중", awarded: "수혜 확정", not_awarded: "선발 안 됨" };
+const TAB_KEYS: Tab[] = ["all", "applying", "ask", "awarded", "not_awarded"];
+const TAB_LABELS: Record<Tab, string> = { all: "전체", applying: "준비 중", ask: "결과 확인 필요", awarded: "수혜 확정", not_awarded: "미수혜" };
 const TAB_UNDERLINE: Partial<Record<Tab, string>> = {
   ask: "border-check-solid text-check",
   awarded: "border-eligible-solid text-eligible",
