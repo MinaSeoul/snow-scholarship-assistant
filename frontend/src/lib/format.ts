@@ -48,6 +48,11 @@ export function safeUrl(url: string | null | undefined): string | null {
   return url && /^https?:\/\//i.test(url) ? url : null;
 }
 
+/** 공고 원문 주소: 여러 개면 「 | 」나 「, 」로 이어져 있어 첫 주소만 쓴다 (주소 안의 쉼표는 뒤에 공백이 없어 그대로 둔다) */
+export function firstSourceUrl(value: string | null | undefined): string | null {
+  return safeUrl(value?.split(/\s*\|\s*|,\s+/)[0].trim());
+}
+
 // 원문 파일 종류 → 학생이 볼 이름. 백엔드 app/snowchat/messages.py source_label과 같은 규칙
 const FILE_KINDS: Record<string, string> = {
   notice: "공고문",

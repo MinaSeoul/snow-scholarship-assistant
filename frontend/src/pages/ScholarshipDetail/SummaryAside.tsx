@@ -8,7 +8,7 @@ import { attachmentUrl, type DdayResult, type ScholarshipDetail } from "@/api/cl
 import { TextLink } from "@/components/common/DetailParts";
 import { Button } from "@/components/ui/button";
 import { formatStamp } from "@/lib/admin/format";
-import { formatKoreanDate, safeUrl } from "@/lib/format";
+import { firstSourceUrl, formatKoreanDate } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import { Deadline, FactText, recommendationText } from "./SummaryCard";
 
@@ -39,7 +39,7 @@ export function SummaryAside({ scholarship, dday, onAsk, onPrepare, chatOpen = f
   /** 이 칸 안에 붙일 상담 창 (ChatLauncher docked) */
   chat?: ReactNode;
 }) {
-  const sourceUrl = safeUrl(scholarship.source_url?.split(" | ")[0].trim());
+  const sourceUrl = firstSourceUrl(scholarship.source_url);
   const attachments = scholarship.attachments ?? [];
   const files = attachments.filter((a) => a.available);
   const verified = scholarship.last_verified_at ?? scholarship.review?.reviewed_at;
