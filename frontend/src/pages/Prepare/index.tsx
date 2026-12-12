@@ -326,7 +326,7 @@ function WritingSummary({ scholarship, studentId }: { scholarship: ScholarshipDe
   const limitOf = (i: number) => essays[i]?.limit ?? (normalizeLimitInput(essayOf(i).limitOverride) || null);
   const statuses = essays.map((_, i) => essayStatus(essayOf(i), limitOf(i)));
   const written = statuses.filter((st) => st !== "empty").length;
-  const reviewed = statuses.filter((st) => st === "met").length;
+  const reviewed = statuses.filter((st) => st === "met" || st === "reviewed").length;
   const open = (essay?: number) =>
     navigate(`/prepare/write?scholarship_id=${encodeURIComponent(scholarship.id)}${essay !== undefined ? `&essay=${essay}` : ""}`);
 
@@ -336,7 +336,7 @@ function WritingSummary({ scholarship, studentId }: { scholarship: ScholarshipDe
         <SectionTitle>지원서 준비</SectionTitle>
         {essays.length > 0 && (
           <span className="text-[13px] text-ink-sub">
-            문항 {essays.length}개 중 <Count>{written}개</Count> 작성{reviewed > 0 && <> · <Count>{reviewed}개</Count> 분량 충족</>}
+            문항 {essays.length}개 중 <Count>{written}개</Count> 작성{reviewed > 0 && <> · <Count>{reviewed}개</Count> 완료</>}
           </span>
         )}
       </div>
