@@ -332,11 +332,8 @@ def test_saved_external_notice_can_be_read_again(auth):
     assert sent and any(EVIDENCE.encode() in body for body in sent)
 
 
-def test_internal_notice_is_never_sent_to_outside_ai(auth):
-    sent = []
-    use(lambda request: sent.append(1) or answer(request))
-    assert client.post("/admin/scholarships/IN-2026-004/extract/stream", headers=auth).status_code == 403
-    fields = fields_from_scholarship(get_base_scholarship("EX-2026-025")).model_dump()
-    client.put("/admin/scholarships/EX-2026-025/draft", headers=auth, json={**fields, "source": "internal"})
-    assert client.post("/admin/scholarships/EX-2026-025/extract/stream", headers=auth).status_code == 403
-    assert sent == []
+def test_internal_notice_can_be_read_again(auth):
+    use(answer)
+    client.post("/admin/scholarships/IN-2026-004/files", headers=auth, files=[("files", ("notice.pdf", pdf()))])
+    res = client.post("/admin/scholarships/IN-2026-004/extract/stream", headers=auth)
+    assert res.status_code == 200 and json.loads(res.text.splitlines()[-1])["result"]["fields"]["name"] == "새빛장학"

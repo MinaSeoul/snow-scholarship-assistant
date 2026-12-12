@@ -16,7 +16,7 @@ import { EMPTY_PREP, PrepEditor } from "@/components/admin/PrepEditor";
 import { GroupSelect } from "@/components/admin/GroupSelect";
 import { FilePicker } from "@/components/admin/FilePicker";
 import { DocumentsInput, type DocumentEntry } from "@/components/admin/DocumentsInput";
-import { Field, INPUT } from "@/components/admin/FormParts";
+import { Field, INPUT, LONG_TEXTAREA, TEXTAREA } from "@/components/admin/FormParts";
 import { CategorySelect, MethodSelect, RecommendationFields, SourceSelect } from "@/components/admin/NoticeFields";
 import { DETAIL_GRID, PageTop, Section } from "@/components/admin/PageParts";
 import { Button } from "@/components/ui/button";
@@ -32,7 +32,6 @@ const EMPTY: NewNotice = {
   conditions: [], documents: [], forms: [], prep: EMPTY_PREP, group_id: "", posted_at: "", extra_notes: [], post_award: null, publish: true,
 };
 
-const TEXTAREA = cn(INPUT, "h-auto min-h-24 py-2 leading-6");
 
 function lines(text: string): string[] {
   return text.split("\n").map((line) => line.replace(/^\s*(?:[-·•*]|\d+[.)])\s+/, "").trim()).filter(Boolean);
@@ -153,7 +152,7 @@ export default function AdminRegisterPage() {
     <AdminLayout>
       <PageTop eyebrow="NEW SCHOLARSHIP" title="공고 직접 등록" />
       <div className={DETAIL_GRID}>
-        <div className="space-y-9">
+        <div className="space-y-3">
           <Section title="공고 파일">
             <FilePicker accept={NOTICE_ACCEPT} hint={NOTICE_HINT} disabled={busy || reading} onPick={(picked) => setNoticeFiles((now) => [...now, ...picked])} />
             <FileList files={noticeFiles} disabled={busy || reading} onChange={(next) => { setNoticeFiles(next); keepFiles([...next, ...forms].map((f) => f.name)); }} />
@@ -171,7 +170,7 @@ export default function AdminRegisterPage() {
           <Section title="공고 내용">
             <div className="space-y-4">
               <Field label="공고명" check={needsCheck("name")} required><input className={INPUT} maxLength={200} value={notice.name} onChange={(e) => set("name", e.target.value)} /></Field>
-              <Field label="공고 본문" check={needsCheck("notice_text")}><textarea className={cn(TEXTAREA, "min-h-56")} maxLength={20000} value={notice.notice_text} onChange={(e) => set("notice_text", e.target.value)} placeholder="공고 글을 그대로 붙여 넣으세요." /></Field>
+              <Field label="공고 본문" check={needsCheck("notice_text")}><textarea className={LONG_TEXTAREA} maxLength={20000} value={notice.notice_text} onChange={(e) => set("notice_text", e.target.value)} placeholder="공고 글을 그대로 붙여 넣으세요." /></Field>
             </div>
           </Section>
 
@@ -244,7 +243,7 @@ export default function AdminRegisterPage() {
           </Section>
         </div>
 
-        <aside className="lg:sticky lg:top-24 lg:mt-9 lg:self-start">
+        <aside className="lg:sticky lg:top-24 lg:self-start">
           <section className="surface p-5">
             <SectionTitle>등록</SectionTitle>
             <div className="mt-4 grid gap-2">

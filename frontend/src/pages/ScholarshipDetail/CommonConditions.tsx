@@ -2,7 +2,7 @@ import { attachmentUrl, type ConditionReason, type ScholarshipDetail } from "@/a
 import { DetailCard, DetailItem, DetailSection, SourceLink, SourceQuote } from "@/components/common/DetailParts";
 import { Count } from "@/components/common/SectionTitle";
 import { FIELD_LABELS } from "@/lib/constants";
-import { metRows } from "./ConditionsSection";
+import { conditionSentence, metRows } from "./ConditionsSection";
 
 const OPERATORS: Record<string, string> = { ">=": "gte", "<=": "lte", "==": "eq" };
 
@@ -28,9 +28,10 @@ export function CommonConditions({ scholarship }: { scholarship: ScholarshipDeta
   const main = reasons.filter((r) => r.type !== "preferred");
   const manual = main.filter((r) => r.result === "manual");
   const rows = [
-    ...manual.map((condition) => ({ condition, rule: null })),
+    ...manual.map((condition) => ({ condition, rule: null as string | null })),
     ...metRows(main.filter((r) => r.result !== "manual")),
-    ...reasons.filter((r) => r.type === "preferred").map((condition) => ({ condition, rule: "우대 조건" })),
+    ...metRows(reasons.filter((r) => r.type === "preferred" && r.result !== "manual")),
+    ...reasons.filter((r) => r.type === "preferred" && r.result === "manual").map((condition) => ({ condition, rule: null as string | null })),
   ];
 
   return (
@@ -47,8 +48,8 @@ export function CommonConditions({ scholarship }: { scholarship: ScholarshipDeta
                 <DetailItem
                   key={index}
                   icon={index + 1}
-                  title={excluded ? `${condition.label} (제외 조건)` : condition.label}
-                  aside={rule}
+                  title={rule === null ? (excluded ? `${condition.label} (제외 조건)` : condition.label) : conditionSentence(condition, rule)}
+                  aside={condition.type === "preferred" ? "우대 조건" : condition.type === "exclude" && rule !== null ? "제외 조건" : null}
                 >
                   {(file || page || quote?.trim() !== condition.label.trim()) && (
                     <SourceQuote source={(file || page) && <SourceLink file={file} page={page} href={attachmentUrl(scholarship, file, page)} />} quote={quote} />

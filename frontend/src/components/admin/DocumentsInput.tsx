@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Field, INPUT } from "@/components/admin/FormParts";
+import { Field, TEXTAREA } from "@/components/admin/FormParts";
 import { cn } from "@/lib/utils";
 
 export interface DocumentEntry {
@@ -60,10 +60,10 @@ export function DocumentsInput({ items, onChange, check }: { items: DocumentEntr
   return (
     <div className="grid gap-4">
       <Field label="필수 서류" check={check} hint="쉼표로 구분해 적어 주세요">
-        <textarea className={cn(INPUT, "h-auto min-h-20 py-2 leading-6")} value={texts.required} onChange={(e) => update("required", e.target.value)} placeholder="재학증명서, 성적증명서" />
+        <textarea className={TEXTAREA} value={texts.required} onChange={(e) => update("required", e.target.value)} placeholder="재학증명서, 성적증명서" />
       </Field>
       <Field label="선택 서류" hint="쉼표로 구분해 적어 주세요">
-        <textarea className={cn(INPUT, "h-auto min-h-20 py-2 leading-6")} value={texts.optional} onChange={(e) => update("optional", e.target.value)} placeholder="추천서, 어학 성적증명서" />
+        <textarea className={TEXTAREA} value={texts.optional} onChange={(e) => update("optional", e.target.value)} placeholder="추천서, 어학 성적증명서" />
       </Field>
     </div>
   );

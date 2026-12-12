@@ -1,7 +1,7 @@
 import { Plus, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
-import { Field, INPUT } from "./FormParts";
+import { Field, INPUT, TEXTAREA } from "./FormParts";
 
 export interface PrepInfo {
   purpose: string;
@@ -14,7 +14,6 @@ export interface PrepInfo {
 
 export const EMPTY_PREP: PrepInfo = { purpose: "", evaluation_points: [], evaluation: [], essays: [], writing_rules: [], ai_policy: "" };
 
-const TEXTAREA = cn(INPUT, "h-auto min-h-20 resize-none py-2 leading-6 [field-sizing:content]");
 const LABEL = "mb-1.5 block text-xs font-bold text-slate-600";
 
 function Lines({ label, value, onChange, placeholder }: { label: string; value: string[]; onChange: (value: string[]) => void; placeholder: string }) {

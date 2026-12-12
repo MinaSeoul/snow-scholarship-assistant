@@ -304,9 +304,6 @@ def extract_notice_stream(
 @router.post("/scholarships/{scholarship_id}/extract/stream", dependencies=[Depends(require_admin)], response_class=StreamingResponse)
 def extract_saved_stream(scholarship_id: str = _ID, gateway: GatewayClient = Depends(get_gateway_client)) -> StreamingResponse:
     base = _base(scholarship_id)
-    record = _guard(lambda: admin_service.get_record(base))
-    if "internal" in {base.source, *(f.source for f in (record.approved, record.draft) if f and f.source)}:
-        raise HTTPException(status_code=403, detail="교내 공고는 외부 AI로 읽지 않아요")
     uploads = notice_files.notice_uploads(base)
     if not uploads and not (base.notice_text or "").strip():
         raise HTTPException(status_code=422, detail="읽을 공고 파일이나 본문이 없어요")

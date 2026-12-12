@@ -1,5 +1,5 @@
 import { SectionTitle } from "@/components/common/SectionTitle";
-import { CheckCircle2, Download, ExternalLink, EyeOff, History, Plus, Save, Sparkles, Trash2, Undo2 } from "lucide-react";
+import { BookOpenText, CheckCircle2, Download, ExternalLink, EyeOff, History, Plus, Save, Sparkles, Trash2, Undo2 } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import { adminApi, attachmentUrl, type AdminDetailResponse, type ExtractStep } from "@/api/client";
@@ -17,7 +17,7 @@ import { FormsEditor } from "@/components/admin/FormsEditor";
 import { PrepEditor } from "@/components/admin/PrepEditor";
 import { GroupSelect } from "@/components/admin/GroupSelect";
 import { CategorySelect, MethodSelect, RecommendationFields, SourceSelect } from "@/components/admin/NoticeFields";
-import { Field, INPUT } from "@/components/admin/FormParts";
+import { Field, INPUT, LONG_TEXTAREA } from "@/components/admin/FormParts";
 import { ReviewStateBadge } from "@/components/admin/ReviewStateBadge";
 import { DETAIL_GRID, PageTop, Section } from "@/components/admin/PageParts";
 import { EmptyState } from "@/components/common/EmptyState";
@@ -156,7 +156,7 @@ export default function AdminEditPage() {
       }
       setFields(next as unknown as EditableFields);
       setFinished(true);
-      setReadResult({ text: filled > 0 ? `빈 칸 ${filled}곳을 채웠어요. 확인하고 임시저장해 주세요.` : "새로 채울 빈 칸이 없어요.", notes: result.notes ?? [] });
+      setReadResult({ text: filled > 0 ? `비어 있던 ${filled}곳을 채웠어요. 확인하고 임시저장해 주세요.` : "새로 채울 빈 칸이 없어요.", notes: result.notes ?? [] });
     } catch (e) {
       if (!controller.signal.aborted) setReadResult({ text: errorMessage(e, "공고를 읽지 못했어요."), notes: [], error: true });
     } finally {
@@ -224,28 +224,35 @@ export default function AdminEditPage() {
       <PageTop eyebrow="SCHOLARSHIP DETAIL" title={fields.name || s.name} />
 
       <div className={DETAIL_GRID}>
-        <div className="space-y-9">
-          <Section title="공고 내용">
-            {s.source === "external" && (fields.source ?? s.source) === "external" && (
-              <div className="mb-4">
-                <Button type="button" variant="outline" disabled={busy || reading} onClick={() => void handleAutofill()}>
-                  <Sparkles className="h-4 w-4" />{reading ? "공고 읽는 중…" : "첨부 파일에서 빈 칸 채우기"}
-                </Button>
-                {readResult && (
-                  <div role={readResult.error ? "alert" : "status"} className={cn("mt-2 text-xs font-semibold", readResult.error ? "text-ineligible" : "text-slate-600")}>
-                    <p>{readResult.text}</p>
-                    {readResult.notes.length > 0 && <ul className="mt-1 list-disc space-y-0.5 pl-5 font-normal">{readResult.notes.map((n, i) => <li key={i}>{n}</li>)}</ul>}
-                  </div>
-                )}
+        <div className="space-y-3">
+          <Section title="공고 파일">
+            <AttachmentsEditor
+              scholarshipId={s.id}
+              attachments={detail?.attachments ?? []}
+              onChanged={setDetail}
+              labels={fields.file_labels ?? s.file_labels ?? {}}
+              onLabel={(name, label) => set("file_labels", { ...(fields.file_labels ?? s.file_labels ?? {}), [name]: label })}
+            />
+            <Button type="button" className="mt-3" disabled={busy || reading} onClick={() => void handleAutofill()}>
+              <Sparkles className="h-4 w-4" />{reading ? "공고 읽는 중…" : "공고에서 자동 채우기"}
+            </Button>
+            {readResult?.error && <p role="alert" className="mt-2 text-xs font-semibold text-ineligible">{readResult.text}</p>}
+            {readResult && !readResult.error && (
+              <div role="status" className="mt-3 rounded-lg border border-line px-3 py-2 text-sm">
+                <p className="font-semibold text-slate-700">{readResult.text}</p>
+                {readResult.notes.length > 0 && <ul className="mt-1 list-disc space-y-1 pl-5 text-slate-600">{readResult.notes.map((n, i) => <li key={i}>{n}</li>)}</ul>}
               </div>
             )}
+          </Section>
+
+          <Section title="공고 내용" defaultOpen={false}>
             <div className="grid gap-4">
               <Field label="공고명"><input className={INPUT} value={fields.name} onChange={(e) => set("name", e.target.value)} /></Field>
-              <Field label="공고 본문"><textarea className={cn(INPUT, "h-64 py-2 leading-6")} maxLength={20000} value={fields.notice_text} onChange={(e) => set("notice_text", e.target.value)} placeholder="공고 글을 그대로 붙여 넣으세요." /></Field>
+              <Field label="공고 본문"><textarea className={LONG_TEXTAREA} maxLength={20000} value={fields.notice_text} onChange={(e) => set("notice_text", e.target.value)} placeholder="공고 글을 그대로 붙여 넣으세요." /></Field>
             </div>
           </Section>
 
-          <Section title="기본 정보">
+          <Section title="기본 정보" defaultOpen={false}>
             <div className="grid gap-4 sm:grid-cols-2">
               <SourceSelect value={fields.source ?? s.source} onChange={(value) => set("source", value)} />
               <CategorySelect value={fields.category ?? s.category} onChange={(value) => set("category", value)} />
@@ -258,7 +265,7 @@ export default function AdminEditPage() {
             </div>
           </Section>
 
-          <Section title="일정">
+          <Section title="일정" defaultOpen={false}>
             <div className="grid gap-4 sm:grid-cols-2">
               <DateTimeField label="모집 시작" value={fields.recruit_start} onChange={(value) => set("recruit_start", value)} />
               <Field label="발표일"><input type="date" className={INPUT} value={fields.announce_at} onChange={(e) => set("announce_at", e.target.value)} /></Field>
@@ -272,7 +279,7 @@ export default function AdminEditPage() {
             {bodyOutdated && <p role="status" className="mt-3 text-xs font-semibold text-check">공고 본문의 마감일도 같이 수정해 주세요.</p>}
           </Section>
 
-          <Section title="제출처·문의처">
+          <Section title="제출처·문의처" defaultOpen={false}>
             <div className="grid gap-4 sm:grid-cols-2">
               <MethodSelect value={fields.method ?? base?.method ?? ""} onChange={(value) => set("method", value ?? "")} />
               <Field label="제출처 링크"><input type="url" className={INPUT} value={fields.submit_url} onChange={(e) => set("submit_url", e.target.value)} placeholder="https://" /></Field>
@@ -281,38 +288,41 @@ export default function AdminEditPage() {
             </div>
           </Section>
 
-          <Section title="자격 조건">
+          <Section title="자격 조건" defaultOpen={false}>
             <ol className="space-y-4">
               {conditions.map((item, i) => {
                 const c = item.source != null ? s.conditions?.[item.source] : undefined;
                 const label = item.source != null ? conditionLabel(s, item.source) : "직접 확인";
                 return (
-                  <li key={i} className="grid gap-x-4 gap-y-3 border-t border-slate-100 pt-4 first:border-t-0 first:pt-0 md:grid-cols-2">
-                    <div className="flex flex-col">
-                      <div className="mb-1.5 flex min-h-8 items-center gap-2 text-xs">
-                        <select
-                          className="h-7 rounded-md border border-purple-200 bg-purple-50 px-1.5 text-xs font-bold text-primary outline-none focus:ring-2 focus:ring-brand-soft"
-                          value={item.type}
-                          onChange={(e) => setConditionItem(i, { type: e.target.value as ConditionEdit["type"] })}
-                          aria-label={`조건 ${i + 1} 종류`}
-                        >
-                          {(Object.keys(TYPE_LABELS) as ConditionEdit["type"][]).map((type) => <option key={type} value={type}>{TYPE_LABELS[type]}</option>)}
-                        </select>
-                        <span className="min-w-0 flex-1 font-bold text-slate-700">{label}</span>
-                        <Button type="button" variant="ghost" className="h-8 w-8 px-0" onClick={() => setConditions(conditions.filter((_, n) => n !== i))} aria-label={`조건 ${i + 1} 지우기`}><Trash2 className="h-4 w-4" /></Button>
-                      </div>
+                  <li key={i} className="grid gap-x-3 gap-y-1.5 border-t border-slate-100 pt-4 first:border-t-0 first:pt-0 md:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_2.5rem]">
+                    <div className="flex min-h-7 items-center gap-2 text-xs">
+                      <select
+                        className="h-7 rounded-md border border-purple-200 bg-purple-50 px-1.5 text-xs font-bold text-primary outline-none focus:ring-2 focus:ring-brand-soft"
+                        value={item.type}
+                        onChange={(e) => setConditionItem(i, { type: e.target.value as ConditionEdit["type"] })}
+                        aria-label={`조건 ${i + 1} 종류`}
+                      >
+                        {(Object.keys(TYPE_LABELS) as ConditionEdit["type"][]).map((type) => <option key={type} value={type}>{TYPE_LABELS[type]}</option>)}
+                      </select>
+                      <span className="min-w-0 flex-1 font-bold text-slate-700">{label}</span>
+                    </div>
+                    <div className="hidden min-h-7 items-center gap-1.5 text-xs font-bold text-purple-800 md:flex">{c ? <><BookOpenText className="h-4 w-4" />공고 원문 근거</> : <span className="font-normal text-slate-500">직접 추가한 조건이에요</span>}</div>
+                    <span className="hidden md:block" />
+                    <div className="flex min-w-0">
                       <ConditionInput condition={c ?? { op: "manual" }} value={item.text} onChange={(text) => setConditionItem(i, { text })} label={label} maxLength={500} />
                     </div>
                     {c ? (
                       <EvidenceQuote
                         variant="field"
+                        bare
                         quote={c.evidence}
                         file={c.file}
                         page={c.page}
                         href={isVisibleToStudents(record.state) ? attachmentUrl({ id: s.id, attachments: detail?.attachments }, c.file, c.page) : null}
                       />
-                    ) : <p className="self-end text-xs text-slate-500">직접 추가한 조건이에요</p>}
-                    {c?.exception && <p className="text-xs text-slate-500 md:col-span-2">예외: {c.exception}</p>}
+                    ) : <span className="hidden md:block" />}
+                    <Button type="button" variant="ghost" className="w-10 justify-self-end px-0" onClick={() => setConditions(conditions.filter((_, n) => n !== i))} aria-label={`조건 ${i + 1} 지우기`}><Trash2 className="h-4 w-4" /></Button>
+                    {c?.exception && <p className="text-xs text-slate-500 md:col-span-3">예외: {c.exception}</p>}
                   </li>
                 );
               })}
@@ -322,38 +332,28 @@ export default function AdminEditPage() {
             )}
           </Section>
 
-          <Section title="제출 서류">
+          <Section title="제출 서류" defaultOpen={false}>
             <DocumentsInput items={fields.documents ?? documentEntries(s)} onChange={(items) => set("documents", items)} />
           </Section>
 
-          <Section title="지원 양식">
+          <Section title="지원 양식" defaultOpen={false}>
             <FormsEditor items={fields.forms ?? formEntries(s)} files={(detail?.attachments ?? []).map((a) => a.name)} onChange={(items) => set("forms", items)} />
           </Section>
 
-          <Section title="지원 준비">
+          <Section title="지원 준비" defaultOpen={false}>
             <PrepEditor value={fields.prep ?? prepOf(s)} onChange={(prep) => set("prep", prep)} />
           </Section>
 
-          <Section title="받은 뒤 지킬 것">
+          <Section title="받은 뒤 지킬 것" defaultOpen={false}>
             <PostAwardEditor items={fields.post_award ?? postAwardItems(s)} onChange={(items) => set("post_award", items)} />
           </Section>
 
-          <Section title="기타 확인 사항">
+          <Section title="기타 확인 사항" defaultOpen={false}>
             <ExtraNotesEditor notes={fields.extra_notes} onChange={(notes) => set("extra_notes", notes)} />
-          </Section>
-
-          <Section title="첨부 파일">
-            <AttachmentsEditor
-              scholarshipId={s.id}
-              attachments={detail?.attachments ?? []}
-              onChanged={setDetail}
-              labels={fields.file_labels ?? s.file_labels ?? {}}
-              onLabel={(name, label) => set("file_labels", { ...(fields.file_labels ?? s.file_labels ?? {}), [name]: label })}
-            />
           </Section>
         </div>
 
-        <aside className="space-y-5 lg:sticky lg:top-20 lg:mt-9 lg:flex lg:max-h-[calc(100vh-6.5rem)] lg:flex-col lg:self-start">
+        <aside className="space-y-5 lg:sticky lg:top-20 lg:flex lg:max-h-[calc(100vh-6.5rem)] lg:flex-col lg:self-start">
           <section className="surface shrink-0 p-5">
             <div className="flex items-center justify-between gap-2">
               <SectionTitle>검수 처리</SectionTitle>
