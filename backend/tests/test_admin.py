@@ -604,3 +604,30 @@ def test_empty_saved_body_keeps_notice_body():
     fields = fields_from_scholarship(base).model_copy(update={"notice_text": ""})
     assert base.notice_text
     assert apply_fields(base, fields).notice_text == base.notice_text
+
+
+def test_old_approved_conditions_do_not_break_admin_list(auth):
+    approved = fields_of(SID)
+    approved["conditions"] = approved["conditions"][:-1]
+    repository.save_edit(
+        session.get_engine(), SID,
+        {"state": "approved", "approved": approved, "draft": None, "last_verified_at": None, "changed_at": None},
+        {"at": "2026-11-30T00:00:00+00:00", "by": "t", "action": "approve", "note": None, "changes": []},
+    )
+    response = client.get("/admin/scholarships", headers=auth)
+    assert response.status_code == 200
+    assert SID in [i["scholarship_id"] for i in response.json()["items"]]
+    assert SID in list_ids()
+    record = client.get(f"/admin/scholarships/{SID}", headers=auth).json()["record"]
+    assert len(record["approved"]["conditions"]) == len(BASE[SID].conditions)
+
+
+def test_old_saved_edit_shows_notice_body(auth):
+    approved = fields_of(SID, notice_text="")
+    repository.save_edit(
+        session.get_engine(), SID,
+        {"state": "approved", "approved": approved, "draft": approved, "last_verified_at": None, "changed_at": None},
+        {"at": "2026-11-30T00:00:00+00:00", "by": "t", "action": "approve", "note": None, "changes": []},
+    )
+    record = client.get(f"/admin/scholarships/{SID}", headers=auth).json()["record"]
+    assert record["approved"]["notice_text"] == record["draft"]["notice_text"] == BASE[SID].notice_text

@@ -432,6 +432,15 @@ def condition_lines(fields: EditableFields, base: Scholarship) -> str:
     return "\n".join(f"[{TYPE_LABELS[kind]}] {text.strip()}" for kind, text in rows)
 
 
+def fit_stored(base: Scholarship, fields: EditableFields) -> EditableFields:
+    update: dict = {}
+    if fields.condition_list is None and len(fields.conditions) != len(base.conditions):
+        update["conditions"] = fields_from_scholarship(base).conditions
+    if not fields.notice_text.strip() and base.notice_text:
+        update["notice_text"] = base.notice_text
+    return fields.model_copy(update=update) if update else fields
+
+
 def apply_fields(base: Scholarship, fields: EditableFields) -> Scholarship:
     """기본 공고에 수정값을 적용한 새 공고. 올바르지 않으면 EditError."""
     if fields.condition_list is None and len(fields.conditions) != len(base.conditions):
