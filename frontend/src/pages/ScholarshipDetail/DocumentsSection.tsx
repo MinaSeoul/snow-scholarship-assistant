@@ -4,7 +4,7 @@ import { attachmentUrl, type DocumentItem, type DocumentsResult, type Scholarshi
 import { DetailCard, DetailItem, DetailSection, ItemFact, TextLink } from "@/components/common/DetailParts";
 import { documentLabel, formatKoreanDate, isPlaceholderDocument, safeUrl } from "@/lib/format";
 
-function splitName(name: string): { title: string; detail: string | null } {
+export function splitName(name: string): { title: string; detail: string | null } {
   const [head, ...tail] = name.trim().split(" / ");
   if (tail.length === 1 && head.split("(").length === head.split(")").length) {
     const inner = splitName(head);

@@ -1,31 +1,15 @@
-import { MessageCircleQuestion, X } from "lucide-react";
+import { X } from "lucide-react";
 import { useState, type ReactNode } from "react";
 import { Button } from "@/components/ui/button";
+import { ChatFab } from "@/components/chat/ChatFab";
 import { BotAvatar } from "@/components/chat/ChatParts";
 import { cn } from "@/lib/utils";
 
 /** 오른쪽 아래에 떠 있는 버튼(「내 맞춤 장학금」 상담 버튼과 같은 자리). 글자를 같이 둬서 무엇을 하는 대화인지 누르기 전에 알 수 있다. */
 export function CoachLauncher({ whole, chatting, open, onOpen }: { whole: boolean; chatting: boolean; open: boolean; onOpen: () => void }) {
-  const title = whole ? "지원서 소재 찾기" : "대화로 소재 찾기";
+  const title = whole ? "AI와 지원서 소재 찾기" : "AI와 대화로 소재 찾기";
   const hint = whole ? "경험을 문항마다 나눠 줘요" : "쓸 경험을 고르고 구성을 정리해요";
-  return (
-    <button
-      type="button"
-      onClick={onOpen}
-      aria-label={`${title} 열기. ${hint}. 글은 대신 써 주지 않아요.`}
-      title="글은 대신 써 주지 않아요"
-      className={cn(
-        "fixed bottom-6 right-6 z-40 flex items-center gap-3 rounded-xl bg-brand py-2.5 pl-3.5 pr-5 text-left text-white shadow-lg shadow-purple-900/25 transition hover:bg-brand-deep",
-        open && "hidden",
-      )}
-    >
-      <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-white/20"><MessageCircleQuestion className="h-5 w-5" /></span>
-      <span className="flex flex-col leading-tight">
-        <span className="text-sm font-extrabold">{title}{chatting ? " · 대화 중" : ""}</span>
-        <span className="text-xs text-white/80">{hint}</span>
-      </span>
-    </button>
-  );
+  return <ChatFab title={title} hint={hint} chatting={chatting} open={open} onOpen={onOpen} note="글은 대신 써 주지 않아요" />;
 }
 
 /**

@@ -1,4 +1,4 @@
-import { Award, Check, ChevronDown, ClipboardCheck, XCircle } from "lucide-react";
+import { Award, CheckCircle2, ChevronDown, ClipboardCheck, XCircle } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { Button } from "@/components/ui/button";
@@ -59,7 +59,7 @@ export function ApplyButton({ scholarshipId, scholarshipName = "", className, st
   }
 
   const status = application.status;
-  const Icon = status === "awarded" ? Award : status === "not_awarded" ? XCircle : Check;
+  const Icon = status === "awarded" ? Award : status === "not_awarded" ? XCircle : CheckCircle2;
   const tone =
     status === "awarded"
       ? "border-eligible-line bg-eligible-soft text-eligible"
@@ -74,9 +74,9 @@ export function ApplyButton({ scholarshipId, scholarshipName = "", className, st
         aria-haspopup="menu"
         aria-expanded={open}
         onClick={() => setOpen((v) => !v)}
-        className={cn("inline-flex h-8 items-center gap-1.5 rounded-lg border px-3 text-xs font-bold focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand", tone)}
+        className={cn("inline-flex items-center gap-1 rounded-lg border px-2.5 py-1 text-xs font-bold focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand", tone)}
       >
-        <Icon className="h-4 w-4" aria-hidden />
+        <Icon className="h-3.5 w-3.5" aria-hidden />
         {APPLICATION_STATUS_LABELS[status]}
         <ChevronDown className="h-3.5 w-3.5" aria-hidden />
       </button>

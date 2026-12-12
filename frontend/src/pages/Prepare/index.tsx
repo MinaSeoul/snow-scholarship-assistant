@@ -1,5 +1,5 @@
 import { Count, SectionTitle } from "@/components/common/SectionTitle";
-import { ArrowLeft, Check, Clock, Copy, Download, ExternalLink, FileText, Info, MessageCircleQuestion, PenLine } from "lucide-react";
+import { ArrowLeft, Check, Copy, Clock, Download, ExternalLink, FileText, Info, MessageCircleQuestion, PenLine, Square } from "lucide-react";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { Link, Navigate, useNavigate, useSearchParams } from "react-router-dom";
 import {
@@ -16,10 +16,12 @@ import { Layout } from "@/components/common/Layout";
 import { PageTitle } from "@/components/common/PageTitle";
 import { Loading } from "@/components/common/Loading";
 import { Button } from "@/components/ui/button";
-import { ToolbarButton } from "@/pages/PrepareWrite/ToolbarButton";
 import { useStudent } from "@/hooks/useStudent";
 import { ApplyButton } from "@/components/common/ApplyButton";
-import { documentLabel, firstSourceUrl, formatDeadline, formatMonthDay, isPlaceholderDocument, safeUrl } from "@/lib/format";
+import { DetailCard, ItemFact, TextLink } from "@/components/common/DetailParts";
+import { DdayBadge } from "@/components/common/DdayBadge";
+import { splitName } from "@/pages/ScholarshipDetail/DocumentsSection";
+import { documentLabel, firstSourceUrl, formatDeadline, formatKoreanDate, formatMonthDay, isPlaceholderDocument, safeUrl } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import {
   EMPTY_ESSAY,
@@ -37,7 +39,7 @@ import {
 import { CompletionDialog } from "./CompletionDialog";
 import { completionGuide, type CompletionGuide } from "./completion";
 
-// 화면 구성은 Claude Design 시안(docs/design/4_prepare.html): 왼쪽 서류 체크리스트, 오른쪽 지원서 요약 (작성은 /prepare/write)
+// 서류 체크리스트와 지원서 요약. 작성 화면은 /prepare/write.
 
 const METHOD_LABELS = { online: "온라인 접수", email: "이메일 접수", visit: "방문 접수", foundation_site: "재단 홈페이지 접수" } as const;
 
@@ -81,76 +83,55 @@ function docKey(item: DocumentItem, index: number) {
 
 /* ---------- 왼쪽: 서류 체크리스트 ---------- */
 
-function DocumentStep({ item, done, first, onToggle }: { item: DocumentItem; done: boolean; first: boolean; onToggle: () => void }) {
+function DocumentStep({ item, done, onToggle }: { item: DocumentItem; done: boolean; onToggle: () => void }) {
   const url = safeUrl(item.issuer?.url);
-  const kindLabel = item.kind === "self" ? "직접 준비" : item.kind === "issuer" ? `${item.issuer?.where ?? ""} 발급`.trim() : "발급처 확인 필요";
+  const { title, detail } = splitName(documentLabel(item.name));
   return (
-    <li
-      className={cn(
-        "flex items-start gap-2.5 rounded-2xl border p-3.5 sm:gap-3.5 sm:p-4",
-        done ? "border-line bg-white" : first ? "border-[1.5px] border-brand-light bg-brand-soft" : "border-line bg-white",
+    <li className="bg-white px-4 py-4 sm:px-5">
+      {item.start_by && (
+        <p className="mb-3 flex items-center gap-1.5 text-[13px] font-bold text-purple-600">
+          <Clock className="h-3.5 w-3.5 shrink-0" aria-hidden />
+          {formatKoreanDate(item.start_by)}까지 발급 시작
+        </p>
       )}
-    >
-      <div className="w-14 shrink-0 pt-0.5 text-center sm:w-[74px]">
-        {done ? (
-          <FileText className="mx-auto h-6 w-6 text-slate-400" aria-hidden />
-        ) : item.start_by ? (
-          <>
-            {first && <p className="text-xs font-bold text-brand">가장 먼저</p>}
-            <p className="font-display text-[17px] font-bold tabular-nums text-ink">{formatMonthDay(item.start_by).slice(0, 5).replace("/", ".")}</p>
-            <p className="text-xs text-ink-muted">({formatMonthDay(item.start_by).slice(6, 7)})까지</p>
-          </>
-        ) : (
-          <p className="pt-1 text-xs text-ink-muted">{item.kind === "self" ? "마감 전까지" : "기한 계산 안 됨"}</p>
-        )}
-      </div>
-
-      <div className="flex min-w-0 flex-1 flex-col gap-1">
-        <div className="flex flex-wrap items-center gap-2">
-          <span className={cn("text-wrap-ko font-bold", done ? "text-ink-sub line-through" : "text-ink")}>{documentLabel(item.name)}</span>
-          <span className={cn("rounded-md px-2 py-0.5 text-xs", item.required ? "bg-brand-soft font-bold text-brand" : "bg-purple-100 text-ink-sub")}>{item.required ? "필수" : "선택"}</span>
-          <span className="rounded-md bg-purple-100 px-2 py-0.5 text-xs text-ink-sub">{kindLabel}</span>
-        </div>
-        {item.kind === "issuer" && item.issuer && (
-          <p className="text-wrap-ko text-[13px] text-ink-sub">
-            {item.issuer.how || "발급 방법은 발급처에서 확인"}{item.issuer.lead_days > 0 && ` · 약 ${item.issuer.lead_days}영업일`}
-            {url && (
-              <a href={url} target="_blank" rel="noopener noreferrer" className="ml-2 inline-flex items-center gap-0.5 font-semibold text-brand hover:underline">
-                발급처 열기 <ExternalLink className="h-3 w-3" />
-              </a>
-            )}
-          </p>
-        )}
-        {item.kind === "self" && <p className="text-[13px] text-ink-sub">직접 작성하는 서류예요.</p>}
-        {item.kind === "unknown_issuer" && <p className="text-[13px] text-ink-sub">발급처 정보를 준비 중이에요. 공고 원문에서 발급 방법을 확인해 주세요.</p>}
-        {!done && item.late && (
-          <p className="mt-1 flex items-start gap-1.5 text-[13px] font-semibold text-ineligible">
-            <Clock className="mt-0.5 h-3.5 w-3.5 shrink-0" />발급 기간이 남은 기간보다 길어요. 지금 바로 신청해 주세요.
-          </p>
-        )}
-        {!done && !item.late && item.days_until_start != null && (
-          <p className="text-[13px] font-medium text-brand">
-            {item.days_until_start === 0 ? "오늘 발급을 시작해야 마감에 맞출 수 있어요." : `발급 시작까지 ${item.days_until_start}일 남았어요.`}
-          </p>
-        )}
-      </div>
-
-      <button
-        type="button"
-        onClick={onToggle}
-        aria-pressed={done}
-        aria-label={done ? `${documentLabel(item.name)} 준비 완료 (눌러서 해제)` : `${documentLabel(item.name)} 준비했으면 체크`}
-        title={done ? "준비 완료 (눌러서 해제)" : "준비했으면 체크"}
-        className="grid h-9 w-9 shrink-0 place-items-center self-center rounded-lg transition-colors hover:bg-purple-50"
-      >
-        {/* 글자 없이 체크박스 모양만 보여 눌러서 체크하는 칸임을 알린다 */}
-        <span
-          aria-hidden
-          className={cn("grid h-6 w-6 place-items-center rounded-md border-2 transition-colors", done ? "border-eligible-solid bg-eligible-solid text-white" : "border-slate-400 bg-white")}
+      <div className="flex items-start gap-3">
+        <button
+          type="button"
+          onClick={onToggle}
+          aria-pressed={done}
+          aria-label={done ? `${documentLabel(item.name)} 준비 완료 (눌러서 해제)` : `${documentLabel(item.name)} 준비했으면 체크`}
+          title={done ? "준비 완료 (눌러서 해제)" : "준비했으면 체크"}
+          className="-ml-2 -mt-2 grid h-11 w-10 shrink-0 place-items-center rounded-lg focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-purple-300"
         >
-          {done && <Check className="h-4 w-4" strokeWidth={3} />}
-        </span>
-      </button>
+          {done ? <Check className="h-5 w-5 text-eligible" strokeWidth={3} aria-hidden /> : <Square className="h-5 w-5 text-slate-400" aria-hidden />}
+        </button>
+        <div className="min-w-0 flex-1">
+          <div className="flex flex-wrap items-start justify-between gap-x-3 gap-y-1">
+            <h3 className="text-wrap-ko flex min-w-0 flex-wrap items-center gap-2 text-[17px] font-bold leading-7">
+              <span className={cn(done ? "text-ink-sub line-through" : "text-slate-900")}>{title}</span>
+              <span className="text-xs font-medium text-slate-500">{item.required ? "필수" : "선택"}</span>
+            </h3>
+            {url && <span className="shrink-0 leading-7"><TextLink href={url}>발급처</TextLink></span>}
+          </div>
+          {detail && <ItemFact label="안내">{detail}</ItemFact>}
+          {item.kind === "issuer" && item.issuer && (
+            <>
+              <ItemFact label="발급">{item.issuer.how || `${item.issuer.where} 발급`}</ItemFact>
+              {item.issuer.lead_days > 0 && <ItemFact label="소요">약 {item.issuer.lead_days}영업일</ItemFact>}
+            </>
+          )}
+          {item.kind === "self" && <ItemFact label="준비">직접 작성하는 서류예요.</ItemFact>}
+          {item.kind === "unknown_issuer" && <ItemFact label="발급">공고 원문에서 발급 방법을 확인해 주세요.</ItemFact>}
+          {!done && item.late && (
+            <p className="mt-2 flex items-start gap-1.5 text-[13px] font-semibold text-ineligible">
+              <Clock className="mt-0.5 h-3.5 w-3.5 shrink-0" aria-hidden />발급 기간이 남은 기간보다 길어요. 지금 바로 신청해 주세요.
+            </p>
+          )}
+          {!done && !item.late && item.days_until_start === 0 && (
+            <p className="mt-2 text-[13px] font-medium text-brand">오늘 발급을 시작해야 마감에 맞출 수 있어요.</p>
+          )}
+        </div>
+      </div>
     </li>
   );
 }
@@ -162,7 +143,6 @@ function ChecklistSection({ documents, failed, studentId, scholarship, dday }: {
   const [copied, setCopied] = useState(false);
   const items = useMemo(() => sortDocuments((documents?.documents ?? []).filter((d) => !isPlaceholderDocument(d.name))), [documents]);
   const doneCount = items.filter((item, i) => checked.includes(docKey(item, i))).length;
-  const firstOpen = items.findIndex((item, i) => !checked.includes(docKey(item, i)) && item.start_by);
   const percent = items.length ? Math.round((doneCount / items.length) * 100) : 0;
   const app = scholarship.application;
   const submitUrl = safeUrl(app?.submit_url);
@@ -178,7 +158,7 @@ function ChecklistSection({ documents, failed, studentId, scholarship, dday }: {
   };
   const copyChecklist = async () => {
     try {
-      await navigator.clipboard.writeText(checklistText(scholarship.name, documents));
+      await navigator.clipboard.writeText(checklistText(scholarship.name, documents, checked));
       setCopied(true);
       window.setTimeout(() => setCopied(false), 2000);
     } catch {
@@ -192,12 +172,18 @@ function ChecklistSection({ documents, failed, studentId, scholarship, dday }: {
         <div className="flex flex-wrap items-center justify-between gap-3">
           <SectionTitle>서류 체크리스트</SectionTitle>
           {items.length > 0 && (
-            <span className="flex items-center gap-3 text-sm text-ink-sub">
+            <span className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-ink-sub">
               <span><Count>{doneCount} / {items.length}</Count> 완료</span>
-              <ToolbarButton tone={copied ? "done" : "default"} onClick={() => void copyChecklist()}>
-                {copied ? <Check /> : <Copy />}
+              <span aria-hidden className="h-4 w-px bg-line" />
+              <button
+                type="button"
+                onClick={() => void copyChecklist()}
+                className={cn("inline-flex h-9 items-center gap-1.5 whitespace-nowrap rounded-md text-sm font-medium transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-purple-300", copied ? "text-eligible" : "text-slate-600 hover:text-primary")}
+              >
+                {copied ? <Check className="h-4 w-4" aria-hidden /> : <Copy className="h-4 w-4" aria-hidden />}
                 {copied ? "복사했어요" : "체크리스트 복사"}
-              </ToolbarButton>
+              </button>
+              <span role="status" className="sr-only">{copied ? "체크리스트를 복사했어요." : ""}</span>
             </span>
           )}
         </div>
@@ -220,11 +206,13 @@ function ChecklistSection({ documents, failed, studentId, scholarship, dday }: {
       ) : items.length === 0 ? (
         <p className="flex items-start gap-2 rounded-xl bg-purple-50 p-4 text-sm text-ink-sub"><FileText className="h-5 w-5 shrink-0 text-slate-400" />이 공고에는 따로 낼 서류가 없거나 서류 정보가 아직 없어요. 공고 원문에서 확인해 주세요.</p>
       ) : (
-        <ol className="flex flex-col gap-2.5">
-          {items.map((item, i) => (
-            <DocumentStep key={docKey(item, i)} item={item} done={checked.includes(docKey(item, i))} first={i === firstOpen} onToggle={() => void onToggle(docKey(item, i))} />
-          ))}
-        </ol>
+        <DetailCard>
+          <ol className="divide-y divide-slate-100">
+            {items.map((item, i) => (
+              <DocumentStep key={docKey(item, i)} item={item} done={checked.includes(docKey(item, i))} onToggle={() => void onToggle(docKey(item, i))} />
+            ))}
+          </ol>
+        </DetailCard>
       )}
 
       <div className="flex flex-col gap-2 rounded-2xl border border-brand-line bg-brand-soft px-[18px] py-4">
@@ -399,8 +387,8 @@ function WritingSummary({ scholarship, studentId }: { scholarship: ScholarshipDe
 
 /* ---------- 페이지 ---------- */
 
-function checklistText(name: string, documents: DocumentsResult | null): string {
-  const lines = sortDocuments((documents?.documents ?? []).filter((d) => !isPlaceholderDocument(d.name))).map((d) => `- [ ] ${documentLabel(d.name)}${d.required ? "" : " (선택)"}${d.start_by ? ` · ${formatMonthDay(d.start_by)}까지 발급 시작` : ""}`);
+function checklistText(name: string, documents: DocumentsResult | null, checked: string[]): string {
+  const lines = sortDocuments((documents?.documents ?? []).filter((d) => !isPlaceholderDocument(d.name))).map((d, i) => `- [${checked.includes(docKey(d, i)) ? "x" : " "}] ${documentLabel(d.name)}${d.required ? "" : " (선택)"}${d.start_by ? ` · ${formatMonthDay(d.start_by)}까지 발급 시작` : ""}`);
   return [`# ${name} 서류 체크리스트`, ...lines].join("\n");
 }
 
@@ -464,7 +452,7 @@ export default function PreparePage() {
             action={<>
               <ApplyButton scholarshipId={scholarship.id} scholarshipName={scholarship.name} />
               {scholarship.rolling ? (
-                <span className="inline-flex h-12 items-center rounded-xl bg-brand-deep px-4 text-sm font-bold text-white">상시 모집</span>
+                <DdayBadge rolling className="h-7 w-[5.25rem] shrink-0 justify-center px-0 py-0 text-xs" />
               ) : deadline ? (
                 <span className="inline-flex h-12 items-center gap-2 rounded-xl bg-brand-deep px-4 text-white">
                   <span className="font-display text-xl font-bold tabular-nums text-brand-ink">{deadline.closed ? "마감" : deadline.label}</span>
