@@ -478,3 +478,27 @@ def test_draft_request_says_none_without_extra_notes(configured):
     fake = use(SeqClient(draft_json()))
     assert post(experiences=EXP).status_code == 200
     assert "[기타 확인 사항] 없음" in fake.calls[0][1][0]["content"]
+
+
+# ---------- 채팅으로 고치기 ----------
+
+def test_revision_sends_current_draft_and_request(configured):
+    fake = use(SeqClient(draft_json()))
+    r = post(experiences=EXP, current_draft="저는 청년회 총무였습니다.", revision="첫 문장을 더 구체적으로")
+    assert r.status_code == 200
+    msg = fake.calls[0][1][0]["content"]
+    assert "[현재 초안]\n저는 청년회 총무였습니다." in msg
+    assert "[수정 요청] 첫 문장을 더 구체적으로" in msg
+
+
+def test_plain_draft_has_no_revision_blocks(configured):
+    fake = use(SeqClient(draft_json()))
+    assert post(experiences=EXP).status_code == 200
+    msg = fake.calls[0][1][0]["content"]
+    assert "[현재 초안] 없음" in msg and "[수정 요청] 없음" in msg
+
+
+def test_revision_without_current_draft_is_422_without_calling(configured):
+    fake = use(SeqClient(draft_json()))
+    r = post(experiences=EXP, revision="더 짧게")
+    assert r.status_code == 422 and not fake.calls

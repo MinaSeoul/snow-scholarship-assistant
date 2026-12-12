@@ -10,17 +10,8 @@ const SHORT_KIND: Record<CalendarEventKind, string> = {
   announce: "발표",
 };
 
-function chipGroups<T extends CalendarItem>(events: CalendarEvent<T>[]) {
-  const groups = new Map<string, { key: string; label: string; events: CalendarEvent<T>[] }>();
-  for (const event of events) {
-    const label = SHORT_KIND[event.kind];
-    const key = `${label}-${event.item.status ?? ""}`;
-    const group = groups.get(key) ?? { key, label, events: [] };
-    group.events.push(event);
-    groups.set(key, group);
-  }
-  return [...groups.values()];
-}
+/** 달력 칸에 이름을 보여 줄 최대 개수. 넘으면 「+N개」로 줄인다 */
+const MAX_CHIPS = 3;
 
 export function EventCalendar<T extends CalendarItem>({ events, renderCard }: { events: CalendarEvent<T>[]; renderCard: (item: T) => ReactNode }) {
   const today = kstToday();
@@ -42,20 +33,24 @@ export function EventCalendar<T extends CalendarItem>({ events, renderCard }: { 
         const cellEvents = byDate.get(date) ?? [];
         return {
           note: cellEvents.length ? `일정 ${cellEvents.length}개` : undefined,
-          chips: chipGroups(cellEvents).map((group) => (
-            <span
-              key={group.key}
-              title={group.events.map((e) => `${EVENT_KIND_LABELS[e.kind]} · ${e.item.name}`).join("\n")}
-              className={cn(
-                CHIP_BASE,
-                chipClass(group.events[0].item.status),
-                group.label === "마감" ? "font-bold" : "border-dashed bg-white font-semibold",
-                date < today && "opacity-60",
-              )}
-            >
-              {group.label} {group.events.length}
-            </span>
-          )),
+          // 일정마다 「마감 공고이름」 한 줄 (이름이 길면 줄임표, 마우스를 올리면 전체 이름)
+          chips: [
+            ...cellEvents.slice(0, MAX_CHIPS).map((e) => (
+              <span
+                key={e.key}
+                title={`${EVENT_KIND_LABELS[e.kind]} · ${e.item.name}`}
+                className={cn(
+                  CHIP_BASE,
+                  chipClass(e.item.status),
+                  e.kind === "deadline_school" || e.kind === "deadline_foundation" ? "font-bold" : "border-dashed bg-white font-semibold",
+                  date < today && "opacity-60",
+                )}
+              >
+                {SHORT_KIND[e.kind]} {e.item.name}
+              </span>
+            )),
+            ...(cellEvents.length > MAX_CHIPS ? [<span key="more" className="px-1 text-[11px] font-semibold text-slate-500">+{cellEvents.length - MAX_CHIPS}개 더</span>] : []),
+          ],
           dots: cellEvents.slice(0, 6).map((e) => <span key={e.key} className={cn("h-1.5 w-1.5 rounded-full", dotClass(e.item.status))} />),
         };
       }}

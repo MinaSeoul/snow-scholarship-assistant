@@ -333,7 +333,7 @@ export default function ChatPage() {
         <EmptyState
           title="상담할 장학금을 먼저 골라 주세요"
           description="리스트에서 장학금을 고른 뒤 결과 상세의 'AI에게 자세히 묻기'로 질문해 주세요."
-          actionLabel="맞춤 리스트로 가기"
+          actionLabel="내 맞춤 장학금으로 가기"
           onAction={() => navigate("/scholarships")}
         />
       ) : (

@@ -6,7 +6,7 @@ import { useStudent } from "@/hooks/useStudent";
 import { cn } from "@/lib/utils";
 
 const navigation: { to: string; label: string; group?: ViewGroup }[] = [
-  { to: "/scholarships", label: "내 맞춤 리스트", group: "scholarships" },
+  { to: "/scholarships", label: "내 맞춤 장학금", group: "scholarships" },
   { to: "/timing", label: "이맘때 공고", group: "timing" },
   { to: "/saved", label: "관심 공고", group: "saved" },
   { to: "/my", label: "나의 장학금" },

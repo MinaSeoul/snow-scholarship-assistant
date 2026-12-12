@@ -19,6 +19,8 @@ import {
   errorText,
   essayStatus,
   appendToDraft,
+  COACH_DISTRIBUTE,
+  COACH_START,
   DRAFT_MAX,
   feedbackCriteria,
   findTotalLimit,
@@ -73,6 +75,12 @@ function useWritingStore(studentId: string, scholarshipId: string, storage: Writ
     return () => window.clearTimeout(timer);
   }, [doc, loaded, savedAt, storage, studentId, scholarshipId]);
 
+  // 저장 버튼: 1초를 기다리지 않고 지금 바로 저장
+  const saveNow = useCallback(() => {
+    if (!doc.updatedAt) return;
+    void storage.save(studentId, scholarshipId, doc).then(() => setSavedAt(doc.updatedAt));
+  }, [doc, storage, studentId, scholarshipId]);
+
   const updateEssay = useCallback((index: number, patch: Partial<WritingEssay>) => {
     setDoc((d) => ({
       ...d,
@@ -91,7 +99,7 @@ function useWritingStore(studentId: string, scholarshipId: string, storage: Writ
     setSavedAt(null);
   }, [storage, studentId, scholarshipId]);
 
-  return { doc, loaded, saving: loaded && !!doc.updatedAt && doc.updatedAt !== savedAt, savedAt, updateEssay, updateDoc, clearAll };
+  return { doc, loaded, saving: loaded && !!doc.updatedAt && doc.updatedAt !== savedAt, savedAt, saveNow, updateEssay, updateDoc, clearAll };
 }
 
 function savedLabel(iso: string | null): string {
@@ -171,7 +179,7 @@ function Writer({
   const multi = essays.length > 1;
   const criteria = useMemo(() => feedbackCriteria(scholarship), [scholarship]);
   const totalLimit = findTotalLimit(app?.writing_rules);
-  const { doc, loaded, saving, savedAt, updateEssay, updateDoc, clearAll } = useWritingStore(studentId, scholarship.id);
+  const { doc, loaded, saving, savedAt, saveNow, updateEssay, updateDoc, clearAll } = useWritingStore(studentId, scholarship.id);
 
   // 탭: ?essay=all | 0,1,2… (문항이 1개 이하면 탭 없이 0)
   const param = searchParams.get("essay");
@@ -181,6 +189,10 @@ function Writer({
     next.set("essay", String(key));
     setSearchParams(next, { replace: true });
   };
+  // 탭을 옮기면 새 화면을 맨 위부터 보여 준다 (이전 탭에서 내려 둔 스크롤 위치가 남아 중간으로 보이는 것을 막는다)
+  useEffect(() => {
+    window.scrollTo({ top: 0 });
+  }, [active]);
 
   // 저장하지 않는 것: 코치 대화(문항별). 경험 목록은 doc에 같이 저장
   const [turns, setTurns] = useState<Record<string, ChatTurn[]>>({});
@@ -244,10 +256,18 @@ function Writer({
   // 문항 탭 안에서 소재 찾기(대화)와 초안 받기 중 무엇을 볼지. 둘 다 화면에 두고 숨기기만 해 대화가 끊기지 않는다
   const [coachOpen, setCoachOpen] = useState(false);
   const [coachStart, setCoachStart] = useState(0);
+  const [coachStartMsg, setCoachStartMsg] = useState<{ text: string; force: boolean }>({ text: COACH_START, force: false });
   const [coachReset, setCoachReset] = useState(0);
   const [confirmDraft, setConfirmDraft] = useState(false);
   const experiencesBox = (
     <ExperiencesBox
+      onDistribute={multi ? () => {
+        setCoachOpen(true);
+        setCoachStartMsg({ text: COACH_DISTRIBUTE, force: true }); // 대화가 있어도 바로 문항별 소재 배분을 요청한다
+        setCoachStart((n) => n + 1);
+      } : undefined}
+      saving={saving}
+      onSave={saveNow}
       value={experiences}
       fileName={doc.experiencesFile ?? null}
       onChange={setExperiences}
@@ -314,6 +334,30 @@ function Writer({
       const text = (essayOf(i).draft.trim() || draftResults[i]?.text?.trim() || "").slice(0, 500);
       return text ? [`${e.title ?? `문항 ${i + 1}`}: ${text}`] : [];
     });
+
+  /** 채팅 수정 요청: 편집기의 지금 글을 요청대로 고쳐서 편집기에 바로 반영한다. 안내 문구를 돌려준다. */
+  const reviseDraft = async (index: number, request: string): Promise<string> => {
+    const essay = essayOf(index);
+    const res = await feedbackApi.draft({
+      scholarship_id: scholarship.id,
+      essay_index: essays.length ? index : null,
+      student_id: studentId,
+      exclude_items: masterOff,
+      experiences: composed.text || null,
+      limit_override: !essays[index]?.limit && essay.limitOverride.trim() ? normalizeLimitInput(essay.limitOverride) : null,
+      other_drafts: otherDrafts(index),
+      plan: usePlan ? (essay.plan ?? essay.carryOver ?? null) : null,
+      current_draft: essay.draft.slice(0, DRAFT_MAX),
+      revision: request,
+    });
+    if (res.blocked) return res.reason ?? "이 공고는 AI 활용 규정이 있어서 초안을 고칠 수 없어요.";
+    const text = (res.text ?? "").trim();
+    if (!text) return "고친 글을 받지 못했어요. 요청을 조금 바꿔서 다시 말씀해 주세요.";
+    updateEssay(index, { draft: text.slice(0, DRAFT_MAX) });
+    const count = res.count?.chars_with_spaces ?? text.length;
+    return `요청대로 고쳐서 아래 「초안 쓰기」 칸에 반영했어요. (${count.toLocaleString()}자)${res.length_note ? `
+${res.length_note}` : ""} 마음에 안 들면 직접 고치거나 다시 말씀해 주세요.`;
+  };
 
   const generateDraft = async (index: number, withPlan: boolean = usePlan) => {
     const essay = essayOf(index);
@@ -394,6 +438,7 @@ function Writer({
   const rows = essays.map((e, i) => ({
     index: i,
     title: titleOf(i),
+    topic: essayTopic(e.prompt),
     prompt: e.prompt,
     limitText: limitTextOf(i),
     draft: essayOf(i).draft,
@@ -412,28 +457,26 @@ function Writer({
 
   if (!loaded) return <Loading label="저장해 둔 초안을 불러오고 있어요." />;
 
-  const essayKey = active === "all" ? "all" : String(active);
+  // 소재 찾기 챗봇은 하나: 어느 탭에서 열어도 같은 대화이고, 모든 문항을 함께 보며 소재를 나눠 준다
+  const essayKey = "all";
   const coach = (
     <CoachPanel
       key={`${essayKey}-${coachReset}`}
       scholarshipId={scholarship.id}
-      scope={active === "all" ? "all" : "essay"}
-      essayIndex={active === "all" || !essays.length ? null : active}
+      scope="all"
+      essayIndex={null}
       turns={turns[essayKey] ?? []}
       onTurns={(t) => {
         setTurns((prev) => ({ ...prev, [essayKey]: t }));
         if (t.length === 0) setInserted((prev) => ({ ...prev, [essayKey]: [] }));
       }}
       experiences={composed.text}
-      carryOver={active === "all" ? null : essayOf(active).carryOver}
-      onAnswer={onAnswer(active)}
+      carryOver={null}
+      onAnswer={onAnswer("all")}
       intro={!multi ? experiencesBox : undefined}
       startToken={coachStart}
-      onInsertDraft={
-        active === "all"
-          ? undefined
-          : (text) => insertIntoDraft(text)
-      }
+      startMessage={coachStartMsg.text}
+      startForce={coachStartMsg.force}
       inserted={inserted[essayKey] ?? []}
       onInserted={(i) => setInserted((prev) => ({ ...prev, [essayKey]: [...(prev[essayKey] ?? []), i] }))}
     />
@@ -468,16 +511,16 @@ function Writer({
       {multi && <div className="mb-4"><EssayTabs items={rows.map(({ index, title, prompt, status, draft }) => ({ index, title, topic: essayTopic(prompt), status, length: countChars(draft) }))} active={active} onChange={setActive} /></div>}
 
       {insertNotice && (
-        <p role="status" className="text-wrap-ko mb-4 rounded-xl bg-check-soft px-4 py-2.5 text-[13px] font-bold text-check">{insertNotice}</p>
+        <p role="status" className="text-wrap-ko mb-4 rounded-xl bg-purple-50 px-4 py-2.5 text-[13px] font-bold text-primary">{insertNotice}</p>
       )}
 
       {totalLimit && (
-        <div className="text-wrap-ko mb-4 flex flex-wrap items-center gap-x-2 gap-y-1 rounded-xl bg-sunken px-4 py-2.5" title={`공고 원문: ${totalLimit.source}`}>
+        <div className="text-wrap-ko mb-4 flex flex-wrap items-center gap-x-2 gap-y-1 rounded-xl bg-purple-50/60 px-4 py-2.5" title={`공고 원문: ${totalLimit.source}`}>
           <span className="whitespace-nowrap rounded-full bg-brand-soft px-2.5 py-0.5 text-[13px] font-bold text-brand">{totalLimitLabel(totalLimit, essays.length)}</span>
           <span className="text-[13px] tabular-nums text-ink-sub">
             지금 합계 {totalNow.toLocaleString()}{totalUnit}
             {totalNote && (
-              <span className={cn("ml-1 font-bold", totalNote.tone === "ineligible" ? "text-ineligible" : totalNote.tone === "check" ? "text-check" : "text-eligible")}>({totalNote.text})</span>
+              <span className={cn("ml-1 font-bold", totalNote.tone === "ineligible" ? "text-ineligible" : totalNote.tone === "check" ? "text-primary" : "text-eligible")}>({totalNote.text})</span>
             )}
           </span>
         </div>
@@ -512,7 +555,11 @@ function Writer({
           </>
         ) : (
           <EssayEditor
+            onRevise={app?.ai_policy ? undefined : (request) => reviseDraft(active, request)}
+            saving={saving}
+            onSave={saveNow}
             key={active}
+            number={active + 1}
             title={essays[active] ? essays[active].title ?? `문항 ${active + 1}` : "지원서"}
             prompt={essays[active]?.prompt ?? null}
             formsNote={formsNote}
@@ -530,6 +577,8 @@ function Writer({
             draftPanel={
               <div className="flex flex-col gap-4">
               <DraftPanel
+                saving={saving}
+                onSave={saveNow}
                 essayTitle={titleOf(active)}
                 aiPolicy={app?.ai_policy ?? null}
                 hasEssay={essays.length > 0}
@@ -539,18 +588,15 @@ function Writer({
                 composedChars={composed.text.length}
                 truncated={composed.truncated}
                 profileFilesUsed={profileFiles.filter((f) => !profileOff.includes(f.id)).length}
+                profileFileNames={profileFiles.filter((f) => !profileOff.includes(f.id)).map((f) => f.name)}
                 extraText={experiences}
-                extraFileName={doc.experiencesFile ?? null}
-                onExtraChange={setExperiences}
+                planText={essayOf(active).plan ?? essayOf(active).carryOver ?? null}
                 generating={!!draftBusy[active]}
                 error={draftErrors[active] ?? null}
                 result={draftResults[active] ?? null}
                 onGenerate={() => void generateDraft(active)}
                 onInsert={(text) => insertIntoDraft(text)}
                 onClose={() => setDraftResults((r) => ({ ...r, [active]: null }))}
-                limitOverride={essayOf(active).limitOverride}
-                onLimitChange={essays[active]?.limit ? undefined : (value) => updateEssay(active, { limitOverride: value })}
-                limitChanged={!!draftResults[active] && (draftLimits[active] ?? null) !== limitTextOf(active)}
                 planUsed={usePlan && !!(essayOf(active).plan ?? essayOf(active).carryOver)}
                 onOpenCoach={() => setCoachOpen(true)}
               />
@@ -561,20 +607,23 @@ function Writer({
       </div>
 
       <CoachLauncher
-        whole={active === "all"}
-        chatting={(turns[active === "all" ? "all" : essayKey] ?? []).length > 0}
+        whole
+        chatting={(turns[essayKey] ?? []).length > 0}
         open={coachOpen}
         onOpen={() => {
           setCoachOpen(true);
           // 문항이 여럿이면 열자마자 바로 소재 찾기를 시작한다 (문항이 하나면 경험 목록 입력 화면에서 시작)
-          if (multi && (turns[essayKey] ?? []).length === 0) setCoachStart((n) => n + 1);
+          if (multi && (turns[essayKey] ?? []).length === 0) {
+            setCoachStartMsg({ text: COACH_START, force: false });
+            setCoachStart((n) => n + 1);
+          }
         }}
       />
       <CoachWindow
         open={coachOpen}
         onClose={() => { setCoachOpen(false); setConfirmDraft(false); }}
-        title={active === "all" ? "지원서 전체 소재 찾기" : "대화로 소재 찾기"}
-        subtitle={active === "all" ? "경험을 모아 문항마다 나눠 줘요 · 글은 대신 써 주지 않아요" : `${titleOf(active)} · 글은 대신 써 주지 않아요`}
+        title="지원서 소재 찾기"
+        subtitle="경험을 모아 문항마다 나눠 줘요 · 글은 대신 써 주지 않아요"
         canReset={(turns[essayKey] ?? []).length > 0}
         onReset={() => {
           setTurns((prev) => ({ ...prev, [essayKey]: [] }));
@@ -590,7 +639,7 @@ function Writer({
                 <li>· 내 자료: 마스터 자소서 {masterItems.filter((m) => !masterOff.includes(m.id)).length}개{composed.text ? ` · 경험 목록 ${composed.text.length.toLocaleString()}자` : ""}</li>
                 {otherDrafts(active).length > 0 && <li>· 다른 문항 {otherDrafts(active).length}개의 글과 겹치지 않게 써요.</li>}
               </ul>
-              <details className="rounded-lg border border-line bg-sunken px-3 py-2">
+              <details className="rounded-lg border border-line bg-purple-50/60 px-3 py-2">
                 <summary className="cursor-pointer text-xs font-semibold text-ink-sub">반영될 소재·구성 보기</summary>
                 <p className="text-wrap-ko mt-1.5 max-h-40 overflow-y-auto whitespace-pre-wrap text-xs leading-5 text-ink-sub">{essayOf(active).plan ?? essayOf(active).carryOver}</p>
               </details>
@@ -618,7 +667,7 @@ function Writer({
         {coach}
       </CoachWindow>
 
-      {app?.ai_policy && <p className="mt-6 text-[13px] font-semibold text-check">AI 활용 규정(공고 원문): {app.ai_policy}</p>}
+      {app?.ai_policy && <p className="mt-6 text-[13px] font-semibold text-primary">AI 활용 규정(공고 원문): {app.ai_policy}</p>}
     </>
   );
 }
