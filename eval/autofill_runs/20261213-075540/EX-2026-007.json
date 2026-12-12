@@ -1,0 +1,139 @@
+{
+ "id": "EX-2026-007",
+ "seconds": 12.2,
+ "picked": "",
+ "result": {
+  "fields": {
+   "name": "2026년 다자녀가정 특별지원(대학등록금) 사업 안내",
+   "organization": "고성군청",
+   "amount": "대학등록금 100만원 한도 내 지원(생애 1회)",
+   "contact_phone": "033-680-3314",
+   "source": "external",
+   "category": "생활",
+   "method": "visit",
+   "source_url": "https://www.gwgs.go.kr/prog/bbsArticle/BBSMSTR_000000000412/view.do?nttId=B000000076178Ek7xK9q",
+   "notice_text": "2026년 다자녀가정 특별지원(대학등록금) 사업 안내\n\n2026년 다자녀가정 특별지원(대학등록금) 사업을 다음과 같이 안내드립니다.\n\n- 사 업 명 : 2026년 다자녀가정 특별지원(대학등록금) 사업\n- 지원대상 : 보호자가 신청일 전 6개월 이상 고성군 관내에 주민등록을 두고 계속 거주하는 24세 이하 둘째아 이상 자녀\n※ 단, 둘째아의 경우 '25년 입학생 이후의 경우 지원 가능\n- 지원내용 : 생애 1회, 대학등록금 100만원 한도 내 지원\n1) 등록금에 대해 지원(국가장학금, 지자체, 학교 및 기타 민간단체 장학금)을 받고도 납부해야 할 금액이 있는 경우 100만원 범위 내 지원\n2) 고성향토장학금과 중복 지원 가능\n- 신청장소 : 거주지 읍면 행정복지센터\n- 신청기간 : 당해연도 2학기 말까지\n- 지급시기 : 연중\n- 제출서류\n1) 다자녀가정 대학등록금 지원신청서 1부(붙임 참조)\n2) 주민등록등본 1부\n3) 피부양자와의 관계를 증명할 수 있는 서류(가족관계증명서 등) 1부\n※ 주민등록등본으로 피부양자와의 관계를 확인할 수 있는 경우 제출 생략 가능\n4) 대학등록금 납부필증(납입증명서) 1부\n5) 대학교 재학증명서 1부\n6) 학생 또는 보호자 명의의 통장사본 1부\n\n상기 사업과 관련하여 문의사항이 있는 경우 고성군청 복지과 복지행정팀(☎033-680-3314)으로 연락하여 주시기 바랍니다."
+  },
+  "rolling": false,
+  "conditions": [
+   {
+    "type": "required",
+    "field": "special_status",
+    "op": "in",
+    "value": [
+     "다자녀"
+    ],
+    "text": "다자녀",
+    "unit": null,
+    "exception": null,
+    "judgeable": true,
+    "evidence": "지원대상 : 보호자가 신청일 전 6개월 이상 고성군 관내에 주민등록을 두고 계속 거주하는 24세 이하 둘째아 이상 자녀",
+    "page": 1,
+    "file": "EX-2026-007_notice.pdf",
+    "check": "ok"
+   },
+   {
+    "type": "required",
+    "field": "residence_region",
+    "op": "manual",
+    "value": "보호자가 신청일 전 6개월 이상 고성군 관내에 주민등록을 두고 계속 거주",
+    "text": "보호자가 신청일 전 6개월 이상 고성군 관내에 주민등록을 두고 계속 거주",
+    "unit": null,
+    "exception": null,
+    "judgeable": false,
+    "evidence": "보호자가 신청일 전 6개월 이상 고성군 관내에 주민등록을 두고 계속 거주하는 24세 이하",
+    "page": 1,
+    "file": "EX-2026-007_notice.pdf",
+    "check": "ok"
+   },
+   {
+    "type": "required",
+    "field": "other",
+    "op": "manual",
+    "value": "24세 이하",
+    "text": "24세 이하",
+    "unit": "세",
+    "exception": null,
+    "judgeable": false,
+    "evidence": "계속 거주하는 24세 이하 둘째아 이상 자녀",
+    "page": 1,
+    "file": "EX-2026-007_notice.pdf",
+    "check": "ok"
+   },
+   {
+    "type": "required",
+    "field": "other",
+    "op": "manual",
+    "value": "2025년 입학생 이후(둘째아)",
+    "text": "2025년 입학생 이후(둘째아)",
+    "unit": null,
+    "exception": "둘째아의 경우 '25년 입학생 이후의 경우 지원 가능",
+    "judgeable": false,
+    "evidence": "※ 단, 둘째아의 경우 '25년 입학생 이후의 경우 지원 가능",
+    "page": 1,
+    "file": "EX-2026-007_notice.pdf",
+    "check": "ok"
+   }
+  ],
+  "documents": [
+   {
+    "name": "다자녀가정 대학등록금 지원신청서(붙임 양식, 1부)",
+    "required": true
+   },
+   {
+    "name": "주민등록등본(1부)",
+    "required": true
+   },
+   {
+    "name": "피부양자와의 관계를 증명할 수 있는 서류(가족관계증명서 등, 1부). 주민등록등본으로 관계 확인이 되면 생략 가능",
+    "required": false
+   },
+   {
+    "name": "대학등록금 납부필증(납입증명서, 1부)",
+    "required": true
+   },
+   {
+    "name": "대학교 재학증명서(1부)",
+    "required": true
+   },
+   {
+    "name": "학생 또는 보호자 명의의 통장사본(1부)",
+    "required": true
+   }
+  ],
+  "extra_notes": [
+   {
+    "kind": "기타",
+    "text": "중복 수혜: 국가장학금·지자체·학교·민간단체 장학금을 받고도 납부해야 할 금액이 있는 경우 100만원 범위 내 지원, 고성향토장학금과 중복 지원 가능"
+   },
+   {
+    "kind": "제출처·연락처",
+    "text": "제출처: 거주지 읍면 행정복지센터"
+   }
+  ],
+  "post_award": [
+   {
+    "kind": "duplicate",
+    "title": "대학등록금 지원은 생애 1회만 받을 수 있어요",
+    "detail": null,
+    "evidence": "생애 1회, 대학등록금 100만원 한도 내 지원",
+    "file": "EX-2026-007_notice.pdf",
+    "page": 1
+   },
+   {
+    "kind": "duplicate",
+    "title": "다른 장학금을 받으면 남은 등록금만 지원받아요",
+    "detail": "고성향토장학금과는 함께 받을 수 있어요.",
+    "evidence": "등록금에 대해 지원(국가장학금, 지자체, 학교 및 기타 민간단체 장학금)을 받고도 납부해야 할 금액이 있는 경우 100만원 범위 내 지원",
+    "file": "EX-2026-007_notice.pdf",
+    "page": 1
+   }
+  ],
+  "notes": [],
+  "missing": {
+   "deadline_foundation": "날짜 불명확"
+  },
+  "programs": [],
+  "model": "claude-haiku-5-5"
+ }
+}

@@ -24,7 +24,7 @@
    "empty_ok": true
   },
   "recruit_start": {
-   "value": "2025-12-24",
+   "value": "",
    "also_ok": [],
    "empty_ok": false
   },
@@ -34,7 +34,7 @@
    "empty_ok": false
   },
   "deadline_foundation": {
-   "value": "2026-12-31",
+   "value": "",
    "also_ok": [],
    "empty_ok": false
   },
@@ -89,6 +89,11 @@
    "value": "",
    "also_ok": [],
    "empty_ok": false
+  },
+  "submit_address": {
+   "value": "",
+   "also_ok": [],
+   "empty_ok": false
   }
  },
  "conditions": [
@@ -103,6 +108,12 @@
    "text": "영천시 1년 이상 주소(본인 또는 보호자, 장학생 선발계획 공고일 현재)",
    "evidence": "장학생 선발계획 공고일 현재 1년 이상 영천시에 주소를 두고 있는 자(본인 또는 보호자)",
    "출처": "정답표"
+  },
+  {
+   "type": "required",
+   "text": "학부, 대학원",
+   "evidence": "초·중·고·대학생",
+   "출처": "추가"
   }
  ],
  "documents": [
@@ -118,8 +129,9 @@
    "출처": "정답표"
   }
  ],
- "확인할 것": [
-  "SOS 장학금 금액 100만원을 지움(특기생 줄의 금액)",
-  "SOS 장학금 선발 규모 20명을 지움(원문에 없음)"
+ "결정": [
+  "금액·선발 규모 삭제, 기관은 원문에 없어 비워도 맞음",
+  "수시 모집이라 원문에 없는 날짜(recruit_start, deadline_foundation) 비움",
+  "검토에서 원문에 있다고 확인한 항목을 정답에 추가 (2026-12-13 재채점)"
  ]
 }

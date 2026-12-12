@@ -1,0 +1,127 @@
+{
+ "id": "IN-2026-004",
+ "seconds": 24.6,
+ "picked": "",
+ "result": {
+  "fields": {
+   "recruit_start": "2026-11-09",
+   "deadline_school": "2026-11-17",
+   "announce_at": "2026-11-27",
+   "name": "DR. BEN KIM 장학생 모집",
+   "organization": "학생지원센터",
+   "amount": "1,000,000원 (생활비성 장학금)",
+   "quota": "총 11명(계열별 인원 : 인문사회 4/ 자연공학 4/ 예체능 3)",
+   "contact_email": "scholarship@sookmyung.ac.kr",
+   "contact_phone": "02-710-9811",
+   "source": "internal",
+   "category": "생활",
+   "method": "email",
+   "recommendation": "yes",
+   "recommendation_from": "지도교수",
+   "source_url": "http://snowe.sookmyung.ac.kr/bbs5/boards/notice/1207879",
+   "notice_text": "[DR. BEN KIM 장학생 모집]\nDR. BEN KIM 장학생을 아래와 같이 모집, 선발합니다.\n이 장학금은 기부자(DR. BEN KIM)의 기부로 지원되는 장학금입니다.\n\n1. 선발 대상 및 인원\n(1) 선발 대상\n- 학부 1~2학년(1~4학기) 재학생 (* 약학부 : 1~2학년(1~4학기) 재학생)\n- 학자금 지원구간 : 차상위계층 혹은 1~3구간 (2026학년도 2학기 기준)\n(2) 선발 인원 : 총 11명(계열별 인원 : 인문사회 4/ 자연공학 4/ 예체능 3)\n* 참고 : 의류학과, 식품영양학과, 약학부는 자연공학계열임\n* 접수현황 및 평가결과에 따라 계열별 인원은 조정될 수 있음\n\n2. 장학생 지원내용\n- 장학금액 : 1,000,000원\n- 장학금 유형 : 생활비성\n\n3. 선발 일정\n(1) 신청서 접수 기간 : 26.11.09.(월)~11.17.(화)\n(2) 장학생 선발 및 지급 : 26.11.27.(금) 예정\n* 최종 선발자에게 개별 통보 하며, 미선발시 별도 안내 없음\n\n4. 신청 방법\n(1) E-mail 접수 : scholarship@sookmyung.ac.kr\n* 제목 양식을 꼭 지켜주세요 '[DR.BEN KIM 장학금] 학번 이름'\n예) [DR.BEN KIM 장학금] 2312345 김눈송\n* 아래 제출 서류를 모두 합본하여 하나의 PDF파일로 제출\n(2) 제출 서류 : ① DR. BEN KIM 장학금 신청서\n② 지도교수 추천서\n③ 학자금 지원구간 증빙서류 (한국장학재단 발급)\n\n5. 유의사항\n(1) 제출서류가 허위일시 추후 장학금 지급이 취소될 수 있습니다.\n(2) 장학금규정 제10조 장학금 지급제한에 의거하여 2026학년도 2학기(~2027.02.28)까지 휴학, 제적시 장학금 지급대상에서 제외되며 당해학기 수혜장학금 전액은 반환됩니다.\n(3) 본인명의의 은행계좌를 반드시 입력 하여 주시기 바랍니다. (숙명포털 > 학적 > 학적정보>계좌정보)\n\n6. 문의 : 학생지원센터(02-710-9811)\n\n붙임. 신청서 양식 1부. 끝."
+  },
+  "rolling": false,
+  "conditions": [
+   {
+    "type": "required",
+    "field": "degree",
+    "op": "==",
+    "value": "학부",
+    "text": "학부",
+    "unit": null,
+    "exception": null,
+    "judgeable": true,
+    "evidence": "학부 1~2학년(1~4학기) 재학생",
+    "page": 1,
+    "file": "IN-2026-004_notice.pdf",
+    "check": "ok"
+   },
+   {
+    "type": "required",
+    "field": "enrollment_status",
+    "op": "==",
+    "value": "재학",
+    "text": "재학",
+    "unit": null,
+    "exception": null,
+    "judgeable": true,
+    "evidence": "학부 1~2학년(1~4학기) 재학생",
+    "page": 1,
+    "file": "IN-2026-004_notice.pdf",
+    "check": "ok"
+   },
+   {
+    "type": "required",
+    "field": "current_year",
+    "op": "in",
+    "value": [
+     1,
+     2
+    ],
+    "text": "1, 2",
+    "unit": null,
+    "exception": "약학부도 1~2학년(1~4학기) 재학생 대상으로 동일",
+    "judgeable": true,
+    "evidence": "학부 1~2학년(1~4학기) 재학생",
+    "page": 1,
+    "file": "IN-2026-004_notice.pdf",
+    "check": "ok"
+   },
+   {
+    "type": "required",
+    "field": "income_bracket",
+    "op": "<=",
+    "value": 3,
+    "text": "3",
+    "unit": "구간",
+    "exception": "차상위계층도 가능(택일)",
+    "judgeable": false,
+    "evidence": "학자금 지원구간 : 차상위계층 혹은 1~3구간 (2026학년도 2학기 기준)",
+    "page": 1,
+    "file": "IN-2026-004_notice.pdf",
+    "check": "ok"
+   }
+  ],
+  "documents": [
+   {
+    "name": "DR. BEN KIM 장학금 신청서(양식 첨부)",
+    "required": true
+   },
+   {
+    "name": "지도교수 추천서",
+    "required": true
+   },
+   {
+    "name": "학자금 지원구간 증빙서류 (한국장학재단 발급)",
+    "required": true
+   }
+  ],
+  "extra_notes": [],
+  "post_award": [
+   {
+    "kind": "report",
+    "title": "본인 명의 은행계좌를 숙명포털에 꼭 입력해야 해요",
+    "detail": "입력 위치는 숙명포털 > 학적 > 학적정보 > 계좌정보예요.",
+    "evidence": "본인명의의 은행계좌를 반드시 입력 하여 주시기 바랍니다",
+    "file": "IN-2026-004_notice.pdf",
+    "page": 2
+   },
+   {
+    "kind": "report",
+    "title": "제출 서류가 허위이면 안 돼요",
+    "detail": "허위로 드러나면 나중에 장학금 지급이 취소될 수 있어요.",
+    "evidence": "제출서류가 허위일시 추후 장학금 지급이 취소될 수 있습니다.",
+    "file": "IN-2026-004_notice.pdf",
+    "page": 1
+   }
+  ],
+  "notes": [],
+  "missing": {
+   "recruit_start": "시각 미명시",
+   "deadline_school": "시각 미명시"
+  },
+  "programs": [],
+  "model": "claude-haiku-5-5"
+ }
+}

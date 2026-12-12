@@ -25,7 +25,7 @@ class GatewayClient:
     def from_settings(cls, s: SnowchatSettings) -> GatewayClient:
         return cls(s.snowchat_extract_api_key or s.snowchat_api_key, s.snowchat_extract_model or "claude-haiku-5-5", s.snowchat_base_url)
 
-    def chat(self, system: str, content: list[dict], max_tokens: int) -> str:
+    def chat(self, system: str, content: list[dict], max_tokens: int, timeout: float = 0) -> str:
         if not self._api_key:
             raise SnowchatError("not_configured", "SNOWCHAT_EXTRACT_API_KEY가 없어요")
         body = {
@@ -35,7 +35,7 @@ class GatewayClient:
         started = time.monotonic()
         for attempt in range(2):
             try:
-                with httpx.Client(timeout=max(1.0, self._timeout - (time.monotonic() - started)), transport=self._transport) as http:
+                with httpx.Client(timeout=max(1.0, (timeout or self._timeout) - (time.monotonic() - started)), transport=self._transport) as http:
                     res = http.post(self._url, json=body, headers={"Authorization": f"Bearer {self._api_key}"})
             except httpx.TimeoutException as exc:
                 raise SnowchatError("timeout", "추출 시간 초과") from exc

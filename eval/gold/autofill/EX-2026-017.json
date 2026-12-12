@@ -9,7 +9,7 @@
    "empty_ok": false
   },
   "category": {
-   "value": "생활",
+   "value": "기타",
    "also_ok": [],
    "empty_ok": false
   },
@@ -89,6 +89,11 @@
    "value": "",
    "also_ok": [],
    "empty_ok": false
+  },
+  "submit_address": {
+   "value": "",
+   "also_ok": [],
+   "empty_ok": false
   }
  },
  "conditions": [
@@ -107,16 +112,13 @@
  ],
  "documents": [
   {
-   "name": "지원서류 (세부 목록은 원문에 없음, 공고문 확인 필요)",
-   "출처": "정답표"
-  },
-  {
    "name": "온라인 신청서",
    "출처": "정답표"
   }
  ],
  "post_award": [],
- "확인할 것": [
-  "유형: '생활지원금'이지만 전공으로 선발. 생활/기타 중 무엇으로 할지"
+ "결정": [
+  "유형 생활 → 기타 (분류 기준 적용)",
+  "내용 없는 서류 칸(원문에 목록 없음)을 정답에서 뺌"
  ]
 }

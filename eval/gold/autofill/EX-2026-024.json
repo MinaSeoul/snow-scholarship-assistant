@@ -10,12 +10,16 @@
   },
   "category": {
    "value": "생활",
-   "also_ok": [],
+   "also_ok": [
+    "기타"
+   ],
    "empty_ok": false
   },
   "method": {
    "value": "online",
-   "also_ok": [],
+   "also_ok": [
+    "foundation_site"
+   ],
    "empty_ok": false
   },
   "recommendation": {
@@ -45,7 +49,11 @@
   },
   "name": {
    "value": "2026학년도 하반기 인석장학금 장학생 선발 안내",
-   "also_ok": [],
+   "also_ok": [
+    "재단법인 인석장학회 인석장학금",
+    "인석장학회 인석장학금",
+    "인석장학금"
+   ],
    "empty_ok": false
   },
   "organization": {
@@ -87,6 +95,11 @@
    "value": "www.inseok.org",
    "also_ok": [],
    "empty_ok": false
+  },
+  "submit_address": {
+   "value": "",
+   "also_ok": [],
+   "empty_ok": false
   }
  },
  "conditions": [
@@ -94,12 +107,6 @@
    "type": "required",
    "text": "3.0",
    "evidence": "신입생을 제외한 학생의 경우 : 총 평균평점 4.5만점에 3.0이상",
-   "출처": "정답표"
-  },
-  {
-   "type": "required",
-   "text": "6",
-   "evidence": "한국장학재단 학자금지원구간 중 0분위~6분위",
    "출처": "정답표"
   },
   {
@@ -180,5 +187,10 @@
    "출처": "정답표"
   }
  ],
- "확인할 것": []
+ "결정": [
+  "재단 홈페이지에서 온라인으로 접수해 '온라인'과 '재단 사이트' 모두 맞음",
+  "0~6분위 조건은 유형 Ⅱ 확인표에만 있어 유형 Ⅰ 정답에서 뺌",
+  "구분은 생활·기타 모두 맞게 봄(원문에 구분이 따로 없음)",
+  "장학금이 여러 개인 공고는 공고명을 기관 이름 + 고른 장학금 이름으로 채우기로 해서 그 형식도 맞음으로 추가 (2026-12-13)"
+ ]
 }

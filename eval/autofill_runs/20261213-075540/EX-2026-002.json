@@ -1,0 +1,92 @@
+{
+ "id": "EX-2026-002",
+ "seconds": 31.7,
+ "picked": "국가대표 선발 장학금",
+ "result": {
+  "fields": {
+   "name": "남원시 국가대표 선발 장학금",
+   "organization": "남원시·재단법인 춘향장학재단",
+   "contact_phone": "063-620-5603",
+   "source": "external",
+   "category": "활동",
+   "method": "visit",
+   "notice_text": "2026년 남원의 별 특별장학생 선발 안내\n\n남원시와 재단법인 춘향장학재단에서는 2026년도 「남원의 별」 특별장학생을 선발하고자 하오니 대상자분께서는 많은 지원바랍니다.\n\n1. 선발분야 : 예·체능 분야(대회수상 장학금, 국가대표 선발 장학금)\n\n2. 선발대상 : 수상기준일(국가대표 선발일)로부터 1년 이내 신청자\n① 수상 기준일(국가대표 선발일) 본인 또는 보호자가 남원시에 3년 이상 주민등록상 주소지를 두고 있는 초·중·고·대학교 학생\n② 「지방재정법」 제17조에 따라 남원시 보조금을 교부받아 운영되는 기관·법인·단체에 소속(등록)된 자로서, 「청소년 기본법」에 따른 청소년(만 9세 이상 만 24세 이하)에 해당하는 자\n\n3. 신청기간 : 수시접수(수상기준일·국가대표 선발일로부터 1년 이내 신청)\n\n4. 신청방법 : 대상자 본인이 각 분야별 제출서류 및 증빙자료 첨부하여 접수\n\n5. 접 수 처 : 남원시청 교육체육과(남원시청 4층)\n\n6. 접수방법 : 방문접수\n\n7. 문의사항 : 남원시청 교육체육과 (☎ 063-620-5603)"
+  },
+  "rolling": true,
+  "conditions": [
+   {
+    "type": "required",
+    "field": "residence_region",
+    "op": "manual",
+    "value": "남원시 3년 이상 주민등록 (본인 또는 보호자)",
+    "text": "남원시 3년 이상 주민등록 (본인 또는 보호자)",
+    "unit": null,
+    "exception": "본인 또는 보호자 중 한쪽이면 충족. ②(소속 단체 청소년) 해당 시 별도 대안이 될 수 있으나 원문에 택일 표기 없음",
+    "judgeable": false,
+    "evidence": "① 수상 기준일(국가대표 선발일) 본인 또는 보호자가 남원시에 3년 이상 주민등록상 주소지를 두고 있는",
+    "page": 1,
+    "file": "EX-2026-002_notice.pdf",
+    "check": "image"
+   },
+   {
+    "type": "required",
+    "field": "other",
+    "op": "manual",
+    "value": "초·중·고·대학교 학생",
+    "text": "초·중·고·대학교 학생",
+    "unit": null,
+    "exception": null,
+    "judgeable": false,
+    "evidence": "초·중·고·대학교 학생",
+    "page": 1,
+    "file": "EX-2026-002_notice.pdf",
+    "check": "image"
+   },
+   {
+    "type": "required",
+    "field": "other",
+    "op": "manual",
+    "value": "수상기준일로부터 1년 이내 신청",
+    "text": "수상기준일로부터 1년 이내 신청",
+    "unit": null,
+    "exception": null,
+    "judgeable": false,
+    "evidence": "수상기준일(국가대표 선발일)로부터 1년 이내 신청자",
+    "page": 1,
+    "file": "EX-2026-002_notice.pdf",
+    "check": "image"
+   },
+   {
+    "type": "required",
+    "field": "other",
+    "op": "manual",
+    "value": "남원시 보조금 교부 기관·법인·단체 소속(등록) 청소년(만 9세 이상 만 24세 이하)",
+    "text": "남원시 보조금 교부 기관·법인·단체 소속(등록) 청소년(만 9세 이상 만 24세 이하)",
+    "unit": null,
+    "exception": "①과 별도 대안 조건으로 보임. 원문에 택일 표기가 없어 사람 확인 필요",
+    "judgeable": false,
+    "evidence": "② 「지방재정법」 제17조에 따라 남원시 보조금을 교부받아 운영되는 기관·법인·단체에 소속(등록)된 자로서, 「청소년 기본법」에 따른 청소년(만 9세 이상 만 24세 이하)에 해당하는 자",
+    "page": 1,
+    "file": "EX-2026-002_notice.pdf",
+    "check": "image"
+   }
+  ],
+  "documents": [
+   {
+    "name": "분야별 제출서류 및 증빙자료(구체 목록은 원문에 없음)",
+    "required": true
+   }
+  ],
+  "extra_notes": [
+   {
+    "kind": "제출처·연락처",
+    "text": "제출처: 남원시청 교육체육과(남원시청 4층)"
+   }
+  ],
+  "post_award": [],
+  "notes": [],
+  "missing": {},
+  "programs": [],
+  "model": "claude-haiku-5-5"
+ }
+}

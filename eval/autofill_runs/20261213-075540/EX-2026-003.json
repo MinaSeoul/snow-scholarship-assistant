@@ -1,0 +1,84 @@
+{
+ "id": "EX-2026-003",
+ "seconds": 43.8,
+ "picked": "SOS 장학금 (수시신청)",
+ "result": {
+  "fields": {
+   "name": "영천 SOS 장학금 (수시신청)",
+   "source": "external",
+   "category": "생활",
+   "recommendation": "yes",
+   "recommendation_from": "읍면동장(대학생 대상)",
+   "source_url": "https://www.ycsf.or.kr/business/print.php?option=website_03",
+   "notice_text": "SOS 장학금 (수시신청)\n초·중·고·대학생\n당해에 발생한 재난·재해(화재 등)로 인한 피해 발생 또는 주 양육자의 사망 등으로 학업을 지속하기 어려워 긴급지원이 필요한 학생(세대 당 1명)\n학교장(대학생:읍면동장)"
+  },
+  "rolling": true,
+  "conditions": [
+   {
+    "type": "required",
+    "field": "residence_region",
+    "op": "manual",
+    "value": "공고일 현재 1년 이상 영천시에 주소를 둔 본인 또는 보호자",
+    "text": "공고일 현재 1년 이상 영천시에 주소를 둔 본인 또는 보호자",
+    "unit": null,
+    "exception": "세부사업별 선발기준이 다르면 그 기준 적용. SOS 장학금에는 별도 주소 기준이 없어 공통기준 적용",
+    "judgeable": false,
+    "evidence": "장학생 선발계획 공고일 현재 1년 이상 영천시에 주소를 두고 있는 자(본인 또는 보호자)",
+    "page": 1,
+    "file": "EX-2026-003_notice.pdf",
+    "check": "ok"
+   },
+   {
+    "type": "required",
+    "field": "enrollment_status",
+    "op": "in",
+    "value": [
+     "재학"
+    ],
+    "text": "재학",
+    "unit": null,
+    "exception": null,
+    "judgeable": true,
+    "evidence": "·대학생",
+    "page": 1,
+    "file": "EX-2026-003_notice.pdf",
+    "check": "ok"
+   },
+   {
+    "type": "required",
+    "field": "other",
+    "op": "manual",
+    "value": "당해에 발생한 재난·재해(화재 등)로 인한 피해 발생 또는 주 양육자의 사망 등으로 학업을 지속하기 어려워 긴급지원이 필요한 학생",
+    "text": "당해에 발생한 재난·재해(화재 등)로 인한 피해 발생 또는 주 양육자의 사망 등으로 학업을 지속하기 어려워 긴급지원이 필요한 학생",
+    "unit": null,
+    "exception": "재난·재해 피해 또는 주 양육자 사망 등 두 사유 중 하나에 해당하면 됨",
+    "judgeable": false,
+    "evidence": "당해에 발생한 재난·재해(화재 등)로 인한 피해 발생 또는 주 양육자의 사망 등으로 학업을 지속하기 어려워 긴급지원이 필요한 학생(세대 당 1명)",
+    "page": 1,
+    "file": "EX-2026-003_notice.pdf",
+    "check": "ok"
+   }
+  ],
+  "documents": [],
+  "extra_notes": [
+   {
+    "kind": "기타",
+    "text": "중복 수혜: 당해연도 내 동일인 중복 지급 불가 (공통기준)"
+   }
+  ],
+  "post_award": [
+   {
+    "kind": "duplicate",
+    "title": "같은 해에 같은 사람은 장학금을 중복해서 받을 수 없어요",
+    "detail": null,
+    "evidence": "당해연도 내 동일인 중복 지급 불가",
+    "file": "EX-2026-003_notice.pdf",
+    "page": 1
+   }
+  ],
+  "notes": [],
+  "missing": {},
+  "programs": [],
+  "model": "claude-haiku-5-5"
+ }
+}

@@ -603,9 +603,10 @@ async function extractStream(path: string, body: FormData | undefined, onStep: (
 export const adminApi = {
   register: (notice: NewNotice, files: File[]) =>
     adminRequest<AdminDetailResponse>("/scholarships", { method: "POST", body: filesForm(files, notice) }),
-  extract: (noticeText: string, files: File[], onStep: (step: ExtractStep) => void, signal: AbortSignal) => {
+  extract: (noticeText: string, files: File[], onStep: (step: ExtractStep) => void, signal: AbortSignal, target = "") => {
     const body = filesForm(files);
     body.append("notice_text", noticeText);
+    if (target) body.append("target", target);
     return extractStream("/extract/stream", body, onStep, signal);
   },
   extractSaved: (id: string, onStep: (step: ExtractStep) => void, signal: AbortSignal) =>

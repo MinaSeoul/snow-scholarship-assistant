@@ -1555,6 +1555,11 @@ export interface components {
              * @default []
              */
             files: string[];
+            /**
+             * Target
+             * @default
+             */
+            target: string;
         };
         /** Body_extract_notice_stream_admin_extract_stream_post */
         Body_extract_notice_stream_admin_extract_stream_post: {
@@ -1568,6 +1573,11 @@ export interface components {
              * @default []
              */
             files: string[];
+            /**
+             * Target
+             * @default
+             */
+            target: string;
         };
         /** Body_register_scholarship_admin_scholarships_post */
         Body_register_scholarship_admin_scholarships_post: {
@@ -2711,6 +2721,11 @@ export interface components {
             missing: {
                 [key: string]: string;
             };
+            /**
+             * Programs
+             * @default []
+             */
+            programs: string[];
             /** Model */
             model: string;
         };

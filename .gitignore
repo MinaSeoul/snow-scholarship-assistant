@@ -266,3 +266,5 @@ AGENTS.md
 
 # 가상 공고 원문 PDF(13개, 48MB)는 용량이 커서 커밋하지 않음
 eval/date_experiment/synthetic/originals/
+
+eval/autofill_runs/

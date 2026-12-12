@@ -1,0 +1,76 @@
+{
+ "id": "EX-2026-017",
+ "seconds": 37.8,
+ "picked": "대학생 생활지원금",
+ "result": {
+  "fields": {
+   "recruit_start": "2026-10-19",
+   "deadline_foundation": "2026-11-13",
+   "name": "엔지니어링인재육성재단 대학생 생활지원금",
+   "organization": "엔지니어링인재육성재단",
+   "amount": "500만원",
+   "quota": "대학생 50명(총 90명 중)",
+   "contact_email": "egisf@egifoundation.or.kr",
+   "source": "external",
+   "category": "기타",
+   "method": "online",
+   "source_url": "https://egifoundation.or.kr/bbs/board.php?bo_table=Notice&wr_id=21",
+   "notice_text": "[마감]2027년도 제2기 장학생 모집 공고\n\n엔지니어링 산업의 미래를 책임질\n2027년 제2기 장학생 신규 모집\n\n선발 인원: 총 90명(대학생 50명, 고등학생 40명)\n\n지원 자격: 엔지니어링 및 에너지 분야 관련 학과 재학생\n\n지원 내용: 생활지원금(타장학금 중복 수혜 가능)\n대학생 500만원 / 고등학생 100만원\n\n선발 기간: 2026년 10월 19일(월) ~ 2026년 11월 13일(금)\n\n지원 방법\n재단 홈페이지 공지사항 확인 (egifoundation.or.kr)\n지원서류 작성 및 이메일 제출 (egisf@egifoundation.or.kr)\n온라인 신청서 작성 및 제출\n지원 완료 (자세한 사항은 선발 공고문 참조)\n\n합격자 발표: 2027년 2월 중\n\n문의처\n엔지니어링인재육성재단 사무국\negisf@egifoundation.or.kr"
+  },
+  "rolling": false,
+  "conditions": [
+   {
+    "type": "required",
+    "field": "department",
+    "op": "manual",
+    "value": "엔지니어링 및 에너지 분야 관련 학과",
+    "text": "엔지니어링 및 에너지 분야 관련 학과",
+    "unit": null,
+    "exception": null,
+    "judgeable": false,
+    "evidence": "엔지니어링 및 에너지 분야 관련 학과 재학생",
+    "page": 1,
+    "file": "EX-2026-017_notice.pdf",
+    "check": "image"
+   },
+   {
+    "type": "required",
+    "field": "enrollment_status",
+    "op": "==",
+    "value": "재학",
+    "text": "재학",
+    "unit": null,
+    "exception": null,
+    "judgeable": true,
+    "evidence": "엔지니어링 및 에너지 분야 관련 학과 재학생",
+    "page": 1,
+    "file": "EX-2026-017_notice.pdf",
+    "check": "image"
+   }
+  ],
+  "documents": [
+   {
+    "name": "온라인 신청서(온라인으로 작성 및 제출)",
+    "required": true
+   },
+   {
+    "name": "지원서류(작성 후 이메일 egisf@egifoundation.or.kr로 제출, 세부 목록은 원문에 없음)",
+    "required": true
+   }
+  ],
+  "extra_notes": [
+   {
+    "kind": "기타",
+    "text": "중복 수혜: 타장학금 중복 수혜 가능"
+   }
+  ],
+  "post_award": [],
+  "notes": [],
+  "missing": {
+   "recruit_start": "시각 미명시",
+   "deadline_foundation": "시각 미명시"
+  },
+  "programs": [],
+  "model": "claude-haiku-5-5"
+ }
+}

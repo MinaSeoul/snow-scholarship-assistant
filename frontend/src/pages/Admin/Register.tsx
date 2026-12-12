@@ -72,6 +72,8 @@ export default function AdminRegisterPage() {
   const [extracted, setExtracted] = useState<ExtractedCondition[]>([]);
   const [notes, setNotes] = useState<string[]>([]);
   const [autoText, setAutoText] = useState("");
+  const [programs, setPrograms] = useState<string[]>([]);
+  const filledByAi = useRef<{ fields: Record<string, unknown>; documents: DocumentEntry[]; extra: NewNotice["extra_notes"]; award: NewNotice["post_award"] }>({ fields: {}, documents: [], extra: [], award: null });
   const [read, setRead] = useState(false);
   const [missing, setMissing] = useState<Record<string, string>>({});
   const [readError, setReadError] = useState<string | null>(null);
@@ -88,7 +90,10 @@ export default function AdminRegisterPage() {
     return (key === "recruit_start" || noDeadline || Boolean(missing[key])) && reason(key);
   };
 
-  async function autofill() {
+  async function autofill(pick?: string) {
+    const typed = notice.name.trim() && notice.name !== filledByAi.current.fields.name ? notice.name.trim() : "";
+    const target = pick ?? typed;
+    const same = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b);
     const controller = new AbortController();
     abort.current = controller;
     setReading(true);
@@ -96,24 +101,40 @@ export default function AdminRegisterPage() {
     setSteps([]);
     setReadError(null);
     try {
-      const result = await adminApi.extract(noticeFiles.length > 0 && notice.notice_text === autoText ? "" : notice.notice_text, noticeFiles, (step) => setSteps((now) => [...now, step]), controller.signal);
+      const result = await adminApi.extract(noticeFiles.length > 0 && notice.notice_text === autoText ? "" : notice.notice_text, noticeFiles, (step) => setSteps((now) => [...now, step]), controller.signal, target);
+      if (!target && (result.programs ?? []).length > 1 && Object.keys(result.fields).length === 0) {
+        setPrograms(result.programs ?? []);
+        setNotes(result.notes ?? []);
+        return;
+      }
       const body = result.fields.notice_text;
       if (body) setAutoText(body);
+      const before = filledByAi.current;
+      const fields = result.fields;
       setNotice((n) => {
         const next = { ...n } as Record<string, unknown>;
-        for (const [key, value] of Object.entries(result.fields)) {
-          if (key === "notice_text" ? !n.notice_text.trim() || n.notice_text === autoText : next[key] === EMPTY[key as keyof NewNotice]) next[key] = value;
+        for (const [key, value] of Object.entries(fields)) {
+          const open = next[key] === EMPTY[key as keyof NewNotice] || (pick !== undefined && next[key] === before.fields[key]);
+          if (key === "notice_text" ? !n.notice_text.trim() || n.notice_text === autoText : open) next[key] = value;
         }
         const filled = next as unknown as NewNotice;
-        return { ...filled, rolling: n.rolling || Boolean(result.rolling), extra_notes: n.extra_notes.length > 0 ? n.extra_notes : (result.extra_notes ?? []), post_award: n.post_award?.length ? n.post_award : result.post_award?.length ? result.post_award : n.post_award };
+        const keepExtra = n.extra_notes.length > 0 && !(pick !== undefined && same(n.extra_notes, before.extra));
+        const keepAward = Boolean(n.post_award?.length) && !(pick !== undefined && same(n.post_award, before.award));
+        return {
+          ...filled, rolling: n.rolling || Boolean(result.rolling),
+          extra_notes: keepExtra ? n.extra_notes : (result.extra_notes ?? []),
+          post_award: keepAward ? n.post_award : result.post_award?.length ? result.post_award : pick !== undefined ? null : n.post_award,
+        };
       });
+      setPrograms(target ? [] : (result.programs ?? []));
       setExtracted(result.conditions ?? []);
       setRead(true);
       setFinished(true);
       setMissing(result.missing ?? {});
       setNotes(result.notes ?? []);
       const found = (result.documents ?? []).map((d) => ({ name: d.name, required: d.required !== false }));
-      setDocuments((now) => (now.length > 0 ? now : found));
+      setDocuments((now) => (now.length > 0 && !(pick !== undefined && same(now, before.documents)) ? now : found));
+      filledByAi.current = { fields, documents: found, extra: result.extra_notes ?? [], award: result.post_award?.length ? result.post_award : null };
     } catch (e) {
       if (!controller.signal.aborted) setReadError(errorMessage(e, "공고를 읽지 못했어요."));
     } finally {
@@ -163,6 +184,16 @@ export default function AdminRegisterPage() {
             {notes.length > 0 && (
               <div role="status" className="mt-3 rounded-lg border border-line px-3 py-2 text-sm">
                 <ul className="list-disc space-y-1 pl-5 text-slate-600">{notes.map((n, i) => <li key={i}>{n}</li>)}</ul>
+              </div>
+            )}
+            {programs.length > 1 && !reading && (
+              <div className="mt-3">
+                <p className="text-xs font-semibold text-slate-600">공고에 장학금이 여러 개 있어요. 등록할 장학금을 고르면 그 장학금 기준으로 채워요</p>
+                <div className="mt-2 flex flex-wrap gap-2">
+                  {programs.map((name) => (
+                    <Button key={name} type="button" variant="outline" size="sm" disabled={busy} onClick={() => void autofill(name)}>{name}</Button>
+                  ))}
+                </div>
               </div>
             )}
           </Section>

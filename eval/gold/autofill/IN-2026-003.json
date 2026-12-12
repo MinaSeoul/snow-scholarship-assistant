@@ -63,9 +63,11 @@
    "empty_ok": false
   },
   "quota": {
-   "value": "○명",
-   "also_ok": [],
-   "empty_ok": false
+   "value": "",
+   "also_ok": [
+    "○명"
+   ],
+   "empty_ok": true
   },
   "recommendation_from": {
    "value": "",
@@ -89,6 +91,11 @@
   },
   "submit_url": {
    "value": "",
+   "also_ok": [],
+   "empty_ok": false
+  },
+  "submit_address": {
+   "value": "소속 학부사무실",
    "also_ok": [],
    "empty_ok": false
   }
@@ -123,6 +130,12 @@
    "text": "학부",
    "evidence": "경상대학(경제학부, 경영학부) 재학생",
    "출처": "추가"
+  },
+  {
+   "type": "exclude",
+   "text": "휴학",
+   "evidence": "2027학년도 1학기 휴학생 및 휴학예정자 제외",
+   "출처": "추가"
   }
  ],
  "documents": [
@@ -136,5 +149,9 @@
   }
  ],
  "post_award": [],
- "확인할 것": []
+ "결정": [
+  "선발 규모는 원문에도 숫자가 비어 있어(00명·○명) 정답 없음으로 둠",
+  "원문 '제출 장소: 소속 학부사무실'을 제출처로 넣음",
+  "검토에서 원문에 있다고 확인한 항목을 정답에 추가 (2026-12-13 재채점)"
+ ]
 }

@@ -1,0 +1,244 @@
+{
+ "id": "IN-2026-001",
+ "seconds": 48.5,
+ "picked": "",
+ "result": {
+  "fields": {
+   "recruit_start": "2026-11-17",
+   "deadline_foundation": "2026-11-27T12:00",
+   "deadline_school": "2026-11-24T17:00",
+   "name": "★ 26-2 국가우수(이공계) 일시지원 장학생 선발 안내",
+   "organization": "한국장학재단",
+   "amount": "등록금 전액 (기수혜 장학금이 일부 있으면 대체 후 등록금 범위 내 차액 지급)",
+   "quota": "2명",
+   "contact_email": "scholarship@sookmyung.ac.kr",
+   "source": "external",
+   "category": "성적",
+   "method": "email",
+   "recommendation": "yes",
+   "recommendation_from": "지도교수 추천서 및 소속대학 총장 추천 (대학 자체 선발·추천 후 소속대학 총장 추천을 받은 학생만 온라인 신청 가능)",
+   "submit_url": "https://www.kosaf.go.kr",
+   "source_url": "http://snowe.sookmyung.ac.kr/bbs5/boards/notice/1208112",
+   "notice_text": "[장학] ★ 26-2 국가우수(이공계) 일시지원 장학생 선발 안내\n\n2026년 2학기 국가우수장학금(이공계) 일시지원(한 학기 지원) 유형을 아래와 같이 선발하니 기한내에 신청하여 주시기 바랍니다.\n\n1. 추진배경: 2026년 선발된 이공계 기존 장학생 장학금 반환(학기 중 휴학·자퇴), 지원 일시중단(성적미달, 휴학 등) 등으로 발생한 예산 활용에 대해, 대학이 신청하여 일시지원 유형 선발인원을 배정받음\n\n2. 신청기간: 2026. 11. 17.(화) ~ 11. 24.(화). 17시까지\n\n3. 선발인원: 2명\n\n4. 지원대상\n가. 국가우수(이공계) 장학생으로 선발이력이 없는 자연과학·공학계열 학과(부) 3학년 정규학기 재학생\n나. 직전학기 성적 직전학기 백분위 87점 이상\n다. 직전학기 이수학점 9학점 이상\n라. 전액장학금 수혜자 및 편입생은 선발 제외\n\n5. 선발기준\n가. 누계성적순으로 선발하되, 선발인원 내에서 동점자 발생시 아래 처리기준 적용\n나. 동점자 처리기준 ①직전학기 백분위 성적 ②직전학기 이수학점수 ③누계이수학점수\n다. 심사 요소: 성적, 전공분야우수성, 사회공헌활동ㆍ계획, 경제적 수준\nㅇ 성적(50%) 전공분야우수성(30%) 사회공헌활동ㆍ계획(10%) 경제적수준(10%_저소득층* 등: 기초생활수급자, 차상위 계층 등)\nㅇ 상기 기준 충족자 중 소속대학의 자체 규정에 의거 선발ㆍ추천된 자를 대상으로 장학재단이 최종 확정\n\n6. 제출서류\n① 성적증명서 1부(전체학기 성적증명서 스캔 후 pdf 파일 형식)\n② 각종 수상실적 및 봉사활동 증빙 제출 각 1부\n*전공분야우수성_대학재학중 이공계분야교육ㆍ수상 실적등 수ㆍ과학 활동 관련 사항, 사회공헌활동_봉사활동\n③ 학업계획서 1부(A4용지 1매)\n④ 지도교수추천서 1부(자유양식)\n\n7. 신청방법\n* 이메일: scholarship@sookmyung.ac.kr\n* 제목양식: [국가우수_이공계_장학금 신청] 학번_성명.\n\n8. 선발절차 및 일정(참고): 학생 이메일 신청 → 대학 자체선발/해당 학생 온라인 신청통보(~11/26) → 해당학생 온라인 신청 및 대학 추천(~11/27)\n○ 대학에서 자체 기준에 의거 확정한 자에 한해 아래 신청절차에 따라 신청· 접수\n○ 소속대학 총장의 추천을 받은 신청학생은 한국장학재단 홈페이지(www.kosaf.go.kr)에서 전원 온라인 개별신청절차를 11.27(금) 낮 1200까지 완료 (추후 국가장학생 선발자에게 온라인 개별신청 절차 관련 자세한 사항은 안내 예정)\n※ 한국장학재단 홈페이지 → 장학금 → 국가장학금(이공계) → 장학금 신청하기\n※ 장학금 신청 시 반드시 본인 공인인증서 필요\n※ 재단은 추천학생의 적합성 여부(학과 및 중복지원 등)를 검토하여 최종 확정함\n\n9. 지원금액: 등록금 전액\n*기수혜 장학금이 일부 있는 경우 대체 후, 등록금 범위내 차액 지급. 끝."
+  },
+  "rolling": false,
+  "conditions": [
+   {
+    "type": "required",
+    "field": "current_year",
+    "op": "==",
+    "value": 3,
+    "text": "3",
+    "unit": "학년",
+    "exception": null,
+    "judgeable": true,
+    "evidence": "3학년 정규학기 재학생",
+    "page": 1,
+    "file": "IN-2026-001_notice.pdf",
+    "check": "ok"
+   },
+   {
+    "type": "required",
+    "field": "enrollment_status",
+    "op": "==",
+    "value": "재학",
+    "text": "재학",
+    "unit": null,
+    "exception": null,
+    "judgeable": true,
+    "evidence": "선발 당시 재학생(휴학생 제외)",
+    "page": 1,
+    "file": "IN-2026-001_guide.pdf",
+    "check": "ok"
+   },
+   {
+    "type": "required",
+    "field": "department",
+    "op": "manual",
+    "value": "자연과학·공학계열 학과(부)",
+    "text": "자연과학·공학계열 학과(부)",
+    "unit": null,
+    "exception": null,
+    "judgeable": false,
+    "evidence": "자연과학·공학계열 학과(부) 3학년 정규학기 재학생",
+    "page": 1,
+    "file": "IN-2026-001_notice.pdf",
+    "check": "ok"
+   },
+   {
+    "type": "required",
+    "field": "other",
+    "op": "manual",
+    "value": "국가우수(이공계) 장학생 선발 이력 없음",
+    "text": "국가우수(이공계) 장학생 선발 이력 없음",
+    "unit": null,
+    "exception": "일시지원(한 학기 지원) 유형으로 선발되어 수혜받은 자는 선발 가능. 선발 이력이 있어도 선발 시 대학을 자퇴한 후 동대학으로 신입학하거나 타대학으로 신·편입학한 경우 선발 가능",
+    "judgeable": false,
+    "evidence": "국가우수(이공계) 장학생으로 선발이력이 없는",
+    "page": 1,
+    "file": "IN-2026-001_notice.pdf",
+    "check": "ok"
+   },
+   {
+    "type": "required",
+    "field": "other",
+    "op": "manual",
+    "value": "직전학기 백분위 87점 이상",
+    "text": "직전학기 백분위 87점 이상",
+    "unit": null,
+    "exception": "또는 직전학기 3.5 이상(4.5만점) 또는 3.3 이상(4.3만점) 기준도 가능 (가이드 p.2)",
+    "judgeable": false,
+    "evidence": "직전학기 백분위 87점 이상",
+    "page": 1,
+    "file": "IN-2026-001_notice.pdf",
+    "check": "ok"
+   },
+   {
+    "type": "required",
+    "field": "prev_semester_credits",
+    "op": ">=",
+    "value": 9,
+    "text": "9",
+    "unit": "학점",
+    "exception": "재단 가이드는 직전학기 최소 12학점 이상으로 안내 (가이드 p.2). 소속대학 최소 이수학점이 12학점 미만이면 대학 기준 적용. 공고 본문(9학점)과 가이드(12학점) 불일치로 판정 보류",
+    "judgeable": false,
+    "evidence": "직전학기 이수학점 9학점 이상",
+    "page": 1,
+    "file": "IN-2026-001_notice.pdf",
+    "check": "ok"
+   },
+   {
+    "type": "exclude",
+    "field": "other",
+    "op": "manual",
+    "value": "전액장학금 수혜자",
+    "text": "전액장학금 수혜자",
+    "unit": null,
+    "exception": null,
+    "judgeable": false,
+    "evidence": "전액장학금 수혜자 및 편입생은 선발 제외",
+    "page": 1,
+    "file": "IN-2026-001_notice.pdf",
+    "check": "ok"
+   },
+   {
+    "type": "exclude",
+    "field": "admission_type",
+    "op": "not_in",
+    "value": [
+     "편입"
+    ],
+    "text": "편입",
+    "unit": null,
+    "exception": "편입생 값 목록 미정으로 판정 보류",
+    "judgeable": false,
+    "evidence": "전액장학금 수혜자 및 편입생은 선발 제외",
+    "page": 1,
+    "file": "IN-2026-001_notice.pdf",
+    "check": "ok"
+   },
+   {
+    "type": "exclude",
+    "field": "other",
+    "op": "manual",
+    "value": "국가우수장학금(이공계) 자격유지자",
+    "text": "국가우수장학금(이공계) 자격유지자",
+    "unit": null,
+    "exception": null,
+    "judgeable": false,
+    "evidence": "국가우수장학금(이공계) 자격유지자",
+    "page": 1,
+    "file": "IN-2026-001_guide.pdf",
+    "check": "ok"
+   },
+   {
+    "type": "exclude",
+    "field": "other",
+    "op": "manual",
+    "value": "정규수업연한 초과이수자 또는 국가우수장학금(이공계) 지원종료자",
+    "text": "정규수업연한 초과이수자 또는 국가우수장학금(이공계) 지원종료자",
+    "unit": null,
+    "exception": null,
+    "judgeable": false,
+    "evidence": "정규수업연한초과이수자(복수전공, 미졸업등) 또는국가우수장학금(이공계) 지원종료된자(조기졸업, 정규졸업등)",
+    "page": 1,
+    "file": "IN-2026-001_guide.pdf",
+    "check": "ok"
+   },
+   {
+    "type": "exclude",
+    "field": "other",
+    "op": "manual",
+    "value": "국가우수장학금(이공계) 영구탈락자",
+    "text": "국가우수장학금(이공계) 영구탈락자",
+    "unit": null,
+    "exception": "자퇴·포기 등으로 영구탈락한 자가 동일대학에 신입학하거나 타대학으로 신·편입학한 경우에는 신청 가능",
+    "judgeable": false,
+    "evidence": "국가우수장학금(이공계) 영구탈락자",
+    "page": 1,
+    "file": "IN-2026-001_guide.pdf",
+    "check": "ok"
+   }
+  ],
+  "documents": [
+   {
+    "name": "성적증명서 1부 (전체 학기 성적증명서 스캔 후 pdf 파일)",
+    "required": true
+   },
+   {
+    "name": "각종 수상실적 및 봉사활동 증빙 각 1부 (전공분야우수성: 대학 재학 중 이공계 분야 교육·수상 실적 등 수·과학 활동 관련 사항, 사회공헌활동: 봉사활동)",
+    "required": true
+   },
+   {
+    "name": "학업계획서 1부 (A4 1매)",
+    "required": true
+   },
+   {
+    "name": "지도교수추천서 1부 (자유양식)",
+    "required": true
+   },
+   {
+    "name": "한국장학재단 온라인 개별신청 (본인 공인인증서 필요, 11.27 낮 12시까지 완료)",
+    "required": true
+   }
+  ],
+  "extra_notes": [
+   {
+    "kind": "기타",
+    "text": "중복 수혜: 기수혜 장학금이 일부 있는 경우 대체 후, 등록금 범위 내 차액 지급"
+   }
+  ],
+  "post_award": [
+   {
+    "kind": "leave",
+    "title": "학기 중 휴학하거나 자퇴하면 장학금을 돌려줘야 해요",
+    "detail": null,
+    "evidence": "2026년 선발된 이공계 기존 장학생 장학금 반환(학기 중 휴학·자퇴)",
+    "file": "IN-2026-001_notice.pdf",
+    "page": 1
+   },
+   {
+    "kind": "grade",
+    "title": "성적이 미달하거나 휴학하면 지원이 일시중단될 수 있어요",
+    "detail": null,
+    "evidence": "지원 일시중단(성적미달, 휴학",
+    "file": "IN-2026-001_notice.pdf",
+    "page": 1
+   },
+   {
+    "kind": "duplicate",
+    "title": "이미 받은 장학금이 있으면 그만큼 빼고 차액만 받아요",
+    "detail": null,
+    "evidence": "기수혜 장학금이 일부 있는 경우 대체 후, 등록금 범위내 차액 지급",
+    "file": "IN-2026-001_notice.pdf",
+    "page": 2
+   }
+  ],
+  "notes": [],
+  "missing": {
+   "recruit_start": "시각 미명시"
+  },
+  "programs": [],
+  "model": "claude-haiku-5-5"
+ }
+}

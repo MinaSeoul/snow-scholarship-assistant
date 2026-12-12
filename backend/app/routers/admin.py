@@ -282,15 +282,15 @@ _EXTRACT_ERRORS = {
 @router.post("/extract", response_model=ExtractResult, dependencies=[Depends(require_admin)])
 def extract_notice(
     notice_text: str = Form(default="", max_length=20000), files: list[UploadFile] = File(default=[]),
-    gateway: GatewayClient = Depends(get_gateway_client),
+    target: str = Form(default="", max_length=200), gateway: GatewayClient = Depends(get_gateway_client),
 ) -> ExtractResult:
     uploads = _guard(lambda: _read_uploads(files))
-    return _extract(uploads, notice_text, gateway)
+    return _extract(uploads, notice_text, gateway, target=target)
 
 
-def _extract(uploads, notice_text: str, gateway: GatewayClient, on_step=lambda step: None) -> ExtractResult:
+def _extract(uploads, notice_text: str, gateway: GatewayClient, on_step=lambda step: None, target: str = "") -> ExtractResult:
     try:
-        return _guard(lambda: notice_extract.extract(uploads, notice_text, gateway, on_step))
+        return _guard(lambda: notice_extract.extract(uploads, notice_text, gateway, on_step, target))
     except SnowchatError as exc:
         status, message = _EXTRACT_ERRORS.get(exc.kind, (502, "공고를 읽지 못했어요. 잠시 뒤 다시 시도해 주세요"))
         raise HTTPException(status_code=status, detail=message) from exc
@@ -299,9 +299,9 @@ def _extract(uploads, notice_text: str, gateway: GatewayClient, on_step=lambda s
 @router.post("/extract/stream", dependencies=[Depends(require_admin)], response_class=StreamingResponse)
 def extract_notice_stream(
     notice_text: str = Form(default="", max_length=20000), files: list[UploadFile] = File(default=[]),
-    gateway: GatewayClient = Depends(get_gateway_client),
+    target: str = Form(default="", max_length=200), gateway: GatewayClient = Depends(get_gateway_client),
 ) -> StreamingResponse:
-    return _extract_stream(_guard(lambda: _read_uploads(files)), notice_text, gateway)
+    return _extract_stream(_guard(lambda: _read_uploads(files)), notice_text, gateway, target)
 
 
 @router.post("/scholarships/{scholarship_id}/extract/stream", dependencies=[Depends(require_admin)], response_class=StreamingResponse)
@@ -310,15 +310,15 @@ def extract_saved_stream(scholarship_id: str = _ID, gateway: GatewayClient = Dep
     uploads = notice_files.notice_uploads(base)
     if not uploads and not (base.notice_text or "").strip():
         raise HTTPException(status_code=422, detail="읽을 공고 파일이나 본문이 없어요")
-    return _extract_stream(uploads, "" if uploads else base.notice_text or "", gateway)
+    return _extract_stream(uploads, "" if uploads else base.notice_text or "", gateway, base.name)
 
 
-def _extract_stream(uploads: list[tuple[str, bytes]], notice_text: str, gateway: GatewayClient) -> StreamingResponse:
+def _extract_stream(uploads: list[tuple[str, bytes]], notice_text: str, gateway: GatewayClient, target: str = "") -> StreamingResponse:
     events: queue.Queue[dict | None] = queue.Queue()
 
     def work() -> None:
         try:
-            result = _extract(uploads, notice_text, gateway, lambda step: events.put({"step": step}))
+            result = _extract(uploads, notice_text, gateway, lambda step: events.put({"step": step}), target)
             events.put({"result": result.model_dump(mode="json")})
         except HTTPException as exc:
             events.put({"error": exc.detail})

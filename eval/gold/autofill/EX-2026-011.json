@@ -59,9 +59,11 @@
    "empty_ok": false
   },
   "quota": {
-   "value": "00명",
-   "also_ok": [],
-   "empty_ok": false
+   "value": "",
+   "also_ok": [
+    "00명"
+   ],
+   "empty_ok": true
   },
   "recommendation_from": {
    "value": "",
@@ -75,7 +77,9 @@
   },
   "contact_phone": {
    "value": "055-650-2622",
-   "also_ok": [],
+   "also_ok": [
+    "650-2622"
+   ],
    "empty_ok": false
   },
   "source_url": {
@@ -85,6 +89,11 @@
   },
   "submit_url": {
    "value": "",
+   "also_ok": [],
+   "empty_ok": false
+  },
+  "submit_address": {
+   "value": "경남 통영시 무전3길 29(무전동), 평생교육과(통영시립도서관 4층) 우편번호 53035",
    "also_ok": [],
    "empty_ok": false
   }
@@ -110,7 +119,7 @@
   },
   {
    "type": "required",
-   "text": "관내 고등학교 졸업자이며 통영시 관내 학교를 6년 이상 다닌 자",
+   "text": "통영시 관내 학교 6년 이상 재학",
    "evidence": "통영시 관내 학교를 6년 이상 다닌 자",
    "출처": "정답표"
   },
@@ -182,5 +191,10 @@
   }
  ],
  "post_award": [],
- "확인할 것": []
+ "결정": [
+  "제출처 주소 추가",
+  "선발 규모는 원문에도 숫자가 비어 있어(00명·○명) 정답 없음으로 둠",
+  "관내 고교 졸업 조건과 겹치던 조건을 관내 학교 6년 이상 재학으로 나눔 (2026-12-13 원문 전체 점검)",
+  "전화는 지역번호 없는 650-2622도 맞게 봄"
+ ]
 }

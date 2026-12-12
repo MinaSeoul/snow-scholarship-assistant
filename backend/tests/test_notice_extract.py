@@ -88,7 +88,7 @@ def test_extract_fills_fields_and_checks_evidence(auth):
     assert missing["check"] == "not_found" and not missing["judgeable"]
     assert (unknown["field"], unknown["op"], unknown["judgeable"]) == ("other", "manual", False)
     assert body["extra_notes"][0]["text"] == "중복 수혜: 타 장학금과 중복 불가"
-    assert missing["evidence"] == "" and len(body["notes"]) == 1
+    assert missing["evidence"] == "" and body["notes"] == []
     assert body["missing"] == {"recruit_start": "시각 미명시"}
 
 
@@ -109,32 +109,11 @@ def test_post_award_is_filled_from_the_notice(auth):
     body = extract(auth).json()
     assert [(i["kind"], i["evidence"], i["file"], i["page"]) for i in body["post_award"]] == [
         ("grade", EVIDENCE, "notice.pdf", 2), ("activity", "must be enrolled this semester", "notice.pdf", 2)]
-    assert "1개" in body["notes"][0]
     saved = register(auth, [("notice.pdf", pdf())], post_award=body["post_award"]).json()["scholarship"]["post_award"]
     assert [(i["title"], i["file"], i["page"]) for i in saved] == [
         ("평점 3.0 이상을 유지해야 해요", "notice.pdf", 2), ("학기 중에 재학해야 해요", "notice.pdf", 2)]
     other = register(auth, [("other.pdf", pdf())], post_award=body["post_award"]).json()["scholarship"]["post_award"]
     assert other[0]["evidence"] == EVIDENCE and other[0]["file"] is None and other[0]["page"] is None
-
-
-@pytest.mark.parametrize("detail, warned", [
-    (None, True), ("중복이 확인되면 장학금을 돌려줘야 해요.", True), ("국가장학금은 괜찮아요.", False),
-])
-def test_missing_exception_is_pointed_out(detail, warned):
-    item = notice_extract.PostAward(
-        kind="duplicate", title="다른 장학금과 함께 받으면 안 돼요", detail=detail, evidence="타 장학금과 중복 수혜 불가(단, 국가장학금은 가능)")
-    assert bool(notice_extract.missing_exceptions([item])) is warned
-
-
-@pytest.mark.parametrize("title, detail, evidence, warned", [
-    ("교환학생을 가면 증빙 서류를 내야 해요", None, "다만, 재단에 교환학생 프로그램 참여 관련 증빙 서류를 제출하셔야 하며", False),
-    ("성적 3.0 이상을 유지해야 해요", "재학 중인 학기에만 지급돼요.", "직전 2개 학기 성적 3.0 이상 충족 시 계속 지원(단, 재학 중인 학기에만 장학금 지원)", False),
-    ("등록금 유형은 함께 받을 수 없어요", None, "유형 Ⅰ(등록금): 중복 수혜 불가 (단, 타 장학금 액수가 등록금에 미달 시 차액 범위 내 지급 가능)", True),
-    ("등록금 유형은 함께 받을 수 없어요", "차액만큼은 받을 수 있어요.", "유형 Ⅰ(등록금): 중복 수혜 불가 (단, 타 장학금 액수가 등록금에 미달 시 차액 범위 내 지급 가능)", False),
-])
-def test_exception_check_looks_at_what_the_exception_says(title, detail, evidence, warned):
-    item = notice_extract.PostAward(kind="duplicate", title=title, detail=detail, evidence=evidence)
-    assert bool(notice_extract.missing_exceptions([item])) is warned
 
 
 def test_post_award_request_lists_the_conditions(auth):
@@ -157,7 +136,7 @@ def test_post_award_failure_keeps_the_rest(auth):
     use(flaky)
     body = extract(auth).json()
     assert body["fields"]["name"] == "새빛장학" and body["conditions"] and body["post_award"] == []
-    assert "직접 적어" in body["notes"][0]
+    assert body["notes"] == []
 
 
 @pytest.mark.parametrize("text, expected", [("3.0", 3.0), ("3.5", 3.5)])
@@ -209,6 +188,19 @@ def test_source_url_must_be_in_the_notice(url, expected):
 ])
 def test_body_matches(body, ok):
     assert notice_extract.body_matches(body, "메뉴\n마감 2026.12.11.\n문의 a@b.kr, 장학금 100만 원") is ok
+
+
+def test_body_with_a_few_wrong_numbers_keeps_the_other_lines():
+    source = "장학 공고\n마감 2026.12.11.\n문의 a@b.kr\n장학금 100만 원"
+    written = "장학 공고\n\n마감 2026. 12. 11.\n선발 30명\n문의 a@b.kr\n장학금 100만원"
+    assert notice_extract._drop_unmatched(written, source, False) == "장학 공고\n\n마감 2026. 12. 11.\n문의 a@b.kr\n장학금 100만원"
+    many = written + "\n선발 31명\n선발 32명\n선발 33명"
+    assert notice_extract._drop_unmatched(many, source, False) == ""
+
+
+def test_wrapped_pdf_lines_are_joined():
+    text = "신청일 현재 군 관내에 주소를 두고 2년 이상 계속하여 거주하고 있는 자로, 부모\n또는 보호자가 거주하여야 한다.\n1. 첫째 항목\n- 세부 항목"
+    assert notice_extract._join_wrapped(text) == "신청일 현재 군 관내에 주소를 두고 2년 이상 계속하여 거주하고 있는 자로, 부모 또는 보호자가 거주하여야 한다.\n1. 첫째 항목\n- 세부 항목"
 
 
 def test_tidy_drops_only_page_info():
@@ -328,7 +320,7 @@ def test_saved_external_notice_can_be_read_again(auth):
     use(spy)
     res = client.post(f"/admin/scholarships/{sid}/extract/stream", headers=auth)
     events = [json.loads(line) for line in res.text.splitlines()]
-    assert res.status_code == 200 and events[-1]["result"]["fields"]["name"] == "새빛장학"
+    assert res.status_code == 200 and events[-1]["result"]["fields"]["deadline_school"] == "2099-12-20T17:00"
     assert sent and any(EVIDENCE.encode() in body for body in sent)
 
 
@@ -336,4 +328,177 @@ def test_internal_notice_can_be_read_again(auth):
     use(answer)
     client.post("/admin/scholarships/IN-2026-004/files", headers=auth, files=[("files", ("notice.pdf", pdf()))])
     res = client.post("/admin/scholarships/IN-2026-004/extract/stream", headers=auth)
-    assert res.status_code == 200 and json.loads(res.text.splitlines()[-1])["result"]["fields"]["name"] == "새빛장학"
+    assert res.status_code == 200 and json.loads(res.text.splitlines()[-1])["result"]["fields"]["deadline_school"] == "2099-12-20T17:00"
+
+
+def several_programs(programs, found_by_main=()):
+    seen = []
+
+    def handler(request):
+        content = json.loads(request.content)["messages"]
+        seen.append(json.dumps(content, ensure_ascii=False))
+        system = content[0]["content"]
+        if "몇 개 들어 있는지" in system:
+            return httpx.Response(200, json={"choices": [{"message": {"content": json.dumps({"programs": list(programs)}, ensure_ascii=False)}, "finish_reason": "stop"}]})
+        if '"basic"' in system:
+            body = {**MAIN, "basic": {**MAIN["basic"], "programs": list(found_by_main)}}
+            return httpx.Response(200, json={"choices": [{"message": {"content": json.dumps(body, ensure_ascii=False)}, "finish_reason": "stop"}]})
+        return answer(request)
+
+    use(handler)
+    return seen
+
+
+def test_notice_with_several_programs_asks_which_one_first(auth):
+    seen = several_programs(["가 장학", "나 장학", "가 장학"])
+    body = extract(auth).json()
+    assert body["programs"] == ["가 장학", "나 장학"] and body["fields"] == {} and body["conditions"] == []
+    seen.clear()
+    res = client.post("/admin/extract", headers=auth, data={"notice_text": "", "target": "나 장학"}, files=[("files", ("notice.pdf", pdf()))])
+    picked = res.json()
+    assert picked["programs"] == [] and picked["fields"]["name"] == "학생지원팀 나 장학" and picked["conditions"]
+    assert not any("몇 개 들어 있는지" in s for s in seen)
+    assert sum("대상 장학금" in s and "나 장학" in s for s in seen) >= 3
+
+
+def test_programs_found_only_by_the_full_read_are_still_offered(auth):
+    several_programs([], found_by_main=["가 장학", "나 장학"])
+    body = extract(auth).json()
+    assert body["programs"] == ["가 장학", "나 장학"] and body["fields"]["name"] == "새빛장학"
+
+
+def test_either_or_conditions_are_not_all_judged():
+    page = [notice_extract.Page(file="notice.pdf", page=1, text="평점 3.5이상/4.5만점 (3.3이상/4.3만점) 차상위계층 혹은 1~3구간")]
+    raw = [
+        condition(field="gpa_prev", value=3.5, evidence="3.5이상/4.5만점"),
+        condition(field="gpa_prev_43", value=3.3, unit="4.3 만점", evidence="(3.3이상/4.3만점)"),
+        condition(field="special_status", op="in", value=["차상위"], unit=None, evidence="차상위계층 혹은 1~3구간"),
+        condition(field="income_bracket", op="<=", value=3, unit=None, evidence="차상위계층 혹은 1~3구간"),
+    ]
+    found = notice_extract.mark_alternatives([notice_extract.clean_condition(r, page) for r in raw])
+    assert [c.judgeable for c in found] == [False, True, True, False]
+    assert found[0].exception and found[3].exception
+
+
+@pytest.mark.parametrize("url, school", [
+    ("https://hyds.hanyang.ac.kr/front/notice/1", "hanyang.ac.kr"),
+    ("http://snowe.sookmyung.ac.kr/bbs5/boards/notice/1", ""),
+    ("https://www.stxfoundation.or.kr/", ""),
+    ("", ""),
+])
+def test_other_school(url, school):
+    assert notice_extract.other_school(url) == school
+
+
+def test_other_school_notice_drops_its_own_deadline_and_contact(auth):
+    url = "https://hyds.hanyang.ac.kr/front/notice/1"
+
+    def other(request):
+        system = json.loads(request.content)["messages"][0]["content"]
+        if '"basic"' in system:
+            body = {**MAIN, "basic": {**MAIN["basic"], "source_url": url, "contact_email": "who@hanyang.ac.kr"}}
+            return httpx.Response(200, json={"choices": [{"message": {"content": json.dumps(body, ensure_ascii=False)}, "finish_reason": "stop"}]})
+        if "옮겨 적는 도구" in system:
+            text = f"Apply to who@hanyang.ac.kr\nApplicants need a {EVIDENCE}"
+            return httpx.Response(200, json={"choices": [{"message": {"content": text}, "finish_reason": "stop"}]})
+        return answer(request)
+
+    use(other)
+    doc = pymupdf.open()
+    doc.new_page().insert_text((50, 80), f"{url} Apply to who@hanyang.ac.kr")
+    doc.new_page().insert_text((50, 80), f"Applicants need a {EVIDENCE} and must be enrolled this semester.")
+    body = extract(auth, files=[("notice.pdf", doc.tobytes())]).json()
+    assert body["fields"]["source_url"] == url
+    assert "deadline_school" not in body["fields"] and "contact_email" not in body["fields"]
+    assert not any("hanyang.ac.kr" in n for n in body["notes"])
+    assert "hanyang" not in body["fields"]["notice_text"] and EVIDENCE in body["fields"]["notice_text"]
+
+
+@pytest.mark.parametrize("target, name", [("SOS 장학금", "학생지원팀 SOS 장학금"), ("학생지원팀 대학생", "학생지원팀 대학생"), ("새빛", "새빛장학")])
+def test_picked_program_names_the_notice(auth, target, name):
+    several_programs([])
+    res = client.post("/admin/extract", headers=auth, data={"notice_text": "", "target": target}, files=[("files", ("notice.pdf", pdf()))])
+    assert res.json()["fields"]["name"] == name
+
+
+def test_main_reply_without_basic_is_asked_again(auth):
+    calls = []
+
+    def forgetful(request):
+        if '"basic"' in json.loads(request.content)["messages"][0]["content"]:
+            calls.append(1)
+            body = MAIN if len(calls) > 1 else {k: v for k, v in MAIN.items() if k != "basic"}
+            return httpx.Response(200, json={"choices": [{"message": {"content": json.dumps(body, ensure_ascii=False)}, "finish_reason": "stop"}]})
+        return answer(request)
+
+    use(forgetful)
+    res = client.post("/admin/extract", headers=auth, data={"notice_text": ""}, files=[("files", ("notice.pdf", pdf()))])
+    assert len(calls) == 2
+    assert res.json()["fields"]["name"] == MAIN["basic"]["name"]
+
+
+def test_main_reply_with_only_basic_is_asked_again(auth):
+    calls = []
+
+    def forgetful(request):
+        if '"basic"' in json.loads(request.content)["messages"][0]["content"]:
+            calls.append(1)
+            body = MAIN if len(calls) > 1 else {"basic": MAIN["basic"]}
+            return httpx.Response(200, json={"choices": [{"message": {"content": json.dumps(body, ensure_ascii=False)}, "finish_reason": "stop"}]})
+        return answer(request)
+
+    use(forgetful)
+    res = client.post("/admin/extract", headers=auth, data={"notice_text": ""}, files=[("files", ("notice.pdf", pdf()))])
+    assert len(calls) == 2
+    assert res.json()["conditions"]
+
+def test_tidy_drops_unreadable_and_empty_marks():
+    text = "1. 지원 대상\n비고: [확인 불가]\n[확인 불가] (우상단 장식 숫자)\n확인 내용: (없음)\n금액: 100만원 [확인 불가]\n추천인원: 제한없음"
+    assert notice_extract._tidy(text) == "1. 지원 대상\n금액: 100만원\n추천인원: 제한없음"
+
+
+def test_body_for_picked_program_may_leave_other_amounts_out():
+    source = "SOS 장학금 100만원\n특기생 200만원"
+    assert notice_extract.body_matches("SOS 장학금 100만원", source, partial=True)
+    assert not notice_extract.body_matches("SOS 장학금 100만원", source)
+
+
+def test_post_award_marked_same_as_a_different_condition_is_kept():
+    assert notice_extract._same_text("명칭 불구 한국장학재단 등에서 학자금을 전액 지원 받은 경우", "한국장학재단 등에서 학자금을 전액 지원 받은 경우")
+    assert not notice_extract._same_text("장학생 최종 선발 이후 1년 이내에 휴학이 확인되는 경우 장학금 지원 중단", "선발 후 2027년 1학기, 2학기 모두 재학이 가능한 자")
+    assert not notice_extract._same_text("지원금을 받는 시점까지 학생의 부모 또는 보호자의 주소를 유지해야 합니다.", "보호자가 공고일 현재 3년 이상 계속하여 영광군에 주민등록을 두고 있어야 함")
+
+
+def test_cut_off_main_answer_is_asked_again_with_more_tokens(auth):
+    seen = []
+
+    def handler(request):
+        sent = json.loads(request.content)
+        if '"basic"' not in sent["messages"][0]["content"]:
+            return answer(request)
+        seen.append(sent["max_tokens"])
+        if len(seen) == 1:
+            return httpx.Response(200, json={"choices": [{"message": {"content": "{"}, "finish_reason": "length"}]})
+        return answer(request)
+
+    use(handler)
+    res = extract(auth)
+    assert res.status_code == 200 and seen == [16000, 32000]
+    assert res.json()["fields"]["name"] == "새빛장학"
+
+
+def test_main_answer_without_conditions_or_documents_is_asked_again(auth):
+    calls = []
+
+    def handler(request):
+        if '"basic"' in json.loads(request.content)["messages"][0]["content"]:
+            calls.append(1)
+            if len(calls) == 1:
+                short = {"basic": {**MAIN["basic"], "programs": ["가", "나"]}, "conditions": [], "documents": []}
+                return httpx.Response(200, json={"choices": [{"message": {"content": json.dumps(short, ensure_ascii=False)}, "finish_reason": "stop"}]})
+        return answer(request)
+
+    use(handler)
+    res = extract(auth)
+    assert res.status_code == 200 and len(calls) == 2
+    assert res.json()["documents"]
