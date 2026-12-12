@@ -56,7 +56,7 @@ export function DraftChat({ hasDraft, onRevise }: { hasDraft: boolean; onRevise:
     <section aria-label="채팅으로 초안 고치기" className="flex flex-col gap-2.5 rounded-xl border bg-white px-4 py-5 sm:px-5">
       <h3 className={`flex items-center gap-2 ${SECTION_TITLE}`}><MessageSquareText className="h-5 w-5 text-brand" />채팅으로 초안 고치기</h3>
       <p className="text-wrap-ko text-xs leading-5 text-ink-sub">고치고 싶은 점을 말하면 위 「초안 쓰기」 칸의 글이 바로 바뀌어요. 내 자료에 없는 내용은 더하지 않아요.</p>
-      <div className="flex max-h-80 min-h-[7rem] flex-col gap-3 overflow-y-auto rounded-xl border bg-white px-3 py-3">
+      <div className="flex h-80 flex-col gap-3 overflow-y-auto rounded-xl border bg-white px-3 py-3">
         {turns.length === 0 && !pending && (
           <BotBubble wide><p>어떻게 고칠까요? 예를 들어 &ldquo;둘째 문단을 더 짧게&rdquo;, &ldquo;말투를 더 차분하게&rdquo;처럼 말해 주세요.</p></BotBubble>
         )}

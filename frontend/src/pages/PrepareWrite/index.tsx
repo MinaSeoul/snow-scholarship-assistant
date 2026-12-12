@@ -19,6 +19,8 @@ import {
   errorText,
   essayStatus,
   appendToDraft,
+  loadCoachTurns,
+  saveCoachTurns,
   COACH_DISTRIBUTE,
   COACH_START,
   DRAFT_MAX,
@@ -203,22 +205,14 @@ function Writer({
     window.scrollTo({ top: 0 });
   }, [active]);
 
-  // 저장하지 않는 것: 코치 대화(문항별). 경험 목록은 doc에 같이 저장
-  const [turns, setTurns] = useState<Record<string, ChatTurn[]>>({});
+  // 소재 찾기 대화는 이 브라우저에 저장해서, 페이지를 나갔다 와도 「새 대화」 전까지 이어서 한다
+  const [turns, setTurns] = useState<Record<string, ChatTurn[]>>(() => loadCoachTurns(studentId, scholarship.id) as Record<string, ChatTurn[]>);
+  useEffect(() => {
+    saveCoachTurns(studentId, scholarship.id, turns);
+  }, [turns, studentId, scholarship.id]);
   const [insertNotice, setInsertNotice] = useState<string | null>(null); // 초안에 넣다가 6,000자를 넘겨 잘랐을 때 안내
   const [inserted, setInserted] = useState<Record<string, number[]>>({}); // 「초안에 넣기」 한 메시지 번호 (문항별)
-  const hasChat = Object.values(turns).some((t) => t.length > 0);
 
-  // 코치 대화는 저장하지 않으니, 대화가 있으면 새로고침·탭 닫기 전에 묻는다
-  useEffect(() => {
-    if (!hasChat) return;
-    const warn = (e: BeforeUnloadEvent) => {
-      e.preventDefault();
-      e.returnValue = "";
-    };
-    window.addEventListener("beforeunload", warn);
-    return () => window.removeEventListener("beforeunload", warn);
-  }, [hasChat]);
   // 이 공고에서만 더한 경험 (doc에 저장)
   const experiences = doc.experiences ?? "";
   const setExperiences = (value: string, file?: string | null) =>
@@ -506,9 +500,6 @@ ${res.length_note}` : ""} 마음에 안 들면 직접 고치거나 다시 말씀
         back={{
           to: `/prepare?scholarship_id=${encodeURIComponent(scholarship.id)}`,
           label: "지원 준비로",
-          onClick: (e) => {
-            if (hasChat && !window.confirm("소재 찾기 대화는 저장되지 않아요. 지원 준비로 나갈까요? (초안은 저장돼 있어요)")) e.preventDefault();
-          },
         }}
         action={
           <span className="flex items-center gap-1.5 text-xs text-ink-muted" aria-live="polite">

@@ -243,6 +243,29 @@ export interface WritingStorage {
 
 const writingKey = (studentId: string, scholarshipId: string) => `ssa.write.${studentId}.${scholarshipId}`;
 
+/** 소재 찾기 대화(문항 범위별)를 이 브라우저에 둔다. 페이지를 나갔다 와도 「새 대화」를 누르기 전까지 이어서 할 수 있다. */
+const coachKey = (studentId: string, scholarshipId: string) => `ssa.coach.${studentId}.${scholarshipId}`;
+
+export function loadCoachTurns(studentId: string, scholarshipId: string): Record<string, { role: "user" | "assistant"; content: string }[]> {
+  try {
+    const raw = window.localStorage.getItem(coachKey(studentId, scholarshipId));
+    const data = raw ? JSON.parse(raw) : null;
+    return data && typeof data === "object" && !Array.isArray(data) ? data : {};
+  } catch {
+    return {};
+  }
+}
+
+export function saveCoachTurns(studentId: string, scholarshipId: string, turns: Record<string, { role: "user" | "assistant"; content: string }[]>) {
+  try {
+    const any = Object.values(turns).some((t) => t.length > 0);
+    if (any) window.localStorage.setItem(coachKey(studentId, scholarshipId), JSON.stringify(turns));
+    else window.localStorage.removeItem(coachKey(studentId, scholarshipId));
+  } catch {
+    // 저장 공간이 꽉 찬 경우: 대화는 화면에서 계속한다
+  }
+}
+
 export const localWritingStorage: WritingStorage = {
   async load(studentId, scholarshipId) {
     try {
@@ -263,6 +286,7 @@ export const localWritingStorage: WritingStorage = {
   },
   async clear(studentId, scholarshipId) {
     window.localStorage.removeItem(writingKey(studentId, scholarshipId));
+    window.localStorage.removeItem(coachKey(studentId, scholarshipId));
   },
 };
 

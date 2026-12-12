@@ -182,7 +182,7 @@ export function EssayEditor(props: Props) {
       <section aria-label="평가 요소 기준 점검" className="flex flex-col gap-3 rounded-xl border bg-white px-4 py-5 sm:px-5">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <h3 className={SECTION_TITLE}>평가 요소 기준 점검</h3>
-          <Button className="h-8 px-3.5 text-[13px]" onClick={props.onReview} disabled={props.reviewing || countChars(essay.draft) < REVIEW_MIN}>
+          <Button className="h-8 px-3.5 text-[13px]" onClick={props.onReview} disabled={props.reviewing || countChars(essay.draft) < REVIEW_MIN || !!(essay.review && !stale)} title={essay.review && !stale ? "이미 점검한 초안이에요. 초안을 고치면 다시 점검받을 수 있어요." : undefined}>
             {props.reviewing && <LoaderCircle className="h-3.5 w-3.5 animate-spin" />}
             {props.reviewing ? "점검하고 있어요" : "점검받기"}
           </Button>
@@ -198,7 +198,7 @@ export function EssayEditor(props: Props) {
         {props.reviewError && <span className="text-sm text-ineligible">{props.reviewError}</span>}
         {essay.review && (
           <div className="border-t border-slate-100 pt-4">
-            <ReviewResult result={essay.review} essayTitle={props.essayTitle} stale={stale} />
+            <ReviewResult result={essay.review} essayTitle={props.essayTitle} />
           </div>
         )}
       </section>
