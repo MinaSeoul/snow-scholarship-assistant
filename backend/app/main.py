@@ -49,7 +49,7 @@ app.add_middleware(
     allow_origins=cors_origins(),
     allow_origin_regex=cors_origin_regex(),
     allow_credentials=False,
-    allow_methods=["GET", "POST", "PUT", "DELETE", "OPTIONS"],
+    allow_methods=["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
     allow_headers=["*"],
     expose_headers=["Retry-After"],  # /chat/counsel 429에서 프론트가 기다릴 초를 읽음
 )
