@@ -344,6 +344,31 @@ def reset_demo_state(engine: Engine, student_id: str, scholarship_id: str, now: 
     return counts
 
 
+def replace_admin_history(engine: Engine, records: list[dict]) -> int:
+    """(시연 초기화) 공고별 관리자 검수 상태와 수정 내역을 통째로 바꾼다 (한 트랜잭션). 넣은 내역 줄 수를 돌려준다.
+
+    records: [{"scholarship_id", "state", "last_verified_at", "changed_at", "entries": [{"at", "by", "action", "note", "changes"}]}]
+    여기 없는 공고(관리자가 직접 등록한 공고 등)의 기록은 그대로 둔다.
+    """
+    ids = [r["scholarship_id"] for r in records]
+    with Session(engine) as db, db.begin():
+        for table in (ScholarshipEditRow, ScholarshipChangeRow, NotificationJobRow):
+            db.execute(delete(table).where(table.scholarship_id.in_(ids)))
+        count = 0
+        for r in records:
+            db.add(ScholarshipEditRow(
+                scholarship_id=r["scholarship_id"], state=r["state"], approved=None, draft=None,
+                last_verified_at=r["last_verified_at"], changed_at=r["changed_at"],
+            ))
+            for e in r["entries"]:
+                db.add(ScholarshipChangeRow(
+                    scholarship_id=r["scholarship_id"], at=e["at"], by=e["by"], action=e["action"],
+                    note=e.get("note"), changes=e["changes"],
+                ))
+                count += 1
+    return count
+
+
 def read_awarded(engine: Engine, scholarship_id: str) -> list[tuple[str, int | None]]:
     """그 공고에 수혜 확정을 입력한 (학생 id, 금액). 학생 id 순."""
     with Session(engine) as db:

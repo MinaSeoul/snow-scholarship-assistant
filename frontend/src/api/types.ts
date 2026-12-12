@@ -1462,12 +1462,12 @@ export interface components {
              * Field
              * @enum {string}
              */
-            field: "degree" | "enrollment_status" | "current_year" | "current_semester" | "completed_semesters" | "college" | "department" | "majors" | "academic_fields" | "gpa_prev" | "gpa_total" | "gpa_prev_43" | "gpa_total_43" | "prev_semester_credits" | "current_semester_credits" | "is_graduating_semester" | "admission_type" | "program_length_years" | "income_bracket" | "nationality" | "hometown_region" | "residence_region" | "housing_type" | "special_status" | "employed" | "volunteer_hours" | "activities" | "other";
+            field: "degree" | "enrollment_status" | "current_year" | "current_semester" | "completed_semesters" | "college" | "department" | "majors" | "academic_fields" | "gpa_prev" | "gpa_total" | "gpa_prev_43" | "gpa_total_43" | "prev_semester_credits" | "current_semester_credits" | "is_graduating_semester" | "admission_type" | "program_length_years" | "income_bracket" | "birth_date" | "nationality" | "hometown_region" | "residence_region" | "housing_type" | "special_status" | "employed" | "volunteer_hours" | "activities" | "other";
             /**
              * Op
              * @enum {string}
              */
-            op: ">=" | "<=" | "==" | "in" | "not_in" | "bool" | "manual";
+            op: ">=" | "<=" | "==" | "in" | "not_in" | "bool" | "manual" | "between";
             /** Value */
             value?: number | string | boolean | string[] | number[] | null;
             /**
@@ -2340,12 +2340,12 @@ export interface components {
              * Field
              * @enum {string}
              */
-            field: "degree" | "enrollment_status" | "current_year" | "current_semester" | "completed_semesters" | "college" | "department" | "majors" | "academic_fields" | "gpa_prev" | "gpa_total" | "gpa_prev_43" | "gpa_total_43" | "prev_semester_credits" | "current_semester_credits" | "is_graduating_semester" | "admission_type" | "program_length_years" | "income_bracket" | "nationality" | "hometown_region" | "residence_region" | "housing_type" | "special_status" | "employed" | "volunteer_hours" | "activities" | "other";
+            field: "degree" | "enrollment_status" | "current_year" | "current_semester" | "completed_semesters" | "college" | "department" | "majors" | "academic_fields" | "gpa_prev" | "gpa_total" | "gpa_prev_43" | "gpa_total_43" | "prev_semester_credits" | "current_semester_credits" | "is_graduating_semester" | "admission_type" | "program_length_years" | "income_bracket" | "birth_date" | "nationality" | "hometown_region" | "residence_region" | "housing_type" | "special_status" | "employed" | "volunteer_hours" | "activities" | "other";
             /**
              * Op
              * @enum {string}
              */
-            op: ">=" | "<=" | "==" | "in" | "not_in" | "bool" | "manual";
+            op: ">=" | "<=" | "==" | "in" | "not_in" | "bool" | "manual" | "between";
             /** Value */
             value?: unknown;
             /** Text */
@@ -3186,6 +3186,11 @@ export interface components {
              */
             email?: string | null;
             /**
+             * Birth Date
+             * @description 생년월일 (YYYY-MM-DD). 나이 조건 판정에 써요. 주민등록번호는 받지 않아요
+             */
+            birth_date?: string | null;
+            /**
              * Residence Address
              * @description 현재 거주지 주소. 시·도와 시·군·구까지만 남기고 나머지는 버려요
              */
@@ -4023,6 +4028,11 @@ export interface components {
             income_bracket?: number | null;
             /** Scholarship History */
             scholarship_history?: components["schemas"]["ScholarshipHistoryItem"][] | null;
+            /**
+             * Birth Date
+             * @description 생년월일 (포털 학적). 공고의 나이 조건(만 나이·출생일 범위) 판정에 쓴다. 주민등록번호는 받지 않는다
+             */
+            birth_date?: string | null;
             /** Nationality */
             nationality?: string | null;
             /** Hometown Region */

@@ -41,7 +41,7 @@ def _read_student(path: Path) -> VirtualStudent:
 def list_students_from_files() -> list[VirtualStudent]:
     paths = sorted(STUDENTS_DIR.glob("VS-*.json"))
     students = [_read_student(path) for path in paths]
-    return sorted(students, key=lambda student: student.display_name)
+    return sorted(students, key=lambda student: student.student_id)  # 이름이 섞여 있어(시연용 눈송이) 학번 순
 
 
 def get_student_from_files(student_id: str) -> VirtualStudent | None:
@@ -62,7 +62,7 @@ def list_students() -> list[VirtualStudent]:
         try:
             from app.db.repository import read_students
 
-            return sorted(read_students(get_engine()), key=lambda student: student.display_name)
+            return sorted(read_students(get_engine()), key=lambda student: student.student_id)
         except Exception:
             logging.getLogger("ssa.mock_portal").exception("DB에서 학생을 읽지 못해 파일에서 읽어요")
     return list_students_from_files()

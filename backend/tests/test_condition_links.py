@@ -107,7 +107,7 @@ def test_link_to_unknown_field_is_rejected(tmp_path):
     path = tmp_path / "links.json"
     path.write_text(
         '{"links": [{"scholarship_id": "X", "condition_index": 0, "evidence": "e", "action": "map",'
-        ' "field": "birth_date", "op": "==", "value": 1, "rationale": "r"}]}',
+        ' "field": "favorite_color", "op": "==", "value": 1, "rationale": "r"}]}',
         encoding="utf-8",
     )
     with pytest.raises(ConditionLinkError):

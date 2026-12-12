@@ -1,0 +1,922 @@
+{
+  "description": "시연용 관리자 수정 내역. 내용은 검수 전 추출 초안(커밋 c3d1c6a data/staging)과 승인본의 실제 차이. 시각은 시연 초기화가 시연 기준일(DEMO_TODAY)에서 days_before일 전으로 정한다. 작업자는 모두 장학팀 관리자.",
+  "by": "장학팀 관리자",
+  "records": [
+    {
+      "scholarship_id": "EX-2026-001",
+      "days_before": 2,
+      "register_at": "09:00",
+      "edit_minutes": 25,
+      "approve_next_day": true,
+      "approve_at": "14:00",
+      "recheck": false,
+      "changes": [
+        {
+          "key": "documents",
+          "label": "제출 서류",
+          "before": "필수: 사업신청서 1부(별지 1호 서식), 주민등록등본·초본(이주 전 타도시 주소 포함) 각 1부(업무담당자 공용발급), 가족관계증명서 1부(업무담당자 공용발급), 농업경영체등록확인서 1부, 건강보험자격득실확인서 1부, 재학증명서 1부(2026. 1. 1 기준, 신입생은 합격증명서), 통장사본 1부(보조금 청구 시)\n선택: 등록금 납입증명서(고지서) 사본 1부(대상자 선정 후, 보조금 청구 시 추후 제출 가능), 귀농교육 수료증 사본(해당 시), 마을 화합 및 기여 실적(해당 시)",
+          "after": "필수: 사업신청서 1부(별지 1호 서식), 주민등록등본(이주 전 타도시 주소 포함) 1부(업무담당자 공용발급), 주민등록초본(이주 전 타도시 주소 포함) 1부(업무담당자 공용발급), 가족관계증명서 1부(업무담당자 공용발급), 농업경영체등록확인서 1부, 건강보험자격득실확인서 1부, 재학증명서 1부(2026. 1. 1 기준, 신입생은 합격증명서), 통장사본 1부(보조금 청구 시)\n선택: 등록금 납입증명서(고지서) 사본 1부(대상자 선정 후, 보조금 청구 시 추후 제출 가능), 귀농교육 수료증 사본(해당 시), 마을 화합 및 기여 실적(해당 시)"
+        }
+      ]
+    },
+    {
+      "scholarship_id": "EX-2026-002",
+      "days_before": 7,
+      "register_at": "10:17",
+      "edit_minutes": 32,
+      "approve_next_day": false,
+      "approve_at": "15:23",
+      "recheck": true,
+      "changes": [
+        {
+          "key": "contact_phone",
+          "label": "문의 전화",
+          "before": "",
+          "after": "063-620-5603"
+        }
+      ]
+    },
+    {
+      "scholarship_id": "EX-2026-003",
+      "days_before": 12,
+      "register_at": "11:34",
+      "edit_minutes": 39,
+      "approve_next_day": false,
+      "approve_at": "16:46",
+      "recheck": false,
+      "changes": []
+    },
+    {
+      "scholarship_id": "EX-2026-004",
+      "days_before": 5,
+      "register_at": "09:51",
+      "edit_minutes": 46,
+      "approve_next_day": true,
+      "approve_at": "17:09",
+      "recheck": false,
+      "changes": [
+        {
+          "key": "contact_phone",
+          "label": "문의 전화",
+          "before": "",
+          "after": "033-737-2309"
+        },
+        {
+          "key": "recommendation",
+          "label": "추천서",
+          "before": "",
+          "after": "필요 없음"
+        },
+        {
+          "key": "documents",
+          "label": "제출 서류",
+          "before": "필수: 지원신청서(첨부 서식: 다자녀가정 특별지원(대학등록금) 지원신청서.hwp), 등록금 납부필증 또는 납입증명(확인)서 1부, 통장사본(보호자 또는 자녀) 1부, 등본 및 가족관계증명서(보호자 기준) 각 1부",
+          "after": "필수: 지원신청서(첨부 서식: 다자녀가정 특별지원(대학등록금) 지원신청서.hwp), 등록금 납부필증 또는 납입증명(확인)서 1부, 통장사본(보호자 또는 자녀) 1부, 주민등록등본(보호자 기준) 1부, 가족관계증명서(보호자 기준) 1부"
+        }
+      ]
+    },
+    {
+      "scholarship_id": "EX-2026-005",
+      "days_before": 10,
+      "register_at": "10:08",
+      "edit_minutes": 53,
+      "approve_next_day": false,
+      "approve_at": "14:32",
+      "recheck": false,
+      "changes": [
+        {
+          "key": "contact_phone",
+          "label": "문의 전화",
+          "before": "",
+          "after": "033-460-4308"
+        },
+        {
+          "key": "documents",
+          "label": "제출 서류",
+          "before": "필수: 장학생지원서 및 개인정보 수집·이용제공 및 조회 동의서(장학관리시스템에서 작성), 인제군에 2년 이상 계속 거주한 부 또는 모의 주민등록등본(주소변동사항 포함, 제출일 기준 1개월 내 발급). 부 또는 모가 세대주가 아니면 주민등록초본(주소변동사항 포함) 추가, 통장사본(지원서에 기입한 친권자 또는 학생 본인), 재학생: 재학증명서(2026년 1, 2학기 기준 학년으로 발급, 제출일 기준 1개월 내 발급), 재학생: 성적증명서(전체 학년 성적이 나오도록 발급, 제출일 기준 1개월 내 발급), 신입생: 등록금 납부확인서(3월 이후 신청자는 재학증명서 추가), 편입생: 합격증명서, 재학증명서, 前학교 성적증명서(제출일 기준 1개월 내 발급), 예체능 특기자: 재학증명서, 전년도 수상실적 증명서류(상장 등, 수상자명·순위·대회 규모가 모두 기재된 서류)\n선택: 가족관계증명서(등본상 친권자와 자녀의 주소가 다른 경우에 한함, 제출일 기준 1개월 내 발급), 국민기초생활수급자는 수급자증명서, 장애인의 자녀는 장애인증명서 등 입증 서류(우선 선발 대상인 경우), 친권자가 부 또는 모가 아닌 경우 위탁아동증명서 등 입증 서류, 전공심화 과정 재학생의 경우 전공심화 증빙서류(재학증명서, 전공심화과정 합격증명서 등)",
+          "after": "필수: 장학생지원서 및 개인정보 수집·이용제공 및 조회 동의서(장학관리시스템에서 작성), 인제군에 2년 이상 계속 거주한 부 또는 모의 주민등록등본(주소변동사항 포함, 제출일 기준 1개월 내 발급). 부 또는 모가 세대주가 아니면 주민등록초본(주소변동사항 포함) 추가, 통장사본(지원서에 기입한 친권자 또는 학생 본인), 재학생: 재학증명서(2026년 1, 2학기 기준 학년으로 발급, 제출일 기준 1개월 내 발급), 재학생: 성적증명서(전체 학년 성적이 나오도록 발급, 제출일 기준 1개월 내 발급), 신입생: 등록금 납부확인서, 신입생(3월 이후 신청자): 재학증명서, 편입생: 합격증명서(제출일 기준 1개월 내 발급), 편입생: 재학증명서(제출일 기준 1개월 내 발급), 편입생: 前학교 성적증명서(제출일 기준 1개월 내 발급), 예체능 특기자: 재학증명서, 예체능 특기자: 전년도 수상실적 증명서류(상장 등, 수상자명·순위·대회 규모가 모두 기재된 서류)\n선택: 가족관계증명서(등본상 친권자와 자녀의 주소가 다른 경우에 한함, 제출일 기준 1개월 내 발급), 국민기초생활수급자는 수급자증명서, 장애인의 자녀는 장애인증명서 등 입증 서류(우선 선발 대상인 경우), 친권자가 부 또는 모가 아닌 경우 위탁아동증명서 등 입증 서류, 전공심화 과정 재학생의 경우 전공심화 증빙서류(재학증명서, 전공심화과정 합격증명서 등)"
+        }
+      ]
+    },
+    {
+      "scholarship_id": "EX-2026-006",
+      "days_before": 3,
+      "register_at": "11:25",
+      "edit_minutes": 60,
+      "approve_next_day": false,
+      "approve_at": "15:55",
+      "recheck": true,
+      "changes": [
+        {
+          "key": "contact_phone",
+          "label": "문의 전화",
+          "before": "",
+          "after": "033-460-4308"
+        }
+      ]
+    },
+    {
+      "scholarship_id": "EX-2026-007",
+      "days_before": 8,
+      "register_at": "09:42",
+      "edit_minutes": 67,
+      "approve_next_day": true,
+      "approve_at": "16:18",
+      "recheck": false,
+      "changes": [
+        {
+          "key": "contact_phone",
+          "label": "문의 전화",
+          "before": "",
+          "after": "033-680-3314"
+        },
+        {
+          "key": "recommendation",
+          "label": "추천서",
+          "before": "",
+          "after": "필요 없음"
+        }
+      ]
+    },
+    {
+      "scholarship_id": "EX-2026-008",
+      "days_before": 13,
+      "register_at": "10:59",
+      "edit_minutes": 74,
+      "approve_next_day": false,
+      "approve_at": "17:41",
+      "recheck": false,
+      "changes": [
+        {
+          "key": "contact_phone",
+          "label": "문의 전화",
+          "before": "",
+          "after": "043-641-5302"
+        },
+        {
+          "key": "recommendation",
+          "label": "추천서",
+          "before": "",
+          "after": "필요 없음"
+        }
+      ]
+    },
+    {
+      "scholarship_id": "EX-2026-009",
+      "days_before": 6,
+      "register_at": "11:16",
+      "edit_minutes": 31,
+      "approve_next_day": false,
+      "approve_at": "14:04",
+      "recheck": false,
+      "changes": [
+        {
+          "key": "contact_phone",
+          "label": "문의 전화",
+          "before": "",
+          "after": "061-351-0575"
+        }
+      ]
+    },
+    {
+      "scholarship_id": "EX-2026-010",
+      "days_before": 11,
+      "register_at": "09:33",
+      "edit_minutes": 38,
+      "approve_next_day": true,
+      "approve_at": "15:27",
+      "recheck": true,
+      "changes": [
+        {
+          "key": "quota",
+          "label": "선발 규모",
+          "before": "",
+          "after": "53명 내외(기존 장학생 포함)"
+        },
+        {
+          "key": "contact_email",
+          "label": "제출·문의 이메일",
+          "before": "",
+          "after": "jyjeong0106@gangbuk.go.kr"
+        },
+        {
+          "key": "contact_phone",
+          "label": "문의 전화",
+          "before": "",
+          "after": "02-901-6292"
+        }
+      ]
+    },
+    {
+      "scholarship_id": "EX-2026-011",
+      "days_before": 4,
+      "register_at": "10:50",
+      "edit_minutes": 45,
+      "approve_next_day": false,
+      "approve_at": "16:50",
+      "recheck": false,
+      "changes": [
+        {
+          "key": "quota",
+          "label": "선발 규모",
+          "before": "선발결과에 따라 조정",
+          "after": "00명"
+        },
+        {
+          "key": "contact_phone",
+          "label": "문의 전화",
+          "before": "",
+          "after": "055-650-2622"
+        }
+      ]
+    },
+    {
+      "scholarship_id": "EX-2026-012",
+      "days_before": 9,
+      "register_at": "11:07",
+      "edit_minutes": 52,
+      "approve_next_day": false,
+      "approve_at": "17:13",
+      "recheck": false,
+      "changes": [
+        {
+          "key": "quota",
+          "label": "선발 규모",
+          "before": "",
+          "after": "8명"
+        },
+        {
+          "key": "contact_email",
+          "label": "제출·문의 이메일",
+          "before": "",
+          "after": "won204-19@naver.com"
+        },
+        {
+          "key": "contact_phone",
+          "label": "문의 전화",
+          "before": "",
+          "after": "02-574-6282"
+        },
+        {
+          "key": "recommendation",
+          "label": "추천서",
+          "before": "",
+          "after": "필요 없음"
+        }
+      ]
+    },
+    {
+      "scholarship_id": "EX-2026-013",
+      "days_before": 2,
+      "register_at": "09:24",
+      "edit_minutes": 59,
+      "approve_next_day": true,
+      "approve_at": "14:36",
+      "recheck": false,
+      "changes": [
+        {
+          "key": "quota",
+          "label": "선발 규모",
+          "before": "",
+          "after": "20명 이내"
+        },
+        {
+          "key": "contact_email",
+          "label": "제출·문의 이메일",
+          "before": "",
+          "after": "foundation@stxfoundation.or.kr"
+        },
+        {
+          "key": "contact_phone",
+          "label": "문의 전화",
+          "before": "",
+          "after": "02-2271-9351"
+        },
+        {
+          "key": "recommendation",
+          "label": "추천서",
+          "before": "",
+          "after": "필요 없음"
+        }
+      ]
+    },
+    {
+      "scholarship_id": "EX-2026-014",
+      "days_before": 7,
+      "register_at": "10:41",
+      "edit_minutes": 66,
+      "approve_next_day": false,
+      "approve_at": "15:59",
+      "recheck": true,
+      "changes": [
+        {
+          "key": "contact_email",
+          "label": "제출·문의 이메일",
+          "before": "",
+          "after": "ecfcsf@ecfc.co.kr"
+        },
+        {
+          "key": "contact_phone",
+          "label": "문의 전화",
+          "before": "",
+          "after": "02-6936-9359"
+        },
+        {
+          "key": "recommendation",
+          "label": "추천서",
+          "before": "",
+          "after": "필요 없음"
+        }
+      ]
+    },
+    {
+      "scholarship_id": "EX-2026-015",
+      "days_before": 12,
+      "register_at": "11:58",
+      "edit_minutes": 73,
+      "approve_next_day": false,
+      "approve_at": "16:22",
+      "recheck": false,
+      "changes": [
+        {
+          "key": "quota",
+          "label": "선발 규모",
+          "before": "",
+          "after": "00명"
+        },
+        {
+          "key": "contact_email",
+          "label": "제출·문의 이메일",
+          "before": "",
+          "after": "parkshinyangfun@gmail.com"
+        },
+        {
+          "key": "source_url",
+          "label": "공고 원문 링크",
+          "before": "https://uds.korea.ac.kr/bbs/cwms/507/183808/download.do",
+          "after": "https://fund.korea.ac.kr/bbs/cwms/507/274060/artclView.do | https://uds.korea.ac.kr/bbs/cwms/507/183808/download.do"
+        },
+        {
+          "key": "recommendation",
+          "label": "추천서",
+          "before": "",
+          "after": "필요 없음"
+        },
+        {
+          "key": "posted_at",
+          "label": "공고 게시일",
+          "before": "",
+          "after": "2026-10-29"
+        }
+      ]
+    },
+    {
+      "scholarship_id": "EX-2026-016",
+      "days_before": 5,
+      "register_at": "09:15",
+      "edit_minutes": 30,
+      "approve_next_day": true,
+      "approve_at": "17:45",
+      "recheck": false,
+      "changes": [
+        {
+          "key": "contact_email",
+          "label": "제출·문의 이메일",
+          "before": "",
+          "after": "ilshin.scholarship@gmail.com"
+        },
+        {
+          "key": "recommendation",
+          "label": "추천서",
+          "before": "",
+          "after": "필요 없음"
+        }
+      ]
+    },
+    {
+      "scholarship_id": "EX-2026-017",
+      "days_before": 10,
+      "register_at": "10:32",
+      "edit_minutes": 37,
+      "approve_next_day": false,
+      "approve_at": "14:08",
+      "recheck": false,
+      "changes": [
+        {
+          "key": "contact_email",
+          "label": "제출·문의 이메일",
+          "before": "",
+          "after": "egisf@egifoundation.or.kr"
+        }
+      ]
+    },
+    {
+      "scholarship_id": "EX-2026-018",
+      "days_before": 3,
+      "register_at": "11:49",
+      "edit_minutes": 44,
+      "approve_next_day": false,
+      "approve_at": "15:31",
+      "recheck": true,
+      "changes": [
+        {
+          "key": "amount",
+          "label": "지원 금액",
+          "before": "원문 미기재",
+          "after": ""
+        },
+        {
+          "key": "contact_phone",
+          "label": "문의 전화",
+          "before": "",
+          "after": "02-3489-4200"
+        },
+        {
+          "key": "documents",
+          "label": "제출 서류",
+          "before": "필수: 장학금 지원서(소정양식, 서식파일 사용), 자기소개서(소정양식, 대학생 이상만 제출, 양식 내 지정 사항 포함), 재학증명서 및 전학년 성적증명서(대학원 이상 지원자는 대학교 전학년 성적증명서 추가), 소속학교 추천서(소정양식, 지도교수 또는 학장 작성 후 scholarship@sarang.org로 직접 메일 발송), 가족관계증명서(외국인은 인적사항 증명 서류)\n선택: 기독교인인 경우 소속교회 담임목사 추천서(소정양식, 사랑의교회 교인은 소속부서 또는 지역 담당 교역자 추천서), 미자립교회 목회자 자녀의 경우 해당교회 최근 주보 1매, 기타 위원회가 필요 시 추가로 요구하는 서류",
+          "after": "필수: 장학금 지원서(소정양식, 서식파일 사용), 자기소개서(소정양식, 대학생 이상만 제출, 양식 내 지정 사항 포함), 재학증명서, 전학년 성적증명서(대학원 이상 지원자는 대학교 전학년 성적증명서 추가), 소속학교 추천서(소정양식, 지도교수 또는 학장 작성 후 scholarship@sarang.org로 직접 메일 발송), 가족관계증명서(외국인은 인적사항 증명 서류)\n선택: 기독교인인 경우 소속교회 담임목사 추천서(소정양식, 사랑의교회 교인은 소속부서 또는 지역 담당 교역자 추천서), 미자립교회 목회자 자녀의 경우 해당교회 최근 주보 1매, 기타 위원회가 필요 시 추가로 요구하는 서류"
+        }
+      ]
+    },
+    {
+      "scholarship_id": "EX-2026-019",
+      "days_before": 8,
+      "register_at": "09:06",
+      "edit_minutes": 51,
+      "approve_next_day": true,
+      "approve_at": "16:54",
+      "recheck": false,
+      "changes": [
+        {
+          "key": "quota",
+          "label": "선발 규모",
+          "before": "",
+          "after": "00명"
+        },
+        {
+          "key": "contact_email",
+          "label": "제출·문의 이메일",
+          "before": "",
+          "after": "jaegyeom.jo@doosan.com"
+        },
+        {
+          "key": "contact_phone",
+          "label": "문의 전화",
+          "before": "",
+          "after": "02-708-5514"
+        },
+        {
+          "key": "forms",
+          "label": "지원 양식",
+          "before": "[필수] 추천서 양식 (EX-2026-019_recommendation_form.pdf)",
+          "after": "[필수] 추천서 양식 (EX-2026-019_recommendation_form.docx)"
+        },
+        {
+          "key": "conditions",
+          "label": "자격 조건",
+          "before": "[필수·자동] 현재 학기 == 3 — “2027년 3월(1학기) 기준, 2학년 1학기 진학 예정자”",
+          "after": "[필수·자동] 현재 학년 == 1 — “2027년 3월(1학기) 기준, 2학년 1학기 진학 예정자”"
+        }
+      ]
+    },
+    {
+      "scholarship_id": "EX-2026-020",
+      "days_before": 13,
+      "register_at": "10:23",
+      "edit_minutes": 58,
+      "approve_next_day": false,
+      "approve_at": "17:17",
+      "recheck": false,
+      "changes": [
+        {
+          "key": "quota",
+          "label": "선발 규모",
+          "before": "",
+          "after": "35명(기존 장학생 포함)"
+        },
+        {
+          "key": "contact_email",
+          "label": "제출·문의 이메일",
+          "before": "",
+          "after": "recovery.leeyc@gmail.com"
+        },
+        {
+          "key": "contact_phone",
+          "label": "문의 전화",
+          "before": "",
+          "after": "02-6494-2031"
+        },
+        {
+          "key": "recommendation",
+          "label": "추천서",
+          "before": "",
+          "after": "필요 없음"
+        }
+      ]
+    },
+    {
+      "scholarship_id": "EX-2026-021",
+      "days_before": 6,
+      "register_at": "11:40",
+      "edit_minutes": 65,
+      "approve_next_day": false,
+      "approve_at": "14:40",
+      "recheck": false,
+      "changes": [
+        {
+          "key": "contact_phone",
+          "label": "문의 전화",
+          "before": "",
+          "after": "02-521-2711"
+        },
+        {
+          "key": "forms",
+          "label": "지원 양식",
+          "before": "[필수] 자기소개서 양식 (EX-2026-021_essay_form.pdf)",
+          "after": "[필수] 자기소개서 양식 (EX-2026-021_essay_form.hwp)"
+        },
+        {
+          "key": "prep.essays",
+          "label": "자기소개서 문항",
+          "before": "",
+          "after": "[자기소개서 1 (자기소개서 양식 4쪽)] 장학금 지원동기 및 본인의 강점/약점\n[자기소개서 2 (자기소개서 양식 4쪽)] 전공선택 이유 및 장기적으로 이루고싶은 학문적 목표 또는 공학발전을 위한 포부\n[자기소개서 3 (자기소개서 양식 4쪽)] 대학기간동안 학업 및 자기계발 계획\n[자기소개서 4 (자기소개서 양식 4쪽)] 해동과학문화재단 혹은 김정식회장님에 대해 알고 있는 부분"
+        },
+        {
+          "key": "prep.writing_rules",
+          "label": "작성 규칙",
+          "before": "접수처: 대학 장학 담당처(소속 대학 기준)\n제출 방법은 원문에 한양대 학부 메일(phoo1111@hanyang.ac.kr)로 적혀 있으나 이는 한양대 학부 공지 기준이므로 숙명여대 지원자에게 적용되는지 확인 필요\n(한양대 학부 공지 기준) 메일 제목: [해동과학문화재단] 성명(학번)\n(한양대 학부 공지 기준) 메일 내용: 학과 / 학년 / 학번 / 성명 / 누적평점(2026-2학기 성적포함)\n(한양대 학부 공지 기준) 행정팀에서 1차 선발된 학생만 서류 제출",
+          "after": "접수처: 대학 장학 담당처(소속 대학 기준)\n제출 방법은 원문에 한양대 학부 메일(phoo1111@hanyang.ac.kr)로 적혀 있으나 이는 한양대 학부 공지 기준이므로 숙명여대 지원자에게 적용되는지 확인 필요\n(한양대 학부 공지 기준) 메일 제목: [해동과학문화재단] 성명(학번)\n(한양대 학부 공지 기준) 메일 내용: 학과 / 학년 / 학번 / 성명 / 누적평점(2026-2학기 성적포함)\n(한양대 학부 공지 기준) 행정팀에서 1차 선발된 학생만 서류 제출\n자기소개서: 총 1,500자 이상, 10pt, 맑은 고딕, 필요시 다음장 작성 가능 (자기소개서 양식 4쪽)"
+        },
+        {
+          "key": "conditions",
+          "label": "자격 조건",
+          "before": "[필수·사람 확인] 현재 학기 in [3, 4, 5] — “27년 1학기 기준 2-1,2-2.3-1 진학”",
+          "after": "[필수·자동] 현재 학기 >= 2 — “27년 1학기 기준 2-1,2-2.3-1 진학”\n[필수·자동] 현재 학기 <= 4 — “27년 1학기 기준 2-1,2-2.3-1 진학”"
+        }
+      ]
+    },
+    {
+      "scholarship_id": "EX-2026-022",
+      "days_before": 11,
+      "register_at": "09:57",
+      "edit_minutes": 72,
+      "approve_next_day": true,
+      "approve_at": "15:03",
+      "recheck": true,
+      "changes": [
+        {
+          "key": "contact_email",
+          "label": "제출·문의 이메일",
+          "before": "",
+          "after": "dsa@dsa.or.kr"
+        },
+        {
+          "key": "contact_phone",
+          "label": "문의 전화",
+          "before": "",
+          "after": "02-922-1600"
+        },
+        {
+          "key": "recommendation",
+          "label": "추천서",
+          "before": "",
+          "after": "필요 없음"
+        },
+        {
+          "key": "posted_at",
+          "label": "공고 게시일",
+          "before": "",
+          "after": "2026-10-02"
+        }
+      ]
+    },
+    {
+      "scholarship_id": "EX-2026-023",
+      "days_before": 4,
+      "register_at": "10:14",
+      "edit_minutes": 29,
+      "approve_next_day": false,
+      "approve_at": "16:26",
+      "recheck": false,
+      "changes": [
+        {
+          "key": "contact_email",
+          "label": "제출·문의 이메일",
+          "before": "",
+          "after": "cafl@cbck.kr"
+        },
+        {
+          "key": "contact_phone",
+          "label": "문의 전화",
+          "before": "",
+          "after": "02-460-7533"
+        },
+        {
+          "key": "forms",
+          "label": "지원 양식",
+          "before": "[필수] 자기소개서 양식 (EX-2026-023_essay_form.pdf)",
+          "after": "[필수] 자기소개서 양식 (EX-2026-023_essay_form.docx)"
+        },
+        {
+          "key": "prep.essays",
+          "label": "자기소개서 문항",
+          "before": "",
+          "after": "[자기소개서 1 (자기소개서 양식 3쪽)] 지원 동기\n[자기소개서 2 (자기소개서 양식 3쪽)] 재정 지원 필요성\n[학업 계획서 (자기소개서 양식 5쪽)] 앞으로의 학업 계획을 구체적으로 기재하시기 바랍니다(석·박사의 경우 연구 계획 포함)."
+        }
+      ]
+    },
+    {
+      "scholarship_id": "EX-2026-024",
+      "days_before": 9,
+      "register_at": "11:31",
+      "edit_minutes": 36,
+      "approve_next_day": false,
+      "approve_at": "17:49",
+      "recheck": false,
+      "changes": [
+        {
+          "key": "contact_phone",
+          "label": "문의 전화",
+          "before": "",
+          "after": "02-752-8590"
+        },
+        {
+          "key": "conditions",
+          "label": "자격 조건",
+          "before": "[필수·자동] 학자금 지원구간 <= 6 — “한국장학재단 학자금지원구간 중 0분위~6분위”\n[제외·사람 확인] 직접 확인: 9학기 진학자 및 부분 등록자 — “지원 제외: 9학기 진학자 및 부분 등록자”",
+          "after": "[필수·사람 확인] 학자금 지원구간 <= 6 — “한국장학재단 학자금지원구간 중 0분위~6분위”\n[제외·자동] 현재 학기 >= 8 — “지원 제외: 9학기 진학자 및 부분 등록자”\n[제외·사람 확인] 직접 확인: 부분 등록자 — “지원 제외: 9학기 진학자 및 부분 등록자”"
+        }
+      ]
+    },
+    {
+      "scholarship_id": "EX-2026-025",
+      "days_before": 2,
+      "register_at": "09:48",
+      "edit_minutes": 43,
+      "approve_next_day": true,
+      "approve_at": "14:12",
+      "recheck": false,
+      "changes": [
+        {
+          "key": "contact_phone",
+          "label": "문의 전화",
+          "before": "",
+          "after": "02-6310-7878"
+        },
+        {
+          "key": "conditions",
+          "label": "자격 조건",
+          "before": "[필수·사람 확인] 직접 확인: 학부 2·3학년 (5년 또는 6년제 전공은 각각 2~4학년·2~5학년 재학자) — “학제가 5년 혹은 6년인 전공에 한하여, 각각 2~4학년과 2~5학년에 재학중인 자”",
+          "after": "[필수·자동] 현재 학년 >= 2 — “학부 2, 3 학년이며 2 개 학기 이상 이수자”\n[필수·자동] 현재 학년 <= 3 — “학부 2, 3 학년이며 2 개 학기 이상 이수자”"
+        }
+      ]
+    },
+    {
+      "scholarship_id": "EX-2026-026",
+      "days_before": 7,
+      "register_at": "10:05",
+      "edit_minutes": 50,
+      "approve_next_day": false,
+      "approve_at": "15:35",
+      "recheck": true,
+      "changes": [
+        {
+          "key": "contact_email",
+          "label": "제출·문의 이메일",
+          "before": "",
+          "after": "scholar002@ikef.or.kr"
+        },
+        {
+          "key": "forms",
+          "label": "지원 양식",
+          "before": "[필수] 자기소개서 양식 (EX-2026-026_essay_form.pdf)",
+          "after": "[필수] 자기소개서 양식 (EX-2026-026_essay_form.hwp)"
+        },
+        {
+          "key": "prep.essays",
+          "label": "자기소개서 문항",
+          "before": "",
+          "after": "[자기소개서 1 (자기소개서 양식 2쪽)] 장학금 신청사유\n[자기소개서 2 (자기소개서 양식 2쪽)] 경제적 사정 기술\n[자기소개서 3 (자기소개서 양식 2쪽)] 학업계획 (재학중)\n[자기소개서 4 (자기소개서 양식 2쪽)] 진로계획 (졸업 이후)"
+        }
+      ]
+    },
+    {
+      "scholarship_id": "IN-2026-001",
+      "days_before": 12,
+      "register_at": "11:22",
+      "edit_minutes": 57,
+      "approve_next_day": false,
+      "approve_at": "16:58",
+      "recheck": false,
+      "changes": [
+        {
+          "key": "amount",
+          "label": "지원 금액",
+          "before": "",
+          "after": "등록금 전액(기수혜 장학금이 있으면 차액)"
+        },
+        {
+          "key": "quota",
+          "label": "선발 규모",
+          "before": "",
+          "after": "2명"
+        },
+        {
+          "key": "contact_email",
+          "label": "제출·문의 이메일",
+          "before": "",
+          "after": "scholarship@sookmyung.ac.kr"
+        },
+        {
+          "key": "conditions",
+          "label": "자격 조건",
+          "before": "[필수·사람 확인] 직접 확인: 3학년 정규학기 — “3학년 정규학기 재학생”",
+          "after": "[필수·자동] 현재 학년 == 3 — “3학년 정규학기 재학생”"
+        }
+      ]
+    },
+    {
+      "scholarship_id": "IN-2026-002",
+      "days_before": 5,
+      "register_at": "09:39",
+      "edit_minutes": 64,
+      "approve_next_day": true,
+      "approve_at": "17:21",
+      "recheck": false,
+      "changes": [
+        {
+          "key": "amount",
+          "label": "지원 금액",
+          "before": "",
+          "after": "180만원(6개월간 월 30만원)"
+        },
+        {
+          "key": "quota",
+          "label": "선발 규모",
+          "before": "",
+          "after": "○명"
+        },
+        {
+          "key": "recommendation",
+          "label": "추천서",
+          "before": "",
+          "after": "필요 없음"
+        },
+        {
+          "key": "group_id",
+          "label": "같은 장학 묶음",
+          "before": "KYEONGSANG-SCHOLARSHIP",
+          "after": "KYEONGSANG-SCHOLARSHIP-BUSINESS"
+        },
+        {
+          "key": "posted_at",
+          "label": "공고 게시일",
+          "before": "",
+          "after": "2026-11-18"
+        },
+        {
+          "key": "forms",
+          "label": "지원 양식",
+          "before": "[필수] 신청서 (IN-2026-002_application_form.pdf)",
+          "after": "[필수] 신청서 (IN-2026-002_application_form.hwp)"
+        }
+      ]
+    },
+    {
+      "scholarship_id": "IN-2026-003",
+      "days_before": 10,
+      "register_at": "10:56",
+      "edit_minutes": 71,
+      "approve_next_day": false,
+      "approve_at": "14:44",
+      "recheck": false,
+      "changes": [
+        {
+          "key": "organization",
+          "label": "기관",
+          "before": "경제학과",
+          "after": "경제학부"
+        },
+        {
+          "key": "amount",
+          "label": "지원 금액",
+          "before": "",
+          "after": "180만원(6개월간 월 30만원)"
+        },
+        {
+          "key": "quota",
+          "label": "선발 규모",
+          "before": "",
+          "after": "○명"
+        },
+        {
+          "key": "recommendation",
+          "label": "추천서",
+          "before": "",
+          "after": "필요 없음"
+        },
+        {
+          "key": "group_id",
+          "label": "같은 장학 묶음",
+          "before": "KYEONGSANG-SCHOLARSHIP",
+          "after": "KYEONGSANG-SCHOLARSHIP-ECONOMICS"
+        },
+        {
+          "key": "posted_at",
+          "label": "공고 게시일",
+          "before": "",
+          "after": "2026-11-11"
+        },
+        {
+          "key": "forms",
+          "label": "지원 양식",
+          "before": "[필수] 신청서 (IN-2026-003_application_form.pdf)",
+          "after": "[필수] 신청서 (IN-2026-003_application_form.hwp)"
+        }
+      ]
+    },
+    {
+      "scholarship_id": "IN-2026-004",
+      "days_before": 3,
+      "register_at": "11:13",
+      "edit_minutes": 28,
+      "approve_next_day": false,
+      "approve_at": "15:07",
+      "recheck": true,
+      "changes": [
+        {
+          "key": "amount",
+          "label": "지원 금액",
+          "before": "",
+          "after": "100만원"
+        },
+        {
+          "key": "quota",
+          "label": "선발 규모",
+          "before": "",
+          "after": "11명"
+        },
+        {
+          "key": "contact_email",
+          "label": "제출·문의 이메일",
+          "before": "",
+          "after": "scholarship@sookmyung.ac.kr"
+        },
+        {
+          "key": "contact_phone",
+          "label": "문의 전화",
+          "before": "",
+          "after": "02-710-9811"
+        },
+        {
+          "key": "forms",
+          "label": "지원 양식",
+          "before": "[필수] 신청서 (IN-2026-004_application_form.pdf)",
+          "after": "[필수] 신청서 (IN-2026-004_application_form.hwp)"
+        },
+        {
+          "key": "conditions",
+          "label": "자격 조건",
+          "before": "[필수·자동] 현재 학기 in [1, 2, 3, 4] — “학부 1~2학년(1~4학기) 재학생”",
+          "after": "[필수·자동] 현재 학기 <= 4 — “학부 1~2학년(1~4학기) 재학생”"
+        }
+      ]
+    },
+    {
+      "scholarship_id": "IN-2026-005",
+      "days_before": 8,
+      "register_at": "09:30",
+      "edit_minutes": 35,
+      "approve_next_day": true,
+      "approve_at": "16:30",
+      "recheck": false,
+      "changes": [
+        {
+          "key": "quota",
+          "label": "선발 규모",
+          "before": "최상위 1명 / 상위 50% 이내 00명(원문 미기재, 예산 범위 내)",
+          "after": "최상위 1명 / 상위 50% 이내 00명"
+        },
+        {
+          "key": "contact_phone",
+          "label": "문의 전화",
+          "before": "",
+          "after": "02-710-9015"
+        },
+        {
+          "key": "source_url",
+          "label": "공고 원문 링크",
+          "before": "",
+          "after": "https://www.sookmyung.ac.kr/kr/news/important-notice.do?mode=view&articleNo=95085"
+        },
+        {
+          "key": "posted_at",
+          "label": "공고 게시일",
+          "before": "",
+          "after": "2026-09-16"
+        }
+      ]
+    }
+  ]
+}

@@ -37,6 +37,7 @@ export const FIELD_LABELS: Record<string, string> = {
   is_graduating_semester: "졸업학기 여부",
   admission_type: "입학 유형",
   program_length_years: "수업연한",
+  birth_date: "생년월일",
   nationality: "국적",
   income_bracket: "학자금 지원구간",
   residence_region: "현재 거주 지역",

@@ -1,32 +1,32 @@
 {
+  "student_id": "VS-0006",
+  "display_name": "가상 학생 06",
+  "scenario_description": "강원 고성군에 사는 가족자원경영학과 다자녀 가구 학생",
+  "demo_only": true,
+  "email": "vs0006@sookmyung.ac.kr",
   "degree": "학부",
   "enrollment_status": "재학",
   "current_year": 2,
   "current_semester": 4,
   "completed_semesters": 3,
+  "college": "생활과학대학",
+  "department": "가족자원경영학과",
   "majors": [
     "가족자원경영학과"
+  ],
+  "academic_fields": [
+    "인문"
   ],
   "gpa_prev": 3.8,
   "gpa_total": 3.7,
   "gpa_prev_43": 3.63,
   "gpa_total_43": 3.54,
   "prev_semester_credits": 15.0,
+  "current_semester_credits": 18.0,
   "is_graduating_semester": false,
   "admission_type": "신입",
+  "program_length_years": 4,
   "income_bracket": 6,
-  "nationality": "대한민국",
-  "hometown_region": "강원특별자치도 고성군",
-  "residence_region": "강원특별자치도 고성군",
-  "housing_type": "자취",
-  "special_status": [
-    "다자녀"
-  ],
-  "employed": false,
-  "volunteer_hours": 20.0,
-  "activities": [
-    "교내 멘토링"
-  ],
   "scholarship_history": [
     {
       "scholarship_name": "2026학년도 하반기 인석장학금 장학생 선발 안내",
@@ -45,14 +45,17 @@
       "currently_receiving": true
     }
   ],
-  "demo_only": true,
-  "student_id": "VS-0006",
-  "display_name": "가상 학생 06",
-  "scenario_description": "강원 고성군에 사는 가족자원경영학과 다자녀 가구 학생",
-  "college": "생활과학대학",
-  "department": "가족자원경영학과",
-  "academic_fields": [
-    "인문"
+  "birth_date": "2006-10-02",
+  "nationality": "대한민국",
+  "hometown_region": "강원특별자치도 고성군",
+  "residence_region": "강원특별자치도 고성군",
+  "housing_type": "부모님 집",
+  "special_status": [
+    "다자녀"
   ],
-  "program_length_years": 4
+  "employed": false,
+  "volunteer_hours": 20.0,
+  "activities": [
+    "교내 멘토링"
+  ]
 }

@@ -43,7 +43,7 @@ def test_get_virtual_student() -> None:
     response = client.get("/mock-portal/students/VS-0001")
     assert response.status_code == 200
     student = response.json()
-    assert student["display_name"] == "가상 학생 01"
+    assert student["display_name"] == "눈송이"
     assert isinstance(student["special_status"], list)
     assert student["demo_only"] is True
 

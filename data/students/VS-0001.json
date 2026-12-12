@@ -1,20 +1,51 @@
 {
+  "student_id": "VS-0001",
+  "display_name": "눈송이",
+  "scenario_description": "자동 판정 조건을 가장 많이 충족하는 경제학부 2학년 학생 (지원 가능 대표, 시연용)",
+  "demo_only": true,
+  "email": "noonsong0522@sookmyung.ac.kr",
   "degree": "학부",
   "enrollment_status": "재학",
   "current_year": 2,
   "current_semester": 4,
   "completed_semesters": 3,
+  "college": "경상대학",
+  "department": "경제학부",
   "majors": [
     "경제학부"
   ],
-  "gpa_prev": 3.8,
-  "gpa_total": 3.7,
-  "gpa_prev_43": 3.63,
-  "gpa_total_43": 3.54,
-  "prev_semester_credits": 15.0,
+  "academic_fields": [
+    "인문"
+  ],
+  "gpa_prev": 4.1,
+  "gpa_total": 4.0,
+  "gpa_prev_43": 3.92,
+  "gpa_total_43": 3.82,
+  "prev_semester_credits": 18.0,
+  "current_semester_credits": 19.0,
   "is_graduating_semester": false,
   "admission_type": "신입",
-  "income_bracket": 3,
+  "program_length_years": 4,
+  "income_bracket": 1,
+  "scholarship_history": [
+    {
+      "scholarship_name": "2025학년도 2학기 성적우수장학금",
+      "scholarship_id": null,
+      "benefit_type": "등록금",
+      "semester": "2025-2",
+      "amount": 1500000,
+      "currently_receiving": false
+    },
+    {
+      "scholarship_name": "2026학년도 1학기 교내 근로장학금",
+      "scholarship_id": null,
+      "benefit_type": "근로",
+      "semester": "2026-1",
+      "amount": 1200000,
+      "currently_receiving": false
+    }
+  ],
+  "birth_date": "2006-05-22",
   "nationality": "대한민국",
   "hometown_region": "서울특별시",
   "residence_region": "서울특별시",
@@ -24,19 +55,10 @@
     "다자녀"
   ],
   "employed": false,
-  "volunteer_hours": 20.0,
+  "volunteer_hours": 48.0,
   "activities": [
-    "교내 멘토링"
-  ],
-  "scholarship_history": [],
-  "demo_only": true,
-  "student_id": "VS-0001",
-  "display_name": "가상 학생 01",
-  "scenario_description": "자동 판정 조건을 가장 많이 충족하는 경제학부 2학년 학생 (지원 가능 대표)",
-  "college": "경상대학",
-  "department": "경제학부",
-  "academic_fields": [
-    "인문"
-  ],
-  "program_length_years": 4
+    "교내 멘토링",
+    "경제학 학술동아리",
+    "교내 봉사동아리"
+  ]
 }

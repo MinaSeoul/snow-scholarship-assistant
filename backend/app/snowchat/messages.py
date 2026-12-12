@@ -56,10 +56,32 @@ def _value(v: Any) -> str:
     return str(v)
 
 
+# 생년월일은 판정 결과만 챗봇에 보낸다 (날짜 자체는 외부 AI로 보내지 않는다)
+_HIDDEN_ACTUAL = {"birth_date": "생년월일(판정에만 사용, 값 비공개)"}
+
+
+def _actual(reason: ConditionReason) -> str:
+    return _HIDDEN_ACTUAL.get(reason.field) or _value(reason.actual)
+
+
+def _message(reason: ConditionReason) -> str:
+    if reason.field in _HIDDEN_ACTUAL and not reason.checked_by_student:  # 학생 확인 문구에는 값이 없다
+        return "신청 기간 중 생일에 따라 만 나이가 달라져 신청 날짜에 따라 결과가 갈려요" if reason.result == "manual" else ""
+    return " ".join((reason.message or "").split())
+
+
 def _criterion(reason: ConditionReason) -> str:
     """기준값을 operator에 맞춰 읽기 쉽게: gte 3.5 → '3.5 이상'."""
     req = _value(reason.required)
     op = reason.operator
+    if reason.field == "birth_date":
+        if op == "gte":
+            return f"{req} 이후 출생"
+        if op == "lte":
+            return f"{req} 이전 출생"
+        if op == "between" and isinstance(reason.required, list) and len(reason.required) == 2:
+            start, end = reason.required
+            return f"{start or ''}~{end or ''} 출생"
     if op == "gte":
         return f"{req} 이상"
     if op == "lte":
@@ -124,15 +146,15 @@ def _check_line(reason: ConditionReason) -> str:
         TYPE_LABELS.get(reason.type, reason.type),
         RESULT_LABELS.get(reason.result, reason.result),
         f"기준 {_criterion(reason)}",
-        f"학생 {_value(reason.actual)}",
+        f"학생 {_actual(reason)}",
     ]
     ev = _evidence(reason)
     if ev:
         parts.append(ev)
     # 학생 값이 있는데 직접 확인이면 코드가 단정하지 않은 이유(예외 조항·비교 불가·프로필로 알 수 없음)가 message에 있다.
     # 이게 없으면 챗봇이 "3.3이라 기준에 못 미쳐요"처럼 미충족으로 말해 버린다.
-    if ((reason.result == "manual" and reason.actual is not None) or reason.checked_by_student) and reason.message:
-        parts.append(f"설명 {' '.join(reason.message.split())}")
+    if ((reason.result == "manual" and reason.actual is not None) or reason.checked_by_student) and _message(reason):
+        parts.append(f"설명 {_message(reason)}")
     guide = _guide(reason)
     if guide:
         parts.append(guide)
@@ -162,7 +184,7 @@ def _guide(reason: ConditionReason) -> str | None:
 def _met_item(reason: ConditionReason) -> str:
     if reason.checked_by_student:  # 학생이 원문을 보고 직접 확인함 (PUT /judge/checks)
         return f"{reason.label}(학생 확인)"
-    return f"{reason.label}({_value(reason.actual)})"
+    return f"{reason.label}({_actual(reason)})"
 
 
 def _deadline(title: str, d: DdayLike | None) -> str | None:

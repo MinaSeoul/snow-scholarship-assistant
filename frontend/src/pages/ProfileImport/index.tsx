@@ -51,6 +51,7 @@ const FIELDS: FieldSpec[] = [
   { key: "volunteer_hours", label: "봉사활동 시간", kind: "number" },
   { key: "expected_graduation", label: "졸업 예정", kind: "text", hint: "YYYY-MM" },
   { key: "email", label: "이메일", kind: "text", hint: "마감 알림 메일을 받는 주소" },
+  { key: "birth_date", label: "생년월일", kind: "text", hint: "YYYY-MM-DD (주민등록번호는 받지 않아요)" },
   { key: "residence_address", label: "거주지 주소", kind: "text", hint: "시·도와 시·군·구까지만 남기고 나머지는 버려요" },
 ];
 

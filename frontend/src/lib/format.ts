@@ -22,6 +22,13 @@ export function formatDate(value: string | null | undefined) {
   return new Intl.DateTimeFormat("ko-KR", { year: "numeric", month: "2-digit", day: "2-digit" }).format(date);
 }
 
+/** 생년월일 'YYYY-MM-DD' → '2006년 5월 22일' (시간대 변환 없이 글자 그대로 읽는다) */
+export function formatBirthDate(value: string | null | undefined): string {
+  if (!value) return "미입력";
+  const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(value);
+  return match ? `${match[1]}년 ${Number(match[2])}월 ${Number(match[3])}일` : value;
+}
+
 export function formatNumber(value: number | null | undefined, suffix = "") {
   if (value === null || value === undefined) return "미입력";
   return `${new Intl.NumberFormat("ko-KR").format(value)}${suffix}`;
