@@ -455,6 +455,59 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/applications": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Read Applications
+         * @description 나의 장학금 (최근 지원순). 판정과 D-day가 함께 와서 한 번 호출로 화면을 그릴 수 있다.
+         */
+        get: operations["read_applications_applications_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/applications/{scholarship_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Read Application
+         * @description 한 공고의 지원 상태. 지원하지 않았으면 status가 null.
+         */
+        get: operations["read_application_applications__scholarship_id__get"];
+        /**
+         * Start Application
+         * @description 지원을 시작한다 (지원 준비 중, 마감 알림 켜짐). 관심 공고에 있던 공고는 관심 공고에서 빠진다.
+         *     이미 지원 중이거나 결과를 입력한 공고면 그대로 돌려준다.
+         */
+        put: operations["start_application_applications__scholarship_id__put"];
+        post?: never;
+        /**
+         * Cancel Application
+         * @description 지원을 취소한다. 관심 공고에서 옮겨 온 공고면 관심 공고로 되돌린다. 지원하지 않은 공고여도 같은 결과다.
+         */
+        delete: operations["cancel_application_applications__scholarship_id__delete"];
+        options?: never;
+        head?: never;
+        /**
+         * Patch Application
+         * @description 마감 알림을 켜고 끄거나 결과(수혜 확정·선발되지 않음)를 입력한다. 수혜 확정은 관리자 수혜 학생 CSV에 들어간다.
+         */
+        patch: operations["patch_application_applications__scholarship_id__patch"];
+        trace?: never;
+    };
     "/admin/login": {
         parameters: {
             query?: never;
@@ -527,6 +580,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/admin/scholarships/{scholarship_id}/extract/stream": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Extract Saved Stream */
+        post: operations["extract_saved_stream_admin_scholarships__scholarship_id__extract_stream_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/admin/scholarships/{scholarship_id}/files": {
         parameters: {
             query?: never;
@@ -538,6 +608,24 @@ export interface paths {
         put?: never;
         /** Upload Files */
         post: operations["upload_files_admin_scholarships__scholarship_id__files_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/scholarships/{scholarship_id}/files/{filename}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Read File */
+        get: operations["read_file_admin_scholarships__scholarship_id__files__filename__get"];
+        /** Replace File */
+        put: operations["replace_file_admin_scholarships__scholarship_id__files__filename__put"];
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -561,15 +649,15 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/admin/scholarships/{scholarship_id}/files/{filename}": {
+    "/admin/groups": {
         parameters: {
             query?: never;
             header?: never;
             path?: never;
             cookie?: never;
         };
-        /** Read File */
-        get: operations["read_file_admin_scholarships__scholarship_id__files__filename__get"];
+        /** List Groups */
+        get: operations["list_groups_admin_groups_get"];
         put?: never;
         post?: never;
         delete?: never;
@@ -1029,6 +1117,31 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/internal/demo/reset": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Reset Demo
+         * @description 시연 직전 초기화. 시연 모드(DEMO_TODAY)에서만 동작한다 (실제 운영 데이터를 실수로 지우지 않게).
+         *
+         *     테스트로 쌓인 지원·수혜 기록, 관심 공고, 알림함, 마감 알림 기록을 비우고,
+         *     시연 학생에게 '결과 발표가 지난 공고'를 지원 준비 중으로 1건 넣는다. 학생이 알림함을 열면 수혜 여부 알림이 생긴다.
+         *     admin_history가 true면 공고별 관리자 수정 내역(등록 → 검수 수정 → 승인)을 기준일 전 시각으로 다시 넣는다
+         *     (리허설 중에 관리자가 한 수정·승인은 지워진다. 관리자가 직접 등록한 공고는 그대로).
+         */
+        post: operations["reset_demo_internal_demo_reset_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/health": {
         parameters: {
             query?: never;
@@ -1257,6 +1370,134 @@ export interface components {
             /** Essays */
             essays?: components["schemas"]["Essay"][];
         };
+        /** ApplicationEntry */
+        ApplicationEntry: {
+            /** Scholarship Id */
+            scholarship_id: string;
+            /**
+             * Status
+             * @description applying(지원 준비 중) / awarded(수혜 확정) / not_awarded(선발되지 않음). 지원하지 않은 공고는 null
+             */
+            status: ("applying" | "awarded" | "not_awarded") | null;
+            /**
+             * Alert Enabled
+             * @description 마감 알림(D-7·D-1) 켜짐. 지원을 시작하면 켜짐
+             * @default false
+             */
+            alert_enabled: boolean;
+            /**
+             * From Scrap
+             * @description 관심 공고에서 옮겨 왔는지. 지원을 취소하면 관심 공고로 돌아간다
+             * @default false
+             */
+            from_scrap: boolean;
+            /**
+             * Applied At
+             * @description 지원을 시작한 시각 (ISO, +09:00)
+             */
+            applied_at?: string | null;
+            /**
+             * Result At
+             * @description 수혜 여부를 입력한 시각
+             */
+            result_at?: string | null;
+            /**
+             * Amount
+             * @description 수혜 금액(원). 학생이 적은 값, 모르면 null
+             */
+            amount?: number | null;
+            /**
+             * Ask From
+             * @description 수혜 여부를 묻기 시작하는 날 (YYYY-MM-DD)
+             */
+            ask_from?: string | null;
+            /**
+             * Ask Due
+             * @description 지원 준비 중이고 물어볼 날이 지났으면 true (화면에서 수혜 여부를 묻는다)
+             * @default false
+             */
+            ask_due: boolean;
+            /** @description /list의 한 줄과 같은 모양(판정·D-day 포함). 공고를 더 볼 수 없으면 null */
+            item: components["schemas"]["ListItem"] | null;
+        };
+        /** ApplicationListResponse */
+        ApplicationListResponse: {
+            /** Student Id */
+            student_id: string;
+            /** Count */
+            count: number;
+            /**
+             * Items
+             * @description 최근 지원한 순서
+             */
+            items: components["schemas"]["ApplicationEntry"][];
+        };
+        /** ApplicationPatch */
+        ApplicationPatch: {
+            /**
+             * Alert Enabled
+             * @description 마감 알림 켜기·끄기
+             */
+            alert_enabled?: boolean | null;
+            /**
+             * Status
+             * @description 결과 입력. applying으로 되돌리면 금액도 지운다
+             */
+            status?: ("applying" | "awarded" | "not_awarded") | null;
+            /**
+             * Amount
+             * @description 수혜 금액(원). awarded일 때만 저장
+             */
+            amount?: number | null;
+        };
+        /** ApplicationState */
+        ApplicationState: {
+            /** Scholarship Id */
+            scholarship_id: string;
+            /**
+             * Status
+             * @description applying(지원 준비 중) / awarded(수혜 확정) / not_awarded(선발되지 않음). 지원하지 않은 공고는 null
+             */
+            status: ("applying" | "awarded" | "not_awarded") | null;
+            /**
+             * Alert Enabled
+             * @description 마감 알림(D-7·D-1) 켜짐. 지원을 시작하면 켜짐
+             * @default false
+             */
+            alert_enabled: boolean;
+            /**
+             * From Scrap
+             * @description 관심 공고에서 옮겨 왔는지. 지원을 취소하면 관심 공고로 돌아간다
+             * @default false
+             */
+            from_scrap: boolean;
+            /**
+             * Applied At
+             * @description 지원을 시작한 시각 (ISO, +09:00)
+             */
+            applied_at?: string | null;
+            /**
+             * Result At
+             * @description 수혜 여부를 입력한 시각
+             */
+            result_at?: string | null;
+            /**
+             * Amount
+             * @description 수혜 금액(원). 학생이 적은 값, 모르면 null
+             */
+            amount?: number | null;
+            /**
+             * Ask From
+             * @description 수혜 여부를 묻기 시작하는 날 (YYYY-MM-DD)
+             */
+            ask_from?: string | null;
+            /**
+             * Ask Due
+             * @description 지원 준비 중이고 물어볼 날이 지났으면 true (화면에서 수혜 여부를 묻는다)
+             * @default false
+             */
+            ask_due: boolean;
+        };
         /** ApproveRequest */
         ApproveRequest: {
             /**
@@ -1341,6 +1582,11 @@ export interface components {
              */
             files: string[];
         };
+        /** Body_replace_file_admin_scholarships__scholarship_id__files__filename__put */
+        Body_replace_file_admin_scholarships__scholarship_id__files__filename__put: {
+            /** File */
+            file: string;
+        };
         /** Body_upload_experience_file_profile_experience_files_post */
         Body_upload_experience_file_profile_experience_files_post: {
             /** File */
@@ -1350,6 +1596,18 @@ export interface components {
         Body_upload_files_admin_scholarships__scholarship_id__files_post: {
             /** Files */
             files: string[];
+        };
+        /** CancelResponse */
+        CancelResponse: {
+            /** Scholarship Id */
+            scholarship_id: string;
+            /** Status */
+            status?: null;
+            /**
+             * Restored To Saved
+             * @description 관심 공고에서 옮겨 왔던 공고라 관심 공고로 되돌렸으면 true
+             */
+            restored_to_saved: boolean;
         };
         /** ChangeItem */
         ChangeItem: {
@@ -1522,6 +1780,25 @@ export interface components {
              * @description met: 필수 조건 충족 / 제외 대상 아님. unmet: 필수 조건 충족 못 함 / 제외 대상에 해당. null: 되돌리기
              */
             value: ("met" | "unmet") | null;
+        };
+        /** ConditionEdit */
+        ConditionEdit: {
+            /**
+             * Source
+             * @description 기본 공고 조건의 순서. 비우면 새 조건
+             */
+            source?: number | null;
+            /**
+             * Type
+             * @default required
+             * @enum {string}
+             */
+            type: "required" | "exclude" | "preferred";
+            /**
+             * Text
+             * @description 기준값 (목록은 ', '로 이어 씀)
+             */
+            text: string;
         };
         /** ConditionReason */
         ConditionReason: {
@@ -1758,6 +2035,49 @@ export interface components {
              */
             deleted: string;
         };
+        /** DemoResetRequest */
+        DemoResetRequest: {
+            /**
+             * Student Id
+             * @description 지원 준비 중 1건을 넣을 시연 학생
+             * @default VS-0001
+             */
+            student_id: string;
+            /**
+             * Scholarship Id
+             * @description 결과 발표가 지난 공고 (수혜 여부 알림 시연용)
+             * @default IN-2026-004
+             */
+            scholarship_id: string;
+            /**
+             * Admin History
+             * @description 공고별 관리자 수정 내역·마지막 확인 시각을 시연 기준일에 맞춰 다시 넣기
+             * @default true
+             */
+            admin_history: boolean;
+        };
+        /** DemoResetResponse */
+        DemoResetResponse: {
+            /** Demo Today */
+            demo_today: string;
+            /**
+             * Cleared
+             * @description 비운 기록 수 (applications, scraps, notifications, deadline_alerts)
+             */
+            cleared: {
+                [key: string]: number;
+            };
+            /** Student Id */
+            student_id: string;
+            /** Scholarship Id */
+            scholarship_id: string;
+            /**
+             * Admin History
+             * @description 넣은 관리자 수정 내역 줄 수 (admin_history=false면 0)
+             * @default 0
+             */
+            admin_history: number;
+        };
         /** Document */
         Document: {
             /** Name */
@@ -1772,6 +2092,16 @@ export interface components {
              * @description issuers 발급처 ID. 학생이 직접 쓰는 서류는 null
              */
             issuer_id?: string | null;
+        };
+        /** DocumentEntry */
+        DocumentEntry: {
+            /** Name */
+            name: string;
+            /**
+             * Required
+             * @default true
+             */
+            required: boolean;
         };
         /** DocumentItem */
         DocumentItem: {
@@ -1934,12 +2264,42 @@ export interface components {
              * Documents
              * @description 제출 서류. 비우면 기본 공고 값을 그대로 씀
              */
-            documents?: { name: string; required?: boolean }[] | null;
+            documents?: components["schemas"]["DocumentEntry"][] | null;
             /**
              * Forms
              * @description 지원 양식. 비우면 기본 공고 값을 그대로 씀
              */
-            forms?: { name: string; required?: boolean; file?: string | null; download_url?: string | null }[] | null;
+            forms?: components["schemas"]["FormEntry"][] | null;
+            /**
+             * Source
+             * @description 교내·교외. 비우면 기본 공고 값을 그대로 씀
+             */
+            source?: ("internal" | "external") | null;
+            /**
+             * Category
+             * @description 장학 유형. 비우면 기본 공고 값을 그대로 씀
+             */
+            category?: ("성적" | "생활" | "유학" | "근로" | "활동" | "기타") | null;
+            /**
+             * Source Url
+             * @description 공고 원문 링크. 비우면(null) 기본 공고 값을 그대로 씀
+             */
+            source_url?: string | null;
+            /**
+             * Method
+             * @description 제출 방법. 빈 글자면 지움, null이면 기본 공고 값을 그대로 씀
+             */
+            method?: ("online" | "email" | "visit" | "foundation_site") | "" | null;
+            /**
+             * Recommendation
+             * @description 추천서 필요 여부(yes·no, 빈 글자면 모름). null이면 기본 공고 값을 그대로 씀
+             */
+            recommendation?: ("" | "yes" | "no") | null;
+            /**
+             * Recommendation From
+             * @description 추천인. null이면 기본 공고 값을 그대로 씀
+             */
+            recommendation_from?: string | null;
             /**
              * Conditions
              * @description 조건 순서대로 기준값 (목록은 ', '로 이어 씀)
@@ -1949,7 +2309,9 @@ export interface components {
              * File Labels
              * @description 첨부 파일 이름 → 학생에게 보일 이름. 비우면 기본 공고 값을 그대로 씀
              */
-            file_labels?: { [key: string]: string } | null;
+            file_labels?: {
+                [key: string]: string;
+            } | null;
             /**
              * Group Id
              * @description 같은 장학 묶음 ID(이맘때 공고). 비우면(null) 기본 공고 값을 그대로 씀
@@ -1960,23 +2322,13 @@ export interface components {
              * @description 공고 게시일 YYYY-MM-DD. 빈 글자면 지움, null이면 기본 공고 값을 그대로 씀
              */
             posted_at?: string | null;
-            /**
-             * Prep
-             * @description 지원 준비 정보(취지·평가·문항·작성 규칙·AI 규정). 비우면 기본 공고 값을 그대로 씀
-             */
-            prep?: {
-                purpose?: string;
-                evaluation_points?: string[];
-                evaluation?: { item: string; weight?: number | null }[];
-                essays?: { title?: string; prompt: string; limit?: string }[];
-                writing_rules?: string[];
-                ai_policy?: string;
-            } | null;
+            /** @description 지원 준비 정보(취지·평가·문항·작성 규칙·AI 규정). 비우면 기본 공고 값을 그대로 씀 */
+            prep?: components["schemas"]["PrepInfo"] | null;
             /**
              * Condition List
              * @description 조건 추가·삭제·종류 변경. 있으면 conditions 대신 씀
              */
-            condition_list?: { source?: number | null; type?: "required" | "exclude" | "preferred"; text: string }[] | null;
+            condition_list?: components["schemas"]["ConditionEdit"][] | null;
         };
         /**
          * Essay
@@ -2054,6 +2406,11 @@ export interface components {
              */
             limit_override?: string | null;
             /**
+             * Plan
+             * @description 소재 찾기에서 정리한 소재 메모·글의 구성(또는 전체 소재 배분). 있으면 초안이 그 소재를 중심으로 쓴다. 저장하지 않음
+             */
+            plan?: string | null;
+            /**
              * Other Drafts
              * @description 같은 지원서의 다른 문항에 이미 쓴 글(편집기 글 또는 받은 초안). 같은 경험을 되풀이하지 않게 AI에 알린다. 저장하지 않음
              */
@@ -2068,11 +2425,6 @@ export interface components {
              * @description 채팅으로 한 수정 요청 (예: 둘째 문단을 더 짧게). current_draft와 함께
              */
             revision?: string | null;
-            /**
-             * Plan
-             * @description 소재 찾기에서 정리한 소재 메모·글의 구성(또는 전체 소재 배분). 있으면 초안이 그 소재를 중심으로 쓴다. 저장하지 않음
-             */
-            plan?: string | null;
         };
         /** EssayDraftResponse */
         EssayDraftResponse: {
@@ -2156,6 +2508,28 @@ export interface components {
              * @description 학생이 직접 채우면 좋을 내용의 방향
              */
             ask: string;
+        };
+        /** EssayEntry */
+        EssayEntry: {
+            /**
+             * Title
+             * @default
+             */
+            title: string;
+            /** Prompt */
+            prompt: string;
+            /**
+             * Limit
+             * @default
+             */
+            limit: string;
+        };
+        /** EvaluationEntry */
+        EvaluationEntry: {
+            /** Item */
+            item: string;
+            /** Weight */
+            weight?: number | null;
         };
         /** EvaluationItem */
         EvaluationItem: {
@@ -2498,6 +2872,40 @@ export interface components {
              * @default false
              */
             feedback_upload: boolean;
+        };
+        /** FormEntry */
+        FormEntry: {
+            /** Name */
+            name: string;
+            /**
+             * Required
+             * @default true
+             */
+            required: boolean;
+            /**
+             * File
+             * @description 첨부 파일 이름
+             */
+            file?: string | null;
+            /** Download Url */
+            download_url?: string | null;
+        };
+        /** Group */
+        Group: {
+            /** Group Id */
+            group_id: string;
+            /** Name */
+            name: string;
+            /**
+             * Rounds
+             * @description 이력표에 있는 지난 공고 수
+             */
+            rounds: number;
+        };
+        /** GroupsResponse */
+        GroupsResponse: {
+            /** Items */
+            items: components["schemas"]["Group"][];
         };
         /** HTTPValidationError */
         HTTPValidationError: {
@@ -3029,7 +3437,7 @@ export interface components {
             id: number;
             /**
              * Kind
-             * @description 변경 알림: deadline_set / deadline_shortened / condition_changed / deadline_extended / info_changed. 마감 알림: deadline_d7 / deadline_d1
+             * @description 변경 알림: deadline_set / deadline_shortened / condition_changed / deadline_extended / info_changed. 마감 알림: deadline_d7 / deadline_d1. 수혜 여부 확인: award_check
              */
             kind: string;
             /** Scholarship Id */
@@ -3260,6 +3668,27 @@ export interface components {
             /** Page */
             page?: number | null;
         };
+        /** PrepInfo */
+        PrepInfo: {
+            /**
+             * Purpose
+             * @default
+             */
+            purpose: string;
+            /** Evaluation Points */
+            evaluation_points?: string[];
+            /** Evaluation */
+            evaluation?: components["schemas"]["EvaluationEntry"][];
+            /** Essays */
+            essays?: components["schemas"]["EssayEntry"][];
+            /** Writing Rules */
+            writing_rules?: string[];
+            /**
+             * Ai Policy
+             * @default
+             */
+            ai_policy: string;
+        };
         /** ProfileEditsRequest */
         ProfileEditsRequest: {
             /**
@@ -3425,7 +3854,10 @@ export interface components {
             summary: string;
             /** @description 문항이 묻는 것에 답했는지. 문항이 없으면 null */
             question_fit?: components["schemas"]["QuestionFit"] | null;
-            /** 문항이 요구하는 내용을 짧게 줄인 이름 (문항이 없으면 null) */
+            /**
+             * Question Summary
+             * @description 문항이 요구하는 내용을 짧게 줄인 이름(평가 요소 목록에 한 항목으로 보여 줌). 문항이 없으면 null
+             */
             question_summary?: string | null;
             /** Criteria */
             criteria: components["schemas"]["CriterionFeedback"][];
@@ -3578,7 +4010,9 @@ export interface components {
              * File Labels
              * @description 첨부 파일 이름 → 학생 화면에 보일 이름 (관리자가 고친 것만)
              */
-            file_labels?: { [key: string]: string };
+            file_labels?: {
+                [key: string]: string;
+            };
             /** Posted At */
             posted_at?: string | null;
             /** Collected At */
@@ -3690,7 +4124,9 @@ export interface components {
              * File Labels
              * @description 첨부 파일 이름 → 학생 화면에 보일 이름 (관리자가 고친 것만)
              */
-            file_labels?: { [key: string]: string };
+            file_labels?: {
+                [key: string]: string;
+            };
             /** Posted At */
             posted_at?: string | null;
             /** Collected At */
@@ -4814,6 +5250,177 @@ export interface operations {
             };
         };
     };
+    read_applications_applications_get: {
+        parameters: {
+            query: {
+                student_id: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApplicationListResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    read_application_applications__scholarship_id__get: {
+        parameters: {
+            query: {
+                student_id: string;
+            };
+            header?: never;
+            path: {
+                /** @description 공고 id */
+                scholarship_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApplicationState"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    start_application_applications__scholarship_id__put: {
+        parameters: {
+            query: {
+                student_id: string;
+            };
+            header?: never;
+            path: {
+                /** @description 공고 id */
+                scholarship_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApplicationState"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    cancel_application_applications__scholarship_id__delete: {
+        parameters: {
+            query: {
+                student_id: string;
+            };
+            header?: never;
+            path: {
+                /** @description 공고 id */
+                scholarship_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CancelResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    patch_application_applications__scholarship_id__patch: {
+        parameters: {
+            query: {
+                student_id: string;
+            };
+            header?: never;
+            path: {
+                /** @description 공고 id */
+                scholarship_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ApplicationPatch"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApplicationState"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     login_admin_login_post: {
         parameters: {
             query?: never;
@@ -4994,6 +5601,38 @@ export interface operations {
             };
         };
     };
+    extract_saved_stream_admin_scholarships__scholarship_id__extract_stream_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                authorization?: string | null;
+            };
+            path: {
+                /** @description 공고 id */
+                scholarship_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     upload_files_admin_scholarships__scholarship_id__files_post: {
         parameters: {
             query?: never;
@@ -5009,6 +5648,80 @@ export interface operations {
         requestBody: {
             content: {
                 "multipart/form-data": components["schemas"]["Body_upload_files_admin_scholarships__scholarship_id__files_post"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminDetail"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    read_file_admin_scholarships__scholarship_id__files__filename__get: {
+        parameters: {
+            query?: never;
+            header?: {
+                authorization?: string | null;
+            };
+            path: {
+                filename: string;
+                /** @description 공고 id */
+                scholarship_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    replace_file_admin_scholarships__scholarship_id__files__filename__put: {
+        parameters: {
+            query?: never;
+            header?: {
+                authorization?: string | null;
+            };
+            path: {
+                filename: string;
+                /** @description 공고 id */
+                scholarship_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "multipart/form-data": components["schemas"]["Body_replace_file_admin_scholarships__scholarship_id__files__filename__put"];
             };
         };
         responses: {
@@ -5067,17 +5780,13 @@ export interface operations {
             };
         };
     };
-    read_file_admin_scholarships__scholarship_id__files__filename__get: {
+    list_groups_admin_groups_get: {
         parameters: {
             query?: never;
             header?: {
                 authorization?: string | null;
             };
-            path: {
-                filename: string;
-                /** @description 공고 id */
-                scholarship_id: string;
-            };
+            path?: never;
             cookie?: never;
         };
         requestBody?: never;
@@ -5088,7 +5797,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": unknown;
+                    "application/json": components["schemas"]["GroupsResponse"];
                 };
             };
             /** @description Validation Error */
@@ -5996,6 +6705,41 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["RunResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    reset_demo_internal_demo_reset_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                "x-cron-token"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["DemoResetRequest"] | null;
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DemoResetResponse"];
                 };
             };
             /** @description Validation Error */
