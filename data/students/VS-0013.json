@@ -1,20 +1,34 @@
 {
+  "student_id": "VS-0013",
+  "display_name": "가상 학생 13",
+  "scenario_description": "수업연한(8학기)을 넘겨 9학기에 다니는 경영학부 학생 (교내장학 대전제 미충족 대표)",
+  "demo_only": true,
+  "email": "vs0013@sookmyung.ac.kr",
   "degree": "학부",
   "enrollment_status": "재학",
   "current_year": 4,
   "current_semester": 9,
   "completed_semesters": 8,
+  "college": "경상대학",
+  "department": "경영학부",
   "majors": [
     "경영학부"
+  ],
+  "academic_fields": [
+    "인문"
   ],
   "gpa_prev": 3.6,
   "gpa_total": 3.5,
   "gpa_prev_43": 3.44,
   "gpa_total_43": 3.34,
   "prev_semester_credits": 15.0,
+  "current_semester_credits": 9.0,
   "is_graduating_semester": false,
   "admission_type": "신입",
+  "program_length_years": 4,
   "income_bracket": 4,
+  "scholarship_history": [],
+  "birth_date": "2001-09-15",
   "nationality": "대한민국",
   "hometown_region": "경기도",
   "residence_region": "서울특별시",
@@ -24,16 +38,5 @@
   "volunteer_hours": 30.0,
   "activities": [
     "교내 동아리"
-  ],
-  "scholarship_history": [],
-  "demo_only": true,
-  "student_id": "VS-0013",
-  "display_name": "가상 학생 13",
-  "scenario_description": "수업연한(8학기)을 넘겨 9학기에 다니는 경영학부 학생 (교내장학 대전제 미충족 대표)",
-  "college": "경상대학",
-  "department": "경영학부",
-  "academic_fields": [
-    "인문"
-  ],
-  "program_length_years": 4
+  ]
 }

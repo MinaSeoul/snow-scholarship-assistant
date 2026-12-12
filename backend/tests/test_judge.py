@@ -280,9 +280,14 @@ def test_gpa_on_4_3_scale_uses_its_own_field(value, result):
 
 
 def test_ex_2026_026_gpa_is_judged_on_4_3_scale():
-    body = client.get("/judge", params={"student_id": "VS-0001", "scholarship_id": "EX-2026-026"}).json()
-    gpa = [r for r in body["reasons"] if r["field"] == "gpa_total_43"]
-    assert len(gpa) == 1 and gpa[0]["result"] == "unmet"  # VS-0001 전체 평점 3.54/4.3 < 3.8
+    def gpa_result(student_id: str) -> str:
+        body = client.get("/judge", params={"student_id": student_id, "scholarship_id": "EX-2026-026"}).json()
+        gpa = [r for r in body["reasons"] if r["field"] == "gpa_total_43"]
+        assert len(gpa) == 1
+        return gpa[0]["result"]
+
+    assert gpa_result("VS-0004") == "unmet"  # 전체 평점 3.15/4.3 < 3.8
+    assert gpa_result("VS-0001") == "met"  # 눈송이 3.82/4.3 (4.5 만점 4.0)
 
 
 def test_a_notice_without_deciding_conditions_asks_for_a_check_instead_of_saying_eligible():

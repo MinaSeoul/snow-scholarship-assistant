@@ -1,39 +1,40 @@
 {
+  "student_id": "VS-0003",
+  "display_name": "가상 학생 03",
+  "scenario_description": "휴학 중인 대학원 신입생 (지원 불가 대표)",
+  "demo_only": true,
+  "email": "vs0003@sookmyung.ac.kr",
   "degree": "대학원",
   "enrollment_status": "휴학",
   "current_year": 1,
   "current_semester": 1,
   "completed_semesters": 0,
+  "college": "문과대학",
+  "department": "한국어문학부",
   "majors": [
     "한국어문학부"
+  ],
+  "academic_fields": [
+    "인문"
   ],
   "gpa_prev": 3.8,
   "gpa_total": 3.7,
   "gpa_prev_43": 3.63,
   "gpa_total_43": 3.54,
   "prev_semester_credits": 0.0,
+  "current_semester_credits": 0.0,
   "is_graduating_semester": false,
   "admission_type": "신입",
+  "program_length_years": 4,
   "income_bracket": 3,
+  "scholarship_history": [],
+  "birth_date": "2002-11-03",
   "nationality": "대한민국",
   "hometown_region": "서울특별시",
   "residence_region": "서울특별시",
-  "housing_type": "자취",
+  "housing_type": "부모님 집",
   "special_status": [],
   "employed": false,
-  "volunteer_hours": 20.0,
-  "activities": [
-    "교내 멘토링"
-  ],
-  "scholarship_history": [],
-  "demo_only": true,
-  "student_id": "VS-0003",
-  "display_name": "가상 학생 03",
-  "scenario_description": "휴학 중인 대학원 신입생 (지원 불가 대표)",
-  "college": "문과대학",
-  "department": "한국어문학부",
-  "academic_fields": [
-    "인문"
-  ],
-  "program_length_years": 4
+  "volunteer_hours": 0.0,
+  "activities": []
 }

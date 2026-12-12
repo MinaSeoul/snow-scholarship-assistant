@@ -33,7 +33,7 @@ def fake(monkeypatch):
     app.dependency_overrides.clear()
 
 
-def overview(question: str, student_id: str = "VS-0008", **extra):
+def overview(question: str, student_id: str = "VS-0009", **extra):
     return client.post("/chat/overview", json={"student_id": student_id, "question": question, **extra})
 
 
@@ -55,7 +55,7 @@ def test_calendar_scope(fake):
 
 
 def test_portal_gpa_is_never_asked_and_numbers_in_chat_do_not_rejudge(fake):
-    # VS-0008은 포털 평점이 비어 있다. 채팅에 평점을 적어도 판정은 그대로고, 프로필 입력 칸으로도 내지 않는다
+    # VS-0009(1학년 1학기)는 포털 평점이 아직 없다. 채팅에 평점을 적어도 판정은 그대로고, 프로필 입력 칸으로도 내지 않는다
     first = overview("뭐 신청할 수 있어요?").json()
     again = overview("전체 평점 3.8/4.3이에요").json()
     assert again["counts"] == first["counts"] and again["profile_fields"] == []
@@ -74,7 +74,7 @@ def test_missing_profile_inputs_are_listed(fake):
     ({"question": "   "}, 422),
 ])
 def test_input_validation(fake, payload, code):
-    assert client.post("/chat/overview", json={"student_id": "VS-0008", **payload}).status_code == code
+    assert client.post("/chat/overview", json={"student_id": "VS-0009", **payload}).status_code == code
 
 
 def test_overview_needs_the_list_bot(monkeypatch):
@@ -84,7 +84,7 @@ def test_overview_needs_the_list_bot(monkeypatch):
 
 def test_counsel_keeps_the_portal_judgment(fake):
     res = client.post("/chat/counsel", json={
-        "student_id": "VS-0008", "scholarship_id": "EX-2026-026", "question": "전체 평점 3.8/4.3이면요?"})
+        "student_id": "VS-0009", "scholarship_id": "EX-2026-026", "question": "전체 평점 3.8/4.3이면요?"})
     assert res.status_code == 200, res.text
     body = res.json()
     gpa = next(r for r in body["reasons"] if r["field"] == "gpa_total_43")

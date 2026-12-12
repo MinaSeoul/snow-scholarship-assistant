@@ -97,7 +97,7 @@ def test_context_quotes_evidence_for_unchecked_condition(fake):
 def test_context_has_no_full_profile(fake):
     _ask("VS-0001")
     content = fake.calls[0][1][0]["content"]
-    for private in ("경제학부", "서울특별시", "멘토링", "가상 학생 01"):
+    for private in ("경제학부", "서울특별시", "멘토링", "눈송이", "noonsong0522"):
         assert private not in content
 
 

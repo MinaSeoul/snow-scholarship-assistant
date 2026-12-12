@@ -34,7 +34,7 @@ REGION_SUBDIVISION_SUFFIXES = ("시", "군", "구")
 
 # 받지 않는 항목의 이름 (이 이름이 요청에 있으면 거절한다)
 REFUSED_KEYS = {
-    "resident_registration_number", "resident_number", "rrn", "ssn", "id_number", "birth_date", "ssn_prefix",
+    "resident_registration_number", "resident_number", "rrn", "ssn", "id_number", "ssn_prefix",
     "주민등록번호", "주민번호", "주민번호_앞자리", "detail_address", "address_detail", "상세주소",
 }
 
@@ -60,6 +60,7 @@ class PortalRecord(BaseModel):
     enrollment_status: Literal["재학", "휴학", "수료", "졸업"] | None = Field(default=None, description="학적 상태")
     majors: list[str] | None = Field(default=None, description="전공 선택 (복수전공 포함)")
     email: str | None = Field(default=None, description="이메일 주소")
+    birth_date: date | None = Field(default=None, description="생년월일 (YYYY-MM-DD). 나이 조건 판정에 써요. 주민등록번호는 받지 않아요")
     residence_address: str | None = Field(default=None, description="현재 거주지 주소. 시·도와 시·군·구까지만 남기고 나머지는 버려요")
     gpa_prev: float | None = Field(default=None, description="직전 학기 평점 (4.5 만점)")
     gpa_total: float | None = Field(default=None, description="전체 평점 (4.5 만점)")
@@ -193,6 +194,7 @@ def convert(record: PortalRecord, *, today: date) -> ImportOutcome:
         "display_name": record.name,
         "demo_only": record.student_number.startswith("VS-"),
         "email": record.email,
+        "birth_date": record.birth_date,
         "degree": degree,
         "enrollment_status": record.enrollment_status,
         "current_year": record.grade,
@@ -241,6 +243,7 @@ def to_portal_record(student: VirtualStudent, *, today: date) -> PortalRecord:
         enrollment_status=student.enrollment_status,
         majors=student.majors,
         email=student.email,
+        birth_date=student.birth_date,
         residence_address=student.residence_region,
         gpa_prev=student.gpa_prev,
         gpa_total=student.gpa_total,

@@ -5,6 +5,7 @@ import { attachmentUrl, type ConditionReason, type JudgeResult, type Scholarship
 import type { CheckValue } from "@/components/common/CheckButtons";
 import { DetailCard, DetailItem, DetailSection, ITEM_TEXT, SourceLink, SourceQuote } from "@/components/common/DetailParts";
 import { StatusBadge } from "@/components/common/StatusBadge";
+import { formatBirthDate } from "@/lib/format";
 import { PassButton } from "./PassButton";
 
 
@@ -43,16 +44,31 @@ function echoesTitle(condition: ConditionReason): boolean {
 
 function valueText(field: string, value: unknown): string {
   if (value === null || value === undefined) return "정보 없음";
+  if (field === "birth_date" && typeof value === "string") return formatBirthDate(value);
   if (typeof value === "boolean") return value ? "예" : "아니요";
   if (Array.isArray(value)) return value.length > 0 ? value.map((v) => valueText(field, v)).join(", ") : "해당 없음";
   if (typeof value === "number") return `${field.startsWith("gpa") && Number.isInteger(value) ? value.toFixed(1) : value}${UNITS[field] ?? ""}`;
   return String(value);
 }
 
+function birthRule(operator: string | null | undefined, required: unknown): string | null {
+  if (operator === "gte" && typeof required === "string") return `${formatBirthDate(required)} 이후 출생`;
+  if (operator === "lte" && typeof required === "string") return `${formatBirthDate(required)} 이전 출생`;
+  if (operator === "between" && Array.isArray(required) && required.length === 2) {
+    const [start, end] = required as (string | null)[];
+    if (start && end) return `${formatBirthDate(start)}~${formatBirthDate(end)} 출생`;
+    if (start) return `${formatBirthDate(start)} 이후 출생`;
+    if (end) return `${formatBirthDate(end)} 이전 출생`;
+  }
+  return null;
+}
+
 function ruleText({ field, operator, required, type }: ConditionReason): string {
   const value = valueText(field, required);
+  const birth = field === "birth_date" ? birthRule(operator, required) : null;
   const rule =
-    operator === "gte" ? `${value} 이상${SCALES[field] ?? ""}`
+    birth ? birth
+    : operator === "gte" ? `${value} 이상${SCALES[field] ?? ""}`
     : operator === "lte" ? `${value} 이하${SCALES[field] ?? ""}`
     : operator === "not_in" ? `${value} 아님`
     : operator === "bool" ? (required === false ? "아니요" : "예")

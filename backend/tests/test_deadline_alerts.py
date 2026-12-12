@@ -68,14 +68,25 @@ def now(monkeypatch):
     return Clock()
 
 
+def _without_email(student):
+    return student.model_copy(update={"email": None}) if student else student
+
+
+@pytest.fixture(autouse=True)
+def no_email(monkeypatch):
+    """기본은 이메일이 없는 학생으로 둔다 (가상 학생 데이터의 포털 이메일은 쓰지 않는다)."""
+    real = mock_portal.get_student
+    monkeypatch.setattr(deadline_alerts, "get_student", lambda student_id: _without_email(real(student_id)))
+
+
 @pytest.fixture
 def with_email(monkeypatch):
-    """학생 S1에게 이메일이 있는 것으로 한다 (가상 학생 데이터에는 아직 없다)."""
+    """학생 S1에게만 테스트용 이메일이 있는 것으로 한다."""
     real = mock_portal.get_student
 
     def fake(student_id):
         student = real(student_id)
-        return student.model_copy(update={"email": EMAIL}) if student and student_id == S1 else student
+        return student.model_copy(update={"email": EMAIL}) if student and student_id == S1 else _without_email(student)
 
     monkeypatch.setattr(deadline_alerts, "get_student", fake)
 
@@ -470,7 +481,7 @@ def test_a_student_who_lost_the_email_is_skipped(db, now, with_email, monkeypatc
     scrap(S1)
     now.set(at(4))
     inbox(S1)
-    monkeypatch.setattr(deadline_alerts, "get_student", mock_portal.get_student)  # 이메일이 없는 원래 학생
+    monkeypatch.setattr(deadline_alerts, "get_student", lambda student_id: _without_email(mock_portal.get_student(student_id)))  # 이메일이 지워진 학생
     assert deadline_alerts.send_pending_mails(at(4))["skipped"] == 1 and calls == []
 
 

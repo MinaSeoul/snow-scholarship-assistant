@@ -1,39 +1,42 @@
 {
+  "student_id": "VS-0005",
+  "display_name": "가상 학생 05",
+  "scenario_description": "특수 자격만 아직 입력하지 않은 화학과 3학년 학생",
+  "demo_only": true,
+  "email": "vs0005@sookmyung.ac.kr",
   "degree": "학부",
   "enrollment_status": "재학",
-  "current_year": 2,
-  "current_semester": 4,
-  "completed_semesters": 3,
+  "current_year": 3,
+  "current_semester": 5,
+  "completed_semesters": 4,
+  "college": "이과대학",
+  "department": "화학과",
   "majors": [
     "화학과"
+  ],
+  "academic_fields": [
+    "자연"
   ],
   "gpa_prev": 3.8,
   "gpa_total": 3.7,
   "gpa_prev_43": 3.63,
   "gpa_total_43": 3.54,
-  "prev_semester_credits": null,
+  "prev_semester_credits": 16.0,
+  "current_semester_credits": 17.0,
   "is_graduating_semester": false,
   "admission_type": "신입",
-  "income_bracket": 3,
+  "program_length_years": 4,
+  "income_bracket": 6,
+  "scholarship_history": [],
+  "birth_date": "2005-04-17",
   "nationality": "대한민국",
   "hometown_region": "서울특별시",
-  "residence_region": "서울특별시",
-  "housing_type": "자취",
+  "residence_region": "서울특별시 용산구",
+  "housing_type": "기숙사",
   "special_status": null,
   "employed": false,
   "volunteer_hours": 20.0,
   "activities": [
     "교내 멘토링"
-  ],
-  "scholarship_history": [],
-  "demo_only": true,
-  "student_id": "VS-0005",
-  "display_name": "가상 학생 05",
-  "scenario_description": "직전 학기 이수 학점·특수 자격이 미입력된 화학과 학생",
-  "college": "이과대학",
-  "department": "화학과",
-  "academic_fields": [
-    "자연"
-  ],
-  "program_length_years": 4
+  ]
 }

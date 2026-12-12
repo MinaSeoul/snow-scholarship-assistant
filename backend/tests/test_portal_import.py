@@ -190,8 +190,23 @@ def test_current_semester_credits_range(credits, ok):
             VirtualStudent.model_validate(data)
 
 
-def test_existing_students_have_no_new_values_so_nothing_changes():
-    assert all(s.email is None and s.current_semester_credits is None for s in STUDENTS)
+def test_virtual_students_have_every_portal_value():
+    """포털 연동 항목은 SSA에서 고칠 수 없으므로 가상 학생 데이터에 모두 들어 있어야 한다.
+    포털에도 아직 없는 값(1학년 1학기 신입생의 직전 학기 평점)만 비어 있을 수 있다."""
+    from app.services.profile_edits import PORTAL_FIELDS
+
+    not_yet = {"gpa_prev", "gpa_total", "gpa_prev_43", "gpa_total_43"}
+    for s in STUDENTS:
+        assert s.email and s.email.endswith("@sookmyung.ac.kr"), s.student_id
+        empty = {name for name in PORTAL_FIELDS if getattr(s, name) is None}
+        freshman = s.current_year == 1 and s.completed_semesters == 0 and s.degree == "학부"
+        assert empty <= (not_yet if freshman else set()), (s.student_id, empty)
+
+
+def test_about_four_in_five_students_entered_ssa_fields():
+    entered = [s for s in STUDENTS if any(getattr(s, name) is not None for name in portal_import.NOT_PROVIDED_BY_PORTAL)]
+    assert 0.7 <= len(entered) / len(STUDENTS) <= 0.9
+    assert any(all(getattr(s, name) is None for name in portal_import.NOT_PROVIDED_BY_PORTAL) for s in STUDENTS)
 
 
 # ---------- 판정이 새 필드를 이해한다 ----------
@@ -248,7 +263,7 @@ def test_invalid_values_return_the_reasons():
 
 # ---------- API: 받지 않는 정보 ----------
 
-@pytest.mark.parametrize("key", ["resident_registration_number", "ssn_prefix", "주민번호", "detail_address", "birth_date"])
+@pytest.mark.parametrize("key", ["resident_registration_number", "ssn_prefix", "주민번호", "detail_address", "rrn"])
 def test_social_security_numbers_and_detail_addresses_are_refused(key):
     response = post(True, record(**{key: "990101"}))
     assert response.status_code == 422 and "받지 않아요" in str(response.json())
@@ -271,9 +286,8 @@ def test_virtual_portal_gives_a_record_in_portal_shape():
 
 
 def test_record_omits_unknown_values():
-    sparse = next(s for s in STUDENTS if s.degree is None)
-    body = client.get(f"/mock-portal/students/{sparse.student_id}/record").json()
-    assert "program" not in body  # 학제를 모르면 만들어 내지 않는다
+    sparse = to_portal_record(STUDENTS[0].model_copy(update={"degree": None}), today=date(2026, 12, 12))
+    assert "program" not in sparse.model_dump(exclude_none=True)  # 학제를 모르면 만들어 내지 않는다
 
 
 def test_unknown_student_record_is_404():

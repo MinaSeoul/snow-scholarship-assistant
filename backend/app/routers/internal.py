@@ -62,12 +62,13 @@ def run_deadline_alerts(x_cron_token: str | None = Header(default=None)) -> RunR
 # ---------- 시연 직전 초기화 ----------
 
 DEMO_STUDENT = "VS-0001"
-DEMO_AWARD_SCHOLARSHIP = "EX-2026-021"  # 결과 발표(11/23)가 지난 공고 → 시연 기준일 11/24에 수혜 여부 알림이 뜬다
+DEMO_AWARD_SCHOLARSHIP = "IN-2026-004"  # 결과 발표(11/27)가 지난 공고 → 시연 기준일 11/28에 수혜 여부 알림이 뜬다 (눈송이가 지원할 수 있는 공고)
 
 
 class DemoResetRequest(BaseModel):
     student_id: str = Field(default=DEMO_STUDENT, description="지원 준비 중 1건을 넣을 시연 학생")
     scholarship_id: str = Field(default=DEMO_AWARD_SCHOLARSHIP, description="결과 발표가 지난 공고 (수혜 여부 알림 시연용)")
+    admin_history: bool = Field(default=True, description="공고별 관리자 수정 내역·마지막 확인 시각을 시연 기준일에 맞춰 다시 넣기")
 
 
 class DemoResetResponse(BaseModel):
@@ -75,6 +76,7 @@ class DemoResetResponse(BaseModel):
     cleared: dict[str, int] = Field(description="비운 기록 수 (applications, scraps, notifications, deadline_alerts)")
     student_id: str
     scholarship_id: str
+    admin_history: int = Field(default=0, description="넣은 관리자 수정 내역 줄 수 (admin_history=false면 0)")
 
 
 @router.post("/demo/reset", response_model=DemoResetResponse)
@@ -83,6 +85,8 @@ def reset_demo(body: DemoResetRequest | None = None, x_cron_token: str | None = 
 
     테스트로 쌓인 지원·수혜 기록, 관심 공고, 알림함, 마감 알림 기록을 비우고,
     시연 학생에게 '결과 발표가 지난 공고'를 지원 준비 중으로 1건 넣는다. 학생이 알림함을 열면 수혜 여부 알림이 생긴다.
+    admin_history가 true면 공고별 관리자 수정 내역(등록 → 검수 수정 → 승인)을 기준일 전 시각으로 다시 넣는다
+    (리허설 중에 관리자가 한 수정·승인은 지워진다. 관리자가 직접 등록한 공고는 그대로).
     """
     _require_cron_token(x_cron_token)
     today = demo_today()
@@ -97,4 +101,11 @@ def reset_demo(body: DemoResetRequest | None = None, x_cron_token: str | None = 
     if get_scholarship(body.scholarship_id) is None:
         raise HTTPException(status_code=404, detail="장학금을 찾을 수 없습니다.")
     cleared = repository.reset_demo_state(engine, body.student_id, body.scholarship_id, now_kst().isoformat(timespec="seconds"))
-    return DemoResetResponse(demo_today=today.isoformat(), cleared=cleared, student_id=body.student_id, scholarship_id=body.scholarship_id)
+    history = 0
+    if body.admin_history:
+        from app.services.demo_admin import seed_admin_history
+        from app.services.scholarships import load_base_scholarships
+
+        history = seed_admin_history(engine, today, load_base_scholarships())
+    return DemoResetResponse(demo_today=today.isoformat(), cleared=cleared, student_id=body.student_id,
+                             scholarship_id=body.scholarship_id, admin_history=history)

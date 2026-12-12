@@ -1,6 +1,6 @@
 import { BriefcaseBusiness, GraduationCap, House, Mail, MapPin, WalletCards } from "lucide-react";
 import type { StudentProfile } from "@/api/client";
-import { displayValue, formatBoolean, formatGpa, formatNumber } from "@/lib/format";
+import { displayValue, formatBirthDate, formatBoolean, formatGpa, formatNumber } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import { ProfileField, type FieldSource } from "./ProfileField";
 import { ProfileSection, type ProfileSectionToggle, type ProfileSectionVariant } from "./ProfileSection";
@@ -60,6 +60,7 @@ export function FinancialProfileSection({ student, variant = "full", sources, to
 export function RegionProfileSection({ student, variant = "full", sources, toggle }: StudentProfileSectionProps) {
   return (
     <ProfileSection title="지역·기본 자격" editable={["nationality", "hometown_region", "housing_type"]} icon={MapPin} variant={variant} toggle={toggle}>
+      <ProfileField label="생년월일" value={formatBirthDate(student.birth_date)} variant={variant} source={sources?.birth_date} />
       <ProfileField label="국적" value={displayValue(student.nationality)} variant={variant} source={sources?.nationality} name="nationality" />
       <ProfileField label="출신 지역" value={displayValue(student.hometown_region)} variant={variant} source={sources?.hometown_region} name="hometown_region" />
       <ProfileField label="현재 거주 지역" value={displayValue(student.residence_region)} variant={variant} source={sources?.residence_region} />

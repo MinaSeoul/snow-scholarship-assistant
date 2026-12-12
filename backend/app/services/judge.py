@@ -22,6 +22,7 @@ needs_check → 아니면 eligible.
 담당: ① 백엔드·판정
 """
 from dataclasses import dataclass, replace
+from datetime import date
 from collections.abc import Mapping
 from typing import Any
 
@@ -79,6 +80,7 @@ FIELD_LABELS: dict[str, str] = {
     "admission_type": "입학 유형",
     "program_length_years": "소속 과정 수업연한",
     "income_bracket": "학자금 지원구간",
+    "birth_date": "생년월일",
     "nationality": "국적",
     "hometown_region": "출신 지역",
     "residence_region": "거주 지역",
@@ -90,7 +92,8 @@ FIELD_LABELS: dict[str, str] = {
     "other": "직접 확인",
 }
 
-OPERATOR_NAMES = {">=": "gte", "<=": "lte", "==": "eq", "in": "in", "not_in": "not_in", "bool": "bool", "manual": "manual"}
+OPERATOR_NAMES = {">=": "gte", "<=": "lte", "==": "eq", "in": "in", "not_in": "not_in", "bool": "bool", "manual": "manual",
+                  "between": "between"}
 
 
 @dataclass
@@ -118,7 +121,18 @@ def _topic(word: str) -> str:
     return f"{word}{'은' if has_batchim else '는'}"
 
 
+def _date_text(value: Any) -> str:
+    """'2006-05-22' → '2006년 5월 22일'. 날짜가 아니면 그대로."""
+    try:
+        d = value if isinstance(value, date) else date.fromisoformat(str(value))
+    except ValueError:
+        return str(value)
+    return f"{d.year}년 {d.month}월 {d.day}일"
+
+
 def _value_text(field: str, value: Any) -> str:
+    if field == "birth_date" and value is not None and not isinstance(value, list):
+        return _date_text(value)
     if isinstance(value, bool):
         return "예" if value else "아니요"
     if isinstance(value, list):
@@ -141,7 +155,27 @@ def _value_text(field: str, value: Any) -> str:
     return str(value)
 
 
+def _birth_date_text(cond: Condition) -> str | None:
+    """생년월일 조건 문구: '2003년 1월 1일 이후 출생', '1995년 10월 27일~2008년 10월 27일 출생'."""
+    value = cond.value
+    if cond.op == ">=" and value:
+        return f"{_date_text(value)} 이후 출생"
+    if cond.op == "<=" and value:
+        return f"{_date_text(value)} 이전 출생"
+    if cond.op == "between" and isinstance(value, list) and len(value) == 2:
+        start, end = value
+        if start and end:
+            return f"{_date_text(start)}~{_date_text(end)} 출생"
+        if start:
+            return f"{_date_text(start)} 이후 출생"
+        if end:
+            return f"{_date_text(end)} 이전 출생"
+    return None
+
+
 def _condition_text(cond: Condition) -> str:
+    if cond.field == "birth_date" and (text := _birth_date_text(cond)):
+        return text
     value = _value_text(cond.field, cond.value)
     return {
         ">=": f"{value} 이상",
@@ -195,6 +229,13 @@ def _hits(cond: Condition, actual: Any) -> bool:
         return not _is_in(cond.field, actual, value)
     if op == "bool":
         return bool(actual) == (True if value is None else bool(value))
+    if op == "between":
+        if not isinstance(value, list) or len(value) != 2 or value == [None, None]:
+            raise TypeError("between needs [start, end]")
+        start, end = value
+        if any(v is not None and not _comparable(actual, v) for v in (start, end)):
+            raise TypeError("incomparable types")
+        return (start is None or actual >= start) and (end is None or actual <= end)
     raise TypeError(f"unsupported op: {op}")
 
 
@@ -202,6 +243,8 @@ def _evaluate(cond: Condition, student: Any) -> _Outcome:
     if cond.op == "manual" or not cond.judgeable or cond.field == "other":
         return _Outcome("manual", note="manual")
     actual = getattr(student, cond.field, None)
+    if isinstance(actual, date):  # 생년월일: 조건 값('YYYY-MM-DD')과 같은 글자로 비교 (날짜 순서와 같다)
+        actual = actual.isoformat()
     if cond.field == "income_bracket" and actual == 11:
         actual = None
     if actual is None:
@@ -258,6 +301,8 @@ def _resolve_known_exception(scholarship_id: str, index: int, student: Any, out:
 
 
 def _is_uncertain(cond: Condition, out: _Outcome, values: list[Any]) -> bool:
+    if cond.field == "birth_date":  # 생년월일은 [시작, 끝] 구간 목록 (예: 신청 기간 중 생일이 지나 만 나이가 바뀌는 출생일)
+        return any(isinstance(v, list) and len(v) == 2 and v[0] <= out.actual <= v[1] for v in values)
     items = out.actual if isinstance(out.actual, list) else [out.actual]
     if not any(item in values for item in items):
         return False
@@ -293,6 +338,8 @@ def _message(cond: Condition, label: str, out: _Outcome) -> str:
         if cond.type == "exclude":
             return "학생이 공고 원문을 보고 제외 대상이 아니라고 확인했어요." if out.result == "met" else "학생이 공고 원문을 보고 제외 대상에 해당한다고 확인했어요."
         return "학생이 공고 원문을 보고 충족한다고 확인했어요." if out.result == "met" else "학생이 공고 원문을 보고 충족하지 않는다고 확인했어요."
+    if out.note == "uncertain" and cond.field == "birth_date":
+        return "신청 기간 중에 생일이 지나 만 나이가 바뀌어서, 신청하는 날에 따라 결과가 달라져요. 공고 원문의 기준일을 확인해 주세요."
     if out.note == "uncertain":
         return f"{_topic(label + ' ' + _value_text(cond.field, out.actual))} 이 조건에 해당하는지 프로필 정보만으로는 알 수 없어요. 공고 원문과 함께 직접 확인해 주세요."
 

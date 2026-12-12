@@ -14,7 +14,7 @@ from app.models import Condition, ConditionField, Scholarship
 
 log = logging.getLogger("ssa.condition_links")
 LINKS_PATH = Path(__file__).resolve().parents[3] / "data" / "condition_links.json"
-_OPS = {">=", "<=", "==", "in", "not_in", "bool"}
+_OPS = {">=", "<=", "==", "in", "not_in", "bool", "between"}
 
 
 class ConditionLinkError(ValueError):

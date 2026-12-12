@@ -10,7 +10,6 @@
 from __future__ import annotations
 
 import logging
-from datetime import datetime, timezone
 from typing import Literal
 
 from pydantic import BaseModel
@@ -19,6 +18,7 @@ from app.db import repository
 from app.db.session import db_enabled, get_engine
 from app.models import Scholarship
 from app.services.admin_auth import admin_id
+from app.services.dates import now_kst
 from app.services.admin_edits import (
     ChangeItem, EditableFields, EditError, apply_fields, fit_stored, check_email, diff_fields, fields_from_scholarship,
 )
@@ -61,7 +61,13 @@ def _engine():
 
 
 def _now() -> str:
-    return datetime.now(timezone.utc).isoformat(timespec="seconds")
+    """작업 시각 (한국 시간). 시연 모드(DEMO_TODAY)에서는 날짜가 시연 기준일이라 수정 내역이 시연 날짜와 맞는다."""
+    return now_kst().isoformat(timespec="seconds")
+
+
+def display_by(by: str) -> str:
+    """수정 내역의 작업자 표시. 관리자 계정(ADMIN_ID)과 예전 기록의 이름은 모두 '장학팀 관리자'로 보여 준다."""
+    return ADMIN_NAME if by in (ADMIN_NAME, admin_id()) else by
 
 
 def reviewed_at(base: Scholarship) -> str | None:
@@ -96,7 +102,7 @@ def get_record(base: Scholarship, *, with_history: bool = True) -> AdminRecord:
     if with_history:
         record.last_verified_at = record.last_verified_at or reviewed_at(base)
         record.history = [
-            HistoryEntry.model_validate({**h, "by": admin_id() if h["by"] == ADMIN_NAME else h["by"]})
+            HistoryEntry.model_validate({**h, "by": display_by(h["by"])})
             for h in repository.read_changes(engine, base.id)
         ]
     return record

@@ -56,7 +56,7 @@ ConditionField = Literal[
     # 2. 경제 상황·기존 지원
     "income_bracket",
     # 3. 지역·기본 자격
-    "nationality", "hometown_region", "residence_region", "housing_type",
+    "birth_date", "nationality", "hometown_region", "residence_region", "housing_type",
     # 4. 특수 자격
     "special_status",
     # 5. 취업·재직·활동
@@ -126,6 +126,10 @@ class VirtualStudent(_Base):
     scholarship_history: Optional[list[ScholarshipHistoryItem]] = None
 
     # 3. 지역·기본 자격
+    birth_date: Optional[date] = Field(
+        default=None,
+        description="생년월일 (포털 학적). 공고의 나이 조건(만 나이·출생일 범위) 판정에 쓴다. 주민등록번호는 받지 않는다",
+    )
     nationality: Optional[str] = None
     hometown_region: Optional[str] = None
     residence_region: Optional[str] = None
@@ -157,7 +161,7 @@ class MockPortalLoginResponse(_Base):
 Source = Literal["internal", "external"]
 Category = Literal["성적", "생활", "유학", "근로", "활동", "기타"]
 ConditionType = Literal["required", "exclude", "preferred"]
-Op = Literal[">=", "<=", "==", "in", "not_in", "bool", "manual"]
+Op = Literal[">=", "<=", "==", "in", "not_in", "bool", "manual", "between"]  # between: value [시작, 끝] (끝값 포함, null이면 그쪽 제한 없음)
 
 
 class Deadlines(_Base):
