@@ -4,6 +4,7 @@
  */
 import { Award, X, XCircle } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import type { ApplicationStatus } from "@/api/client";
 import { Button } from "@/components/ui/button";
 import { useStudent } from "@/hooks/useStudent";
@@ -79,7 +80,8 @@ export function AwardResultDialog({ scholarshipId, scholarshipName, current, onC
     );
   };
 
-  return (
+  // body로 portal: sticky 요약 칸처럼 stacking context를 만드는 부모 안에서 열려도 본문 위에 뜬다
+  return createPortal(
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4" role="presentation" onClick={(e) => e.target === e.currentTarget && !busy && onClose()}>
       <div
         ref={dialogRef}
@@ -155,6 +157,7 @@ export function AwardResultDialog({ scholarshipId, scholarshipName, current, onC
           </div>
         </form>
       </div>
-    </div>
+    </div>,
+    document.body,
   );
 }
