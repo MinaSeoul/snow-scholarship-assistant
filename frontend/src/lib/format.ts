@@ -1,3 +1,4 @@
+import { kstToday } from "@/lib/today";
 export function displayValue(value: unknown, suffix = ""): string {
   if (value === null || value === undefined || value === "") return "미입력";
   return `${String(value)}${suffix}`;
@@ -80,7 +81,7 @@ export function documentLabel(name: string): string {
 export function formatKoreanDate(iso: string): string {
   const [y, m, d] = iso.slice(0, 10).split("-").map(Number);
   if (!y || !m || !d) return iso;
-  const year = y === new Date().getFullYear() ? "" : `${y}년 `;
+  const year = y === Number(kstToday().slice(0, 4)) ? "" : `${y}년 `;
   return `${year}${m}월 ${d}일 (${WEEKDAYS[new Date(y, m - 1, d).getDay()]})`;
 }
 

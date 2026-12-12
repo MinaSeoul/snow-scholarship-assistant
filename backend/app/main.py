@@ -13,6 +13,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from app.config import cors_origin_regex, cors_origins
 from app.db.seed import init_db_if_configured
 from app.db.session import database_url, db_enabled
+from app.services.dates import demo_today
 from app.routers.admin import router as admin_router
 from app.routers.applications import router as applications_router
 from app.routers.chat import router as chat_router
@@ -77,7 +78,11 @@ def health() -> dict:
 @app.get("/health/data")
 def health_data() -> dict:
     """데이터를 어디서 읽는지. DB 시드가 성공했는지 로그를 보지 않고도 확인할 수 있다."""
-    return {
+    result = {
         "data_source": "db" if db_enabled() else "files",
         "database_configured": database_url() is not None,
     }
+    today = demo_today()
+    if today:  # 시연 모드일 때만: 시연 기준일(DEMO_TODAY). 프론트의 VITE_DEMO_TODAY와 같은지 여기서 확인한다
+        result["demo_today"] = today.isoformat()
+    return result
