@@ -453,6 +453,16 @@ def test_plan_quotes_take_the_summary_part_of_allocation_lines():
     assert _plan_quotes(plan).splitlines() == ["본당 청년회 총무로 수련회 2회를 기획하고 예산을 관리", "전공 심화 수업을 듣고 싶다"]
 
 
+def test_plan_quotes_skip_the_structure_line_of_allocation():
+    from app.routers.feedback import _plan_quotes
+    plan = chr(10).join([
+        "- 문항 1 (지원 동기): 본당 청년회 총무로 수련회 2회를 기획하고 예산을 관리 → 책임감",
+        "  - 구성: 청년회 총무 경험(약 40%) → 기획하며 배운 점(약 30%) → 앞으로의 봉사 계획(약 30%)",
+    ])
+    # 구성 줄(코치 v1.8)은 코치가 잡은 틀이라 학생 말로 인정하지 않는다
+    assert _plan_quotes(plan).splitlines() == ["본당 청년회 총무로 수련회 2회를 기획하고 예산을 관리"]
+
+
 def test_plan_quotes_exclude_the_essay_question_and_are_accepted_as_evidence(configured):
     from app.routers.feedback import _plan_quotes
     assert _plan_quotes(PLAN) == "수련회 2회 기획하며 후배를 챙긴 일"  # 문항 원문 줄은 학생 말이 아니라 뺀다
