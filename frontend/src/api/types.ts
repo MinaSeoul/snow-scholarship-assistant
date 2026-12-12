@@ -2012,6 +2012,16 @@ export interface components {
              */
             other_drafts?: string[];
             /**
+             * Current Draft
+             * @description 채팅으로 고칠 때 편집기의 지금 글. revision과 함께 줘야 하고, 있으면 처음부터 다시 쓰지 않고 이 글을 고친다. 저장하지 않음
+             */
+            current_draft?: string | null;
+            /**
+             * Revision
+             * @description 채팅으로 한 수정 요청 (예: 둘째 문단을 더 짧게). current_draft와 함께
+             */
+            revision?: string | null;
+            /**
              * Plan
              * @description 소재 찾기에서 정리한 소재 메모·글의 구성(또는 전체 소재 배분). 있으면 초안이 그 소재를 중심으로 쓴다. 저장하지 않음
              */

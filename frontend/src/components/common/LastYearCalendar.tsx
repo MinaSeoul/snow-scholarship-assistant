@@ -114,18 +114,19 @@ export function LastYearCalendar<T extends CalendarItem>({ view = "calendar", it
           return {
             muted: date < windowStart || date > windowEnd,
             note: cellRows.length ? `예년에 열린 공고 ${cellRows.length}개` : undefined,
-            chips: CHIP_ORDER.flatMap((status) => {
-              const matched = cellRows.filter((r) => r.item.status === status);
-              return matched.length === 0 ? [] : [(
+            // 공고마다 이름 한 줄 (많으면 「+N개 더」)
+            chips: [
+              ...[...cellRows].sort((x, y) => CHIP_ORDER.indexOf(x.item.status) - CHIP_ORDER.indexOf(y.item.status)).slice(0, 3).map((r) => (
                 <span
-                  key={status ?? "common"}
-                  title={matched.map((r) => `${r.item.name} · ${BASIS_LABELS[r.match.round.basis]} ${roundDate(r.match.round)}`).join("\n")}
-                  className={cn(CHIP_BASE, "font-bold", chipClass(status), date < today && "opacity-60")}
+                  key={r.item.scholarship_id}
+                  title={`${r.item.name} · ${BASIS_LABELS[r.match.round.basis]} ${roundDate(r.match.round)}`}
+                  className={cn(CHIP_BASE, "font-bold", chipClass(r.item.status), date < today && "opacity-60")}
                 >
-                  공고 {matched.length}
+                  {r.item.name}
                 </span>
-              )];
-            }),
+              )),
+              ...(cellRows.length > 3 ? [<span key="more" className="px-1 text-[11px] font-semibold text-slate-500">+{cellRows.length - 3}개 더</span>] : []),
+            ],
             dots: cellRows.map((r) => <span key={r.item.scholarship_id} className={cn("h-1.5 w-1.5 rounded-full", dotClass(r.item.status))} />),
           };
         }}

@@ -1,8 +1,9 @@
-import { ArrowDownToLine, ArrowRight, ArrowRightLeft, Check, ClipboardCopy, LoaderCircle, MessageCircleQuestion } from "lucide-react";
+import { ArrowDownToLine, ArrowRight, ArrowRightLeft, Check, Copy, LoaderCircle, MessageCircleQuestion } from "lucide-react";
 import { useEffect, useRef, useState, type FormEvent, type KeyboardEvent, type ReactNode } from "react";
 import { feedbackApi, type ChatTurn } from "@/api/client";
 import { BotBubble, UserBubble } from "@/components/chat/ChatParts";
 import { Button } from "@/components/ui/button";
+import { ToolbarButton } from "./ToolbarButton";
 import { COACH_MESSAGE_MAX, COACH_START, REVIEW_MIN, countChars, errorText } from "@/pages/Prepare/writing";
 
 type Props = {
@@ -26,12 +27,15 @@ type Props = {
   onInserted?: (index: number) => void;
   /** 경험 목록 섹션의 시작 버튼이 올리는 신호. 값이 바뀌면 대화가 비어 있을 때 소재 찾기를 시작한다 */
   startToken?: number;
+  /** 시작 신호 때 보낼 말 (기본은 소재 찾기 시작). force면 대화가 이미 있어도 보낸다 */
+  startMessage?: string;
+  startForce?: boolean;
   /** 시작 버튼이 경험 목록 섹션 안에 있으면 true (이 패널에는 시작 버튼을 두지 않는다) */
   startInExperiences?: boolean;
 };
 
 /** 깔때기 질문으로 학생 자신의 소재를 끌어내는 대화. scope=all이면 지원서 전체 소재를 문항별로 배분한다. */
-export function CoachPanel({ scholarshipId, scope, essayIndex, turns, onTurns, experiences, carryOver, onAnswer, intro, onInsertDraft, inserted = [], onInserted, startToken, startInExperiences = false }: Props) {
+export function CoachPanel({ scholarshipId, scope, essayIndex, turns, onTurns, experiences, carryOver, onAnswer, intro, onInsertDraft, inserted = [], onInserted, startToken, startMessage = COACH_START, startForce = false, startInExperiences = false }: Props) {
   const [input, setInput] = useState("");
   const [pending, setPending] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -48,7 +52,7 @@ export function CoachPanel({ scholarshipId, scope, essayIndex, turns, onTurns, e
   useEffect(() => {
     if (startToken === undefined || startToken === seenToken.current) return;
     seenToken.current = startToken;
-    if (turns.length === 0 && !pending) void send(COACH_START);
+    if ((turns.length === 0 || startForce) && !pending) void send(startMessage);
   }, [startToken]);
 
   const send = async (message: string) => {
@@ -74,7 +78,7 @@ export function CoachPanel({ scholarshipId, scope, essayIndex, turns, onTurns, e
       onAnswer(res.answer);
     } catch (e) {
       onTurns(turns);
-      if (text !== COACH_START) setInput(text);
+      if (text !== COACH_START && text !== startMessage) setInput(text);
       setError(errorText(e, "답변을 받지 못했어요. 잠시 후 다시 시도해 주세요."));
     } finally {
       setPending(false);
@@ -161,10 +165,10 @@ export function CoachPanel({ scholarshipId, scope, essayIndex, turns, onTurns, e
             <div key={index} className="flex flex-col items-start gap-1.5">
               <BotBubble wide><p className="whitespace-pre-wrap">{turn.content}</p></BotBubble>
               {/(소재 메모|글의 구성|소재 배분)/.test(turn.content) && (
-                <button type="button" onClick={() => void copy(turn.content, index)} className="ml-10 inline-flex items-center gap-1 text-xs font-semibold text-brand hover:underline">
-                  {copiedAt === index ? <Check className="h-3.5 w-3.5" /> : <ClipboardCopy className="h-3.5 w-3.5" />}
+                <ToolbarButton tone={copiedAt === index ? "done" : "default"} onClick={() => void copy(turn.content, index)} className="ml-10 h-8">
+                  {copiedAt === index ? <Check /> : <Copy />}
                   {copiedAt === index ? "복사했어요" : whole ? "소재 배분 복사" : "메모·구성 복사"}
-                </button>
+                </ToolbarButton>
               )}
               {whole && turn.content.includes("소재 배분") && (
                 <span className="ml-10 text-xs text-ink-muted">각 문항 탭에 나눈 소재를 넘겨 뒀어요. 문항 탭에서 「나눈 소재로 이어서 시작」을 눌러 보세요.</span>

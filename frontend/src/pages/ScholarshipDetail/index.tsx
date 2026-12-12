@@ -94,7 +94,7 @@ export default function ScholarshipDetailPage() {
   const back = (
     <Link to="/scholarships" className="mb-5 inline-flex items-center gap-1 text-sm font-semibold text-slate-500 hover:text-slate-900">
       <ArrowLeft className="h-4 w-4" />
-      맞춤 리스트로
+      내 맞춤 장학금으로
     </Link>
   );
 
@@ -165,7 +165,7 @@ export default function ScholarshipDetailPage() {
           <DetailBody scholarship={scholarship} documents={documentsFailed ? null : documents} />
 
           <Link to="/scholarships" className="inline-flex items-center gap-1 whitespace-nowrap text-sm font-semibold text-slate-600 hover:text-slate-900">
-            <ArrowLeft className="h-4 w-4" aria-hidden />맞춤 리스트로
+            <ArrowLeft className="h-4 w-4" aria-hidden />내 맞춤 장학금으로
           </Link>
         </div>
       </div>

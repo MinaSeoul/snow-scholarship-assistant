@@ -27,6 +27,8 @@ export function appendToDraft(current: string, text: string): { value: string; c
 }
 
 export const COACH_START = "소재 찾기를 시작할게요.";
+/** 「소재 배분」 버튼: 질문을 기다리지 않고, 지금 있는 경험 목록으로 문항마다 소재를 먼저 나눈다 */
+export const COACH_DISTRIBUTE = "질문은 나중에 하고, 지금 있는 내 경험 목록만으로 각 문항에 쓸 소재를 먼저 나눠 주세요. 소재 배분 형식으로 모든 문항을 정리해 주세요.";
 export const EXPERIENCES_MAX = 4000; // 서버 CoachRequest.experiences 최대 길이
 export const COACH_MESSAGE_MAX = 3000; // 서버 CoachRequest.message 최대 길이 (문단 쓰기 단계의 문단 포함)
 export const CARRY_OVER_MAX = 2000; // 서버 CoachRequest.carry_over 최대 길이
@@ -146,7 +148,7 @@ export function errorText(error: unknown, fallback: string): string {
 
 export const CRITERION_STYLES: Record<CriterionFeedback["status"], string> = {
   충족: "bg-eligible-soft text-eligible",
-  "보완 필요": "bg-check-soft text-check",
+  "보완 필요": "bg-purple-50 text-primary",
   "판단 어려움": "bg-slate-100 text-ink-muted",
   // 글로 판단하는 요소가 아니라 증빙 서류·면접에서 보는 요소 (서버가 요소 이름으로 붙임)
   "서류로 평가": "border border-line bg-white text-ink-sub",

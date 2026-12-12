@@ -1,16 +1,17 @@
 import { MessageCircleQuestion } from "lucide-react";
 import type { ReactNode } from "react";
 import type { ReviewResponse } from "@/api/client";
+import { ITEM_TEXT } from "@/components/common/DetailParts";
 import { CRITERION_STYLES } from "@/pages/Prepare/writing";
 import { cn } from "@/lib/utils";
 
 const PLAN_STYLES: Record<string, string> = {
   있음: "bg-eligible-soft text-eligible",
-  약함: "bg-check-soft text-check",
+  약함: "bg-purple-50 text-primary",
   없음: "bg-ineligible-soft text-ineligible",
 };
 const CROSS_STYLES: Record<string, string> = {
-  중복: "bg-check-soft text-check",
+  중복: "bg-purple-50 text-primary",
   불일치: "bg-ineligible-soft text-ineligible",
   빠짐: "bg-slate-100 text-ink-sub",
 };
@@ -19,12 +20,13 @@ function unitLabel(unit: "chars" | "bytes" | null | undefined) {
   return unit === "bytes" ? "바이트" : "자";
 }
 
+/** 점검 결과 한 덩어리: 공고 상세의 항목처럼 제목은 굵게, 설명은 한 단계 큰 글씨, 덩어리 사이는 옅은 구분선 */
 function ResultBlock({ title, children }: { title: string; children: ReactNode }) {
   return (
-    <div className="flex flex-col gap-2 rounded-xl border border-line px-4 py-3">
-      <p className="text-[13px] font-bold text-ink-sub">{title}</p>
+    <section className="flex flex-col gap-2 py-4 first:pt-0 last:pb-0">
+      <h4 className="text-[15px] font-bold text-slate-900">{title}</h4>
       {children}
-    </div>
+    </section>
   );
 }
 
@@ -40,42 +42,42 @@ export function ReviewResult({ result, essayTitle, stale }: { result: ReviewResp
   const planCheck = result.plan_check ?? [];
   const crossCheck = result.cross_check ?? [];
   return (
-    <div className="flex flex-col gap-3">
+    <div className="flex flex-col divide-y divide-slate-100">
       {stale && (
-        <p className="rounded-lg bg-check-soft px-3 py-2 text-xs font-semibold text-check">점검한 뒤 초안을 고쳤어요. 아래 결과는 고치기 전 초안 기준이에요.</p>
+        <p className="pb-4 text-sm font-semibold text-primary">점검한 뒤 초안을 고쳤어요. 아래 결과는 고치기 전 초안 기준이에요.</p>
       )}
-      <div className="flex flex-col gap-2 rounded-xl border border-brand-line bg-brand-soft/50 px-4 py-3">
-        <p className="text-wrap-ko text-sm leading-6 text-ink"><span className="mr-1 font-bold">총평</span>{result.summary}</p>
+      <ResultBlock title="총평">
+        <p className={cn(ITEM_TEXT, "text-[15px] leading-7 text-ink")}>{result.summary}</p>
         {result.question_fit && (
-          <p className="text-wrap-ko text-[13px] leading-6 text-ink-sub">
-            <span className={cn("mr-1.5 rounded-full px-2 py-0.5 text-xs font-bold", CRITERION_STYLES[result.question_fit.status])}>문항 답변 {result.question_fit.status}</span>
+          <p className={ITEM_TEXT}>
+            <span className={cn("mr-1.5 rounded-full px-2.5 py-0.5 text-xs font-bold", CRITERION_STYLES[result.question_fit.status])}>문항 답변 {result.question_fit.status}</span>
             {result.question_fit.advice}
           </p>
         )}
         <p
-          className={cn("text-xs tabular-nums text-ink-muted", count.limit_status && count.limit_status !== "ok" && "font-bold text-ineligible")}
+          className={cn("text-sm font-medium tabular-nums text-slate-500", count.limit_status && count.limit_status !== "ok" && "font-bold text-ineligible")}
           title={`공백 포함 기준 · 공백 제외 ${count.chars_without_spaces.toLocaleString()}자`}
         >
           내 초안 {count.chars_with_spaces.toLocaleString()}자
           {count.limit ? ` · 분량 ${count.limit}` : ""}{limitNote}
         </p>
-      </div>
+      </ResultBlock>
 
       {fix && (
         <ResultBlock title={fix.status === "over" ? `분량 맞추기: ${(fix.current - fix.target).toLocaleString()}${unit} 줄여야 해요` : `분량 맞추기: ${(fix.target - fix.current).toLocaleString()}${unit} 더 써야 해요`}>
           {fix.status === "over" && trim.length > 0 && (
             <>
-              <ul className="flex flex-col gap-1.5">
+              <ul className="flex flex-col gap-2">
                 {trim.map((t, i) => (
-                  <li key={i} className="text-wrap-ko text-[13px] leading-6">
-                    <span className="text-ink-sub">“{t.sentence}”</span>
-                    <span className="ml-1 tabular-nums text-xs text-ink-muted">({t.chars.toLocaleString()}{unit})</span>
-                    {t.reason && <span className="block text-xs text-ink-muted">{t.reason}</span>}
+                  <li key={i} className={ITEM_TEXT}>
+                    <span>“{t.sentence}”</span>
+                    <span className="ml-1 tabular-nums text-slate-500">({t.chars.toLocaleString()}{unit})</span>
+                    {t.reason && <span className="block text-slate-500">{t.reason}</span>}
                   </li>
                 ))}
               </ul>
               {fix.after_trim != null && (
-                <p className={cn("text-xs font-bold tabular-nums", fix.after_trim_status === "ok" ? "text-eligible" : "text-check")}>
+                <p className={cn("text-sm font-bold tabular-nums", fix.after_trim_status === "ok" ? "text-eligible" : "text-primary")}>
                   이 문장들을 빼거나 줄이면 {fix.current.toLocaleString()} → {fix.after_trim.toLocaleString()}{unit}
                   {fix.after_trim_status === "ok" ? " (분량 맞음)" : " (아직 넘침, 더 줄여야 해요)"}
                 </p>
@@ -83,19 +85,26 @@ export function ReviewResult({ result, essayTitle, stale }: { result: ReviewResp
             </>
           )}
           {fix.status === "under" && expand.map((e, i) => (
-            <p key={i} className="text-wrap-ko text-[13px] leading-6 text-ink"><span className="mr-1 font-bold">{e.target}</span>{e.advice}</p>
+            <p key={i} className={cn(ITEM_TEXT, "text-ink")}><span className="mr-1 font-bold">{e.target}</span>{e.advice}</p>
           ))}
-          <p className="text-xs text-ink-muted">글자 수는 프로그램이 정확히 센 값이에요. 어떤 문장을 고칠지는 직접 정해 주세요.</p>
+          <p className="text-sm text-slate-500">글자 수는 프로그램이 정확히 센 값이에요. 어떤 문장을 고칠지는 직접 정해 주세요.</p>
         </ResultBlock>
       )}
 
       {vague.length > 0 && (
         <ResultBlock title="더 구체적으로 쓸 수 있는 문장">
-          <ul className="flex flex-col gap-2">
+          {/* 왼쪽에 내가 쓴 문장, 오른쪽에 고치면 좋을 방향 (좁은 화면에서는 위아래) */}
+          <ul className="flex flex-col gap-3">
             {vague.map((v, i) => (
-              <li key={i} className="text-wrap-ko text-[13px] leading-6">
-                <span className="text-ink-sub">“{v.sentence}”</span>
-                <span className="mt-0.5 flex items-start gap-1 text-ink"><MessageCircleQuestion className="mt-1 h-3.5 w-3.5 shrink-0 text-brand" />{v.question}</span>
+              <li key={i} className="grid gap-2 sm:grid-cols-2 sm:gap-4">
+                <div className="flex flex-col gap-1 rounded-xl border bg-white px-4 py-3">
+                  <span className="text-xs font-bold text-slate-500">내가 쓴 문장</span>
+                  <p className={cn(ITEM_TEXT, "text-[15px] leading-7 text-ink")}>“{v.sentence}”</p>
+                </div>
+                <div className="flex flex-col gap-1 rounded-xl border bg-white px-4 py-3">
+                  <span className="flex items-center gap-1 text-xs font-bold text-primary"><MessageCircleQuestion className="h-3.5 w-3.5" />이렇게 구체화해 보세요</span>
+                  <p className={cn(ITEM_TEXT, "text-[15px] font-semibold leading-7 text-ink")}>{v.question}</p>
+                </div>
               </li>
             ))}
           </ul>
@@ -104,12 +113,12 @@ export function ReviewResult({ result, essayTitle, stale }: { result: ReviewResp
 
       {planCheck.length > 0 && (
         <ResultBlock title="소재 찾기에서 만든 구성대로 썼는지">
-          <ul className="flex flex-col gap-1.5">
+          <ul className="flex flex-col gap-2">
             {planCheck.map((p, i) => (
-              <li key={i} className="text-wrap-ko flex flex-wrap items-start gap-2 text-[13px] leading-6">
-                <span className={cn("shrink-0 rounded-full px-2 py-0.5 text-xs font-bold", PLAN_STYLES[p.status])}>{p.status}</span>
+              <li key={i} className={cn(ITEM_TEXT, "flex flex-wrap items-start gap-2")}>
+                <span className={cn("shrink-0 rounded-full px-2.5 py-0.5 text-xs font-bold", PLAN_STYLES[p.status])}>{p.status}</span>
                 <span className="font-semibold text-ink">{p.step}</span>
-                {p.advice && <span className="w-full text-ink-sub">{p.advice}</span>}
+                {p.advice && <span className="w-full">{p.advice}</span>}
               </li>
             ))}
           </ul>
@@ -118,11 +127,11 @@ export function ReviewResult({ result, essayTitle, stale }: { result: ReviewResp
 
       {crossCheck.length > 0 && (
         <ResultBlock title="다른 문항과 함께 보면">
-          <ul className="flex flex-col gap-1.5">
+          <ul className="flex flex-col gap-2">
             {crossCheck.map((c, i) => (
-              <li key={i} className="text-wrap-ko text-[13px] leading-6">
-                <span className={cn("mr-1.5 rounded-full px-2 py-0.5 text-xs font-bold", CROSS_STYLES[c.type])}>{c.type}</span>
-                <span className="text-xs text-ink-muted">{c.essays.map(essayTitle).join(" · ")}</span>
+              <li key={i} className={ITEM_TEXT}>
+                <span className={cn("mr-1.5 rounded-full px-2.5 py-0.5 text-xs font-bold", CROSS_STYLES[c.type])}>{c.type}</span>
+                <span className="text-slate-500">{c.essays.map(essayTitle).join(" · ")}</span>
                 <span className="block text-ink">{c.detail}</span>
               </li>
             ))}

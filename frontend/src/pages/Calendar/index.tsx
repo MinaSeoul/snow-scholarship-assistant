@@ -90,7 +90,7 @@ export default function CalendarPage() {
     <Layout>
       <PageTitle
         eyebrow="CALENDAR"
-        title={scope === "saved" ? "관심 공고 캘린더" : "장학 캘린더"}
+        title={scope === "saved" ? "내 관심 공고" : "내 맞춤 장학금"}
         description="모집 시작·마감·발표 날짜를 내 자격 판정 색으로 보여 드려요."
         action={<ViewToggle current="calendar" group={scope === "saved" ? "saved" : "scholarships"} />}
       />

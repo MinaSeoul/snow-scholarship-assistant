@@ -146,7 +146,7 @@ export default function SavedPage() {
           <EmptyState
             title="아직 저장한 공고가 없어요"
             description="리스트나 상세 화면에서 책갈피 버튼을 누르면 여기에 모여요."
-            actionLabel="맞춤 리스트 보기"
+            actionLabel="내 맞춤 장학금 보기"
             onAction={() => navigate("/scholarships")}
           />
         ) : (

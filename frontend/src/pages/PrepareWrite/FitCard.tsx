@@ -17,7 +17,7 @@ export function toFitResult(res: FitResponse): FitResult {
 // 「부족」은 능력이 없다는 뜻이 아니라 내 자료에 아직 없다는 뜻이라 빨간색 대신 중립 색을 쓴다
 const LEVEL: Record<Level, { label: string; style: string }> = {
   enough: { label: "잘 받쳐 줘요", style: "bg-eligible-soft text-eligible" },
-  partial: { label: "조금 더 구체적으로", style: "bg-check-soft text-check" },
+  partial: { label: "조금 더 구체적으로", style: "bg-purple-50 text-primary" },
   lacking: { label: "내 자료에 아직 없어요", style: "bg-slate-100 text-ink-sub" },
   unverified: { label: "근거를 확인하지 못했어요", style: "bg-slate-100 text-ink-sub" },
 };
@@ -46,16 +46,16 @@ export function FitCard(props: Props) {
   if (props.aiPolicy) return null; // 초안 만들기 카드가 같은 이유를 안내한다
 
   return (
-    <section aria-label="공고 평가 기준과 비교" className={cn("flex flex-col gap-3", props.embedded ? "border-t border-line pt-4" : "rounded-2xl border border-line bg-white p-4")}>
-      {/* 제목과 버튼을 한 줄에: 제목은 왼쪽, 버튼(과 결과 닫기)은 오른쪽 */}
+    <section aria-label="공고 평가 기준과 비교" className={cn("flex flex-col gap-3", props.embedded ? "border-t border-line pt-4" : "rounded-xl border border-line bg-white p-4")}>
+      {/* 제목과 버튼을 한 줄에: 제목 바로 옆에 버튼(과 결과 닫기) */}
       <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
         <p className="flex items-center gap-1.5 text-sm font-extrabold text-ink"><Search className="h-4 w-4 text-brand" />공고 평가 기준과 비교 <span className="text-xs font-normal text-ink-muted">(선택)</span></p>
-        <div className="ml-auto flex flex-wrap items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
           {props.noMaterials && <span className="text-xs text-ink-muted">쓸 재료가 없어요. 마스터 자소서나 경험을 먼저 채워 주세요.</span>}
           {result && !props.busy && (
             <button type="button" onClick={props.onClose} className="inline-flex items-center gap-1 text-xs font-semibold text-ink-sub hover:text-ink"><X className="h-3.5 w-3.5" />결과 닫기</button>
           )}
-          <Button size="sm" variant="outline" onClick={props.onRun} disabled={props.busy || props.noMaterials}>
+          <Button className="h-8 px-3.5 text-[13px]" variant="outline" onClick={props.onRun} disabled={props.busy || props.noMaterials}>
             {props.busy ? <LoaderCircle className="h-3.5 w-3.5 animate-spin" /> : <Search className="h-3.5 w-3.5" />}
             {props.busy ? "비교하는 중 (10초 안팎)" : result ? "다시 비교" : "비교해 보기"}
           </Button>
@@ -69,7 +69,7 @@ export function FitCard(props: Props) {
             <p className="text-wrap-ko text-[13px] text-ink">{result.reason}</p>
           ) : (
             <>
-              <p className="text-wrap-ko flex items-start gap-1.5 rounded-lg bg-check-soft px-3 py-2 text-xs leading-5 text-check">
+              <p className="text-wrap-ko flex items-start gap-1.5 rounded-lg bg-purple-50 px-3 py-2 text-xs leading-5 text-primary">
                 <AlertTriangle className="mt-0.5 h-3.5 w-3.5 shrink-0" />
                 내 자료만 보고 읽은 결과예요. 합격 가능성이 아니에요.
               </p>
@@ -88,7 +88,7 @@ export function FitCard(props: Props) {
                           {hasDetail && <ChevronDown className="h-4 w-4 shrink-0 text-ink-muted transition-transform group-open:rotate-180" aria-hidden />}
                         </summary>
                         {hasDetail && (
-                          <div className="flex flex-col gap-1.5 border-t border-line bg-sunken px-3.5 py-2.5">
+                          <div className="flex flex-col gap-1.5 border-t border-line bg-purple-50/60 px-3.5 py-2.5">
                             {c.why && <p className="text-wrap-ko text-xs leading-5 text-ink-sub">{c.why}</p>}
                             {c.evidence.slice(0, 2).map((e, j) => (
                               <p key={j} className="text-wrap-ko border-l-2 border-brand-line pl-2.5 text-xs leading-5 text-ink-sub"><b className="text-ink">{e.label}</b> · “{e.quote}”</p>

@@ -208,7 +208,7 @@ export default function ScholarshipListPage() {
     <Layout>
       <PageTitle
         eyebrow="MY SCHOLARSHIPS"
-        title="내 맞춤 장학 리스트"
+        title="내 맞춤 장학금"
         description="내 장학 프로필에 맞춰 판정한 공고예요."
         action={<ViewToggle current="list" group="scholarships" />}
       />

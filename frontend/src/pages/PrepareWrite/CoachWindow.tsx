@@ -4,9 +4,9 @@ import { Button } from "@/components/ui/button";
 import { BotAvatar } from "@/components/chat/ChatParts";
 import { cn } from "@/lib/utils";
 
-/** 오른쪽 아래에 떠 있는 버튼(「내 맞춤 리스트」 상담 버튼과 같은 자리). 글자를 같이 둬서 무엇을 하는 대화인지 누르기 전에 알 수 있다. */
+/** 오른쪽 아래에 떠 있는 버튼(「내 맞춤 장학금」 상담 버튼과 같은 자리). 글자를 같이 둬서 무엇을 하는 대화인지 누르기 전에 알 수 있다. */
 export function CoachLauncher({ whole, chatting, open, onOpen }: { whole: boolean; chatting: boolean; open: boolean; onOpen: () => void }) {
-  const title = whole ? "지원서 전체 소재 찾기" : "대화로 소재 찾기";
+  const title = whole ? "지원서 소재 찾기" : "대화로 소재 찾기";
   const hint = whole ? "경험을 문항마다 나눠 줘요" : "쓸 경험을 고르고 구성을 정리해요";
   return (
     <button
