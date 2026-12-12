@@ -40,8 +40,14 @@ type Props = {
   busy: boolean;
   error: string | null;
   result: FitResult | null;
+  /** 결과를 펼쳐 보이는지 (「결과 닫기」로 접어도 결과는 남는다) */
+  open: boolean;
+  /** 지금 자료로 이미 받은 결과가 있어서 다시 비교할 필요가 없다 */
+  upToDate: boolean;
+  /** 예전 결과가 있지만 그 뒤로 자료가 바뀌었다 */
+  changed: boolean;
   onRun: () => void;
-  onClose: () => void;
+  onToggle: () => void;
 };
 
 /** 「내 자료가 이 공고에 얼마나 맞는지 보기」: 공고의 평가 요소마다 내 마스터 자소서·경험이 받쳐 주는지 보여 준다.
@@ -62,17 +68,18 @@ export function FitCard(props: Props) {
         <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
           {props.noMaterials && <span className="text-xs text-ink-muted">쓸 재료가 없어요. 마스터 자소서나 경험을 먼저 채워 주세요.</span>}
           {result && !props.busy && (
-            <ToolbarButton onClick={props.onClose}><X />결과 닫기</ToolbarButton>
+            <ToolbarButton onClick={props.onToggle}>{props.open ? <><X />결과 닫기</> : <><Search />결과 보기</>}</ToolbarButton>
           )}
-          <Button className="h-8 px-3.5 text-[13px]" variant="outline" onClick={props.onRun} disabled={props.busy || props.noMaterials}>
+          <Button className="h-8 px-3.5 text-[13px]" variant="outline" onClick={props.onRun} disabled={props.busy || props.noMaterials || props.upToDate} title={props.upToDate ? "자료가 그대로라서 다시 비교하지 않아도 돼요. 경험 목록이나 마스터 자소서를 바꾸면 다시 비교할 수 있어요." : undefined}>
             {props.busy && <LoaderCircle className="h-3.5 w-3.5 animate-spin" />}
-            {props.busy ? "비교하는 중 (10초 안팎)" : result ? "다시 비교" : "비교해 보기"}
+            {props.busy ? "비교하는 중 (10초 안팎)" : result || props.changed ? "다시 비교" : "비교해 보기"}
           </Button>
         </div>
       </div>
       {props.error && <p className="text-wrap-ko text-[13px] text-ineligible" role="alert">{props.error}</p>}
+      {props.changed && !result && <p className="text-wrap-ko text-sm text-slate-500">자료가 바뀌어서 이전 비교 결과는 가렸어요. 「다시 비교」를 눌러 새로 받아 보세요.</p>}
 
-      {result && (
+      {result && props.open && (
         <div className="flex flex-col gap-3" aria-live="polite">
           {result.blocked ? (
             <p className={cn(ITEM_TEXT, "text-ink")}>{result.reason}</p>

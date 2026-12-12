@@ -100,6 +100,14 @@ def test_parse_review_ignores_unknown_criteria_and_bad_status():
     assert out["criteria"][0]["status"] == "판단 어려움"
 
 
+def test_parse_review_keeps_not_applicable_criteria():
+    # 평가 요소는 공고 전체의 목록이라, 이 문항과 관계없는 요소는 챗봇이 「해당 없음」으로 답하고 서버가 그대로 둔다
+    raw = review_json(criteria=[{"criterion": CRITERIA[0], "status": "해당 없음", "evidence": None, "advice": None}])
+    out = parse_review(raw, CRITERIA, DRAFT, has_question=True)
+    assert out["criteria"][0]["status"] == "해당 없음"
+    assert out["criteria"][0]["advice"] is None
+
+
 def test_parse_review_accepts_code_fence_and_rejects_garbage():
     assert parse_review("```json\n" + review_json() + "\n```", CRITERIA, DRAFT, True)["summary"]
     with pytest.raises(ValueError):

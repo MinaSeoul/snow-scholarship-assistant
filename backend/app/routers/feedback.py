@@ -61,7 +61,7 @@ from app.snowchat.messages import (
 
 router = APIRouter(prefix="/feedback", tags=["feedback"])
 
-CriterionStatus = Literal["충족", "보완 필요", "판단 어려움", "서류로 평가", "면접으로 평가"]
+CriterionStatus = Literal["충족", "보완 필요", "판단 어려움", "해당 없음", "서류로 평가", "면접으로 평가"]
 
 # 글이 아니라 증빙 서류·면접으로 평가되는 요소. 챗봇이 '판단 어려움'으로 둔 요소만 코드가 이 이름표로 바꾼다
 # (챗봇이 충족·보완 필요로 본 요소는 그대로 둔다). 이름표 판정은 코드, 프롬프트는 그대로.
@@ -444,7 +444,8 @@ def parse_review(
     더 보여 줄 곳(expand)은 모자랄 때만, plan_check는 plan을 보냈을 때만, cross_check는 여러 문항일 때만.
     아래 dict의 vague·trim은 문장 번호(no)로 돌려주고, 원문 문장과 길이 계산은 review()가 한다.
 
-    - 평가 요소는 공고에 있는 이름만 남기고, 빠진 요소는 '판단 어려움'으로 채운다 (공고 순서대로).
+    - 평가 요소는 공고에 있는 이름만 남기고, 빠진 요소는 '판단 어려움'으로 채운다 (공고 순서대로)
+    - 이 문항이 묻는 것과 관계없는 요소는 챗봇이 '해당 없음'으로 답한다 (공고의 평가 요소는 문항별이 아니라 공고 전체의 목록이라서).
     - '판단 어려움' 중 성적·소득·수상처럼 서류로, 면접으로 평가되는 요소는 '서류로 평가'·'면접으로 평가'로 바꾼다.
     - 근거 문장이 초안에 그대로 없으면 null로 바꾼다 (지어낸 인용을 화면에 보이지 않게).
     - 텍스트 출력, JSON 출력(스키마 필드로 감싼 모양) 모두 읽는다.
@@ -460,7 +461,7 @@ def parse_review(
         match = next((c for c in criteria if _squash(c) == _squash(name)), None)
         if match is None or match in by_name:
             continue
-        status = item.get("status") if item.get("status") in ("충족", "보완 필요", "판단 어려움") else "판단 어려움"
+        status = item.get("status") if item.get("status") in ("충족", "보완 필요", "판단 어려움", "해당 없음") else "판단 어려움"
         evidence = item.get("evidence")
         if not isinstance(evidence, str) or not evidence.strip() or _squash(evidence.strip('"“”')) not in draft_key:
             evidence = None

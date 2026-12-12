@@ -19,8 +19,11 @@ import {
   errorText,
   essayStatus,
   appendToDraft,
+  fingerprint,
   loadCoachTurns,
+  loadFit,
   saveCoachTurns,
+  saveFit,
   COACH_DISTRIBUTE,
   COACH_START,
   DRAFT_MAX,
@@ -293,7 +296,12 @@ function Writer({
   const [draftBusy, setDraftBusy] = useState<Record<number, boolean>>({});
   const [draftErrors, setDraftErrors] = useState<Record<number, string | null>>({});
   // 적합성 분석은 공고 전체에 대한 것이라 문항 탭과 상관없이 하나만 둔다 (저장하지 않음)
-  const [fitResult, setFitResult] = useState<FitResult | null>(null);
+  // 비교 결과는 이 브라우저에 저장한다. 비교에 쓴 자료(경험 목록·마스터 자소서 선택)가 그대로면 다시 받지 않고 그대로 보여 준다.
+  const fitKeyNow = fingerprint([composed.text, [...masterOff].sort(), masterItems.map((m) => `${m.id}:${m.title}`)]);
+  const [fitSaved, setFitSaved] = useState<{ key: string; result: FitResult } | null>(() => loadFit<FitResult>(studentId, scholarship.id));
+  const fitFresh = !!fitSaved && fitSaved.key === fitKeyNow; // 저장된 결과가 지금 자료와 같은 자료로 만든 것인지
+  const fitResult = fitFresh ? fitSaved.result : null;
+  const [fitOpen, setFitOpen] = useState(true); // 「결과 닫기」는 접어 둘 뿐 지우지 않는다
   const [fitBusy, setFitBusy] = useState(false);
   const [fitError, setFitError] = useState<string | null>(null);
   const hasDraftResult = Object.values(draftResults).some((r) => r && !r.blocked && r.paragraphs.length > 0);
@@ -406,7 +414,10 @@ ${res.length_note}` : ""} 마음에 안 들면 직접 고치거나 다시 말씀
         exclude_items: masterOff,
         experiences: composed.text || null,
       });
-      setFitResult(toFitResult(res));
+      const saved = { key: fitKeyNow, result: toFitResult(res) };
+      setFitSaved(saved);
+      saveFit(studentId, scholarship.id, saved);
+      setFitOpen(true);
     } catch (e) {
       setFitError(errorText(e, "분석 결과를 받지 못했어요. 잠시 후 다시 시도해 주세요."));
     } finally {
@@ -542,13 +553,17 @@ ${res.length_note}` : ""} 마음에 안 들면 직접 고치거나 다시 말씀
                 busy={fitBusy}
                 error={fitError}
                 result={fitResult}
+                open={fitOpen}
+                upToDate={fitFresh}
+                changed={!!fitSaved && !fitFresh}
                 onRun={() => void runFit()}
-                onClose={() => setFitResult(null)}
+                onToggle={() => setFitOpen((v) => !v)}
               />
             }
             onClearAll={() => {
               clearAll();
               setTurns({});
+              setFitSaved(null);
             }}
           />
           </>

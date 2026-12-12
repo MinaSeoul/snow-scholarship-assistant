@@ -1687,7 +1687,7 @@ export interface components {
              * Status
              * @enum {string}
              */
-            status: "충족" | "보완 필요" | "판단 어려움" | "서류로 평가" | "면접으로 평가";
+            status: "충족" | "보완 필요" | "판단 어려움" | "해당 없음" | "서류로 평가" | "면접으로 평가";
             /**
              * Evidence
              * @description 초안에서 그대로 옮긴 문장. 초안에 없으면 서버가 null로 바꿈
