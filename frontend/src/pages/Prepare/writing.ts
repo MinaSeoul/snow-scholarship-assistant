@@ -169,17 +169,30 @@ export function shortEssayTitle(title: string | null | undefined, index: number)
 
 /* ---------- 소재 배분 (지원서 전체 코치 → 문항 탭 이어받기) ---------- */
 
-/** 전체 범위 코치의 「소재 배분」 답에서 문항 번호별 줄을 모은다. "아직 소재 없음" 줄은 넘기지 않는다. */
+/** 전체 범위 코치의 「소재 배분」 답에서 문항 번호별 줄을 모은다. "아직 소재 없음" 줄은 넘기지 않는다.
+ *  소재 줄 바로 아래의 「- 구성: 단계(약 N%) → …」 줄(코치 v1.8)은 그 문항에 붙여 초안까지 넘긴다. */
 export function parseAllocation(answer: string): Record<number, string> {
   if (!answer.includes("소재 배분")) return {};
   const byEssay: Record<number, string[]> = {};
+  let current: number | null = null; // 바로 앞 소재 줄의 문항 번호 (구성 줄을 붙일 곳)
   for (const line of answer.split("\n")) {
     const m = line.match(/^\s*-\s*문항\s*(\d+)/);
-    if (!m || /아직 소재 없음/.test(line)) continue;
-    (byEssay[Number(m[1])] ??= []).push(line.trim());
+    if (m) {
+      current = /아직 소재 없음/.test(line) ? null : Number(m[1]);
+      if (current !== null) (byEssay[current] ??= []).push(line.trim());
+      continue;
+    }
+    if (current !== null && STRUCTURE_LINE.test(line)) {
+      (byEssay[current] ??= []).push(`  - 구성: ${line.replace(STRUCTURE_LINE, "").trim()}`);
+      continue;
+    }
+    if (line.trim()) current = null; // 다른 글이 나오면 문항 묶음이 끝남 (빈 줄은 이어 봄)
   }
   return Object.fromEntries(Object.entries(byEssay).map(([k, lines]) => [Number(k), lines.join("\n").slice(0, CARRY_OVER_MAX)]));
 }
+
+/** 소재 배분의 구성 줄 머리: 「  - 구성: 」 (들여쓰기·글머리 없이 와도 받는다) */
+const STRUCTURE_LINE = /^\s*(?:[-•]\s*)?구성\s*[:：]\s*/;
 
 /* ---------- 작성 내용 저장소 ---------- */
 
