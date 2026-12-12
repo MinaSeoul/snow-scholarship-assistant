@@ -1,5 +1,7 @@
-import { Compass } from "lucide-react";
+import { BotMessageSquare } from "lucide-react";
 import { useEffect, useState, type ReactNode } from "react";
+import Markdown, { type Components } from "react-markdown";
+import remarkBreaks from "remark-breaks";
 import { ApiError } from "@/api/client";
 import { cn } from "@/lib/utils";
 
@@ -23,15 +25,18 @@ export function toChatError(error: unknown, question: string): ChatError {
   return { kind: "retry", question, message: error.message, retryAfter: error.status === 429 ? error.retryAfter : undefined };
 }
 
+/** md: 대화창 머리의 SNOW 로고(글자 없는 눈꽃 아이콘), sm: 대화 속 챗봇 프로필(알약 버튼 ChatFab과 같은 봇 아이콘) */
 export function BotAvatar({ size = "sm" }: { size?: "sm" | "md" }) {
+  if (size === "md") {
+    return (
+      <span className="grid h-[34px] w-[34px] shrink-0 place-items-center rounded-[10px] border border-line bg-white">
+        <img src="/brand/snow-icon-color.svg" alt="" className="h-6 w-6 object-contain" />
+      </span>
+    );
+  }
   return (
-    <span
-      className={cn(
-        "grid shrink-0 place-items-center bg-brand-deep text-purple-200",
-        size === "md" ? "h-[34px] w-[34px] rounded-[10px]" : "h-[30px] w-[30px] rounded-full",
-      )}
-    >
-      <Compass className={size === "md" ? "h-5 w-5" : "h-4 w-4"} strokeWidth={size === "md" ? 1.8 : 2} />
+    <span className="grid h-[30px] w-[30px] shrink-0 place-items-center rounded-full bg-brand text-white">
+      <BotMessageSquare className="h-4 w-4" />
     </span>
   );
 }
@@ -43,6 +48,30 @@ export function BotBubble({ children, className, wide }: { children: ReactNode; 
       <div className={cn("text-wrap-ko min-w-0 rounded-[4px_16px_16px_16px] border border-line bg-white px-4 py-3 text-sm leading-6 text-ink", className)}>
         {children}
       </div>
+    </div>
+  );
+}
+
+// 챗봇 답에 허용하는 마크다운: 굵게, 목록, 문단(빈 줄), 줄바꿈. 프롬프트(studio/counsel·feedback)와 같은 범위
+const ALLOWED = ["p", "br", "strong", "em", "ul", "ol", "li", "h1", "h2", "h3", "h4", "h5", "h6"];
+const heading: Components["p"] = ({ children }) => <p className="font-semibold">{children}</p>;
+const MD: Components = {
+  p: ({ children }) => <p>{children}</p>,
+  strong: ({ children }) => <strong className="font-semibold text-ink">{children}</strong>,
+  ul: ({ children }) => <ul className="list-disc space-y-1 pl-5 marker:text-slate-400">{children}</ul>,
+  ol: ({ children }) => <ol className="list-decimal space-y-1 pl-5 marker:text-slate-500">{children}</ol>,
+  li: ({ children }) => <li className="pl-0.5">{children}</li>,
+  // 제목·링크·코드·표는 쓰지 않게 했지만, 와도 일반 글로 보이게 한다
+  h1: heading, h2: heading, h3: heading, h4: heading, h5: heading, h6: heading,
+};
+
+/** 챗봇 답 본문. 마크다운 원문을 받아 허용한 문법만 그린다(HTML은 그리지 않음) */
+export function BotMarkdown({ children }: { children: string }) {
+  return (
+    <div className="space-y-3">
+      <Markdown remarkPlugins={[remarkBreaks]} allowedElements={ALLOWED} unwrapDisallowed components={MD}>
+        {children}
+      </Markdown>
     </div>
   );
 }

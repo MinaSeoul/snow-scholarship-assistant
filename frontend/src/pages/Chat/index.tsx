@@ -5,6 +5,7 @@ import { ApiError, chatApi, scholarshipApi, type ChatTurn, type ConditionReason,
 import {
   BotAvatar,
   BotBubble,
+  BotMarkdown,
   HISTORY_MAX,
   QUESTION_MAX,
   TURN_MAX,
@@ -265,7 +266,7 @@ function ChatRoom({ studentId, scholarshipId }: { studentId: string; scholarship
               <UserBubble key={i}>{m.content}</UserBubble>
             ) : (
               <BotBubble key={i}>
-                <p className="whitespace-pre-wrap">{m.content}</p>
+                <BotMarkdown>{m.content}</BotMarkdown>
                 {i === lastAnswerIndex && pending === null && (
                   <p className="mt-3 text-xs text-ink-muted">조건 비교와 D-day는 판정·계산 코드가 산출했고, AI는 결과를 설명만 해요.</p>
                 )}

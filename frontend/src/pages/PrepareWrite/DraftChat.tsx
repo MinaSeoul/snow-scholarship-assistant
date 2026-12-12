@@ -1,6 +1,6 @@
 import { ArrowRight, LoaderCircle, MessageSquareText } from "lucide-react";
 import { useEffect, useRef, useState, type FormEvent, type KeyboardEvent } from "react";
-import { BotBubble, UserBubble } from "@/components/chat/ChatParts";
+import { BotBubble, BotMarkdown, UserBubble } from "@/components/chat/ChatParts";
 import { SECTION_TITLE } from "@/components/common/SectionTitle";
 import { errorText } from "@/pages/Prepare/writing";
 
@@ -61,7 +61,7 @@ export function DraftChat({ hasDraft, onRevise }: { hasDraft: boolean; onRevise:
           <BotBubble wide><p>어떻게 고칠까요? 예를 들어 &ldquo;둘째 문단을 더 짧게&rdquo;, &ldquo;말투를 더 차분하게&rdquo;처럼 말해 주세요.</p></BotBubble>
         )}
         {turns.map((t, i) =>
-          t.role === "user" ? <UserBubble key={i}>{t.content}</UserBubble> : <BotBubble key={i} wide><p className="whitespace-pre-wrap">{t.content}</p></BotBubble>,
+          t.role === "user" ? <UserBubble key={i}>{t.content}</UserBubble> : <BotBubble key={i} wide><BotMarkdown>{t.content}</BotMarkdown></BotBubble>,
         )}
         {pending && (
           <BotBubble><p className="flex items-center gap-2 text-ink-sub"><LoaderCircle className="h-4 w-4 animate-spin" />고치고 있어요 (10초 안팎)</p></BotBubble>

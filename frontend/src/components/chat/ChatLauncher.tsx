@@ -6,6 +6,7 @@ import { ChatFab } from "@/components/chat/ChatFab";
 import {
   BotAvatar,
   BotBubble,
+  BotMarkdown,
   HISTORY_MAX,
   QUESTION_MAX,
   TURN_MAX,
@@ -313,7 +314,7 @@ export function ChatLauncher({ studentId, entry, scholarship, open: openProp, on
               ) : (
                 <div key={i} className="grid gap-2">
                   <BotBubble wide>
-                    <p className="whitespace-pre-wrap">{m.content}</p>
+                    <BotMarkdown>{m.content}</BotMarkdown>
                   </BotBubble>
                   {(suggestions[i] ?? []).map((sg) => (
                     <SuggestionCard
