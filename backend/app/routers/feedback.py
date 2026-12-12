@@ -61,7 +61,7 @@ from app.snowchat.messages import (
 
 router = APIRouter(prefix="/feedback", tags=["feedback"])
 
-CriterionStatus = Literal["충족", "보완 필요", "판단 어려움", "서류로 평가", "면접으로 평가"]
+CriterionStatus = Literal["충족", "보완 필요", "판단 어려움", "해당 없음", "서류로 평가", "면접으로 평가"]
 
 # 글이 아니라 증빙 서류·면접으로 평가되는 요소. 챗봇이 '판단 어려움'으로 둔 요소만 코드가 이 이름표로 바꾼다
 # (챗봇이 충족·보완 필요로 본 요소는 그대로 둔다). 이름표 판정은 코드, 프롬프트는 그대로.
@@ -178,6 +178,7 @@ class ReviewResponse(BaseModel):
     count: TextCountInfo
     summary: str
     question_fit: QuestionFit | None = Field(default=None, description="문항이 묻는 것에 답했는지. 문항이 없으면 null")
+    question_summary: str | None = Field(default=None, description="문항이 요구하는 내용을 짧게 줄인 이름(평가 요소 목록에 한 항목으로 보여 줌). 문항이 없으면 null")
     criteria: list[CriterionFeedback]
     vague: list[VagueSentence] = Field(default_factory=list, description="막연한 문장과 구체화 질문 (B)")
     length_fix: LengthFix | None = Field(default=None, description="분량이 넘치거나 모자랄 때 (C)")
@@ -196,6 +197,10 @@ class CoachRequest(BaseModel):
     experiences: str | None = Field(
         default=None, max_length=MAX_EXPERIENCES_CHARS,
         description="학생이 붙여 넣은 경험 목록(엑셀·시트 복사 또는 텍스트 나열). 저장하지 않음. 대화마다 같이 보냄",
+    )
+    other_materials: str | None = Field(
+        default=None, max_length=3000,
+        description="이미 다른 문항에 나눈 소재(줄마다 '- 문항 N (제목): 소재 요약'). 코치가 같은 경험을 겹쳐 고르지 않게 [다른 문항 소재]로 전달",
     )
     history: list[ChatTurn] = Field(default_factory=list, max_length=40, description="이전 대화 (오래된 것부터)")
 
@@ -444,7 +449,8 @@ def parse_review(
     더 보여 줄 곳(expand)은 모자랄 때만, plan_check는 plan을 보냈을 때만, cross_check는 여러 문항일 때만.
     아래 dict의 vague·trim은 문장 번호(no)로 돌려주고, 원문 문장과 길이 계산은 review()가 한다.
 
-    - 평가 요소는 공고에 있는 이름만 남기고, 빠진 요소는 '판단 어려움'으로 채운다 (공고 순서대로).
+    - 평가 요소는 공고에 있는 이름만 남기고, 빠진 요소는 '판단 어려움'으로 채운다 (공고 순서대로)
+    - 이 문항이 묻는 것과 관계없는 요소는 챗봇이 '해당 없음'으로 답한다 (공고의 평가 요소는 문항별이 아니라 공고 전체의 목록이라서).
     - '판단 어려움' 중 성적·소득·수상처럼 서류로, 면접으로 평가되는 요소는 '서류로 평가'·'면접으로 평가'로 바꾼다.
     - 근거 문장이 초안에 그대로 없으면 null로 바꾼다 (지어낸 인용을 화면에 보이지 않게).
     - 텍스트 출력, JSON 출력(스키마 필드로 감싼 모양) 모두 읽는다.
@@ -460,7 +466,7 @@ def parse_review(
         match = next((c for c in criteria if _squash(c) == _squash(name)), None)
         if match is None or match in by_name:
             continue
-        status = item.get("status") if item.get("status") in ("충족", "보완 필요", "판단 어려움") else "판단 어려움"
+        status = item.get("status") if item.get("status") in ("충족", "보완 필요", "판단 어려움", "해당 없음") else "판단 어려움"
         evidence = item.get("evidence")
         if not isinstance(evidence, str) or not evidence.strip() or _squash(evidence.strip('"“”')) not in draft_key:
             evidence = None
@@ -480,6 +486,8 @@ def parse_review(
     qf = data.get("question_fit")
     if has_question and isinstance(qf, dict) and qf.get("status") in ("충족", "보완 필요"):
         fit = {"status": qf["status"], "advice": qf.get("advice") if isinstance(qf.get("advice"), str) else None}
+
+    question_summary = _text(data.get("question_summary"), 40) if has_question else None
 
     summary = data.get("summary")
     if not isinstance(summary, str) or not summary.strip():
@@ -536,7 +544,7 @@ def parse_review(
         cross_check = cross_check[:4]
 
     return {
-        "summary": summary.strip(), "question_fit": fit, "criteria": rows,
+        "summary": summary.strip(), "question_fit": fit, "question_summary": question_summary or None, "criteria": rows,
         "vague": vague, "trim": trim, "expand": expand, "plan_check": plan_check, "cross_check": cross_check,
     }
 
@@ -733,12 +741,22 @@ def _split_total_limit(rules: list[str], essays: list, essay_index: int) -> tupl
 
 
 def _plan_quotes(plan: str | None) -> str:
-    """소재 찾기 정리에서 학생이 한 말(큰따옴표 인용)만 모은다. 문항 원문 줄은 학생의 말이 아니라 뺀다. 근거 확인용."""
+    """소재 찾기 정리에서 학생이 한 말을 근거 확인용으로 모은다. 문항 원문 줄은 학생의 말이 아니라 뺀다.
+
+    - 소재 메모·글의 구성: 큰따옴표 인용
+    - 소재 배분(「- 문항 N (제목): 소재 요약 → 이유」): 따옴표가 없으면 요약 부분(콜론 뒤 ~ 화살표 앞).
+      코치가 학생이 대화에서 한 말을 정리한 것이라, 이 요약의 사실은 학생 재료로 쓸 수 있다. 「→ 이유」는 코치의 말이라 뺀다.
+    """
     quotes: list[str] = []
     for line in (plan or "").splitlines():
         if line.lstrip("-• ").startswith("문항:"):
             continue
-        quotes += [q.strip() for q in re.findall(r'["“]([^"”]{4,})["”]', line)]
+        found = [q.strip() for q in re.findall(r'["“]([^"”]{4,})["”]', line)]
+        if not found:
+            m = re.match(r"^\s*[-•]?\s*문항\s*\d+\s*(?:\([^)]*\))?\s*[:：]\s*(.+?)\s*(?:→.*)?$", line)
+            if m and len(m.group(1)) >= 4 and "아직 소재 없음" not in m.group(1):
+                found = [m.group(1).strip()]
+        quotes += found
     return chr(10).join(dict.fromkeys(quotes))
 
 
@@ -890,6 +908,7 @@ def coach(body: CoachRequest, client: SnowchatClient = Depends(get_snowchat_clie
         context, message, body.history, body.experiences,
         scope=body.scope, essay_count=len(essays),
         carry_over=None if whole else body.carry_over,
+        other_materials=body.other_materials,
     )
     request_id, result = _call(client, get_settings().snowchat_coach_chatbot_id, "feedback_coach", scholarship.id, messages)
     return CoachResponse(request_id=request_id, answer=result.content, credits=result.credits, elapsed_ms=result.elapsed_ms)

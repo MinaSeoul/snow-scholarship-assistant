@@ -911,11 +911,12 @@ VS-0007 두 번째 질문 때 SNOWCHAT에 보내는 `messages`
 
 서버가 맥락 블록 뒤에 `[글자 수] 공백 포함 n자 · 공백 제외 n자 · 분량 ... (넘침/모자람/맞음)`과 `[초안]`을 붙여 점검 챗봇을 불러요. 챗봇은 텍스트 출력으로 JSON을 돌려줘요(Studio 스키마 필드에 object 타입이 없어서). 응답 JSON은 서버가 검증해요.
 - 공고에 없는 평가 요소는 버리고, 빠진 요소는 `판단 어려움`으로 채워요(공고 순서).
+- 평가 요소는 공고 전체의 목록이라 문항마다 다르게 적용되지 않아요. 챗봇이 이 문항이 묻는 것과 관계없다고 본 요소는 `해당 없음`으로 돌려주고, 서버는 그대로 둬요.
 - `판단 어려움`인 요소 중 이름에 성적·학점·소득·가계·수상·자격증·어학 등이 들어가면 `서류로 평가`, 면접·인터뷰·구술이 들어가면 `면접으로 평가`로 코드가 바꿔요(조언이 비어 있으면 기본 안내를 넣어요). 챗봇이 `충족`·`보완 필요`로 본 요소는 바꾸지 않아요.
 - `evidence`가 초안에 그대로 없으면 `null`로 바꿔요(지어낸 인용 차단).
 - JSON을 읽을 수 없으면 502.
 
-응답 `{request_id, scholarship_id, essay_index, count{chars_with_spaces, chars_without_spaces, bytes_cp949, limit, limit_source, limit_unit, limit_status}, summary, question_fit{status, advice} | null, criteria[{criterion, status(충족/보완 필요/판단 어려움/서류로 평가/면접으로 평가), evidence, advice}], vague[], length_fix | null, plan_check[], cross_check[], credits, elapsed_ms}`
+응답 `{request_id, scholarship_id, essay_index, count{chars_with_spaces, chars_without_spaces, bytes_cp949, limit, limit_source, limit_unit, limit_status}, summary, question_fit{status, advice} | null, question_summary(문항 요구를 줄인 이름, 20자 안팎) | null, criteria[{criterion, status(충족/보완 필요/판단 어려움/해당 없음/서류로 평가/면접으로 평가), evidence, advice}], vague[], length_fix | null, plan_check[], cross_check[], credits, elapsed_ms}`
 
 #### v2 (2026-11-29): 구체화 질문 · 분량 맞추기 · 구성 점검 · 여러 문항
 
@@ -930,7 +931,7 @@ VS-0007 두 번째 질문 때 SNOWCHAT에 보내는 `messages`
 
 ### POST /feedback/coach (소재 찾기 대화)
 
-요청 `{scholarship_id, scope("essay"|"all", 기본 essay), essay_index?, carry_over?, message(최대 3,000자, 문단 쓰기 단계의 문단 포함), history, experiences?}`. `/chat/counsel`처럼 첫 학생 메시지 앞에만 맥락 블록을 붙이고, 이전 대화는 최근 30개까지 보내요(질문 7개 + 정리 + 문단 쓰기 단계). 화면의 시작 버튼은 `"소재 찾기를 시작할게요."`를 보내요.
+요청 `{scholarship_id, scope("essay"|"all", 기본 essay), essay_index?, carry_over?, other_materials?(이미 다른 문항에 나눈 소재, 최대 3,000자 — 코치 맥락의 `[다른 문항 소재]`로 들어가 같은 경험을 겹쳐 고르지 않게 해요), message(최대 3,000자, 문단 쓰기 단계의 문단 포함), history, experiences?}`. `/chat/counsel`처럼 첫 학생 메시지 앞에만 맥락 블록을 붙이고, 이전 대화는 최근 30개까지 보내요(질문 7개 + 정리 + 문단 쓰기 단계). 화면의 시작 버튼은 `"소재 찾기를 시작할게요."`를 보내요.
 
 `scope`가 `all`이면 지원서 전체 범위예요. 맥락 블록에 모든 문항이 `- 문항 n | 제목 | "원문"`으로 들어가고, 코치는 정리 단계에서 「소재 배분」(문항 번호별 소재, 같은 소재를 두 문항에 나누지 않음)을 만들어요. 작성 화면이 배분표를 문항별로 잘라 각 문항의 `carry_over`(최대 2,000자)로 보내면, 문항 범위 코치가 맥락 블록 끝 `[이전 정리]`로 받아 이어서 좁히기부터 시작해요. 맥락 블록에는 `[범위] 지원서 전체 (문항 n개)` 또는 `[범위] 문항 하나`가 붙어요.
 
