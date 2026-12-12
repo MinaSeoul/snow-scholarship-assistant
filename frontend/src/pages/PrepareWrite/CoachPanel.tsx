@@ -1,7 +1,7 @@
 import { ArrowDownToLine, ArrowRight, ArrowRightLeft, Check, Copy, LoaderCircle, MessageCircleQuestion } from "lucide-react";
 import { useEffect, useRef, useState, type FormEvent, type KeyboardEvent, type ReactNode } from "react";
 import { feedbackApi, type ChatTurn } from "@/api/client";
-import { BotBubble, UserBubble } from "@/components/chat/ChatParts";
+import { BotBubble, BotMarkdown, UserBubble } from "@/components/chat/ChatParts";
 import { Button } from "@/components/ui/button";
 import { ToolbarButton } from "./ToolbarButton";
 import { COACH_MESSAGE_MAX, COACH_START, REVIEW_MIN, countChars, errorText } from "@/pages/Prepare/writing";
@@ -163,7 +163,7 @@ export function CoachPanel({ scholarshipId, scope, essayIndex, turns, onTurns, e
             </div>
           ) : (
             <div key={index} className="flex flex-col items-start gap-1.5">
-              <BotBubble wide><p className="whitespace-pre-wrap">{turn.content}</p></BotBubble>
+              <BotBubble wide><BotMarkdown>{turn.content}</BotMarkdown></BotBubble>
               {/(소재 메모|글의 구성|소재 배분)/.test(turn.content) && (
                 <ToolbarButton tone={copiedAt === index ? "done" : "default"} onClick={() => void copy(turn.content, index)} className="ml-10 h-8">
                   {copiedAt === index ? <Check /> : <Copy />}
