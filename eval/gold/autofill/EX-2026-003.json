@@ -1,0 +1,125 @@
+{
+ "id": "EX-2026-003",
+ "name": "SOS 장학금",
+ "rolling": true,
+ "fields": {
+  "source": {
+   "value": "external",
+   "also_ok": [],
+   "empty_ok": false
+  },
+  "category": {
+   "value": "생활",
+   "also_ok": [],
+   "empty_ok": false
+  },
+  "method": {
+   "value": "",
+   "also_ok": [],
+   "empty_ok": false
+  },
+  "recommendation": {
+   "value": "yes",
+   "also_ok": [],
+   "empty_ok": true
+  },
+  "recruit_start": {
+   "value": "2025-12-24",
+   "also_ok": [],
+   "empty_ok": false
+  },
+  "deadline_school": {
+   "value": "",
+   "also_ok": [],
+   "empty_ok": false
+  },
+  "deadline_foundation": {
+   "value": "2026-12-31",
+   "also_ok": [],
+   "empty_ok": false
+  },
+  "announce_at": {
+   "value": "",
+   "also_ok": [],
+   "empty_ok": false
+  },
+  "name": {
+   "value": "SOS 장학금",
+   "also_ok": [],
+   "empty_ok": false
+  },
+  "organization": {
+   "value": "영천시장학회",
+   "also_ok": [],
+   "empty_ok": true
+  },
+  "amount": {
+   "value": "",
+   "also_ok": [],
+   "empty_ok": false
+  },
+  "quota": {
+   "value": "",
+   "also_ok": [],
+   "empty_ok": false
+  },
+  "recommendation_from": {
+   "value": "읍면동장(대학생 기준, 원문: 학교장(대학생:읍면동장))",
+   "also_ok": [],
+   "empty_ok": false
+  },
+  "contact_email": {
+   "value": "",
+   "also_ok": [],
+   "empty_ok": false
+  },
+  "contact_phone": {
+   "value": "",
+   "also_ok": [],
+   "empty_ok": false
+  },
+  "source_url": {
+   "value": "https://www.ycsf.or.kr/business/choice.php?selectmenu=3",
+   "also_ok": [
+    "https://www.ycsf.or.kr/business/print.php?option=website_03"
+   ],
+   "empty_ok": true
+  },
+  "submit_url": {
+   "value": "",
+   "also_ok": [],
+   "empty_ok": false
+  }
+ },
+ "conditions": [
+  {
+   "type": "required",
+   "text": "당해에 발생한 재난·재해(화재 등)로 인한 피해 발생 또는 주 양육자의 사망 등으로 학업을 지속하기 어려워 긴급지원이 필요한 학생",
+   "evidence": "당해에 발생한 재난·재해(화재 등)로 인한 피해 발생 또는 주 양육자의 사망 등으로 학업을 지속하기 어려워 긴급지원이 필요한 학생(세대 당 1명)",
+   "출처": "정답표"
+  },
+  {
+   "type": "required",
+   "text": "영천시 1년 이상 주소(본인 또는 보호자, 장학생 선발계획 공고일 현재)",
+   "evidence": "장학생 선발계획 공고일 현재 1년 이상 영천시에 주소를 두고 있는 자(본인 또는 보호자)",
+   "출처": "정답표"
+  }
+ ],
+ "documents": [
+  {
+   "name": "읍면동장 추천",
+   "출처": "정답표"
+  }
+ ],
+ "post_award": [
+  {
+   "title": "같은 해에 이 장학금을 두 번 받을 수 없어요",
+   "evidence": "당해연도 내 동일인 중복 지급 불가",
+   "출처": "정답표"
+  }
+ ],
+ "확인할 것": [
+  "SOS 장학금 금액 100만원을 지움(특기생 줄의 금액)",
+  "SOS 장학금 선발 규모 20명을 지움(원문에 없음)"
+ ]
+}

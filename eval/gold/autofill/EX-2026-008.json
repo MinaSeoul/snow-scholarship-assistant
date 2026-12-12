@@ -1,0 +1,182 @@
+{
+ "id": "EX-2026-008",
+ "name": "다자녀가구 등록금 지원",
+ "rolling": false,
+ "fields": {
+  "source": {
+   "value": "external",
+   "also_ok": [],
+   "empty_ok": false
+  },
+  "category": {
+   "value": "생활",
+   "also_ok": [],
+   "empty_ok": false
+  },
+  "method": {
+   "value": "visit",
+   "also_ok": [],
+   "empty_ok": false
+  },
+  "recommendation": {
+   "value": "no",
+   "also_ok": [],
+   "empty_ok": true
+  },
+  "recruit_start": {
+   "value": "2026-11-02",
+   "also_ok": [],
+   "empty_ok": false
+  },
+  "deadline_school": {
+   "value": "",
+   "also_ok": [],
+   "empty_ok": false
+  },
+  "deadline_foundation": {
+   "value": "2026-11-30",
+   "also_ok": [],
+   "empty_ok": false
+  },
+  "announce_at": {
+   "value": "",
+   "also_ok": [],
+   "empty_ok": false
+  },
+  "name": {
+   "value": "다자녀가구 등록금 지원",
+   "also_ok": [
+    "제천시, 2026년 2학기 다자녀가구 대학생 등록금 지원"
+   ],
+   "empty_ok": false
+  },
+  "organization": {
+   "value": "제천시청",
+   "also_ok": [],
+   "empty_ok": false
+  },
+  "amount": {
+   "value": "2026 2학기 등록금 최대 100만원 이내 지원",
+   "also_ok": [],
+   "empty_ok": false
+  },
+  "quota": {
+   "value": "",
+   "also_ok": [],
+   "empty_ok": false
+  },
+  "recommendation_from": {
+   "value": "",
+   "also_ok": [],
+   "empty_ok": false
+  },
+  "contact_email": {
+   "value": "",
+   "also_ok": [],
+   "empty_ok": false
+  },
+  "contact_phone": {
+   "value": "043-641-5302",
+   "also_ok": [],
+   "empty_ok": false
+  },
+  "source_url": {
+   "value": "https://www.bokjiro.go.kr/ssis-tbu/twataa/wlfareInfo/moveTWAT52011M.do?wlfareInfoId=WLF00005464&wlfareInfoReldBztpCd=02, http://www.jbjn.kr/news/view.php?no=10871#none;",
+   "also_ok": [
+    "http://www.jbjn.kr/news/print.php?no=10871"
+   ],
+   "empty_ok": true
+  },
+  "submit_url": {
+   "value": "",
+   "also_ok": [],
+   "empty_ok": false
+  }
+ },
+ "conditions": [
+  {
+   "type": "required",
+   "text": "학부",
+   "evidence": "“대상 학생”이란 고등교육기관의 학사과정에 재학(입학 또는 복학 예정인 경우를 포함한다) 중인 학생을 말한다.",
+   "출처": "정답표"
+  },
+  {
+   "type": "required",
+   "text": "재학",
+   "evidence": "“대상 학생”이란 고등교육기관의 학사과정에 재학(입학 또는 복학 예정인 경우를 포함한다) 중인 학생을 말한다.",
+   "출처": "정답표"
+  },
+  {
+   "type": "required",
+   "text": "제천시에 신청일 현재 3년 이상 계속 주민등록(보호자와 대학생 모두)",
+   "evidence": "지원대상은 신청일 현재 보호자와 자녀 모두 제천시(이하 “시”라 한다)에 3년 이상 계속하여 주민등록을 두고 거주하는 다자녀가구의 대상 학생으로 한다.",
+   "출처": "정답표"
+  },
+  {
+   "type": "required",
+   "text": "다자녀",
+   "evidence": "“다자녀가구”란 둘 이상 자녀를 둔 가구를 말한다.",
+   "출처": "정답표"
+  },
+  {
+   "type": "exclude",
+   "text": "학점은행제 및 외국 대학",
+   "evidence": "학점은행제와 외국 대학은 지원 대상에서 제외된다.",
+   "출처": "정답표"
+  }
+ ],
+ "documents": [
+  {
+   "name": "지원신청서(별지 제1호 서식)",
+   "출처": "정답표"
+  },
+  {
+   "name": "신청서·동의서",
+   "출처": "정답표"
+  },
+  {
+   "name": "재학증명서(2026. 11. 2. 이후 발급분만 인정)",
+   "출처": "정답표"
+  },
+  {
+   "name": "등록금 납입증명서(2026. 11. 2. 이후 발급분만 인정)",
+   "출처": "정답표"
+  },
+  {
+   "name": "예금통장 사본",
+   "출처": "정답표"
+  },
+  {
+   "name": "가족관계증명서(상세, 보호자 기준, 2026. 11. 2. 이후 발급분만 인정)",
+   "출처": "정답표"
+  }
+ ],
+ "post_award": [
+  {
+   "title": "다른 학자금을 받으면 그만큼 빼고 지원돼요",
+   "evidence": "등록금은 다음 각 호에 따른 지원 금액을 공제한 후 지원한다.",
+   "출처": "정답표"
+  },
+  {
+   "title": "휴학하려면 제천시에 미리 알려야 해요",
+   "evidence": "등록금을 지원받은 사람이 군 입대, 건강 등의 사유로 휴학할 때에는 미리 그 휴학 예정기간을 시장에게 통지하여야 한다.",
+   "출처": "정답표"
+  },
+  {
+   "title": "다른 학자금과 겹쳐 받으면 안 돼요",
+   "evidence": "3. 등록금 지원금과 중복되는 학자금 등을 지원받은 경우",
+   "출처": "추가"
+  },
+  {
+   "title": "자퇴나 퇴학으로 학업을 그만두면 안 돼요",
+   "evidence": "1. 자퇴 또는 퇴학 등의 사유로 학업을 중단한 경우",
+   "출처": "추가"
+  },
+  {
+   "title": "지원일에 제천시 주민등록이 있어야 해요",
+   "evidence": "2. 지원일 기준 시에 주민등록이 되어 있지 않는 경우",
+   "출처": "추가"
+  }
+ ],
+ "확인할 것": []
+}

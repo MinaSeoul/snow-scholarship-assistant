@@ -1,0 +1,153 @@
+{
+ "id": "IN-2026-005",
+ "name": "2026-2 점프업 장학금 안내 (성적경고생 성적향상장학금)",
+ "rolling": false,
+ "fields": {
+  "source": {
+   "value": "internal",
+   "also_ok": [],
+   "empty_ok": false
+  },
+  "category": {
+   "value": "성적",
+   "also_ok": [],
+   "empty_ok": false
+  },
+  "method": {
+   "value": "",
+   "also_ok": [],
+   "empty_ok": false
+  },
+  "recommendation": {
+   "value": "no",
+   "also_ok": [],
+   "empty_ok": true
+  },
+  "recruit_start": {
+   "value": "",
+   "also_ok": [],
+   "empty_ok": false
+  },
+  "deadline_school": {
+   "value": "",
+   "also_ok": [],
+   "empty_ok": false
+  },
+  "deadline_foundation": {
+   "value": "",
+   "also_ok": [],
+   "empty_ok": false
+  },
+  "announce_at": {
+   "value": "",
+   "also_ok": [],
+   "empty_ok": false
+  },
+  "name": {
+   "value": "2026-2 점프업 장학금 안내 (성적경고생 성적향상장학금)",
+   "also_ok": [],
+   "empty_ok": false
+  },
+  "organization": {
+   "value": "학사팀",
+   "also_ok": [],
+   "empty_ok": false
+  },
+  "amount": {
+   "value": "최상위 성적 100만원 / 성적 상위 50% 이내 20만원",
+   "also_ok": [],
+   "empty_ok": false
+  },
+  "quota": {
+   "value": "최상위 1명 / 상위 50% 이내 00명",
+   "also_ok": [],
+   "empty_ok": false
+  },
+  "recommendation_from": {
+   "value": "",
+   "also_ok": [],
+   "empty_ok": false
+  },
+  "contact_email": {
+   "value": "",
+   "also_ok": [],
+   "empty_ok": false
+  },
+  "contact_phone": {
+   "value": "02-710-9015",
+   "also_ok": [],
+   "empty_ok": false
+  },
+  "source_url": {
+   "value": "https://www.sookmyung.ac.kr/kr/news/important-notice.do?mode=view&articleNo=95085",
+   "also_ok": [],
+   "empty_ok": true
+  },
+  "submit_url": {
+   "value": "",
+   "also_ok": [],
+   "empty_ok": false
+  }
+ },
+ "conditions": [
+  {
+   "type": "required",
+   "text": "2026-1학기 성적경고를 받은 학생",
+   "evidence": "2026학년도 1학기 성적경고를 받고 2026학년도 2학기 재학 중인 학생",
+   "출처": "정답표"
+  },
+  {
+   "type": "required",
+   "text": "재학",
+   "evidence": "2026학년도 2학기 학적 상태가 '재학'인 학생",
+   "출처": "정답표"
+  },
+  {
+   "type": "exclude",
+   "text": "부모모두외국인전형",
+   "evidence": "부모모두외국인전형 입학생 제외",
+   "출처": "정답표"
+  },
+  {
+   "type": "required",
+   "text": "지도교수 상담 또는 학사팀 상담 1회 이상 진행",
+   "evidence": "지도교수 상담 또는 학사팀 상담을 1회 이상 진행",
+   "출처": "정답표"
+  },
+  {
+   "type": "required",
+   "text": "교수학습센터 WE Start 프로그램 이수",
+   "evidence": "교수학습센터 WE Start 프로그램 이수",
+   "출처": "정답표"
+  },
+  {
+   "type": "required",
+   "text": "12",
+   "evidence": "1~6학기 재학생: 12학점 이상",
+   "출처": "정답표"
+  },
+  {
+   "type": "required",
+   "text": "2026-2학기 P/F 과목 제외 이수학점 충족",
+   "evidence": "2026학년도 2학기 P/F 과목을 제외한 이수학점이 다음 기준을 충족한 학생",
+   "출처": "정답표"
+  },
+  {
+   "type": "required",
+   "text": "2026-2학기 평점평균 2.5 이상",
+   "evidence": "2026-2학기 성적확정일 기준 평점평균이 2.5이상인 학생",
+   "출처": "정답표"
+  }
+ ],
+ "documents": [
+  {
+   "name": "없음(별도 신청절차 없음)",
+   "출처": "정답표"
+  }
+ ],
+ "post_award": [],
+ "확인할 것": [
+  "점프업 교내 마감 12/21을 지움(상담 기간 끝)",
+  "'성적 상위 50%'를 지움(선발 절차)"
+ ]
+}

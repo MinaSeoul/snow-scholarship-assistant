@@ -1,0 +1,130 @@
+{
+ "id": "EX-2026-015",
+ "name": "<박신양 FUN 장학회> 2027년 제19기 장학생 모집",
+ "rolling": false,
+ "fields": {
+  "source": {
+   "value": "external",
+   "also_ok": [],
+   "empty_ok": false
+  },
+  "category": {
+   "value": "활동",
+   "also_ok": [],
+   "empty_ok": false
+  },
+  "method": {
+   "value": "email",
+   "also_ok": [],
+   "empty_ok": false
+  },
+  "recommendation": {
+   "value": "no",
+   "also_ok": [],
+   "empty_ok": true
+  },
+  "recruit_start": {
+   "value": "",
+   "also_ok": [],
+   "empty_ok": false
+  },
+  "deadline_school": {
+   "value": "",
+   "also_ok": [],
+   "empty_ok": false
+  },
+  "deadline_foundation": {
+   "value": "2026-12-31",
+   "also_ok": [],
+   "empty_ok": false
+  },
+  "announce_at": {
+   "value": "",
+   "also_ok": [],
+   "empty_ok": false
+  },
+  "name": {
+   "value": "<박신양 FUN 장학회> 2027년 제19기 장학생 모집",
+   "also_ok": [],
+   "empty_ok": false
+  },
+  "organization": {
+   "value": "박신양FUN장학회",
+   "also_ok": [],
+   "empty_ok": false
+  },
+  "amount": {
+   "value": "100만원",
+   "also_ok": [],
+   "empty_ok": false
+  },
+  "quota": {
+   "value": "00명",
+   "also_ok": [],
+   "empty_ok": false
+  },
+  "recommendation_from": {
+   "value": "",
+   "also_ok": [],
+   "empty_ok": false
+  },
+  "contact_email": {
+   "value": "parkshinyangfun@gmail.com",
+   "also_ok": [],
+   "empty_ok": false
+  },
+  "contact_phone": {
+   "value": "",
+   "also_ok": [],
+   "empty_ok": false
+  },
+  "source_url": {
+   "value": "https://fund.korea.ac.kr/bbs/cwms/507/274060/artclView.do | https://uds.korea.ac.kr/bbs/cwms/507/183808/download.do",
+   "also_ok": [],
+   "empty_ok": true
+  },
+  "submit_url": {
+   "value": "",
+   "also_ok": [],
+   "empty_ok": false
+  }
+ },
+ "conditions": [
+  {
+   "type": "required",
+   "text": "연극·영화·미술·예술 분야 지원자(창작지원금 대상, 학교·학과·국적·직업·나이 제한 없음)",
+   "evidence": "[창작지원금 대상 장학생 00 명] 연극, 영화, 미술、예술 / 학교, 학과, 국적, 직업, 나이등 제한 없음.",
+   "출처": "정답표"
+  },
+  {
+   "type": "required",
+   "text": "2026년 기준 최소 1학기 이상 재학기간이 남아있는 학생 및 지망생",
+   "evidence": "2026 년 기준 최소 1 학기 이상의 재학기간이 남아있는 학생 및 지망생",
+   "출처": "정답표"
+  }
+ ],
+ "documents": [
+  {
+   "name": "지원신청서(MS 워드 doc/docx, 장학회 블로그에서 양식 다운로드, 사진은 신청서 내 첨부)",
+   "출처": "정답표"
+  },
+  {
+   "name": "자기소개 동영상(1분 이내, 기타전공 기준, 맨 처음에 이름-학교-학년-전공-2027 표시, MP4)",
+   "출처": "정답표"
+  },
+  {
+   "name": "활동 내역",
+   "출처": "정답표"
+  },
+  {
+   "name": "동영상(자기소개 및 연기, 3분 이내, MP4, 연기 전공 지원 시)",
+   "출처": "추가"
+  },
+  {
+   "name": "극작 작품(극작 전공 지원 시, 장르 구분 없음)",
+   "출처": "추가"
+  }
+ ],
+ "post_award": [],
+ "확인할 것": []
+}

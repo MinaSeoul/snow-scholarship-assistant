@@ -1,0 +1,184 @@
+{
+ "id": "EX-2026-024",
+ "name": "2026학년도 하반기 인석장학금 장학생 선발 안내",
+ "rolling": false,
+ "fields": {
+  "source": {
+   "value": "external",
+   "also_ok": [],
+   "empty_ok": false
+  },
+  "category": {
+   "value": "생활",
+   "also_ok": [],
+   "empty_ok": false
+  },
+  "method": {
+   "value": "online",
+   "also_ok": [],
+   "empty_ok": false
+  },
+  "recommendation": {
+   "value": "no",
+   "also_ok": [],
+   "empty_ok": true
+  },
+  "recruit_start": {
+   "value": "2026-11-18",
+   "also_ok": [],
+   "empty_ok": false
+  },
+  "deadline_school": {
+   "value": "",
+   "also_ok": [],
+   "empty_ok": false
+  },
+  "deadline_foundation": {
+   "value": "2026-11-26",
+   "also_ok": [],
+   "empty_ok": false
+  },
+  "announce_at": {
+   "value": "",
+   "also_ok": [],
+   "empty_ok": false
+  },
+  "name": {
+   "value": "2026학년도 하반기 인석장학금 장학생 선발 안내",
+   "also_ok": [],
+   "empty_ok": false
+  },
+  "organization": {
+   "value": "재단법인 인석장학회",
+   "also_ok": [],
+   "empty_ok": false
+  },
+  "amount": {
+   "value": "연 400만원(학기당 200만원)",
+   "also_ok": [],
+   "empty_ok": false
+  },
+  "quota": {
+   "value": "미정(서류전형)",
+   "also_ok": [],
+   "empty_ok": false
+  },
+  "recommendation_from": {
+   "value": "",
+   "also_ok": [],
+   "empty_ok": false
+  },
+  "contact_email": {
+   "value": "",
+   "also_ok": [],
+   "empty_ok": false
+  },
+  "contact_phone": {
+   "value": "02-752-8590",
+   "also_ok": [],
+   "empty_ok": false
+  },
+  "source_url": {
+   "value": "https://snowe.sookmyung.ac.kr/bbs5/boards/notice/1207224",
+   "also_ok": [],
+   "empty_ok": true
+  },
+  "submit_url": {
+   "value": "www.inseok.org",
+   "also_ok": [],
+   "empty_ok": false
+  }
+ },
+ "conditions": [
+  {
+   "type": "required",
+   "text": "3.0",
+   "evidence": "신입생을 제외한 학생의 경우 : 총 평균평점 4.5만점에 3.0이상",
+   "출처": "정답표"
+  },
+  {
+   "type": "required",
+   "text": "6",
+   "evidence": "한국장학재단 학자금지원구간 중 0분위~6분위",
+   "출처": "정답표"
+  },
+  {
+   "type": "exclude",
+   "text": "8",
+   "evidence": "지원 제외: 9학기 진학자 및 부분 등록자",
+   "출처": "정답표"
+  },
+  {
+   "type": "exclude",
+   "text": "부분 등록자",
+   "evidence": "지원 제외: 9학기 진학자 및 부분 등록자",
+   "출처": "정답표"
+  }
+ ],
+ "documents": [
+  {
+   "name": "답변서(10장 내외, 글자크기 11포인트, 줄간격 180)",
+   "출처": "정답표"
+  },
+  {
+   "name": "학교발행 장학금 수혜확인서",
+   "출처": "정답표"
+  },
+  {
+   "name": "장학금지원받은 내용(인석장학회 서식 3-2, 최근 2년)",
+   "출처": "정답표"
+  },
+  {
+   "name": "전학년도 성적증명서(신입생은 수능성적표 또는 고등학교 생활기록부, 4.3만점은 4.5로 환산하여 제출, 편입학은 전대학 성적증명서 함께 제출)",
+   "출처": "정답표"
+  },
+  {
+   "name": "주민등록등본(지원자 주민등록번호 기재, 가족은 주민번호 뒷자리 매직펜 등으로 지우고 체출)",
+   "출처": "정답표"
+  },
+  {
+   "name": "국민건강보험 납부 증명서(부·모 각각, 납부완료가 아닌 최근 1년 납부금액 기재, 피부양자는 피부양자자격증명 또는 의료보험증 사본)",
+   "출처": "정답표"
+  },
+  {
+   "name": "세목별 과세증명서(부·모 각각, 전국지자체, 최근 1년, 과세가 없어도 과세없음 증명 제출)",
+   "출처": "정답표"
+  },
+  {
+   "name": "부모 소득금액증명원 또는 원천징수영수증(급여소득자, 최근 1년, 유형 Ⅰ)",
+   "출처": "정답표"
+  },
+  {
+   "name": "서약서(인석장학회 서식 5)",
+   "출처": "정답표"
+  },
+  {
+   "name": "개인정보수집·이용제공 동의서(인석장학회 서식 6)",
+   "출처": "정답표"
+  },
+  {
+   "name": "지원자명의 보통예금 통장 사본",
+   "출처": "정답표"
+  },
+  {
+   "name": "한국장학재단 학자금지원구간통지서(유형 Ⅱ 필수, 유형 Ⅰ은 필수서류 ⑥·⑦ 대체용)",
+   "출처": "정답표"
+  },
+  {
+   "name": "증명서(한부모가정, 장애인등록증, 지원자의 부모의 구직등록서류 등, 해당자 선택)",
+   "출처": "정답표"
+  },
+  {
+   "name": "기타서류(추천서, 수상경력 등 본인이 장학생 선발에 필요하다고 인정되는 서류, 선택)",
+   "출처": "정답표"
+  }
+ ],
+ "post_award": [
+  {
+   "title": "등록금 유형은 다른 장학금과 함께 받을 수 없어요",
+   "evidence": "유형 Ⅰ(등록금): 중복 수혜 불가 (단, 타 장학금 액수가 등록금에 미달 시 차액 범위 내 지급 가능)",
+   "출처": "정답표"
+  }
+ ],
+ "확인할 것": []
+}

@@ -1,0 +1,132 @@
+{
+ "id": "IN-2026-002",
+ "name": "[장학] 2027학년도 1학기 숙명여대 경상대학 장학금 신청 공고",
+ "rolling": false,
+ "fields": {
+  "source": {
+   "value": "internal",
+   "also_ok": [],
+   "empty_ok": false
+  },
+  "category": {
+   "value": "생활",
+   "also_ok": [],
+   "empty_ok": false
+  },
+  "method": {
+   "value": "visit",
+   "also_ok": [],
+   "empty_ok": false
+  },
+  "recommendation": {
+   "value": "no",
+   "also_ok": [],
+   "empty_ok": true
+  },
+  "recruit_start": {
+   "value": "",
+   "also_ok": [],
+   "empty_ok": false
+  },
+  "deadline_school": {
+   "value": "2026-11-20",
+   "also_ok": [],
+   "empty_ok": false
+  },
+  "deadline_foundation": {
+   "value": "",
+   "also_ok": [],
+   "empty_ok": false
+  },
+  "announce_at": {
+   "value": "",
+   "also_ok": [],
+   "empty_ok": false
+  },
+  "name": {
+   "value": "[장학] 2027학년도 1학기 숙명여대 경상대학 장학금 신청 공고",
+   "also_ok": [],
+   "empty_ok": false
+  },
+  "organization": {
+   "value": "경영학부",
+   "also_ok": [
+    "숙명여자대학교 경상대학"
+   ],
+   "empty_ok": false
+  },
+  "amount": {
+   "value": "180만원(6개월간 월 30만원)",
+   "also_ok": [],
+   "empty_ok": false
+  },
+  "quota": {
+   "value": "○명",
+   "also_ok": [],
+   "empty_ok": false
+  },
+  "recommendation_from": {
+   "value": "",
+   "also_ok": [],
+   "empty_ok": false
+  },
+  "contact_email": {
+   "value": "",
+   "also_ok": [],
+   "empty_ok": false
+  },
+  "contact_phone": {
+   "value": "",
+   "also_ok": [],
+   "empty_ok": false
+  },
+  "source_url": {
+   "value": "https://snowe.sookmyung.ac.kr/bbs5/boards/notice/1208121?boardKey=1&sort=sequence&order=desc&rows=20&messageCategoryKey=3&pageNumber=1&viewType=noticeGeneric&targetType=12&targetKey=1&status=&period=&startdt=&enddt=&queryField=&query=&validDateType=1&processStatusType=&boardDiv=",
+   "also_ok": [],
+   "empty_ok": true
+  },
+  "submit_url": {
+   "value": "",
+   "also_ok": [],
+   "empty_ok": false
+  }
+ },
+ "conditions": [
+  {
+   "type": "required",
+   "text": "재학",
+   "evidence": "숙명여대 경상대학 재학생(2027학년도 1학기 휴학생 및 휴학예정자 제외)",
+   "출처": "정답표"
+  },
+  {
+   "type": "required",
+   "text": "경제학부, 경영학부",
+   "evidence": "경상대학(경제학부, 경영학부) 재학생 중 가정형편이 어려운 학생들을 대상으로",
+   "출처": "정답표"
+  },
+  {
+   "type": "required",
+   "text": "가정형편이 어려운 학생",
+   "evidence": "대상: 숙명여대 경상대학 재학생(2027학년도 1학기 휴학생 및 휴학예정자 제외) 중에서 가정형편이 어려운 학생",
+   "출처": "정답표"
+  },
+  {
+   "type": "required",
+   "text": "학부",
+   "evidence": "숙명여대 경상대학 재학생",
+   "출처": "추가"
+  }
+ ],
+ "documents": [
+  {
+   "name": "신청서(학부사무실 비치)",
+   "출처": "정답표"
+  },
+  {
+   "name": "가정형편을 입증할 증빙서류",
+   "출처": "정답표"
+  }
+ ],
+ "post_award": [],
+ "확인할 것": []
+}

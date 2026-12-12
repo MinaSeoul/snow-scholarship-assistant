@@ -589,6 +589,32 @@ def _keep_quotes(items, squashed: dict[str, str], labels: dict[str, str], limit:
     return kept[:limit]
 
 
+# 초안 본문에 들어오면 안 되는 문장: 재료나 AI의 사정, 학생에게 하는 지시. 본문은 학생이 쓴 글이어야 한다 (프롬프트 규칙 10-1).
+# 말끝(「~하고자 합니다」)이 아니라 글이 자기 자신·재료를 말하는 표현만 본다. 걸린 문장은 본문에서 뺀다.
+_META_SENTENCE = re.compile(
+    r"이 글에\s*(?:는\s*)?(?:아직\s*)?(?:담기|쓰이|쓰여|포함|적혀|들어)"
+    r"|(?:직접|따로)\s*(?:적어|써|채워|보태)야"
+    r"|(?:설명|작성|서술|쓰)려면[^.]{0,40}(?:적어야|써야|채워야)"
+    r"|재료에\s*(?:적혀|없|있는 내용)"
+    r"|말씀드릴 수|확인되지 않았"
+    r"|아직\s*[^.]{0,20}(?:정하지(?:는)? (?:못|않)|정해지지|작성되지|담기지|쓰이지|적혀 있지)"
+    r"|(?:적어|써|보태|채워)\s*주(?:세요|시기 바랍니다|시면)"
+    r"|(?:적|쓰|담|밝히)지\s*못(?:했|하)"  # "구체적으로 적지 못했지만": 글이 자기 부족을 말함
+)
+
+# 못 쓴 부분(unfilled)에 올리면 안 되는 항목: 성적·소득·자격증·어학·면접처럼 글이 아니라 증빙 서류나 면접으로 평가되는 것 (프롬프트 규칙 10-2).
+# 학생이 쓸 계획·목표를 묻는 항목(「성적 목표」 등)은 글로 채울 수 있으니 남긴다.
+_NOT_WRITABLE_TOPIC = re.compile(r"성적|평점|학점|소득|수급|자격증|어학|면접|증빙")
+_WRITABLE_TOPIC = re.compile(r"계획|목표|다짐")
+
+
+def _drop_meta_sentences(text: str) -> tuple[str, int]:
+    """문단에서 재료·AI 사정을 말하는 문장을 빼고, (남은 글, 뺀 문장 수)를 돌려준다."""
+    sentences = re.split(r"(?<=[.!?])\s+", text)
+    kept = [s for s in sentences if not _META_SENTENCE.search(s)]
+    return " ".join(kept), len(sentences) - len(kept)
+
+
 def parse_draft(content: str, sources: dict[str, str], labels: dict[str, str]) -> dict:
     """초안 챗봇 JSON을 검증한다. 읽을 수 없으면 ValueError. blocked면 {"blocked": 이유}만 돌려준다.
 
@@ -596,6 +622,9 @@ def parse_draft(content: str, sources: dict[str, str], labels: dict[str, str]) -
       거기 없으면 다른 재료에서 찾아 출처를 고친다. 4자 미만 quote는 근거로 치지 않는다.
     - 문단 text의 숫자(통째로 비교)가 남은 근거 어디에도 없으면 status를 check_numbers로, 근거가 하나도 안 남으면 no_source로 둔다.
     - 문단은 6개, 근거는 문단당 4개, 못 쓴 부분(unfilled)은 4개까지.
+    - 못 쓴 부분(unfilled)에 성적·소득·자격증·어학·면접처럼 서류나 면접으로 평가되는 항목이 있으면 뺀다(규칙 10-2). 「~ 계획·목표」는 남긴다.
+    - 본문에 재료·AI 사정을 말하는 문장(「이 글에 담기지 않았습니다」「직접 적어야 합니다」 등)이 있으면 그 문장을 뺀다.
+      문단이 통째로 그런 문장뿐이면 문단을 버린다. 뺀 문장 수는 meta_removed로 돌려준다.
     """
     data = _load_json_object(content)
     if "paragraphs" not in data and "blocked" not in data:
@@ -615,10 +644,13 @@ def parse_draft(content: str, sources: dict[str, str], labels: dict[str, str]) -
 
     squashed = {key: _squash(text) for key, text in sources.items()}
     paragraphs = []
+    meta_removed = 0
     for item in data.get("paragraphs") or []:
         if not isinstance(item, dict):
             continue
         text = " ".join(str(item.get("text") or "").split())
+        text, dropped = _drop_meta_sentences(text)
+        meta_removed += dropped
         if not text:
             continue
         kept = _keep_quotes(item.get("sources"), squashed, labels, 4)
@@ -635,13 +667,20 @@ def parse_draft(content: str, sources: dict[str, str], labels: dict[str, str]) -
     paragraphs = paragraphs[:6]
 
     unfilled = []
+    unfilled_removed = 0
     for item in data.get("unfilled") or []:
         if isinstance(item, dict) and _text(item.get("topic"), 120):
-            unfilled.append({"topic": _text(item.get("topic"), 120), "ask": _text(item.get("ask"), 120) or ""})
+            topic = _text(item.get("topic"), 120)
+            if _NOT_WRITABLE_TOPIC.search(topic) and not _WRITABLE_TOPIC.search(topic):
+                unfilled_removed += 1
+                continue
+            unfilled.append({"topic": topic, "ask": _text(item.get("ask"), 120) or ""})
     unfilled = unfilled[:4]
+    if not paragraphs and not unfilled and (meta_removed or unfilled_removed):  # 본문이 모두 재료·AI 사정 문장이라 버린 경우: 재료가 모자란다고 알린다
+        unfilled = [{"topic": "이 문항에 쓸 재료", "ask": "마스터 자소서나 경험 목록에 이 문항에 맞는 경험을 더 적어 보기"}]
     if not paragraphs and not unfilled:
         raise ValueError("초안도 못 쓴 부분도 없어요")
-    return {"paragraphs": paragraphs, "unfilled": unfilled}
+    return {"paragraphs": paragraphs, "unfilled": unfilled, "meta_removed": meta_removed, "unfilled_removed": unfilled_removed}
 
 
 def parse_fit(content: str, sources: dict[str, str], labels: dict[str, str], criteria: list[str]) -> dict:

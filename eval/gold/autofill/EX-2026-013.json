@@ -1,0 +1,181 @@
+{
+ "id": "EX-2026-013",
+ "name": "2027년도 STX장학재단 장학생 선발 안내",
+ "rolling": false,
+ "fields": {
+  "source": {
+   "value": "external",
+   "also_ok": [],
+   "empty_ok": false
+  },
+  "category": {
+   "value": "성적",
+   "also_ok": [],
+   "empty_ok": false
+  },
+  "method": {
+   "value": "online",
+   "also_ok": [],
+   "empty_ok": false
+  },
+  "recommendation": {
+   "value": "no",
+   "also_ok": [],
+   "empty_ok": true
+  },
+  "recruit_start": {
+   "value": "2026-11-02",
+   "also_ok": [],
+   "empty_ok": false
+  },
+  "deadline_school": {
+   "value": "",
+   "also_ok": [],
+   "empty_ok": false
+  },
+  "deadline_foundation": {
+   "value": "2026-11-16",
+   "also_ok": [],
+   "empty_ok": false
+  },
+  "announce_at": {
+   "value": "2027-01-21",
+   "also_ok": [],
+   "empty_ok": false
+  },
+  "name": {
+   "value": "2027년도 STX장학재단 장학생 선발 안내",
+   "also_ok": [],
+   "empty_ok": false
+  },
+  "organization": {
+   "value": "재단법인 STX장학재단",
+   "also_ok": [],
+   "empty_ok": false
+  },
+  "amount": {
+   "value": "학기 등록금 300만원 한도 + 월 50만원(최대 2년)",
+   "also_ok": [],
+   "empty_ok": false
+  },
+  "quota": {
+   "value": "20명 이내",
+   "also_ok": [],
+   "empty_ok": false
+  },
+  "recommendation_from": {
+   "value": "",
+   "also_ok": [],
+   "empty_ok": false
+  },
+  "contact_email": {
+   "value": "foundation@stxfoundation.or.kr",
+   "also_ok": [],
+   "empty_ok": false
+  },
+  "contact_phone": {
+   "value": "02-2271-9351",
+   "also_ok": [],
+   "empty_ok": false
+  },
+  "source_url": {
+   "value": "https://www.skku.edu/skku/campus/skk_comm/notice06.do?mode=view&articleNo=140524",
+   "also_ok": [],
+   "empty_ok": true
+  },
+  "submit_url": {
+   "value": "www.stxfoundation.or.kr",
+   "also_ok": [],
+   "empty_ok": false
+  }
+ },
+ "conditions": [
+  {
+   "type": "required",
+   "text": "4",
+   "evidence": "(4학기 재학생 혹은 4학기 이수한 복학예정자)",
+   "출처": "정답표"
+  },
+  {
+   "type": "exclude",
+   "text": "예체능계, 의대, 약대, 간호대, 사범대 등 특수.전문계열 및 전공",
+   "evidence": "예체능계, 의대, 약대, 간호대, 사범대 등 특수.전문계열 및 전공 제외",
+   "출처": "정답표"
+  },
+  {
+   "type": "required",
+   "text": "재학, 휴학",
+   "evidence": "(4학기 재학생 혹은 4학기 이수한 복학예정자)",
+   "출처": "추가"
+  },
+  {
+   "type": "required",
+   "text": "직전 학기까지 평점 3.3 이상(4.3 만점), 또는 3.5 이상(4.5 만점)",
+   "evidence": "학점평균 B+이상 (3.3/4.3 이상 또는 3.5/4.5 이상)",
+   "택일": true,
+   "출처": "수정"
+  }
+ ],
+ "documents": [
+  {
+   "name": "주민등록등본 1부",
+   "출처": "정답표"
+  },
+  {
+   "name": "성적증명서(전 학년 수강내역) 각 1부. 재학중인 경우 2026년도 1학기 성적까지 반영된 성적증명서, 휴학중인 경우 이수한 4학기 성적까지 모두 반영",
+   "출처": "정답표"
+  },
+  {
+   "name": "인턴/대외활동증명서(지원서 기재항목, 사본 제출 가능)",
+   "출처": "정답표"
+  },
+  {
+   "name": "VMS,1365 기관에서 발급한 봉사활동 증명서(지원서 기재항목, 사본 제출 가능)",
+   "출처": "정답표"
+  },
+  {
+   "name": "2026년 2학기 기준 학자금지원구간통지서",
+   "출처": "정답표"
+  }
+ ],
+ "post_award": [
+  {
+   "title": "수여식과 재단 행사에 참석해야 해요",
+   "evidence": "증서수여식, 워크샵, 하계행사 등 재단 행사에 필수 참석해야 하며, 불참시 불이익을 당할수도 있음. ★선발학기 장학생은 증서수여식 불참시 선발취소★ 됨.",
+   "출처": "정답표"
+  },
+  {
+   "title": "매 학기 성적 심사를 통과해야 계속 받아요",
+   "evidence": "매학기 성적 및 결격사유 등을 심사하여 계속 지원여부 결정",
+   "출처": "정답표"
+  },
+  {
+   "title": "매 학기 학업보조금 사용계획서를 내야 해요",
+   "evidence": "장학금을 본래 목적 외 용도로 사용할 수 없음. 매학기 학업보조금 사용계획서 제출.",
+   "출처": "정답표"
+  },
+  {
+   "title": "휴학은 최대 1년까지만 할 수 있어요",
+   "evidence": "휴학은 최대 1년까지 허용.",
+   "출처": "정답표"
+  },
+  {
+   "title": "다른 재단 장학금은 함께 받을 수 없어요",
+   "evidence": "당 재단 장학금 수혜기간 동안 타 재단의 장학금(학업보조금 포함)을 중복 수혜 할 수 없음.",
+   "출처": "정답표"
+  },
+  {
+   "title": "지원한 학교와 전공은 바꿀 수 없어요",
+   "evidence": "지원한 학교, 전공분야 등을 변경할 수 없음.",
+   "출처": "추가"
+  },
+  {
+   "title": "매 학기 성적표를 제출해야 해요",
+   "evidence": "매 학기 성적표 제출 등 재단의 장학생 관리업무에 적극적으로 협력하여야 함.",
+   "출처": "추가"
+  }
+ ],
+ "확인할 것": [
+  "'3.3/4.3 또는 3.5/4.5'를 하나의 조건(택일)으로 둠"
+ ]
+}

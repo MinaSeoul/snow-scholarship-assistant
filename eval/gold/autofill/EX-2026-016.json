@@ -1,0 +1,154 @@
+{
+ "id": "EX-2026-016",
+ "name": "2026 일신문화재단 형남장학금 안내",
+ "rolling": false,
+ "fields": {
+  "source": {
+   "value": "external",
+   "also_ok": [],
+   "empty_ok": false
+  },
+  "category": {
+   "value": "활동",
+   "also_ok": [],
+   "empty_ok": false
+  },
+  "method": {
+   "value": "email",
+   "also_ok": [],
+   "empty_ok": false
+  },
+  "recommendation": {
+   "value": "no",
+   "also_ok": [],
+   "empty_ok": true
+  },
+  "recruit_start": {
+   "value": "2026-10-27",
+   "also_ok": [],
+   "empty_ok": false
+  },
+  "deadline_school": {
+   "value": "",
+   "also_ok": [],
+   "empty_ok": false
+  },
+  "deadline_foundation": {
+   "value": "2026-11-27",
+   "also_ok": [],
+   "empty_ok": false
+  },
+  "announce_at": {
+   "value": "",
+   "also_ok": [],
+   "empty_ok": false
+  },
+  "name": {
+   "value": "2026 일신문화재단 형남장학금 안내",
+   "also_ok": [],
+   "empty_ok": false
+  },
+  "organization": {
+   "value": "일신문화재단",
+   "also_ok": [],
+   "empty_ok": false
+  },
+  "amount": {
+   "value": "최대 500만원(해외 오디션·콩쿠르 참가비 또는 학비 일부)",
+   "also_ok": [],
+   "empty_ok": false
+  },
+  "quota": {
+   "value": "20명 내외",
+   "also_ok": [],
+   "empty_ok": false
+  },
+  "recommendation_from": {
+   "value": "",
+   "also_ok": [],
+   "empty_ok": false
+  },
+  "contact_email": {
+   "value": "ilshin.scholarship@gmail.com",
+   "also_ok": [],
+   "empty_ok": false
+  },
+  "contact_phone": {
+   "value": "",
+   "also_ok": [],
+   "empty_ok": false
+  },
+  "source_url": {
+   "value": "https://music.snu.ac.kr/notice/14159",
+   "also_ok": [],
+   "empty_ok": true
+  },
+  "submit_url": {
+   "value": "",
+   "also_ok": [],
+   "empty_ok": false
+  }
+ },
+ "conditions": [
+  {
+   "type": "required",
+   "text": "대한민국 국적",
+   "evidence": "대한민국 국적의 만 18세~ 30세 (공고일 기준)",
+   "출처": "정답표"
+  },
+  {
+   "type": "required",
+   "text": "만 18세~30세(공고일 기준), 1995.10.27~2008.10.27 출생자",
+   "evidence": "(1995년 10월 27일 ~ 2008년 10월 27일 출생자)",
+   "출처": "정답표"
+  },
+  {
+   "type": "required",
+   "text": "기악 또는 성악 전공자",
+   "evidence": "기악 및 성악 전공자",
+   "출처": "정답표"
+  },
+  {
+   "type": "exclude",
+   "text": "다른 학자금을 전액 받고 있는 사람",
+   "evidence": "타 학자금 전액 수혜자는 신청 불가, 부분 지원 수혜자는 증빙자료 제출 필수 (학자금 대출자도 신청가능)",
+   "출처": "정답표"
+  },
+  {
+   "type": "required",
+   "text": "재학, 휴학",
+   "evidence": "현재 휴학 중인 자도 지원 가능",
+   "출처": "추가"
+  }
+ ],
+ "documents": [
+  {
+   "name": "지원신청서 및 자기소개서(지정양식, 전공관련 이력·활동계획·지원동기 포함)",
+   "출처": "정답표"
+  },
+  {
+   "name": "유튜브 영상 링크 2개(영상1: 자기소개 및 지원동기 5분 이내, 영상2: 연주 영상 총 연주시간 30분 이상 90분 미만, 공개 열람 가능하도록 설정)",
+   "출처": "정답표"
+  },
+  {
+   "name": "지원 활동 참여 증빙자료(응시·출전·참가 증빙: 주최 기관 발급 또는 홈페이지 게시물, 실황 사진 등)",
+   "출처": "정답표"
+  },
+  {
+   "name": "비용 지출 증빙자료(전형료·참가비 송금확인서 또는 영수증, 국제선 이코노미 항공권 등)",
+   "출처": "정답표"
+  },
+  {
+   "name": "학비 납부 영수증과 장학금·지원금 수혜 내역(학비 지원 신청 시)",
+   "출처": "정답표"
+  }
+ ],
+ "post_award": [
+  {
+   "title": "지원금을 받으려면 따로 안내받는 증빙자료를 내야 해요",
+   "evidence": "선정자에게는 지원금 지급에 필요한 증빙자료 및 지급 일정이 별도 안내됩니다.",
+   "출처": "추가"
+  }
+ ],
+ "확인할 것": []
+}

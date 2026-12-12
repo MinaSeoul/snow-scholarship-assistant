@@ -1,0 +1,210 @@
+{
+ "id": "EX-2026-001",
+ "name": "귀농인 대학생 자녀 장학금",
+ "rolling": true,
+ "fields": {
+  "source": {
+   "value": "external",
+   "also_ok": [],
+   "empty_ok": false
+  },
+  "category": {
+   "value": "기타",
+   "also_ok": [],
+   "empty_ok": false
+  },
+  "method": {
+   "value": "visit",
+   "also_ok": [],
+   "empty_ok": false
+  },
+  "recommendation": {
+   "value": "no",
+   "also_ok": [],
+   "empty_ok": true
+  },
+  "recruit_start": {
+   "value": "2026-01-01",
+   "also_ok": [],
+   "empty_ok": false
+  },
+  "deadline_school": {
+   "value": "",
+   "also_ok": [],
+   "empty_ok": false
+  },
+  "deadline_foundation": {
+   "value": "2026-12-31",
+   "also_ok": [],
+   "empty_ok": false
+  },
+  "announce_at": {
+   "value": "",
+   "also_ok": [],
+   "empty_ok": false
+  },
+  "name": {
+   "value": "귀농인 대학생 자녀 장학금",
+   "also_ok": [
+    "2026년 귀농인 자녀 학자금 지원사업"
+   ],
+   "empty_ok": false
+  },
+  "organization": {
+   "value": "경상북도 영주시청",
+   "also_ok": [],
+   "empty_ok": false
+  },
+  "amount": {
+   "value": "100만원 범위 내 (입학금/등록금), 3년간 지원 가능",
+   "also_ok": [],
+   "empty_ok": false
+  },
+  "quota": {
+   "value": "10세대(10농가)",
+   "also_ok": [],
+   "empty_ok": false
+  },
+  "recommendation_from": {
+   "value": "",
+   "also_ok": [],
+   "empty_ok": false
+  },
+  "contact_email": {
+   "value": "",
+   "also_ok": [],
+   "empty_ok": false
+  },
+  "contact_phone": {
+   "value": "",
+   "also_ok": [],
+   "empty_ok": false
+  },
+  "source_url": {
+   "value": "https://www.yeongju.go.kr/atec/page.do?step=258&parm_bod_uid=1167553&srchVoteType=-1&pageOrder=0&pageNo=7&srchEnable=-1&srchBgpUid=-1&srchKeyword=&pagePrvNxt=1&srchSDate=1990-01-01&srchColumn=&pageRef=0&srchEDate=2100-01-01&mnu_uid=10795&",
+   "also_ok": [],
+   "empty_ok": true
+  },
+  "submit_url": {
+   "value": "",
+   "also_ok": [],
+   "empty_ok": false
+  }
+ },
+ "conditions": [
+  {
+   "type": "required",
+   "text": "세대주 65세 이하(1961. 1. 1. 이후 출생자)",
+   "evidence": "65세 이하로서 다른 지역에서 1년 이상 거주한 사람이",
+   "출처": "정답표"
+  },
+  {
+   "type": "required",
+   "text": "영주시 외 농어촌 외 지역에서 1년 이상 거주 후 영주시 농촌지역으로 이주하여 주민등록 전입 및 실제 거주",
+   "evidence": "다른 지역에서 1년 이상 거주한 사람이 농업 이외의 직업에 종사하다가 농업경영을 목적으로 가족이 영주시 농촌지역에 함께 이주하여 주민등록을 전입하고 실제 거주하면서 농업에 종사하는 자",
+   "출처": "정답표"
+  },
+  {
+   "type": "required",
+   "text": "전입한 지 5년 이내(2021. 1. 1. 이후 전입한 농가)",
+   "evidence": "전입한지 5년 이내인 자",
+   "출처": "정답표"
+  },
+  {
+   "type": "required",
+   "text": "가족(부부 이상, 부부는 반드시 전입하여 거주)이 함께 이주",
+   "evidence": "부부이상 (부부는 반드시 전입하여 거주하여야 함) 미혼사별이혼 등의 사유로 혼자인 경우는 가능",
+   "출처": "정답표"
+  },
+  {
+   "type": "required",
+   "text": "농업경영 목적으로 농촌지역 이주 후 실제 농업에 종사",
+   "evidence": "농업경영을 목적으로 가족이 영주시 농촌지역에 함께 이주하여 주민등록을 전입하고 실제 거주하면서 농업에 종사하는 자",
+   "출처": "정답표"
+  },
+  {
+   "type": "required",
+   "text": "재학",
+   "evidence": "재학증명서",
+   "출처": "정답표"
+  },
+  {
+   "type": "exclude",
+   "text": "농촌 외 지역에 주민등록을 두고 농업경영체를 등록한 지 2년이 경과한 경우",
+   "evidence": "농촌 외 지역에 주민등록을 두고 농업경영체를 등록한 지 2년이 경과한 경우는 사업 신청 제외",
+   "출처": "정답표"
+  },
+  {
+   "type": "required",
+   "text": "학부",
+   "evidence": "귀농인 자녀 대학생에 장학금(입학금, 등록금) 지원",
+   "출처": "수정"
+  }
+ ],
+ "documents": [
+  {
+   "name": "사업신청서 1부(별지 1호 서식)",
+   "출처": "정답표"
+  },
+  {
+   "name": "주민등록등본(이주 전 타도시 주소 포함) 1부(업무담당자 공용발급)",
+   "출처": "정답표"
+  },
+  {
+   "name": "주민등록초본(이주 전 타도시 주소 포함) 1부(업무담당자 공용발급)",
+   "출처": "정답표"
+  },
+  {
+   "name": "가족관계증명서 1부(업무담당자 공용발급)",
+   "출처": "정답표"
+  },
+  {
+   "name": "농업경영체등록확인서 1부",
+   "출처": "정답표"
+  },
+  {
+   "name": "건강보험자격득실확인서 1부",
+   "출처": "정답표"
+  },
+  {
+   "name": "재학증명서 1부(2026. 1. 1 기준, 신입생은 합격증명서)",
+   "출처": "정답표"
+  },
+  {
+   "name": "등록금 납입증명서(고지서) 사본 1부(대상자 선정 후, 보조금 청구 시 추후 제출 가능)",
+   "출처": "정답표"
+  },
+  {
+   "name": "통장사본 1부(보조금 청구 시)",
+   "출처": "정답표"
+  },
+  {
+   "name": "귀농교육 수료증 사본(해당 시)",
+   "출처": "정답표"
+  },
+  {
+   "name": "마을 화합 및 기여 실적(해당 시)",
+   "출처": "정답표"
+  }
+ ],
+ "post_award": [
+  {
+   "title": "지원을 받은 뒤 5년 동안 다른 지역이나 농촌 외 지역으로 이사하면 안 돼요",
+   "evidence": "지원을 받은 후 5년 이내에 다른 지역 및 농촌이외지역으로 이주(전출)한 때",
+   "출처": "추가"
+  },
+  {
+   "title": "사업대상자로 선정된 뒤 보조금 청구서를 내야 해요",
+   "evidence": "사업대상자 선정 후 보조금 청구서 제출 [별지 2호 서식]",
+   "출처": "추가"
+  },
+  {
+   "title": "등록금 납입증명서를 나중에 낼 수도 있어요",
+   "evidence": "보조금 청구시 추후제출 가능(대상자 선정 후 등록금 납입증명서 제출 시 보조금 지급)",
+   "출처": "추가"
+  }
+ ],
+ "확인할 것": [
+  "원문은 '대학생'. 학부 조건만 넣을지"
+ ]
+}

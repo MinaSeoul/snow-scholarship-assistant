@@ -1,0 +1,195 @@
+{
+ "id": "EX-2026-026",
+ "name": "2027학년도 외부재단 장학생 교내 추천자 모집 (관정재단)",
+ "rolling": false,
+ "fields": {
+  "source": {
+   "value": "external",
+   "also_ok": [],
+   "empty_ok": false
+  },
+  "category": {
+   "value": "성적",
+   "also_ok": [],
+   "empty_ok": false
+  },
+  "method": {
+   "value": "online",
+   "also_ok": [],
+   "empty_ok": false
+  },
+  "recommendation": {
+   "value": "yes",
+   "also_ok": [],
+   "empty_ok": true
+  },
+  "recruit_start": {
+   "value": "2026-11-03",
+   "also_ok": [],
+   "empty_ok": false
+  },
+  "deadline_school": {
+   "value": "2026-11-11",
+   "also_ok": [],
+   "empty_ok": false
+  },
+  "deadline_foundation": {
+   "value": "2026-12-16",
+   "also_ok": [],
+   "empty_ok": false
+  },
+  "announce_at": {
+   "value": "",
+   "also_ok": [],
+   "empty_ok": false
+  },
+  "name": {
+   "value": "2027학년도 외부재단 장학생 교내 추천자 모집 (관정재단)",
+   "also_ok": [],
+   "empty_ok": false
+  },
+  "organization": {
+   "value": "관정이종환교육재단",
+   "also_ok": [],
+   "empty_ok": false
+  },
+  "amount": {
+   "value": "600만원(성적우수) 또는 400만원(학업장려) 택1, 최대 4학기",
+   "also_ok": [],
+   "empty_ok": false
+  },
+  "quota": {
+   "value": "",
+   "also_ok": [],
+   "empty_ok": false
+  },
+  "recommendation_from": {
+   "value": "지도교수(부득이한 경우 지도교수 외 추천인 가능, 단 대체 추천 사유서 함께 제출)",
+   "also_ok": [],
+   "empty_ok": false
+  },
+  "contact_email": {
+   "value": "scholar002@ikef.or.kr",
+   "also_ok": [],
+   "empty_ok": false
+  },
+  "contact_phone": {
+   "value": "",
+   "also_ok": [],
+   "empty_ok": false
+  },
+  "source_url": {
+   "value": "https://snowe.sookmyung.ac.kr/bbs5/boards/notice/1207695 | https://snowe.sookmyung.ac.kr/bbs5/boards/notice/1207695?boardKey=1&sort=sequence&order=desc&rows=20&messageCategoryKey=3&pageNumber=1&viewType=noticeGeneric&targetType=12&targetKey=1&status=&period=&startdt=&enddt=&queryField=&query=&validDateType=1&processStatusType=&boardDiv=",
+   "also_ok": [],
+   "empty_ok": true
+  },
+  "submit_url": {
+   "value": "https://forms.gle/kA2i9hvKo4AxUoGg9",
+   "also_ok": [],
+   "empty_ok": false
+  }
+ },
+ "conditions": [
+  {
+   "type": "required",
+   "text": "4",
+   "evidence": "2027-1학기 재학 및 5학기 진학예정자",
+   "출처": "정답표"
+  },
+  {
+   "type": "required",
+   "text": "3.8",
+   "evidence": "1~3학기 총 평점평균 3.8/4.3이상",
+   "출처": "정답표"
+  },
+  {
+   "type": "required",
+   "text": "2003년 1월 1일 이후 출생자(만 24세 이하, 27년 기준)",
+   "evidence": "만24세이하(27년기준 2003년 1월1일 이후 출생자)",
+   "출처": "정답표"
+  },
+  {
+   "type": "required",
+   "text": "대한민국 국적 보유자로 대한민국에서 고등학교를 졸업한 자",
+   "evidence": "대한민국 국적 보유자로 대한민국에서 고등학교를 졸업한 자",
+   "출처": "정답표"
+  },
+  {
+   "type": "exclude",
+   "text": "편입",
+   "evidence": "편입생은 지원대상에서 제외",
+   "출처": "정답표"
+  },
+  {
+   "type": "exclude",
+   "text": "휴학",
+   "evidence": "2027-1학기 휴학예정자 지원불가",
+   "출처": "정답표"
+  },
+  {
+   "type": "required",
+   "text": "재학",
+   "evidence": "2027-1학기 재학 및 5학기 진학예정자",
+   "출처": "추가"
+  }
+ ],
+ "documents": [
+  {
+   "name": "자기소개서 1부 (재단 서식, 본인 직접 작성)",
+   "출처": "정답표"
+  },
+  {
+   "name": "성적증명서 1부",
+   "출처": "정답표"
+  },
+  {
+   "name": "소득분위확인서 1부 (한국장학재단 소득구간 통지서 필수)",
+   "출처": "정답표"
+  },
+  {
+   "name": "장학금수혜증명서 1부",
+   "출처": "정답표"
+  },
+  {
+   "name": "고등학교 학교생활기록부 사본 1부 (1차 온라인 심사 필수, 가이드 기준)",
+   "출처": "정답표"
+  },
+  {
+   "name": "소속대학 1,2학년 성적증명서 원본 1부 (1차 온라인 심사 필수, 가이드 기준)",
+   "출처": "정답표"
+  },
+  {
+   "name": "소속대학 재학증명서 원본 1부 (1차 온라인 심사 필수, 가이드 기준)",
+   "출처": "정답표"
+  },
+  {
+   "name": "주민등록등본 1부 (2027년도 관정 국내장학생 선발공고 이후 발급, 1차 합격 후 제출, 가이드 기준)",
+   "출처": "정답표"
+  },
+  {
+   "name": "가족관계증명서 (상세/보호자 명의, 부모와 전가족 나오도록, 2027년도 관정 국내장학생 선발공고 이후 발급, 1차 합격 후 제출, 가이드 기준)",
+   "출처": "정답표"
+  },
+  {
+   "name": "지도교수 추천서 (1차 합격 후 제출, 부득이 시 지도교수 외 추천서 및 대체 추천 사유서 제출 가능, 가이드 기준)",
+   "출처": "정답표"
+  },
+  {
+   "name": "소득수준 심사서류 (한국장학재단 소득구간(분위) 통지서 필수, 소득증빙 등)",
+   "출처": "추가"
+  }
+ ],
+ "post_award": [
+  {
+   "title": "고른 유형에 따라 함께 받을 수 있는 장학금이 달라요",
+   "evidence": "관정성적우수장학금: 타장학금 중복수혜불가(국가장학금 포함)",
+   "출처": "정답표"
+  },
+  {
+   "title": "최종 교내추천자가 되면 서류를 재단에 직접 내야 해요",
+   "evidence": "*최종교내추천자로 선정된 경우, 붙임파일의 서류를 재단으로 학생이 직접 제출 필요",
+   "출처": "추가"
+  }
+ ],
+ "확인할 것": []
+}

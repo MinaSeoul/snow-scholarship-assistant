@@ -321,6 +321,81 @@ def test_parse_draft_reads_fenced_and_wrapped_json_and_rejects_empty():
     assert only_unfilled["paragraphs"] == [] and only_unfilled["unfilled"][0]["topic"] == "지원 동기"
 
 
+def test_meta_sentences_are_removed_from_body():
+    """재료·AI 사정을 말하는 문장은 본문에서 빼고, 「~하고자 합니다」 같은 정상 문장은 그대로 둔다 (v1.13 점검에서 나온 실제 문장)."""
+    sources = {"list": EXP}
+    text = ("저는 2025년 청년회 총무로 수련회 2회를 기획했습니다. "
+            "현재 재정 상황과 장학금이 필요한 구체적인 이유는 아직 이 글에 담기지 않았습니다. "
+            "재정 지원 필요성을 설명하려면 이 부분을 중심으로 직접 적어야 합니다. "
+            "이 경험을 바탕으로 평신도 연구를 이어 가고자 합니다.")
+    data = json.dumps({"paragraphs": [{"text": text, "sources": [{"from": "list", "quote": Q1}]}], "unfilled": []}, ensure_ascii=False)
+    out = parse_draft(data, sources, {})
+    assert out["paragraphs"][0]["text"] == "저는 2025년 청년회 총무로 수련회 2회를 기획했습니다. 이 경험을 바탕으로 평신도 연구를 이어 가고자 합니다."
+    assert out["meta_removed"] == 2
+
+
+@pytest.mark.parametrize("sentence", [
+    "재료에 적혀 있지 않아 확인할 수 없습니다.",
+    "아직 연구 주제를 정하지 못했습니다.",
+    "다만 구체적인 연구 주제와 학업 계획은 아직 정하지 않았습니다.",
+    "연구 방법은 아직 정하지는 않았습니다.",
+    "이 부분은 학생이 직접 써 주세요.",
+    "그 내용은 말씀드릴 수 있습니다.",
+])
+def test_each_meta_pattern_is_caught(sentence):
+    sources = {"list": EXP}
+    data = json.dumps({"paragraphs": [{"text": "수련회 2회를 기획했습니다. " + sentence, "sources": [{"from": "list", "quote": Q1}]}], "unfilled": []}, ensure_ascii=False)
+    assert parse_draft(data, sources, {})["paragraphs"][0]["text"] == "수련회 2회를 기획했습니다."
+
+
+def test_ordinary_sentences_are_not_removed():
+    sources = {"list": EXP}
+    text = "교회 신문 자료를 정리한 경험을 바탕으로 평신도 연구를 이어 가고자 합니다. 이 글을 쓰며 청년회 활동을 돌아보았습니다."
+    data = json.dumps({"paragraphs": [{"text": text, "sources": [{"from": "list", "quote": Q1}]}], "unfilled": []}, ensure_ascii=False)
+    out = parse_draft(data, sources, {})
+    assert out["paragraphs"][0]["text"] == text and out["meta_removed"] == 0
+
+
+def test_paragraph_made_only_of_meta_sentences_is_dropped_and_material_shortage_is_reported():
+    sources = {"list": EXP}
+    only_meta = [{"text": "이 글에 아직 담기지 않았습니다. 직접 적어야 합니다.", "sources": [{"from": "list", "quote": Q1}]}]
+    out = parse_draft(json.dumps({"paragraphs": only_meta, "unfilled": []}, ensure_ascii=False), sources, {})
+    assert out["paragraphs"] == [] and out["unfilled"][0]["topic"] == "이 문항에 쓸 재료"
+    kept = parse_draft(json.dumps({"paragraphs": only_meta, "unfilled": [{"topic": "지원 동기", "ask": "계기 적어 보기"}]}, ensure_ascii=False), sources, {})
+    assert kept["paragraphs"] == [] and kept["unfilled"] == [{"topic": "지원 동기", "ask": "계기 적어 보기"}]
+
+
+def test_cannot_write_gap_phrase_is_removed_from_body():
+    """v1.13 점검에서 나온 문장: 글이 자기 부족을 말하는 「구체적으로 적지 못했지만」."""
+    sources = {"list": EXP}
+    text = "수련회 2회를 기획했습니다. 이 장학금으로 무엇을 이어 가고 싶은지는 구체적으로 적지 못했지만, 배운 기준을 잊지 않겠습니다. 직접 조사까지는 하지 못했습니다."
+    data = json.dumps({"paragraphs": [{"text": text, "sources": [{"from": "list", "quote": Q1}]}], "unfilled": []}, ensure_ascii=False)
+    out = parse_draft(data, sources, {})
+    assert out["paragraphs"][0]["text"] == "수련회 2회를 기획했습니다. 직접 조사까지는 하지 못했습니다."  # 학생이 못 한 일을 쓴 문장은 남는다
+    assert out["meta_removed"] == 1
+
+
+def test_unfilled_items_about_documents_are_removed_but_plans_are_kept():
+    """성적·소득처럼 서류로 평가되는 항목은 못 쓴 부분에 올리지 않는다 (규칙 10-2). 학생이 쓸 계획·목표는 남긴다."""
+    sources = {"list": EXP}
+    unfilled = [
+        {"topic": "학업 성적 우수", "ask": "성적을 보여 줄 학업 성과 적어 보기"},
+        {"topic": "학업 성적 우수성을 보여 주는 구체적인 성적 자료", "ask": "적어 보기"},
+        {"topic": "소득 분위 증빙", "ask": "적어 보기"},
+        {"topic": "3학년 평점 목표와 공부 계획", "ask": "목표 평점과 방법 적어 보기"},
+        {"topic": "교회에 가치 있다고 판단되는 주제 연구", "ask": "연구 주제가 교회와 어떤 관련인지 적어 보기"},
+    ]
+    out = parse_draft(draft_json(unfilled=unfilled), sources, {})
+    assert [u["topic"] for u in out["unfilled"]] == ["3학년 평점 목표와 공부 계획", "교회에 가치 있다고 판단되는 주제 연구"]
+    assert out["unfilled_removed"] == 3
+
+
+def test_only_removed_unfilled_and_no_paragraphs_reports_material_shortage():
+    sources = {"list": EXP}
+    out = parse_draft(draft_json(paragraphs=[], unfilled=[{"topic": "학업 성적", "ask": "적어 보기"}]), sources, {})
+    assert out["paragraphs"] == [] and out["unfilled"][0]["topic"] == "이 문항에 쓸 재료"
+
+
 def test_paragraph_newlines_are_collapsed_and_counts_are_capped():
     sources = {"list": EXP}
     paras = [{"text": f"문단 {i}\n줄바꿈", "sources": [{"from": "list", "quote": Q1}]} for i in range(8)]

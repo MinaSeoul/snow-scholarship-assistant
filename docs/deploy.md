@@ -20,7 +20,7 @@
 
 - 지금 API(`/judge`, `/list`, `/dday`, `/mock-portal`, `/chat/counsel`)는 DB를 쓰지 않아서 **DB 없이 배포**해요. DB가 필요해지면 그때 추가해요.
 - **(선택) PostgreSQL**: Render 환경변수에 `DATABASE_URL`을 넣으면 서버가 시작할 때 `data/`의 공고·발급처·이력·가상 학생을 DB에 다시 넣고(`app/db/seed.py`) 그 뒤로는 DB에서 읽어요. `DATABASE_URL`이 없거나 시드가 실패하면 지금처럼 파일에서 읽어요(서버는 멈추지 않아요). 로컬에서 시드만 돌리려면 `backend`에서 `python scripts/seed.py`예요. Alembic 마이그레이션은 아직 없고 테이블은 시작할 때 만들어요.
-- **배포 서버에는 원문 PDF(`data/raw/originals`)가 없어요.** 교내 공고는 로그인해야 보이는 학내 게시물이라 저장소에 두지 않아요. 파일이 없으면 화면은 "공고 원문에서 확인"으로 안내하고 파일 주소(`/scholarships/{id}/files/{파일}`)는 404예요. 첨부파일이 바로 열리게 하려면 관리자 화면에서 올리거나, 배포 DB의 `DATABASE_URL`로 `python scripts/upload_originals.py --apply`를 한 번 실행해요 (학내 공고는 기본으로 건너뛰어요). 그래서 원문 내려받기 테스트 2개(`test_scholarship_original_pdf`, `test_scholarship_application_form_download`)는 PDF가 없는 환경에서 건너뛰어요.
+- **공고 원문 PDF(`data/raw/originals/`)는 교내·교외 공고 모두 Git으로 관리하고 배포 이미지에 포함해요.** 서버는 등록된 첨부파일을 `/scholarships/{id}/files/{파일}`에서 제공해요. 관리자 화면에서 업로드한 DB 파일도 제공할 수 있어요. DB와 서버 폴더에 모두 파일이 없으면 화면은 "공고 원문에서 확인"으로 안내하고 파일 주소는 404예요. 원본 목록 CSV는 배포 이미지에서 제외해요. 원문 내려받기 테스트 2개(`test_scholarship_original_pdf`, `test_scholarship_application_form_download`)는 PDF가 없는 환경에서 건너뛰어요.
 - 공고·가상 학생 데이터는 `data/` 폴더의 JSON이에요. `main`에 반영하면 Render가 자동으로 다시 배포해요.
 
 ## 준비된 파일
@@ -28,7 +28,7 @@
 | 파일 | 역할 |
 | --- | --- |
 | `Dockerfile` | 백엔드 이미지. 저장소 루트에서 빌드하고 `backend/`와 `data/`를 넣어요 |
-| `.dockerignore` | 프론트·문서·원본 공고 파일 등 서버에 필요 없는 것을 뺌 |
+| `.dockerignore` | 프론트·문서·원본 목록·추출 중간 산출물을 제외하고 공고 원문 첨부파일은 포함 |
 | `render.yaml` | Render 설정(Blueprint). 서비스 이름, 헬스체크, 환경변수 이름 |
 | `frontend/vercel.json` | 새로고침해도 화면이 열리도록 모든 주소를 `index.html`로 보냄 |
 | `backend/app/config.py` | `CORS_ORIGINS` 환경변수를 읽어 허용할 프론트 주소를 정함 |

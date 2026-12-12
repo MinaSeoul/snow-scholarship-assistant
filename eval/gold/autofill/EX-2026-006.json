@@ -1,0 +1,202 @@
+{
+ "id": "EX-2026-006",
+ "name": "예/체능특기자장학금",
+ "rolling": true,
+ "fields": {
+  "source": {
+   "value": "external",
+   "also_ok": [],
+   "empty_ok": false
+  },
+  "category": {
+   "value": "활동",
+   "also_ok": [],
+   "empty_ok": false
+  },
+  "method": {
+   "value": "online",
+   "also_ok": [],
+   "empty_ok": false
+  },
+  "recommendation": {
+   "value": "no",
+   "also_ok": [],
+   "empty_ok": true
+  },
+  "recruit_start": {
+   "value": "2026-01-19",
+   "also_ok": [],
+   "empty_ok": false
+  },
+  "deadline_school": {
+   "value": "",
+   "also_ok": [],
+   "empty_ok": false
+  },
+  "deadline_foundation": {
+   "value": "2026-12-04",
+   "also_ok": [],
+   "empty_ok": false
+  },
+  "announce_at": {
+   "value": "",
+   "also_ok": [],
+   "empty_ok": false
+  },
+  "name": {
+   "value": "예/체능특기자장학금",
+   "also_ok": [],
+   "empty_ok": false
+  },
+  "organization": {
+   "value": "(재)인제군장학회",
+   "also_ok": [],
+   "empty_ok": false
+  },
+  "amount": {
+   "value": "대학생: 500만원",
+   "also_ok": [],
+   "empty_ok": false
+  },
+  "quota": {
+   "value": "",
+   "also_ok": [
+    "접수순으로 예산의 범위 내에서 선발"
+   ],
+   "empty_ok": false
+  },
+  "recommendation_from": {
+   "value": "",
+   "also_ok": [],
+   "empty_ok": false
+  },
+  "contact_email": {
+   "value": "",
+   "also_ok": [],
+   "empty_ok": false
+  },
+  "contact_phone": {
+   "value": "033-460-4308",
+   "also_ok": [],
+   "empty_ok": false
+  },
+  "source_url": {
+   "value": "https://m.blog.naver.com/skyinjegun/224169014203",
+   "also_ok": [],
+   "empty_ok": true
+  },
+  "submit_url": {
+   "value": "http://www.inje.go.kr/talent",
+   "also_ok": [],
+   "empty_ok": false
+  }
+ },
+ "conditions": [
+  {
+   "type": "required",
+   "text": "인제군 관내 2년 이상 계속 거주(신청일 기준, 부모 또는 부양 사실이 입증되는 보호자 중 1인 이상)",
+   "evidence": "보호자 중 한 명 이상이 신청일 기준 군 관내에 2년 이상 계속하여 거주하여야 한다",
+   "출처": "정답표"
+  },
+  {
+   "type": "required",
+   "text": "직전 학년도 도 공인대회 2위 이내 입상 또는 전국공인대회 3위 이내 입상(단체전 입상 포함)",
+   "evidence": "직전 학년도에 도 공인대회 2위 이내 입상경력이 있거나 전국공인대회 3위 이내 입상경력이 있는 사람으로 단체전 입상자를 포함하며",
+   "출처": "정답표"
+  },
+  {
+   "type": "exclude",
+   "text": "대학원",
+   "evidence": "대학원생",
+   "출처": "정답표"
+  },
+  {
+   "type": "exclude",
+   "text": "예",
+   "evidence": "대학졸업예정자",
+   "출처": "정답표"
+  },
+  {
+   "type": "exclude",
+   "text": "휴학예정자",
+   "evidence": "휴학예정자(복학 시 신청가능)",
+   "출처": "정답표"
+  },
+  {
+   "type": "exclude",
+   "text": "신청학년 성적으로 기 장학금을 지급받은 이력이 있는 자",
+   "evidence": "신청학년 성적으로 기 장학금을 ",
+   "출처": "정답표"
+  },
+  {
+   "type": "preferred",
+   "text": "저소득층, 장애인자녀, 예체능특기자 우선 선발",
+   "evidence": "(단, 저소득층, 장애인자녀, 예체능특기자 우선 선발)",
+   "출처": "정답표"
+  }
+ ],
+ "documents": [
+  {
+   "name": "장학생지원서 및 개인정보 수집·이용제공 및 조회 동의서(장학관리시스템에서 작성)",
+   "출처": "정답표"
+  },
+  {
+   "name": "인제군에 2년 이상 계속하여 거주한 부 또는 모의 주민등록등본(주소변동사항 포함, 제출일 기준 1개월 내 발급). 부 또는 모가 세대주가 아니면 주민등록초본(주소변동사항 포함) 추가",
+   "출처": "정답표"
+  },
+  {
+   "name": "통장사본(지원서에 기입한 친권자 또는 학생 본인)",
+   "출처": "정답표"
+  },
+  {
+   "name": "가족관계증명서(등본상 친권자와 자녀의 주소가 다른 경우, 제출일 기준 1개월 내 발급)",
+   "출처": "정답표"
+  },
+  {
+   "name": "재학증명서(2026학년도 기준, 제출일 기준 1개월 내 발급)",
+   "출처": "정답표"
+  },
+  {
+   "name": "전년도 수상실적 증명서류(상장 등, 수상자명·순위·대회 규모 전부 기재, 제출일 기준 1개월 내 발급)",
+   "출처": "정답표"
+  },
+  {
+   "name": "주민등록초본(주소변동사항 포함), 부 또는 모가 세대주가 아닌 경우 추가 첨부",
+   "출처": "추가"
+  },
+  {
+   "name": "신입생: 등록금 납부확인서(3월 이후 신청자는 재학증명서 첨부)",
+   "출처": "추가"
+  },
+  {
+   "name": "편입생: 합격증명서, 재학증명서, 前학교 성적증명서",
+   "출처": "추가"
+  },
+  {
+   "name": "국민기초생활수급자는 수급자증명서, 장애인의 자녀는 장애인증명서 등 입증 서류",
+   "출처": "추가"
+  },
+  {
+   "name": "친권자가 부 또는 모가 아닌 경우 입증 서류(위탁아동증명서 등)",
+   "출처": "추가"
+  }
+ ],
+ "post_award": [
+  {
+   "title": "인제군장학회 장학금과는 함께 받을 수 없어요",
+   "evidence": "타 장학금과의 중복지급이 가능하나, (재)인제군장학회 장학금과 중복지원은 불가함.",
+   "출처": "정답표"
+  },
+  {
+   "title": "휴학하거나 자퇴하면 지급이 끊길 수 있어요",
+   "evidence": "재학 중 휴학 또는 자퇴를 하거나, 복학생 자격으로 장학금을 받았으나 복학하지 아니한 경우처럼 부정한 방법으로 장학금을 취득한 사실이 적발될 시 지급중단",
+   "출처": "정답표"
+  },
+  {
+   "title": "신입생 장학금은 한 번만 받을 수 있어요",
+   "evidence": "신입생 장학금 지급은 1인 1회만 가능(신입생 재등록 시 지급 불가)",
+   "출처": "추가"
+  }
+ ],
+ "확인할 것": []
+}
