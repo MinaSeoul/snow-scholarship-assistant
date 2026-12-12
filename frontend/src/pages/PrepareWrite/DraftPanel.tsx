@@ -1,10 +1,9 @@
-import { AlertTriangle, Check, FilePlus2, LoaderCircle, Sparkles, X } from "lucide-react";
-import { useState } from "react";
+import { AlertTriangle, Check, LoaderCircle, Sparkles, X } from "lucide-react";
 import { Link } from "react-router-dom";
 import { type EssayDraftParagraph, type EssayDraftResponse } from "@/api/client";
 import { SECTION_TITLE } from "@/components/common/SectionTitle";
 import { Button } from "@/components/ui/button";
-import { cn } from "@/lib/utils";
+import { ToolbarButton } from "./ToolbarButton";
 import { EXPERIENCES_MAX } from "@/pages/Prepare/writing";
 
 /** 소재 찾기 정리에서 소재 줄만 뽑아 보여 준다 (「- 문항 N (제목): 소재」의 머리를 떼고, 구성 단계 줄은 넘긴다) */
@@ -65,7 +64,6 @@ type Props = {
   onLimitChange?: (value: string) => void;
   /** 소재 찾기(대화) 탭으로 간다. 분량을 못 채웠을 때 경험을 더 끌어내는 바로가기에 쓴다 */
   onOpenCoach?: () => void;
-  onInsert: (text: string) => void; // 초안 편집기 맨 뒤에 붙인다
   onClose: () => void;
 };
 
@@ -81,16 +79,9 @@ function SelectedList({ rows, more = 0 }: { rows: string[]; more?: number }) {
   );
 }
 
-const STATUS: Record<EssayDraftParagraph["status"], { label: string; style: string; hint: string | null }> = {
-  ok: { label: "인용 확인됨", style: "bg-eligible-soft text-eligible", hint: null },
-  check_numbers: { label: "숫자 확인", style: "border bg-white text-primary", hint: "글 속 숫자·날짜가 근거와 다를 수 있어요. 내 자료와 맞는지 확인해 주세요." },
-  no_source: { label: "근거 없음", style: "bg-ineligible-soft text-ineligible", hint: "내 자료에서 근거를 찾지 못한 문단이에요. 사실이 아니면 빼거나 고쳐 주세요." },
-};
-
 /** 「내 자료로 초안 만들기」: 마스터 자소서와 경험 목록(내가 쓴 내용)만 재료로 AI가 초안을 쓰고, 문단마다 근거를 보여 준다.
  *  초안은 서버에 저장되지 않는다. 읽고 고쳐 쓸 문단만 초안에 넣는다. */
 export function DraftPanel(props: Props) {
-  const [inserted, setInserted] = useState<Record<string, number[]>>({});
   const { result } = props;
   const used = props.masters.filter((m) => !props.masterOff.includes(m.id));
   const hasExperiences = props.composedChars > 0;
@@ -99,8 +90,6 @@ export function DraftPanel(props: Props) {
   const experienceRows = [...props.profileFileNames.map((n) => `프로필 이력: ${n}`), ...extraLines.slice(0, 5).map((l) => (l.length > 60 ? `${l.slice(0, 60)}…` : l))];
   const experienceMore = Math.max(extraLines.length - 5, 0);
   const noMaterials = used.length === 0 && !hasExperiences;
-  const key = result?.request_id ?? "";
-  const done = inserted[key] ?? [];
 
   if (props.aiPolicy) {
     return (
@@ -110,11 +99,6 @@ export function DraftPanel(props: Props) {
       </div>
     );
   }
-
-  const insert = (index: number, text: string) => {
-    props.onInsert(text);
-    setInserted((prev) => ({ ...prev, [key]: [...(prev[key] ?? []), index] }));
-  };
 
   return (
     <section aria-label="내 자료로 초안 만들기" className="flex flex-col gap-3 rounded-xl border bg-white px-4 py-5 sm:px-5">
@@ -158,7 +142,7 @@ export function DraftPanel(props: Props) {
           {props.planText ? (
             <SelectedList rows={planLines(props.planText)} />
           ) : (
-            <p className="text-sm text-slate-500">아직 없어요. 오른쪽 아래 「지원서 소재 찾기」로 소재를 고르면 여기에 나와요.</p>
+            <p className="text-sm text-slate-500">아직 없어요. 오른쪽 아래 「AI와 지원서 소재 찾기」로 소재를 고르면 여기에 나와요.</p>
           )}
         </div>
         {props.truncated && (
@@ -173,10 +157,10 @@ export function DraftPanel(props: Props) {
         {!props.hasEssay && <span className="text-xs text-ink-muted">이 공고는 문항을 찾지 못해서 초안을 만들 수 없어요.</span>}
         {props.hasEssay && noMaterials && <span className="text-xs text-ink-muted">쓸 재료가 없어요. 마스터 자소서나 경험을 먼저 채워 주세요.</span>}
         {result && !props.generating && (
-          <button type="button" onClick={props.onClose} className="inline-flex items-center gap-1 text-xs font-semibold text-ink-sub hover:text-ink"><X className="h-3.5 w-3.5" />결과 닫기</button>
+          <ToolbarButton onClick={props.onClose}><X />결과 닫기</ToolbarButton>
         )}
         <Button className="ml-auto h-8 px-3.5 text-[13px]" onClick={props.onGenerate} disabled={props.generating || noMaterials || !props.hasEssay}>
-          {props.generating && <LoaderCircle className="h-4 w-4 animate-spin" />}
+          {props.generating && <LoaderCircle className="h-3.5 w-3.5 animate-spin" />}
           {props.generating ? "초안을 쓰고 있어요 (10초 안팎)" : result ? "다시 만들기" : "초안 만들기"}
         </Button>
       </div>
@@ -191,46 +175,8 @@ export function DraftPanel(props: Props) {
           ) : (
             <>
               {result.paragraphs.length === 0 && <p className="text-wrap-ko rounded-lg bg-white px-3 py-2.5 text-[13px] leading-6 text-ink-sub">내 자료만으로는 이 문항을 쓸 수 있는 내용이 부족해서 초안을 쓰지 않았어요. 아래 빈 곳을 채워 보세요.</p>}
-              <ol className="flex flex-col gap-2.5">
-                {result.paragraphs.map((p, i) => {
-                  const st = STATUS[p.status];
-                  const was = done.includes(i);
-                  return (
-                    <li key={i} className="rounded-xl border border-line bg-white px-3.5 py-3">
-                      <div className="mb-1.5 flex flex-wrap items-center gap-2">
-                        <span className="grid h-5 w-5 place-items-center rounded-full bg-brand-soft text-xs font-bold text-brand">{i + 1}</span>
-                        {p.shows && <span className="text-xs font-semibold text-ink-sub">보여 주는 것: {p.shows}</span>}
-                        <span className={cn("rounded-full px-2 py-0.5 text-xs font-bold", st.style)}>{st.label}</span>
-                      </div>
-                      <p className="text-wrap-ko whitespace-pre-wrap text-sm leading-7 text-ink">{p.text}</p>
-                      {st.hint && <p className="text-wrap-ko mt-1 text-xs leading-5 text-ink-sub">{st.hint}{p.unverified_numbers.length > 0 && ` (확인할 숫자: ${p.unverified_numbers.join(", ")})`}</p>}
-                      {p.sources.length > 0 && (
-                        <details className="mt-1.5">
-                          <summary className="cursor-pointer text-xs font-semibold text-brand">근거 {p.sources.length}개 보기</summary>
-                          <ul className="mt-1.5 flex flex-col gap-1.5">
-                            {p.sources.map((s, j) => (
-                              <li key={j} className="text-wrap-ko border-l-2 border-brand-line pl-2.5 text-xs leading-5 text-ink-sub"><b className="text-ink">{s.label}</b> · “{s.quote}”</li>
-                            ))}
-                          </ul>
-                        </details>
-                      )}
-                      <div className="mt-2">
-                        <Button className="h-8 px-3.5 text-[13px]" variant="outline" disabled={was} onClick={() => insert(i, p.text)}>
-                          {was ? <Check className="h-3.5 w-3.5" /> : <FilePlus2 className="h-3.5 w-3.5" />}{was ? "초안에 넣었어요" : "이 문단 초안에 넣기"}
-                        </Button>
-                      </div>
-                    </li>
-                  );
-                })}
-              </ol>
-
-              {result.paragraphs.length > 1 && (
-                <div className="flex flex-wrap items-center gap-2">
-                  <Button className="h-8 px-3.5 text-[13px]" onClick={() => insert(-1, result.text)} disabled={done.includes(-1)}>
-                    {done.includes(-1) ? <Check className="h-3.5 w-3.5" /> : <FilePlus2 className="h-3.5 w-3.5" />}{done.includes(-1) ? "전체를 넣었어요" : "전체를 초안에 넣기"}
-                  </Button>
-                  <span className="text-xs text-ink-muted">초안 맨 뒤에 붙고, 넣은 뒤 직접 고쳐 쓰면 돼요.</span>
-                </div>
+              {result.paragraphs.length > 0 && (
+                <p className="text-wrap-ko flex items-center gap-1.5 text-[13px] font-semibold text-eligible"><Check className="h-4 w-4 shrink-0" strokeWidth={2.75} />만든 초안을 아래 「초안 쓰기」 칸에 넣었어요. 거기서 직접 고쳐 쓰면 돼요.</p>
               )}
 
               {result.count && (

@@ -1,10 +1,12 @@
-import { ArrowRight, LoaderCircle, MessageCircle, PenLine, RotateCcw, ShieldCheck, TriangleAlert, X } from "lucide-react";
+import { ArrowRight, LoaderCircle, PenLine, RotateCcw, ShieldCheck, TriangleAlert, X } from "lucide-react";
 import { useEffect, useRef, useState, type FormEvent, type KeyboardEvent } from "react";
 import { Link } from "react-router-dom";
 import { ApiError, chatApi, scholarshipApi, type ChatTurn, type CheckSuggestion, type OverviewResponse } from "@/api/client";
+import { ChatFab } from "@/components/chat/ChatFab";
 import {
   BotAvatar,
   BotBubble,
+  BotMarkdown,
   HISTORY_MAX,
   QUESTION_MAX,
   TURN_MAX,
@@ -18,7 +20,7 @@ import { Button } from "@/components/ui/button";
 import { STATUS_LABELS, STATUS_ORDER } from "@/lib/constants";
 import { cn } from "@/lib/utils";
 
-// 오른쪽 아래의 동그란 버튼 → 같은 화면 위에 뜨는 AI 상담 패널
+// 오른쪽 아래의 「AI에게 장학금 묻기」 버튼 → 같은 화면 위에 뜨는 AI 상담 패널
 // - 맞춤 목록·캘린더: 내 장학금 전체를 두고 답하는 목록 상담 (POST /chat/overview, 챗봇 59859)
 // - 장학금 상세: 그 장학금 하나의 자격 진단 (POST /chat/counsel, 챗봇 58345)
 // 대화는 이 컴포넌트 state에만 둠: 패널을 닫았다 열어도 남고, 새로고침하거나 다른 화면으로 가면 사라짐
@@ -35,6 +37,9 @@ const SUBTITLE: Record<Exclude<Entry, "scholarship">, string> = {
   list: "내 맞춤 장학금 전체를 두고 답해요",
   calendar: "캘린더의 마감 일정을 두고 답해요",
 };
+
+/** 오른쪽 아래 떠 있는 버튼 문구: 맞춤 목록과 캘린더는 같은 상담 챗봇이라 버튼도 같다 */
+const LAUNCHER = { title: "AI에게 장학금 묻기", hint: "준비할 일과 마감을 알려 줘요" };
 
 const GREETING = {
   overview: "장학금에 관한 건 무엇이든 물어보세요. 내 맞춤 판정 결과를 보고 무엇부터 준비할지, 마감이 언제인지, 「확인 전」이 무슨 뜻인지 같은 것을 설명해 드려요.",
@@ -124,7 +129,7 @@ export function ChatLauncher({ studentId, entry, scholarship, open: openProp, on
   onOpenChange?: (open: boolean) => void;
   /** 확인 버튼으로 판정이 바뀌면 부르는 함수 (목록·캘린더를 다시 불러온다) */
   onJudgeChanged?: () => void;
-  /** 오른쪽 아래 동그란 버튼 (상세 화면은 요약 카드의 버튼으로 열어서 숨김) */
+  /** 오른쪽 아래 떠 있는 버튼 (상세 화면은 요약 카드의 버튼으로 열어서 숨김) */
   showButton?: boolean;
   /** 데스크톱(lg)에서 떠 있는 창 대신 부모 칸을 채운다 (상세 화면 오른쪽 칸). 좁은 화면은 그대로 전체 화면 */
   docked?: boolean;
@@ -263,7 +268,7 @@ export function ChatLauncher({ studentId, entry, scholarship, open: openProp, on
             "fixed z-50 flex flex-col overflow-hidden border border-line bg-white shadow-2xl shadow-purple-900/15",
             docked
               ? "inset-0 lg:static lg:z-auto lg:min-h-0 lg:flex-1 lg:rounded-2xl lg:shadow-[0_6px_24px_rgba(56,0,75,0.06)]"
-              : "inset-0 sm:inset-auto sm:bottom-24 sm:right-6 sm:h-[min(38rem,calc(100vh-8rem))] sm:w-[26rem] sm:rounded-[18px]",
+              : "inset-0 sm:inset-auto sm:bottom-6 sm:right-6 sm:h-[min(40rem,calc(100vh-3rem))] sm:w-[28rem] sm:rounded-[18px]",
           )}
         >
           <header className="flex items-center gap-2.5 border-b border-slate-100 px-4 py-3">
@@ -309,7 +314,7 @@ export function ChatLauncher({ studentId, entry, scholarship, open: openProp, on
               ) : (
                 <div key={i} className="grid gap-2">
                   <BotBubble wide>
-                    <p className="whitespace-pre-wrap">{m.content}</p>
+                    <BotMarkdown>{m.content}</BotMarkdown>
                   </BotBubble>
                   {(suggestions[i] ?? []).map((sg) => (
                     <SuggestionCard
@@ -363,18 +368,7 @@ export function ChatLauncher({ studentId, entry, scholarship, open: openProp, on
         </section>
       )}
 
-      {showButton && <button
-        type="button"
-        onClick={() => setOpen((v) => !v)}
-        aria-expanded={open}
-        aria-label={open ? "AI 상담 닫기" : counsel ? "AI 자격 진단 열기" : "내 장학금 AI 상담 열기"}
-        className={cn(
-          "fixed bottom-6 right-6 z-50 grid h-14 w-14 place-items-center rounded-full bg-brand text-white shadow-lg shadow-purple-900/25 transition hover:bg-brand-deep",
-          open && "max-sm:hidden",
-        )}
-      >
-        {open ? <X className="h-6 w-6" /> : <MessageCircle className="h-6 w-6" />}
-      </button>}
+      {showButton && <ChatFab title={LAUNCHER.title} hint={LAUNCHER.hint} chatting={messages.length > 0} open={open} onOpen={() => setOpen(true)} />}
     </>
   );
 }

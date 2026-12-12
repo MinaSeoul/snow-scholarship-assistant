@@ -1430,6 +1430,11 @@ export interface components {
              */
             experiences?: string | null;
             /**
+             * Other Materials
+             * @description 이미 다른 문항에 나눈 소재(줄마다 '- 문항 N (제목): 소재 요약'). 코치가 같은 경험을 겹쳐 고르지 않게 [다른 문항 소재]로 전달
+             */
+            other_materials?: string | null;
+            /**
              * History
              * @description 이전 대화 (오래된 것부터)
              */
@@ -1687,7 +1692,7 @@ export interface components {
              * Status
              * @enum {string}
              */
-            status: "충족" | "보완 필요" | "판단 어려움" | "서류로 평가" | "면접으로 평가";
+            status: "충족" | "보완 필요" | "판단 어려움" | "해당 없음" | "서류로 평가" | "면접으로 평가";
             /**
              * Evidence
              * @description 초안에서 그대로 옮긴 문장. 초안에 없으면 서버가 null로 바꿈
@@ -3415,6 +3420,8 @@ export interface components {
             summary: string;
             /** @description 문항이 묻는 것에 답했는지. 문항이 없으면 null */
             question_fit?: components["schemas"]["QuestionFit"] | null;
+            /** 문항이 요구하는 내용을 짧게 줄인 이름 (문항이 없으면 null) */
+            question_summary?: string | null;
             /** Criteria */
             criteria: components["schemas"]["CriterionFeedback"][];
             /**
