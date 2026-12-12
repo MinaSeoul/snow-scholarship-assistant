@@ -88,9 +88,8 @@ export function groupByDate<T extends CalendarItem>(events: CalendarEvent<T>[]):
   return map;
 }
 
-export function kstToday(): string {
-  return new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Seoul" }).format(new Date());
-}
+/** 오늘 (한국 시간, 시연 모드면 시연 기준일). 다른 화면도 같은 값을 쓰도록 lib/today에서 가져온다 */
+export { kstToday } from "@/lib/today";
 
 export interface Month {
   year: number;

@@ -4,6 +4,7 @@
  * 승인본 내용만 보여 준다. 승인본 적용과 숨김은 서버가 한다.
  */
 import { conditionTopic, type EditableFields } from "./store";
+import { kstToday, nowMs } from "@/lib/today";
 
 export const CONDITION_TYPE_LABELS = { required: "필수", exclude: "제외", preferred: "우대" } as const;
 
@@ -27,9 +28,6 @@ export function isAttachedSuffix(suffix: string): boolean {
   return /^(세|점|번째|학점|학년|학기|분위|구간)/.test(suffix);
 }
 
-function kstToday(): string {
-  return new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Seoul" }).format(new Date());
-}
 
 function dayNumber(isoDate: string): number {
   const [y, m, d] = isoDate.split("-").map(Number);
@@ -45,7 +43,7 @@ export interface PreviewDday {
 /** 편집 값("YYYY-MM-DDTHH:mm", 한국 시간)으로 D-day 계산. 서버 /dday와 같은 날짜 단위 규칙 */
 export function ddayFor(value: string): PreviewDday | null {
   if (!value) return null;
-  const closed = Date.now() > Date.parse(value.length === 10 ? `${value}T23:59:59+09:00` : `${value}:00+09:00`);
+  const closed = nowMs() > Date.parse(value.length === 10 ? `${value}T23:59:59+09:00` : `${value}:00+09:00`);
   const days = dayNumber(value.slice(0, 10)) - dayNumber(kstToday());
   const label = closed ? "마감" : days <= 0 ? "D-DAY" : `D-${days}`;
   return { label, closed, deadline: value.replace("T", " ") };
