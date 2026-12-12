@@ -1,10 +1,8 @@
-import { ArrowRightLeft, Check, CheckCircle2, Copy, Info, Minus, LoaderCircle, NotebookPen, PenLine, Trash2 } from "lucide-react";
+import { Check, Copy, Info, LoaderCircle, PenLine, Trash2 } from "lucide-react";
 import { useState, type ReactNode } from "react";
-import type { CriterionFeedback } from "@/api/client";
 import { Button } from "@/components/ui/button";
-import { ToolbarButton } from "./ToolbarButton";
+import { ToolbarButton, ToolbarDivider } from "./ToolbarButton";
 import {
-  CRITERION_STYLES,
   DRAFT_MAX,
   REVIEW_MIN,
   countBytes,
@@ -41,33 +39,22 @@ type Props = {
   onReview: () => void;
   reviewing: boolean;
   reviewError: string | null;
-  usePlan: boolean;
-  onUsePlan: (value: boolean) => void;
   otherTitles: string[]; // 함께 보낼 다른 문항 초안의 제목
   essayTitle: (index: number) => string;
   draftPanel?: ReactNode; // 「내 자료로 초안 만들기」 (AI 활용 규정이 없는 공고에서도 항상 선택 사항)
 };
 
-/** 평가 요소 한 줄 앞의 표시. 자격 조건 목록(공고 상세)과 같은 체크·물음표·줄표 */
-function criterionTone(status: CriterionFeedback["status"] | undefined): { icon: ReactNode; className: string } {
-  if (status === "충족") return { icon: <Check className="h-5 w-5" strokeWidth={2.75} />, className: "text-eligible" };
-  if (status === "보완 필요") return { icon: "?", className: "text-primary" };
-  return { icon: <Minus className="h-5 w-5" strokeWidth={2.75} />, className: "text-slate-500" };
-}
-
 /** 문항 하나의 초안 편집기와 점검. 링커리어 자소서 화면처럼 문항 카드 → 큰 편집기 → 글자 수·분량 정하기 → 점검. */
 export function EssayEditor(props: Props) {
   const { essay, onChange, announcedLimit } = props;
-  const [copiedNote, setCopiedNote] = useState(false);
-  const note = essay.plan ?? essay.carryOver;
-  const copyNote = async () => {
-    if (!note) return;
+  const [copied, setCopied] = useState(false);
+  const copyDraft = async () => {
     try {
-      await navigator.clipboard.writeText(note);
-      setCopiedNote(true);
-      window.setTimeout(() => setCopiedNote(false), 2000);
+      await navigator.clipboard.writeText(essay.draft.trim());
+      setCopied(true);
+      window.setTimeout(() => setCopied(false), 2000);
     } catch {
-      setCopiedNote(false);
+      setCopied(false);
     }
   };
   const limitText = announcedLimit ?? (normalizeLimitInput(essay.limitOverride) || null);
@@ -90,95 +77,22 @@ export function EssayEditor(props: Props) {
               : limit.max != null
                 ? `${(limit.max - length).toLocaleString()}${unitWord} 남았어요`
                 : null;
-  const feedback = new Map((essay.review?.criteria ?? []).map((c: CriterionFeedback) => [c.criterion, c]));
   const stale = !!essay.review && essay.reviewedDraft !== essay.draft;
 
   const topic = essayTopic(props.prompt);
+  const questionText = props.prompt?.trim() || null;
+  // 다른 요소 이름처럼 짧게: 점검 챗봇이 줄여 준 이름(점검 전에는 문항 원문의 첫 문장을 28자까지만, 나머지는 말줄임)(전체는 마우스를 올리면 보인다)
+  const questionLabel = essay.review?.question_summary || (questionText ? (() => { const first = questionText.split(/(?<=[.?!。])\s|\n/)[0].replace(/[.。]$/, ""); return first.length > 28 ? `${first.slice(0, 28)}…` : first; })() : "");
   return (
     <div className="flex min-w-0 flex-col gap-9">
-      {/* 문항 카드: 지금 어느 문항을 쓰는지 한눈에 보이게 제목을 크게, 문항 원문은 색 있는 카드로 */}
+      {/* 문항 제목: 모든 문항이 같은 모양(번호 + 주제). 길게 적힌 문항 원문은 아래 「초안 쓰기」 안내로 둔다 */}
       <div className="flex flex-col gap-2.5">
         {/* 탭의 「01 지원동기」와 같은 제목: 주제가 없는 문항은 문항 이름이 그 자리에 온다 */}
         <h2 className="flex items-baseline gap-2.5 text-2xl font-extrabold text-ink">
           <span className="tabular-nums">{String(props.number).padStart(2, "0")}</span>
           {topic ?? shortEssayTitle(props.title, props.number - 1)}
         </h2>
-        {props.prompt && !topic ? (
-          <p className={`${ITEM_TEXT} rounded-xl border bg-white px-4 py-3.5 sm:px-5`}>{props.prompt}</p>
-        ) : !topic && (
-          <p className={`${ITEM_TEXT} flex items-start gap-2 rounded-xl border bg-white px-4 py-3.5 sm:px-5`}>
-            <Info className="mt-0.5 h-4 w-4 shrink-0" />{props.formsNote ?? "공고에서 문항을 찾지 못했어요. 양식의 문항을 보며 써 주세요."}
-          </p>
-        )}
       </div>
-
-      {/* 소재 찾기 정리: 코치의 소재 메모·글의 구성(없으면 전체에서 나눈 소재)을 쓰는 동안 보이게 */}
-      {note && (
-        <details className="rounded-xl border bg-white px-4 py-3.5 sm:px-5" open>
-          <summary className="flex cursor-pointer items-center justify-between gap-2 font-bold text-slate-900">
-            <span className="flex items-center gap-1.5">
-              {essay.plan ? <NotebookPen className="h-5 w-5 text-brand" /> : <ArrowRightLeft className="h-5 w-5 text-brand" />}
-              <span className="font-display text-base">{essay.plan ? "소재 찾기에서 정리한 메모·구성" : "전체에서 이 문항에 나눈 소재"}</span>
-            </span>
-            <ToolbarButton
-              tone={copiedNote ? "done" : "default"}
-              onClick={(e) => {
-                e.preventDefault();
-                void copyNote();
-              }}
-            >
-              {copiedNote ? <Check /> : <Copy />}
-              {copiedNote ? "복사했어요" : "복사"}
-            </ToolbarButton>
-          </summary>
-          {essay.plan ? (
-            <p className="text-wrap-ko mt-2 max-h-72 overflow-y-auto whitespace-pre-wrap text-[13px] leading-6 text-ink-sub">{note}</p>
-          ) : (
-            // 나눈 소재: 문항 탭 안에서는 "- 문항 0 (자기소개서 1):" 머리가 중복이라 떼고, 소재를 굵게 보여 준다
-            <ul className="mt-2 flex flex-col gap-1.5">
-              {note.split("\n").filter((l) => l.trim()).map((line, i) => (
-                <li key={i} className="text-wrap-ko text-sm font-semibold leading-6 text-ink">
-                  {line.replace(/^\s*-\s*문항\s*\d+\s*(\([^)]*\))?\s*:\s*/, "")}
-                </li>
-              ))}
-            </ul>
-          )}
-        </details>
-      )}
-
-      {props.criteria.length > 0 && (
-        <div className="flex flex-col gap-1.5">
-        {/* 개수와 점검 결과는 박스 밖 오른쪽 위에 */}
-        <p className="text-wrap-ko pr-1 text-right text-sm text-slate-500"><span className="font-bold tabular-nums text-primary">{props.criteria.length}개</span>{essay.review ? " · 점검 결과" : ""}</p>
-        <details className="group overflow-hidden rounded-xl border bg-white" open={!!essay.review}>
-          <summary className="flex cursor-pointer list-none items-center gap-4 px-4 py-3.5 transition-colors hover:bg-purple-50 after:hidden sm:px-5 [&::-webkit-details-marker]:hidden">
-            <span className="min-w-0 flex-1 font-display text-base font-bold text-slate-900">공고에서 뽑은 평가 요소</span>
-            <span className="shrink-0 text-xs font-bold text-primary"><span className="group-open:hidden">펼치기</span><span className="hidden group-open:inline">접기</span></span>
-          </summary>
-          <ul className="flex flex-col gap-3 border-t border-slate-100 px-4 py-4 sm:px-5">
-            {props.criteria.map((c, i) => {
-              const fb = feedback.get(c.label);
-              return (
-                <li key={`${c.label}-${i}`} className="flex flex-col gap-1.5">
-                  <div className="flex items-start gap-3">
-                    {/* 자격 조건과 같은 표시: 충족은 초록 체크, 그 밖에는 물음표·줄표 (점검 전에는 줄표) */}
-                    <span aria-hidden className={cn("grid h-7 w-6 shrink-0 place-items-center text-lg font-extrabold", criterionTone(fb?.status).className)}>
-                      {criterionTone(fb?.status).icon}
-                    </span>
-                    <span className="sr-only">{fb?.status ?? "점검 전"}</span>
-                    <span className="text-wrap-ko min-w-0 flex-1 text-[15px] font-bold leading-7 text-slate-900">{c.label}</span>
-                    {c.weight && <span className="shrink-0 rounded-full bg-slate-100 px-2 py-0.5 text-xs font-bold text-ink-sub">{c.weight}</span>}
-                    {fb && (fb.status === "서류로 평가" || fb.status === "면접으로 평가") && <span className={cn("shrink-0 rounded-full px-2 py-0.5 text-xs font-bold", CRITERION_STYLES[fb.status])}>{fb.status}</span>}
-                  </div>
-                  {fb?.evidence && <p className="text-wrap-ko ml-9 border-l-2 border-brand-line pl-3 text-[13px] leading-6 text-ink-sub">내 초안: “{fb.evidence}”</p>}
-                  {fb?.advice && <p className="text-wrap-ko ml-9 text-[13px] leading-6 text-ink">{fb.advice}</p>}
-                </li>
-              );
-            })}
-          </ul>
-        </details>
-        </div>
-      )}
 
       {props.draftPanel}
 
@@ -186,7 +100,12 @@ export function EssayEditor(props: Props) {
       <section aria-label="초안 쓰기" className="flex flex-col gap-3">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h3 className={SECTION_TITLE}>초안 쓰기</h3>
-        {/* 「전체」 탭의 「작성 내용 모두 지우기」와 같은 글자 버튼 */}
+        <div className="flex items-center gap-3">
+        <ToolbarButton tone={copied ? "done" : "default"} onClick={() => void copyDraft()} disabled={!essay.draft.trim()}>
+          {copied ? <Check /> : <Copy />}
+          {copied ? "복사했어요" : "초안 복사"}
+        </ToolbarButton>
+        <ToolbarDivider />
         <ToolbarButton
           tone="danger"
           onClick={() => {
@@ -196,6 +115,7 @@ export function EssayEditor(props: Props) {
         >
           <Trash2 />초안 지우기
         </ToolbarButton>
+        </div>
       </div>
       <div className="flex flex-col rounded-xl border bg-white focus-within:border-brand">
         <textarea
@@ -228,23 +148,38 @@ export function EssayEditor(props: Props) {
       <section aria-label="평가 요소 기준 점검" className="flex flex-col gap-3 rounded-xl border bg-white px-4 py-5 sm:px-5">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <h3 className={SECTION_TITLE}>평가 요소 기준 점검</h3>
-          <Button className="h-8 px-3.5 text-[13px]" onClick={props.onReview} disabled={props.reviewing || countChars(essay.draft) < REVIEW_MIN}>
-            {props.reviewing ? <LoaderCircle className="h-3.5 w-3.5 animate-spin" /> : <CheckCircle2 className="h-3.5 w-3.5" />}
+          <Button className="h-8 px-3.5 text-[13px]" onClick={props.onReview} disabled={props.reviewing || countChars(essay.draft) < REVIEW_MIN || !!(essay.review && !stale)} title={essay.review && !stale ? "이미 점검한 초안이에요. 초안을 고치면 다시 점검받을 수 있어요." : undefined}>
+            {props.reviewing && <LoaderCircle className="h-3.5 w-3.5 animate-spin" />}
             {props.reviewing ? "점검하고 있어요" : "점검받기"}
           </Button>
         </div>
         <p className={`${ITEM_TEXT}`}>공고의 평가 요소 기준으로 내 초안을 살펴보고, 총평과 고치면 좋을 점을 알려 줘요.</p>
-        {(essay.plan || essay.carryOver) && (
-          <label className="flex items-center gap-2 text-sm text-slate-600">
-            <input type="checkbox" className="h-4 w-4 accent-brand" checked={props.usePlan} onChange={(e) => props.onUsePlan(e.target.checked)} />
-            소재 찾기에서 정리한 소재·구성을 초안 만들기와 점검에 반영해요
-          </label>
+        {!questionText && (
+          <p className="flex items-start gap-2 text-[13px] leading-6 text-ink-sub">
+            <Info className="mt-1 h-3.5 w-3.5 shrink-0" />{props.formsNote ?? "공고에서 문항을 찾지 못했어요. 양식의 문항을 보며 써 주세요."}
+          </p>
+        )}
+        {(props.criteria.length > 0 || questionText) && (
+          <div className="flex flex-col gap-1.5">
+            <h4 className="text-[13px] font-bold text-purple-600">이 문항의 평가 요소 <span className="tabular-nums">{props.criteria.length + (questionText ? 1 : 0)}개</span></h4>
+            <ul className="flex flex-wrap gap-x-4 gap-y-1">
+              {/* 문항 원문이 요구하는 것도 다른 요소와 같은 짧은 이름으로 맨 앞에 둔다(원문은 마우스를 올리면 보인다) */}
+              {questionText && (
+                <li className="max-w-full truncate text-sm font-semibold text-ink" title={questionText}>{questionLabel}</li>
+              )}
+              {props.criteria.map((c, i) => (
+                <li key={`${c.label}-${i}`} className="text-wrap-ko text-sm font-semibold text-ink">
+                  {c.label}{c.weight && <span className="ml-1.5 text-xs font-bold text-ink-muted">{c.weight}</span>}
+                </li>
+              ))}
+            </ul>
+          </div>
         )}
         {countChars(essay.draft) < REVIEW_MIN && <span className="flex items-center gap-1 text-sm text-ink-muted"><PenLine className="h-4 w-4" />{REVIEW_MIN}자 이상 쓰면 점검할 수 있어요.</span>}
         {props.reviewError && <span className="text-sm text-ineligible">{props.reviewError}</span>}
         {essay.review && (
           <div className="border-t border-slate-100 pt-4">
-            <ReviewResult result={essay.review} essayTitle={props.essayTitle} stale={stale} />
+            <ReviewResult result={essay.review} essayTitle={props.essayTitle} />
           </div>
         )}
       </section>

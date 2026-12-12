@@ -100,6 +100,21 @@ def test_parse_review_ignores_unknown_criteria_and_bad_status():
     assert out["criteria"][0]["status"] == "판단 어려움"
 
 
+def test_parse_review_keeps_not_applicable_criteria():
+    # 평가 요소는 공고 전체의 목록이라, 이 문항과 관계없는 요소는 챗봇이 「해당 없음」으로 답하고 서버가 그대로 둔다
+    raw = review_json(criteria=[{"criterion": CRITERIA[0], "status": "해당 없음", "evidence": None, "advice": None}])
+    out = parse_review(raw, CRITERIA, DRAFT, has_question=True)
+    assert out["criteria"][0]["status"] == "해당 없음"
+    assert out["criteria"][0]["advice"] is None
+
+
+def test_parse_review_keeps_question_summary_only_with_a_question():
+    import json
+    raw = json.dumps({"summary": "총평", "question_summary": "구체적인 학업 계획(석·박사는 연구 계획 포함)", "criteria": []}, ensure_ascii=False)
+    assert parse_review(raw, CRITERIA, DRAFT, has_question=True)["question_summary"] == "구체적인 학업 계획(석·박사는 연구 계획 포함)"
+    assert parse_review(raw, CRITERIA, DRAFT, has_question=False)["question_summary"] is None
+
+
 def test_parse_review_accepts_code_fence_and_rejects_garbage():
     assert parse_review("```json\n" + review_json() + "\n```", CRITERIA, DRAFT, True)["summary"]
     with pytest.raises(ValueError):
@@ -352,6 +367,16 @@ def test_coach_scope_all_sends_every_essay(configured):
     assert all(f"- 문항 {i} |" in first for i in range(3))
     assert "[범위] 지원서 전체 (문항 3개)" in first
     assert "[이전 정리] 없음" in first and "무시돼야 함" not in first
+
+
+def test_coach_sends_other_materials_block(configured):
+    fake = FakeClient("이미 나눈 문항은 건너뛰고 다음 문항부터 물을게요.")
+    use(fake)
+    others = "- 문항 1 (지원 동기): 본당 청년회 총무로 수련회 2회를 기획 → 책임감"
+    client.post("/feedback/coach", json={"scholarship_id": SID, "scope": "all", "other_materials": others, "message": "소재 찾기를 시작할게요."})
+    assert "[다른 문항 소재]\n" + others in fake.calls[0][1][0]["content"]
+    client.post("/feedback/coach", json={"scholarship_id": SID, "scope": "all", "message": "소재 찾기를 시작할게요."})
+    assert "[다른 문항 소재] 없음" in fake.calls[1][1][0]["content"]
 
 
 def test_coach_essay_scope_carries_over(configured):

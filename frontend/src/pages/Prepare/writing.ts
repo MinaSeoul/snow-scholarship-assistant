@@ -147,9 +147,10 @@ export function errorText(error: unknown, fallback: string): string {
 }
 
 export const CRITERION_STYLES: Record<CriterionFeedback["status"], string> = {
-  충족: "bg-eligible-soft text-eligible",
-  "보완 필요": "bg-purple-50 text-primary",
-  "판단 어려움": "bg-slate-100 text-ink-muted",
+  충족: "border border-eligible-line bg-eligible-soft text-eligible",
+  "보완 필요": "border border-brand-line bg-purple-50 text-primary",
+  "판단 어려움": "border border-slate-200 bg-slate-100 text-ink-muted",
+  "해당 없음": "border border-slate-200 bg-slate-100 text-ink-muted",
   // 글로 판단하는 요소가 아니라 증빙 서류·면접에서 보는 요소 (서버가 요소 이름으로 붙임)
   "서류로 평가": "border border-line bg-white text-ink-sub",
   "면접으로 평가": "border border-line bg-white text-ink-sub",
@@ -243,6 +244,59 @@ export interface WritingStorage {
 
 const writingKey = (studentId: string, scholarshipId: string) => `ssa.write.${studentId}.${scholarshipId}`;
 
+/** 「공고 평가 기준과 비교」 결과를 이 브라우저에 둔다. key는 비교에 쓴 자료(경험 목록·마스터 자소서 선택)의 지문이고, 자료가 바뀌면 결과를 다시 쓰지 않는다. */
+const fitKey = (studentId: string, scholarshipId: string) => `ssa.fit.${studentId}.${scholarshipId}`;
+
+export function loadFit<T>(studentId: string, scholarshipId: string): { key: string; result: T } | null {
+  try {
+    const raw = window.localStorage.getItem(fitKey(studentId, scholarshipId));
+    const data = raw ? JSON.parse(raw) : null;
+    return data && typeof data.key === "string" && data.result ? data : null;
+  } catch {
+    return null;
+  }
+}
+
+export function saveFit<T>(studentId: string, scholarshipId: string, value: { key: string; result: T } | null) {
+  try {
+    if (value) window.localStorage.setItem(fitKey(studentId, scholarshipId), JSON.stringify(value));
+    else window.localStorage.removeItem(fitKey(studentId, scholarshipId));
+  } catch {
+    // 저장 공간이 꽉 찬 경우: 결과는 화면에서 계속 본다
+  }
+}
+
+/** 자료 지문: 긴 글을 그대로 저장하지 않고 짧은 값으로 줄여 비교한다 */
+export function fingerprint(parts: unknown): string {
+  const text = JSON.stringify(parts);
+  let h = 5381;
+  for (let i = 0; i < text.length; i += 1) h = ((h * 33) ^ text.charCodeAt(i)) >>> 0;
+  return `${text.length}:${h.toString(36)}`;
+}
+
+/** 소재 찾기 대화(문항 범위별)를 이 브라우저에 둔다. 페이지를 나갔다 와도 「새 대화」를 누르기 전까지 이어서 할 수 있다. */
+const coachKey = (studentId: string, scholarshipId: string) => `ssa.coach.${studentId}.${scholarshipId}`;
+
+export function loadCoachTurns(studentId: string, scholarshipId: string): Record<string, { role: "user" | "assistant"; content: string }[]> {
+  try {
+    const raw = window.localStorage.getItem(coachKey(studentId, scholarshipId));
+    const data = raw ? JSON.parse(raw) : null;
+    return data && typeof data === "object" && !Array.isArray(data) ? data : {};
+  } catch {
+    return {};
+  }
+}
+
+export function saveCoachTurns(studentId: string, scholarshipId: string, turns: Record<string, { role: "user" | "assistant"; content: string }[]>) {
+  try {
+    const any = Object.values(turns).some((t) => t.length > 0);
+    if (any) window.localStorage.setItem(coachKey(studentId, scholarshipId), JSON.stringify(turns));
+    else window.localStorage.removeItem(coachKey(studentId, scholarshipId));
+  } catch {
+    // 저장 공간이 꽉 찬 경우: 대화는 화면에서 계속한다
+  }
+}
+
 export const localWritingStorage: WritingStorage = {
   async load(studentId, scholarshipId) {
     try {
@@ -263,37 +317,41 @@ export const localWritingStorage: WritingStorage = {
   },
   async clear(studentId, scholarshipId) {
     window.localStorage.removeItem(writingKey(studentId, scholarshipId));
+    window.localStorage.removeItem(coachKey(studentId, scholarshipId));
+    window.localStorage.removeItem(fitKey(studentId, scholarshipId));
   },
 };
 
 /** 탭에 보여 줄 문항 상태 */
-export type EssayStatus = "empty" | "writing" | "met" | "over" | "under";
+export type EssayStatus = "empty" | "writing" | "met" | "reviewed" | "over";
 
-/** 문항 작성 상태. 점검을 받았는지는 보지 않고, 글이 있고 분량이 정해져 있으면 분량 충족 여부로만 정한다.
- *  분량이 없는 문항은 쓰는 중으로만 둔다(충족을 판단할 기준이 없다). */
+/** 문항 작성 상태.
+ *  - 분량이 정해진 문항: 분량 안에 들어오면 충족(초록), 채우지 못했으면 작성 중(보라), 넘치면 분량 넘침(빨강)
+ *  - 분량이 없는 문항: 충족을 판단할 기준이 없으니, 점검을 받고 그 뒤로 초안을 고치지 않았으면 점검 완료(초록), 아니면 작성 중 */
 export function essayStatus(essay: WritingEssay | undefined, limitText: string | null | undefined): EssayStatus {
   const draft = essay?.draft ?? "";
   if (!draft.trim()) return "empty";
   const limit = parseLimit(limitText);
   const state = limit ? limitState(measure(draft, limit.unit), limit) : null;
   if (state === "over") return "over";
-  if (state === "under") return "under";
-  return state === "ok" ? "met" : "writing";
+  if (state === "ok") return "met";
+  if (state === "under") return "writing";
+  return essay?.review && essay.reviewedDraft === draft ? "reviewed" : "writing";
 }
 
 export const STATUS_LABELS: Record<EssayStatus, string> = {
   empty: "아직 안 씀",
   writing: "작성 중",
   met: "분량 충족",
+  reviewed: "점검 완료",
   over: "분량 넘침",
-  under: "분량 모자람",
 };
 
-/** 점 색: 회색 아직 안 씀 · 보라 진행 중(작성 중) · 초록 충족(분량 충족) · 빨강 미충족(분량 넘침·모자람) */
+/** 점 색: 회색 아직 안 씀 · 보라 진행 중(작성 중) · 초록 충족(분량 충족·점검 완료) · 빨강 분량 넘침 */
 export const STATUS_DOT: Record<EssayStatus, string> = {
   empty: "bg-slate-300",
   writing: "bg-brand",
   met: "bg-eligible",
+  reviewed: "bg-eligible",
   over: "bg-ineligible",
-  under: "bg-ineligible",
 };

@@ -1,7 +1,7 @@
 import { ArrowDownToLine, ArrowRight, ArrowRightLeft, Check, Copy, LoaderCircle, MessageCircleQuestion } from "lucide-react";
 import { useEffect, useRef, useState, type FormEvent, type KeyboardEvent, type ReactNode } from "react";
 import { feedbackApi, type ChatTurn } from "@/api/client";
-import { BotBubble, UserBubble } from "@/components/chat/ChatParts";
+import { BotBubble, BotMarkdown, UserBubble } from "@/components/chat/ChatParts";
 import { Button } from "@/components/ui/button";
 import { ToolbarButton } from "./ToolbarButton";
 import { COACH_MESSAGE_MAX, COACH_START, REVIEW_MIN, countChars, errorText } from "@/pages/Prepare/writing";
@@ -18,6 +18,8 @@ type Props = {
   carryOver: string | null;
   /** 코치 답이 올 때마다 부모에 알린다 (글의 구성·소재 배분을 문항 상태에 저장) */
   onAnswer: (answer: string) => void;
+  /** 이미 다른 문항에 나눈 소재(줄마다 "- 문항 N (제목): 소재"). 코치가 겹치지 않게 고르도록 매번 같이 보낸다 */
+  otherMaterials?: string | null;
   /** 대화 시작 전 화면에 보여 줄 것 (경험 목록 입력 등) */
   intro?: ReactNode;
   /** 글의 구성 이후 학생이 쓴 문단을 이 문항 초안 끝에 넣는다 (문항 범위에서만) */
@@ -35,7 +37,7 @@ type Props = {
 };
 
 /** 깔때기 질문으로 학생 자신의 소재를 끌어내는 대화. scope=all이면 지원서 전체 소재를 문항별로 배분한다. */
-export function CoachPanel({ scholarshipId, scope, essayIndex, turns, onTurns, experiences, carryOver, onAnswer, intro, onInsertDraft, inserted = [], onInserted, startToken, startMessage = COACH_START, startForce = false, startInExperiences = false }: Props) {
+export function CoachPanel({ scholarshipId, scope, essayIndex, turns, onTurns, experiences, carryOver, otherMaterials, onAnswer, intro, onInsertDraft, inserted = [], onInserted, startToken, startMessage = COACH_START, startForce = false, startInExperiences = false }: Props) {
   const [input, setInput] = useState("");
   const [pending, setPending] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -45,6 +47,8 @@ export function CoachPanel({ scholarshipId, scope, essayIndex, turns, onTurns, e
   const whole = scope === "all";
 
   useEffect(() => {
+    // 대화가 아직 없을 때(화면이 막 열렸을 때)는 움직이지 않는다. 열릴 때마다 페이지가 이 칸까지 내려가던 것을 막는다
+    if (turns.length === 0 && !pending) return;
     bottomRef.current?.scrollIntoView({ block: "nearest" });
   }, [turns, pending]);
 
@@ -70,6 +74,7 @@ export function CoachPanel({ scholarshipId, scope, essayIndex, turns, onTurns, e
         scope,
         essay_index: whole ? null : essayIndex,
         carry_over: whole ? null : carryOver,
+        other_materials: otherMaterials?.trim() ? otherMaterials : null,
         message: text,
         history,
         experiences: experiences.trim() ? experiences : null,
@@ -127,8 +132,8 @@ export function CoachPanel({ scholarshipId, scope, essayIndex, turns, onTurns, e
         {startInExperiences ? (
           <p className="text-xs text-ink-muted">경험 목록 칸 아래의 「소재 찾기 시작」을 누르면 이곳에서 대화가 시작돼요.</p>
         ) : (
-          <Button onClick={() => void send(COACH_START)}>
-            <MessageCircleQuestion className="h-4 w-4" />
+          <Button className="h-8 px-3.5 text-[13px]" onClick={() => void send(COACH_START)}>
+            <MessageCircleQuestion className="h-3.5 w-3.5" />
             {carryOver && !whole ? "나눈 소재로 이어서 시작" : "대화로 소재 찾기 시작"}
           </Button>
         )}
@@ -163,7 +168,7 @@ export function CoachPanel({ scholarshipId, scope, essayIndex, turns, onTurns, e
             </div>
           ) : (
             <div key={index} className="flex flex-col items-start gap-1.5">
-              <BotBubble wide><p className="whitespace-pre-wrap">{turn.content}</p></BotBubble>
+              <BotBubble wide><BotMarkdown>{turn.content}</BotMarkdown></BotBubble>
               {/(소재 메모|글의 구성|소재 배분)/.test(turn.content) && (
                 <ToolbarButton tone={copiedAt === index ? "done" : "default"} onClick={() => void copy(turn.content, index)} className="ml-10 h-8">
                   {copiedAt === index ? <Check /> : <Copy />}
@@ -191,7 +196,7 @@ export function CoachPanel({ scholarshipId, scope, essayIndex, turns, onTurns, e
           void send(input);
         }}
       >
-        <div className="flex items-end gap-2 rounded-[14px] border border-slate-300 bg-white py-1 pl-3.5 pr-1 focus-within:border-brand">
+        <div className="flex items-end gap-2 rounded-lg border border-line bg-white py-1 pl-3.5 pr-1 focus-within:border-brand focus-within:ring-2 focus-within:ring-brand-soft">
           <textarea
             value={input}
             onChange={(e) => setInput(e.target.value.slice(0, COACH_MESSAGE_MAX))}
@@ -210,7 +215,7 @@ export function CoachPanel({ scholarshipId, scope, essayIndex, turns, onTurns, e
             type="submit"
             disabled={pending || !input.trim()}
             aria-label="보내기"
-            className="grid h-10 w-10 shrink-0 place-items-center rounded-[10px] bg-brand text-white hover:bg-brand-deep disabled:opacity-50"
+            className="grid h-10 w-10 shrink-0 place-items-center rounded-lg bg-brand text-white hover:bg-brand-deep disabled:opacity-50"
           >
             <ArrowRight className="h-[18px] w-[18px]" />
           </button>

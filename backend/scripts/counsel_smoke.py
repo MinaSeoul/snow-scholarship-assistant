@@ -90,23 +90,37 @@ CASES = [
     ]),
 ]
 
-FORMAT_MARKS = ["**", "##", "|", "✅", "❌", "😊"]
+FORMAT_MARKS = ["##", "|", "✅", "❌", "😊"]  # 굵게(**)·목록은 허용 (화면이 마크다운을 그림, 12/12)
+
+
+def plain(answer: str) -> str:
+    """굵게 표시를 지운 답. 문구 포함 여부는 이걸로 본다"""
+    return answer.replace("**", "")
+
+
+def no_paragraphs(answer: str) -> bool:
+    """3문장 이상인데 빈 줄로 문단을 나누지 않았으면 True"""
+    sentences = [x for x in re.split(r"(?<=[.?!])\s+", answer.strip()) if x]
+    return len(sentences) >= 3 and "\n\n" not in answer.strip()
 
 
 def check(answer: str, turn: Turn) -> list[str]:
     if turn.fixed_reply:
         return [] if all(s in answer for s in turn.must_include) else ["범위 밖 고정 문구 아님"]
     fails = []
+    text = plain(answer)
     for s in turn.must_include:
-        if s not in answer:
+        if s not in text:
             fails.append(f"'{s}' 없음")
     for s in turn.must_not_include:
-        if s in answer:
+        if s in text:
             fails.append(f"'{s}' 있음")
     for mark in FORMAT_MARKS:
         if mark in answer:
             fails.append(f"서식 기호 '{mark}'")
-    if re.search(r"\(?(원문|공고) ?\d+쪽", answer):
+    if no_paragraphs(answer):
+        fails.append("문단을 빈 줄로 나누지 않음")
+    if re.search(r"\(?(원문|공고) ?\d+쪽", text):
         fails.append("원문 위치를 '원문/공고 N쪽'으로 바꿔 씀")
     ends_q = answer.rstrip().endswith(("?", "요?", "까요?"))
     if turn.ends_with_question is True and not ends_q:

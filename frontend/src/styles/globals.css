@@ -18,6 +18,8 @@
 
 @layer base {
   * { @apply border-border; }
+  /* 스크롤이 없는 화면도 스크롤바 자리를 비워 둔다: 화면마다 본문·오른쪽 아래 챗봇 버튼이 좌우로 밀리지 않게 */
+  html { scrollbar-gutter: stable; }
   body { @apply m-0 min-w-[320px] bg-background font-sans text-foreground antialiased; }
   /* 화면 제목(h1·h2)은 숙명눈꽃체, 나머지는 Pretendard */
   h1, h2 { @apply font-display; letter-spacing: -0.01em; }

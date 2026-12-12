@@ -442,6 +442,17 @@ def test_coach_plan_is_sent_as_its_own_block_and_defaults_to_none(configured):
     assert "[소재 계획] 없음" in fake.calls[1][1][0]["content"]
 
 
+def test_plan_quotes_take_the_summary_part_of_allocation_lines():
+    from app.routers.feedback import _plan_quotes
+    plan = chr(10).join([
+        "- 문항 1 (지원 동기): 본당 청년회 총무로 수련회 2회를 기획하고 예산을 관리 → 책임감과 기획력을 보여 줘요",
+        "- 문항 2 (재정 지원 필요성): 아직 소재 없음 → 이 문항 탭에서 더 생각해 볼 것",
+        '- 문항 3 (학업 계획): "전공 심화 수업을 듣고 싶다" → 학업 의지',
+    ])
+    # 요약 줄은 콜론 뒤~화살표 앞만(이유는 코치의 말이라 뺀다), 따옴표 인용 줄은 인용만, 소재 없음 줄은 뺀다
+    assert _plan_quotes(plan).splitlines() == ["본당 청년회 총무로 수련회 2회를 기획하고 예산을 관리", "전공 심화 수업을 듣고 싶다"]
+
+
 def test_plan_quotes_exclude_the_essay_question_and_are_accepted_as_evidence(configured):
     from app.routers.feedback import _plan_quotes
     assert _plan_quotes(PLAN) == "수련회 2회 기획하며 후배를 챙긴 일"  # 문항 원문 줄은 학생 말이 아니라 뺀다

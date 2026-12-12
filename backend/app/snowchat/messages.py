@@ -757,21 +757,25 @@ def build_coach_messages(
     scope: str = "essay",
     essay_count: int = 0,
     carry_over: str | None = None,
+    other_materials: str | None = None,
 ) -> list[dict[str, str]]:
     """소재 찾기 대화. 상담과 같은 방식으로 첫 학생 메시지 앞에 맥락 블록을 붙인다.
 
     - [범위]: 지원서 전체(문항별로 소재를 배분) 또는 문항 하나(구성·문단 쓰기).
     - [경험 목록]: 서버가 대화를 저장하지 않으므로 화면이 매번 같이 보낸다.
     - [이전 정리]: 「전체」 범위에서 이 문항에 배분된 소재. 문항 범위 코치가 이어받는다.
+    - [다른 문항 소재]: 이미 다른 문항(전체 범위에서는 모든 문항)에 나눈 소재. 코치가 같은 경험을 겹쳐 고르지 않게 한다.
     """
     scope_line = f"지원서 전체 (문항 {essay_count}개)" if scope == "all" else "문항 하나"
     formatted = format_experiences(experiences)
     carried = (carry_over or "").strip()
+    others = (other_materials or "").strip()
     context = (
         context
         + f"\n[범위] {scope_line}"
         + "\n[경험 목록]" + (("\n" + formatted) if formatted else " 없음")
         + "\n[이전 정리]" + (("\n" + carried) if carried else " 없음")
+        + "\n[다른 문항 소재]" + (("\n" + others) if others else " 없음")
     )
     return build_counsel_messages(context, message, history, limit=MAX_COACH_HISTORY_MESSAGES, max_chars=MAX_COACH_HISTORY_CHARS)
 =======

@@ -6,7 +6,7 @@ import type { CheckValue } from "@/components/common/CheckButtons";
 import { DetailCard, DetailItem, DetailSection, ITEM_TEXT, SourceLink, SourceQuote } from "@/components/common/DetailParts";
 import { StatusBadge } from "@/components/common/StatusBadge";
 import { formatBirthDate } from "@/lib/format";
-import { PassButton } from "./PassButton";
+import { PassChoice } from "./PassButton";
 
 
 
@@ -193,18 +193,12 @@ function ConditionRow({ condition, rule, scholarship, busy, onCheck }: {
         />
       )}
       {onCheck && (
-        <div className="flex flex-wrap gap-2">
-          {(["met", "unmet"] as const).map((value) => (
-            <PassButton
-              key={value}
-              tone={value}
-              label={CHECK_LABELS[condition.type === "exclude" ? "exclude" : "required"][value]}
-              passed={checked && condition.result === value}
-              busy={busy}
-              onChange={(passed) => onCheck(passed ? value : null)}
-            />
-          ))}
-        </div>
+        <PassChoice
+          labels={CHECK_LABELS[condition.type === "exclude" ? "exclude" : "required"]}
+          value={checked && (condition.result === "met" || condition.result === "unmet") ? condition.result : null}
+          busy={busy}
+          onChange={onCheck}
+        />
       )}
     </DetailItem>
   );

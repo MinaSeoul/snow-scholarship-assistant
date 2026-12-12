@@ -79,23 +79,37 @@ CASES = [
     ]),
 ]
 
-FORMAT_MARKS = ["**", "##", "|", "✅", "❌", "😊"]
+FORMAT_MARKS = ["##", "|", "✅", "❌", "😊"]  # 굵게(**)·목록은 허용 (화면이 마크다운을 그림, 12/12)
+
+
+def plain(answer: str) -> str:
+    """굵게 표시를 지운 답. 문구 포함 여부는 이걸로 본다"""
+    return answer.replace("**", "")
+
+
+def no_paragraphs(answer: str) -> bool:
+    """3문장 이상인데 빈 줄로 문단을 나누지 않았으면 True"""
+    sentences = [x for x in re.split(r"(?<=[.?!])\s+", answer.strip()) if x]
+    return len(sentences) >= 3 and "\n\n" not in answer.strip()
 NAME_RE = re.compile(r"[\w·()\[\]\- ]{2,40}?장학(?:금|생)")
 
 
 def check(answer: str, turn: Turn, names: list[str]) -> list[str]:
-    fails = [f"'{s}' 없음" for s in turn.must_include if s not in answer]
-    fails += [f"'{s}' 있음" for s in turn.must_not_include if s in answer]
+    text = plain(answer)
+    fails = [f"'{s}' 없음" for s in turn.must_include if s not in text]
+    fails += [f"'{s}' 있음" for s in turn.must_not_include if s in text]
     if turn.fixed_reply:
         return fails
     fails += [f"서식 기호 '{m}'" for m in FORMAT_MARKS if m in answer]
+    if no_paragraphs(answer):
+        fails.append("문단을 빈 줄로 나누지 않음")
     ends_q = answer.rstrip().endswith("?")
     if turn.ends_with_question is True and not ends_q:
         fails.append("되묻지 않음 (질문으로 끝나야 함)")
     if turn.ends_with_question is False and ends_q:
         fails.append("질문으로 끝남")
     # 줄 머리("- 이름:")에 쓴 장학금 이름이 목록 이름의 일부가 아니면 지어냈을 수 있음
-    for line in answer.splitlines():
+    for line in text.splitlines():
         m = re.match(r"\s*-\s*(.+?)[:：]", line)
         if m and not any(m.group(1).strip() in n or n in m.group(1) for n in names):
             fails.append(f"목록에 없는 이름? '{m.group(1).strip()}'")

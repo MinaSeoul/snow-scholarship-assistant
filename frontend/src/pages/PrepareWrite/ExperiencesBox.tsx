@@ -1,11 +1,10 @@
-import { ArrowRightLeft, BookmarkCheck, ClipboardList, FilePlus2, FileText, LoaderCircle, PencilLine, X } from "lucide-react";
+import { BookmarkCheck, Check, ClipboardList, FilePlus2, FileText, LoaderCircle, X } from "lucide-react";
 import { useEffect, useRef, useState, type ClipboardEvent } from "react";
 import { Link } from "react-router-dom";
 import { feedbackApi } from "@/api/client";
 import { FilePicker } from "@/components/admin/FilePicker";
 import { SECTION_TITLE } from "@/components/common/SectionTitle";
 import { Button } from "@/components/ui/button";
-import { SaveBar } from "./SaveBar";
 import { FILE_ACCEPT_EXPERIENCES } from "@/lib/admin/files";
 import { EXPERIENCES_MAX, errorText, tidyExperiences, type ProfileFile } from "@/pages/Prepare/writing";
 
@@ -51,13 +50,23 @@ export function ExperiencesBox({ onDistribute, saving, onSave, value, fileName, 
   const [note, setNote] = useState<string | null>(null);
   const [converting, setConverting] = useState(false);
   const [openFile, setOpenFile] = useState<number | null>(null);
-  const areaRef = useRef<HTMLTextAreaElement>(null);
-  const [typing, setTyping] = useState(false);
   const [showExamples, setShowExamples] = useState(false);
-  const showArea = typing || value.trim().length > 0; // 이미 쓴 내용이 있으면 처음부터 보인다
+  const examplesRef = useRef<HTMLDivElement>(null);
+  // 예시 창은 바깥을 누르거나 Esc를 누르면 닫는다
   useEffect(() => {
-    if (typing) areaRef.current?.focus();
-  }, [typing]);
+    if (!showExamples) return;
+    const onDown = (e: MouseEvent) => {
+      if (examplesRef.current && !examplesRef.current.contains(e.target as Node)) setShowExamples(false);
+    };
+    const onKey = (e: KeyboardEvent) => e.key === "Escape" && setShowExamples(false);
+    document.addEventListener("mousedown", onDown);
+    document.addEventListener("keydown", onKey);
+    return () => {
+      document.removeEventListener("mousedown", onDown);
+      document.removeEventListener("keydown", onKey);
+    };
+  }, [showExamples]);
+  const canDistribute = !!onDistribute && composedChars > 0; // 보낼 경험이 있을 때만 저장 뒤 소재 배분을 한다
   const usedCount = profileFiles.filter((f) => !profileOff.includes(f.id)).length;
 
   const loadFile = async (file: File | undefined) => {
@@ -111,11 +120,21 @@ export function ExperiencesBox({ onDistribute, saving, onSave, value, fileName, 
             내 경험 목록
             <span className="text-sm font-normal text-ink-muted">(선택)</span>
           </h3>
-          {onDistribute && (
-            <Button type="button" variant="outline" className="h-8 px-3.5 text-[13px]" onClick={onDistribute} title="경험을 문항마다 어떻게 나눠 쓸지 소재 찾기로 정해요">
-              <ArrowRightLeft className="h-3.5 w-3.5" />소재 배분
+          <div className="flex items-center gap-2">
+            {!saving && !canDistribute && <span className="flex items-center gap-1 text-xs text-ink-muted"><Check className="h-3.5 w-3.5" />저장됨</span>}
+            <Button
+              type="button"
+              className="h-8 px-3.5 text-[13px]"
+              disabled={!saving && !canDistribute}
+              title={onDistribute ? "저장하고, 경험을 문항마다 나눠 쓸 소재를 소재 찾기로 정해요" : undefined}
+              onClick={() => {
+                onSave();
+                if (canDistribute) onDistribute?.(); // 문항이 여럿이면 저장과 함께 소재 배분까지
+              }}
+            >
+              {saving && <LoaderCircle className="h-3.5 w-3.5 animate-spin" />}저장
             </Button>
-          )}
+          </div>
         </div>
       </div>
 
@@ -194,28 +213,34 @@ export function ExperiencesBox({ onDistribute, saving, onSave, value, fileName, 
           )}
         </div>
         <div className="flex flex-col gap-2">
-          {/* 제목 옆에 「입력 예시 보기」와 버튼을 한 줄로 (아래 「비교해 보기」와 같은 자리) */}
-          <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
+          {/* 제목은 왼쪽, 「입력 예시 보기」와 버튼은 오른쪽 끝 (아래 「공고 평가 기준과 비교」와 같은 배치) */}
+          <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2">
             <p className="flex items-center gap-1.5 text-[13px] font-bold text-ink">
               <span className="grid h-5 w-5 place-items-center rounded-full bg-brand-soft text-xs text-brand">2</span>직접 입력·붙여넣기
             </p>
-            <button type="button" aria-expanded={showExamples} onClick={() => setShowExamples((v) => !v)} className="inline-flex items-center gap-1 text-[13px] font-semibold text-brand hover:underline">
-              입력 예시 보기<span aria-hidden className="toggle-icon ml-0.5" />
-            </button>
-            <Button type="button" className="h-8 px-3.5 text-[13px]" variant="outline" onClick={() => (showArea ? areaRef.current?.focus() : setTyping(true))}>
-              <PencilLine className="h-3.5 w-3.5" />{showArea ? "아래 칸에 입력" : "입력 칸 열기"}
-            </Button>
-          </div>
-          {showExamples && (
-            <div className="flex flex-col gap-3">
-              {EXAMPLES.map((ex) => (
-                <div key={ex.title} className="flex flex-col gap-1">
-                  <p className="text-xs font-bold text-ink-sub">{ex.title}</p>
-                  <pre className="text-wrap-ko overflow-x-auto whitespace-pre-wrap rounded-lg bg-purple-50/60 px-3 py-2 text-xs leading-5 text-ink-sub">{ex.text}</pre>
+            <div ref={examplesRef} className="relative">
+              <button type="button" aria-expanded={showExamples} aria-haspopup="dialog" onClick={() => setShowExamples((v) => !v)} className="inline-flex items-center gap-1 text-[13px] font-semibold text-brand hover:underline">
+                입력 예시 보기
+              </button>
+              {/* 버튼 아래에 떠 있는 창: 아래 입력칸 위에 겹쳐 뜬다 */}
+              {showExamples && (
+                <div role="dialog" aria-label="입력 예시" className="absolute right-0 top-full z-20 mt-2 flex w-[min(30rem,calc(100vw-3rem))] flex-col gap-3 rounded-xl border bg-white p-4 shadow-lg">
+                  <div className="flex items-center justify-between">
+                    <p className="text-[13px] font-bold text-ink">입력 예시</p>
+                    <button type="button" aria-label="입력 예시 닫기" onClick={() => setShowExamples(false)} className="rounded text-ink-muted hover:text-ink">
+                      <X className="h-4 w-4" />
+                    </button>
+                  </div>
+                  {EXAMPLES.map((ex) => (
+                    <div key={ex.title} className="flex flex-col gap-1">
+                      <p className="text-xs font-bold text-ink-sub">{ex.title}</p>
+                      <pre className="text-wrap-ko overflow-x-auto whitespace-pre-wrap rounded-lg bg-purple-50/60 px-3 py-2 text-xs leading-5 text-ink-sub">{ex.text}</pre>
+                    </div>
+                  ))}
                 </div>
-              ))}
+              )}
             </div>
-          )}
+          </div>
         </div>
       </div>
 
@@ -239,30 +264,23 @@ export function ExperiencesBox({ onDistribute, saving, onSave, value, fileName, 
         </span>
       )}
 
-      {showArea && (
-        <>
-        <textarea
-          ref={areaRef}
-          value={value}
-          onChange={(e) => onChange(tidyExperiences(e.target.value))}
-          onPaste={(e) => void onPaste(e)}
-          rows={8}
-          aria-label="이 공고에서만 더할 경험"
-          placeholder={"예) 2025.03~12 | 본당 청년회 | 총무 | 수련회 2회 기획, 예산 관리\n    2025.09 | 학과 학술제 | 발표자 | 팀 프로젝트 결과 발표\n\n표를 복사해 붙여 넣거나, 한 줄에 경험 하나씩 적어 주세요."}
-          className="text-wrap-ko max-h-[420px] min-h-[200px] w-full resize-y rounded-xl border border-slate-300 bg-white px-3 py-2 text-[13px] leading-6 text-ink outline-none focus:border-brand"
-        />
-        <SaveBar
-          saving={saving}
-          onSave={onSave}
-          count={<>소재 찾기에 보내는 경험 {composedChars.toLocaleString()} / {EXPERIENCES_MAX.toLocaleString()}자</>}
-          note={note ? <span className="text-wrap-ko text-xs text-primary">{note}</span> : undefined}
-        />
-        {truncated && (
-          <p className="text-wrap-ko text-xs leading-5 text-primary">합친 이력이 {EXPERIENCES_MAX.toLocaleString()}자를 넘어서 뒷부분은 소재 찾기에 보내지지 않아요. 위에서 덜 중요한 자료나 줄의 체크를 풀어 주세요.</p>
-        )}
-        </>
+      <textarea
+        value={value}
+        onChange={(e) => onChange(tidyExperiences(e.target.value))}
+        onPaste={(e) => void onPaste(e)}
+        rows={8}
+        aria-label="이 공고에서만 더할 경험"
+        placeholder={"예) 2025.03~12 | 본당 청년회 | 총무 | 수련회 2회 기획, 예산 관리\n    2025.09 | 학과 학술제 | 발표자 | 팀 프로젝트 결과 발표\n\n표를 복사해 붙여 넣거나, 한 줄에 경험 하나씩 적어 주세요."}
+        className="text-wrap-ko h-60 w-full resize-none overflow-y-auto rounded-lg border border-line bg-white px-3 py-2 text-[13px] leading-6 text-ink outline-none focus:border-brand focus:ring-2 focus:ring-brand-soft"
+      />
+      {truncated && (
+        <p className="text-wrap-ko text-xs leading-5 text-primary">합친 이력이 {EXPERIENCES_MAX.toLocaleString()}자를 넘어서 뒷부분은 소재 찾기에 보내지지 않아요. 위에서 덜 중요한 자료나 줄의 체크를 풀어 주세요.</p>
       )}
 
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <span className="text-xs tabular-nums text-ink-muted">소재 찾기에 보내는 경험 {composedChars.toLocaleString()} / {EXPERIENCES_MAX.toLocaleString()}자</span>
+        {note ? <span className="text-wrap-ko text-xs text-primary">{note}</span> : onDistribute ? <span className="text-xs text-ink-muted">저장하면 소재 배분까지 이어서 해요</span> : null}
+      </div>
     </div>
   );
 }
