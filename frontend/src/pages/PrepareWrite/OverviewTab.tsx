@@ -1,9 +1,9 @@
 import { SectionTitle } from "@/components/common/SectionTitle";
-import { ArrowRight, Check, CheckCircle2, PenLine, ChevronsDownUp, ChevronsUpDown, Copy, LoaderCircle, Trash2 } from "lucide-react";
+import { ArrowRight, Check, PenLine, ChevronsDownUp, ChevronsUpDown, Copy, Trash2 } from "lucide-react";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { ToolbarButton, ToolbarDivider } from "./ToolbarButton";
-import { REVIEW_MIN, STATUS_DOT, STATUS_LABELS, countChars, type EssayStatus } from "@/pages/Prepare/writing";
+import { STATUS_DOT, STATUS_LABELS, type EssayStatus } from "@/pages/Prepare/writing";
 import { cn } from "@/lib/utils";
 import type { ReactNode } from "react";
 
@@ -17,6 +17,8 @@ export type OverviewRow = {
   draft: string;
   status: EssayStatus;
   hasCarryOver: boolean;
+  /** 「소재 배분」에서 이 문항에 나뉜 소재 (줄마다 "- 문항 N …: 소재") */
+  carryOver: string | null;
   /** 소재 찾기에서 정리한 소재 메모·구성 또는 전체에서 나눈 소재 */
   plan: string | null;
 };
@@ -27,14 +29,19 @@ type Props = {
   experiencesBox: ReactNode;
   /** 경험 목록 카드 안, 경험 입력 아래에 붙는 「내 자료가 이 공고에 맞는지 보기」 */
   fitCard?: ReactNode;
-  onReviewAll: () => void;
-  reviewingAll: { done: number; total: number } | null;
   onClearAll: () => void;
 };
 
 /** 「전체」 탭 왼쪽: 문항별 요약, 경험 목록(모든 탭 공유), 모든 문항 점검, 전체 지우기 */
-export function OverviewTab({ rows, onOpen, experiencesBox, fitCard, onReviewAll, reviewingAll, onClearAll }: Props) {
-  const ready = rows.filter((r) => countChars(r.draft) >= REVIEW_MIN);
+/** 소재 배분 줄에서 "- 문항 1 (지원 동기):" 같은 머리말과 "→ 맞는 이유"를 떼고 소재만 남긴다 */
+function materialLines(carryOver: string): string[] {
+  return carryOver
+    .split(/\r?\n/)
+    .map((l) => l.replace(/^\s*-\s*문항\s*\d+\s*(\([^)]*\))?\s*[:：]?\s*/, "").split("→")[0].trim())
+    .filter(Boolean);
+}
+
+export function OverviewTab({ rows, onOpen, experiencesBox, fitCard, onClearAll }: Props) {
   const [openSet, setOpenSet] = useState<Set<number>>(new Set());
   const [copied, setCopied] = useState(false);
   const [confirmClear, setConfirmClear] = useState(false);
@@ -106,7 +113,8 @@ export function OverviewTab({ rows, onOpen, experiencesBox, fitCard, onReviewAll
                     <span className="grid h-8 w-8 shrink-0 place-items-center rounded-full border border-line font-display text-sm font-bold tabular-nums text-ink">{String(r.index + 1).padStart(2, "0")}</span>
                     <span className="min-w-0 flex-1">
                       <span className="text-wrap-ko block text-sm font-bold text-ink">{r.topic ?? r.title}</span>
-                      <span className="text-xs tabular-nums text-ink-muted">{countChars(r.draft).toLocaleString()}자{r.limitText ? ` · ${r.limitText}` : ""}{r.hasCarryOver ? " · 나눈 소재 있음" : ""}</span>
+                      {r.limitText && <span className="text-xs text-ink-muted">{r.limitText}</span>}
+                      {r.carryOver && <span className="text-wrap-ko mt-0.5 line-clamp-1 block text-xs text-ink-sub"><b className="font-bold text-brand">소재</b> · {materialLines(r.carryOver).join(" / ")}</span>}
                     </span>
                     <span className="flex shrink-0 items-center gap-1.5 text-xs font-semibold text-ink-sub">
                       <span className={cn("h-2 w-2 rounded-full", STATUS_DOT[r.status])} />{STATUS_LABELS[r.status]}
@@ -124,7 +132,17 @@ export function OverviewTab({ rows, onOpen, experiencesBox, fitCard, onReviewAll
                     <Button className="h-8 px-3.5 text-[13px] w-fit" onClick={() => onOpen(r.index)}>
                       <PenLine className="h-3.5 w-3.5" />{r.draft.trim() ? "이어서 쓰기" : "이 문항 쓰기"}<ArrowRight className="h-3.5 w-3.5" />
                     </Button>
-                    {r.plan && (
+                    {r.carryOver && (
+                      <div className="flex flex-col gap-1 rounded-lg border border-line bg-white px-3 py-2.5">
+                        <p className="text-xs font-bold text-brand">소재</p>
+                        <ul className="flex flex-col gap-1">
+                          {materialLines(r.carryOver).map((line, i) => (
+                            <li key={i} className="text-wrap-ko text-[13px] leading-6 text-ink">· {line}</li>
+                          ))}
+                        </ul>
+                      </div>
+                    )}
+                    {r.plan && r.plan !== r.carryOver && (
                       <details className="text-xs text-ink-sub">
                         <summary className="cursor-pointer font-semibold text-brand">소재 찾기에서 정리한 소재·구성 보기</summary>
                         <p className="text-wrap-ko mt-1 whitespace-pre-wrap rounded-lg bg-brand-soft/50 px-3 py-2 text-[13px] leading-6">{r.plan}</p>
@@ -136,13 +154,6 @@ export function OverviewTab({ rows, onOpen, experiencesBox, fitCard, onReviewAll
             );
           })}
         </ul>
-        <div className="flex flex-wrap items-center gap-2">
-          <Button onClick={onReviewAll} disabled={!!reviewingAll || ready.length === 0}>
-            {reviewingAll ? <LoaderCircle className="h-4 w-4 animate-spin" /> : <CheckCircle2 className="h-4 w-4" />}
-            {reviewingAll ? `점검하고 있어요 (${reviewingAll.done}/${reviewingAll.total})` : `작성한 문항 모두 점검 (${ready.length}개)`}
-          </Button>
-          <span className="text-xs text-ink-muted">문항마다 한 번씩 점검해서 문항 수만큼 크레딧이 들어요.</span>
-        </div>
       </section>
 
       <section aria-label="경험 목록" className="rounded-xl border bg-white px-4 py-5 sm:px-5">

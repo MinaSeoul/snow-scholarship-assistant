@@ -1,6 +1,8 @@
 import { AlertTriangle, ChevronDown, LoaderCircle, Search, X } from "lucide-react";
 import { feedbackApi, type FitCriterion, type FitResponse } from "@/api/client";
+import { SECTION_TITLE } from "@/components/common/SectionTitle";
 import { Button } from "@/components/ui/button";
+import { ToolbarButton } from "./ToolbarButton";
 import { cn } from "@/lib/utils";
 
 type Level = "enough" | "partial" | "lacking" | "unverified";
@@ -16,10 +18,10 @@ export function toFitResult(res: FitResponse): FitResult {
 
 // 「부족」은 능력이 없다는 뜻이 아니라 내 자료에 아직 없다는 뜻이라 빨간색 대신 중립 색을 쓴다
 const LEVEL: Record<Level, { label: string; style: string }> = {
-  enough: { label: "잘 받쳐 줘요", style: "bg-eligible-soft text-eligible" },
-  partial: { label: "조금 더 구체적으로", style: "bg-purple-50 text-primary" },
-  lacking: { label: "내 자료에 아직 없어요", style: "bg-slate-100 text-ink-sub" },
-  unverified: { label: "근거를 확인하지 못했어요", style: "bg-slate-100 text-ink-sub" },
+  enough: { label: "잘 받쳐 줘요", style: "border border-eligible-line bg-eligible-soft text-eligible" },
+  partial: { label: "조금 더 구체적으로", style: "border border-brand-line bg-purple-50 text-primary" },
+  lacking: { label: "내 자료에 아직 없어요", style: "border border-slate-200 bg-slate-100 text-ink-sub" },
+  unverified: { label: "근거를 확인하지 못했어요", style: "border border-slate-200 bg-slate-100 text-ink-sub" },
 };
 
 function levelOf(value: string): Level {
@@ -47,16 +49,20 @@ export function FitCard(props: Props) {
 
   return (
     <section aria-label="공고 평가 기준과 비교" className={cn("flex flex-col gap-3", props.embedded ? "border-t border-line pt-4" : "rounded-xl border border-line bg-white p-4")}>
-      {/* 제목과 버튼을 한 줄에: 제목 바로 옆에 버튼(과 결과 닫기) */}
-      <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
-        <p className="flex items-center gap-1.5 text-sm font-extrabold text-ink"><Search className="h-4 w-4 text-brand" />공고 평가 기준과 비교 <span className="text-xs font-normal text-ink-muted">(선택)</span></p>
-        <div className="flex flex-wrap items-center gap-2">
+      {/* 제목은 왼쪽, 버튼(과 결과 닫기)은 오른쪽 끝. 위 「이 공고에서만 더할 경험」과 같은 소제목 크기 */}
+      <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2">
+        <h3 className={`flex items-center gap-2 ${SECTION_TITLE}`}>
+          <Search className="h-5 w-5 text-brand" />
+          공고 평가 기준과 비교
+          <span className="text-sm font-normal text-ink-muted">(선택)</span>
+        </h3>
+        <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
           {props.noMaterials && <span className="text-xs text-ink-muted">쓸 재료가 없어요. 마스터 자소서나 경험을 먼저 채워 주세요.</span>}
           {result && !props.busy && (
-            <button type="button" onClick={props.onClose} className="inline-flex items-center gap-1 text-xs font-semibold text-ink-sub hover:text-ink"><X className="h-3.5 w-3.5" />결과 닫기</button>
+            <ToolbarButton onClick={props.onClose}><X />결과 닫기</ToolbarButton>
           )}
           <Button className="h-8 px-3.5 text-[13px]" variant="outline" onClick={props.onRun} disabled={props.busy || props.noMaterials}>
-            {props.busy ? <LoaderCircle className="h-3.5 w-3.5 animate-spin" /> : <Search className="h-3.5 w-3.5" />}
+            {props.busy && <LoaderCircle className="h-3.5 w-3.5 animate-spin" />}
             {props.busy ? "비교하는 중 (10초 안팎)" : result ? "다시 비교" : "비교해 보기"}
           </Button>
         </div>
@@ -84,7 +90,7 @@ export function FitCard(props: Props) {
                       <details className="group">
                         <summary className={cn("flex items-center gap-2 px-3.5 py-2.5", hasDetail ? "cursor-pointer hover:bg-purple-50" : "list-none")}>
                           <span className="text-wrap-ko min-w-0 flex-1 text-[13px] font-bold text-ink">{c.name}</span>
-                          <span className={cn("shrink-0 rounded-full px-2 py-0.5 text-xs font-bold", level.style)}>{level.label}</span>
+                          <span className={cn("shrink-0 rounded-lg px-2 py-0.5 text-xs font-bold", level.style)}>{level.label}</span>
                           {hasDetail && <ChevronDown className="h-4 w-4 shrink-0 text-ink-muted transition-transform group-open:rotate-180" aria-hidden />}
                         </summary>
                         {hasDetail && (

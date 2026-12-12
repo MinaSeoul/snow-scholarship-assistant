@@ -45,6 +45,8 @@ export function CoachPanel({ scholarshipId, scope, essayIndex, turns, onTurns, e
   const whole = scope === "all";
 
   useEffect(() => {
+    // 대화가 아직 없을 때(화면이 막 열렸을 때)는 움직이지 않는다. 열릴 때마다 페이지가 이 칸까지 내려가던 것을 막는다
+    if (turns.length === 0 && !pending) return;
     bottomRef.current?.scrollIntoView({ block: "nearest" });
   }, [turns, pending]);
 
@@ -127,8 +129,8 @@ export function CoachPanel({ scholarshipId, scope, essayIndex, turns, onTurns, e
         {startInExperiences ? (
           <p className="text-xs text-ink-muted">경험 목록 칸 아래의 「소재 찾기 시작」을 누르면 이곳에서 대화가 시작돼요.</p>
         ) : (
-          <Button onClick={() => void send(COACH_START)}>
-            <MessageCircleQuestion className="h-4 w-4" />
+          <Button className="h-8 px-3.5 text-[13px]" onClick={() => void send(COACH_START)}>
+            <MessageCircleQuestion className="h-3.5 w-3.5" />
             {carryOver && !whole ? "나눈 소재로 이어서 시작" : "대화로 소재 찾기 시작"}
           </Button>
         )}
@@ -191,7 +193,7 @@ export function CoachPanel({ scholarshipId, scope, essayIndex, turns, onTurns, e
           void send(input);
         }}
       >
-        <div className="flex items-end gap-2 rounded-[14px] border border-slate-300 bg-white py-1 pl-3.5 pr-1 focus-within:border-brand">
+        <div className="flex items-end gap-2 rounded-lg border border-line bg-white py-1 pl-3.5 pr-1 focus-within:border-brand focus-within:ring-2 focus-within:ring-brand-soft">
           <textarea
             value={input}
             onChange={(e) => setInput(e.target.value.slice(0, COACH_MESSAGE_MAX))}
@@ -210,7 +212,7 @@ export function CoachPanel({ scholarshipId, scope, essayIndex, turns, onTurns, e
             type="submit"
             disabled={pending || !input.trim()}
             aria-label="보내기"
-            className="grid h-10 w-10 shrink-0 place-items-center rounded-[10px] bg-brand text-white hover:bg-brand-deep disabled:opacity-50"
+            className="grid h-10 w-10 shrink-0 place-items-center rounded-lg bg-brand text-white hover:bg-brand-deep disabled:opacity-50"
           >
             <ArrowRight className="h-[18px] w-[18px]" />
           </button>

@@ -1,5 +1,5 @@
 import { Count, SectionTitle } from "@/components/common/SectionTitle";
-import { ArrowLeft, Check, ClipboardCopy, Clock, Download, ExternalLink, FileText, Info, MessageCircleQuestion, PenLine } from "lucide-react";
+import { ArrowLeft, Check, Clock, Copy, Download, ExternalLink, FileText, Info, MessageCircleQuestion, PenLine } from "lucide-react";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { Link, Navigate, useNavigate, useSearchParams } from "react-router-dom";
 import {
@@ -16,6 +16,7 @@ import { Layout } from "@/components/common/Layout";
 import { PageTitle } from "@/components/common/PageTitle";
 import { Loading } from "@/components/common/Loading";
 import { Button } from "@/components/ui/button";
+import { ToolbarButton } from "@/pages/PrepareWrite/ToolbarButton";
 import { useStudent } from "@/hooks/useStudent";
 import { ApplyButton } from "@/components/common/ApplyButton";
 import { documentLabel, firstSourceUrl, formatDeadline, formatMonthDay, isPlaceholderDocument, safeUrl } from "@/lib/format";
@@ -193,10 +194,10 @@ function ChecklistSection({ documents, failed, studentId, scholarship, dday }: {
           {items.length > 0 && (
             <span className="flex items-center gap-3 text-sm text-ink-sub">
               <span><Count>{doneCount} / {items.length}</Count> 완료</span>
-              <Button variant="outline" size="sm" onClick={() => void copyChecklist()}>
-                {copied ? <Check className="h-3.5 w-3.5" /> : <ClipboardCopy className="h-3.5 w-3.5" />}
+              <ToolbarButton tone={copied ? "done" : "default"} onClick={() => void copyChecklist()}>
+                {copied ? <Check /> : <Copy />}
                 {copied ? "복사했어요" : "체크리스트 복사"}
-              </Button>
+              </ToolbarButton>
             </span>
           )}
         </div>

@@ -16,6 +16,8 @@ export function DraftChat({ hasDraft, onRevise }: { hasDraft: boolean; onRevise:
   const bottomRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
+    // 대화가 아직 없을 때(화면이 막 열렸을 때)는 움직이지 않는다. 열릴 때마다 페이지가 이 칸까지 내려가던 것을 막는다
+    if (turns.length === 0 && !pending) return;
     bottomRef.current?.scrollIntoView({ block: "nearest" });
   }, [turns, pending]);
 
@@ -68,7 +70,7 @@ export function DraftChat({ hasDraft, onRevise }: { hasDraft: boolean; onRevise:
       </div>
       <div className="flex flex-wrap gap-1.5">
         {QUICK.map((q) => (
-          <button key={q} type="button" disabled={pending} onClick={() => void send(q)} className="rounded-full border bg-white px-3 py-1 text-xs font-semibold text-ink-sub transition-colors hover:bg-purple-50 disabled:opacity-50">{q}</button>
+          <button key={q} type="button" disabled={pending} onClick={() => void send(q)} className="rounded-lg border bg-white px-3 py-1 text-xs font-semibold text-ink-sub transition-colors hover:bg-purple-50 disabled:opacity-50">{q}</button>
         ))}
       </div>
       <form onSubmit={submit} className="flex items-end gap-2">
@@ -79,9 +81,9 @@ export function DraftChat({ hasDraft, onRevise }: { hasDraft: boolean; onRevise:
           rows={2}
           aria-label="초안 수정 요청"
           placeholder="고치고 싶은 점을 적어 주세요. (Enter로 보내기)"
-          className="text-wrap-ko min-h-[3rem] flex-1 resize-none rounded-xl border bg-white px-3 py-2 text-[13px] leading-6 text-ink outline-none focus:border-brand"
+          className="text-wrap-ko min-h-[3rem] flex-1 resize-none rounded-lg border border-line bg-white px-3 py-2 text-[13px] leading-6 text-ink outline-none focus:border-brand focus:ring-2 focus:ring-brand-soft"
         />
-        <button type="submit" disabled={pending || !input.trim()} aria-label="보내기" className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-primary text-white transition-colors hover:bg-brand-deep disabled:opacity-50">
+        <button type="submit" disabled={pending || !input.trim()} aria-label="보내기" className="grid h-10 w-10 shrink-0 place-items-center rounded-lg bg-primary text-white transition-colors hover:bg-brand-deep disabled:opacity-50">
           <ArrowRight className="h-4 w-4" />
         </button>
       </form>

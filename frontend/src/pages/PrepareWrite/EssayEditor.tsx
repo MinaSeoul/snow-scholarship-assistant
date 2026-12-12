@@ -1,5 +1,5 @@
-import { ArrowRightLeft, Check, CheckCircle2, Copy, Info, Minus, LoaderCircle, NotebookPen, PenLine, Trash2 } from "lucide-react";
-import { useState, type ReactNode } from "react";
+import { Check, Info, Minus, LoaderCircle, PenLine, Trash2 } from "lucide-react";
+import { type ReactNode } from "react";
 import type { CriterionFeedback } from "@/api/client";
 import { Button } from "@/components/ui/button";
 import { ToolbarButton } from "./ToolbarButton";
@@ -58,18 +58,6 @@ function criterionTone(status: CriterionFeedback["status"] | undefined): { icon:
 /** 문항 하나의 초안 편집기와 점검. 링커리어 자소서 화면처럼 문항 카드 → 큰 편집기 → 글자 수·분량 정하기 → 점검. */
 export function EssayEditor(props: Props) {
   const { essay, onChange, announcedLimit } = props;
-  const [copiedNote, setCopiedNote] = useState(false);
-  const note = essay.plan ?? essay.carryOver;
-  const copyNote = async () => {
-    if (!note) return;
-    try {
-      await navigator.clipboard.writeText(note);
-      setCopiedNote(true);
-      window.setTimeout(() => setCopiedNote(false), 2000);
-    } catch {
-      setCopiedNote(false);
-    }
-  };
   const limitText = announcedLimit ?? (normalizeLimitInput(essay.limitOverride) || null);
   const limit = parseLimit(limitText);
   const unitWord = limit?.unit === "bytes" ? "바이트" : "자";
@@ -112,40 +100,6 @@ export function EssayEditor(props: Props) {
         )}
       </div>
 
-      {/* 소재 찾기 정리: 코치의 소재 메모·글의 구성(없으면 전체에서 나눈 소재)을 쓰는 동안 보이게 */}
-      {note && (
-        <details className="rounded-xl border bg-white px-4 py-3.5 sm:px-5" open>
-          <summary className="flex cursor-pointer items-center justify-between gap-2 font-bold text-slate-900">
-            <span className="flex items-center gap-1.5">
-              {essay.plan ? <NotebookPen className="h-5 w-5 text-brand" /> : <ArrowRightLeft className="h-5 w-5 text-brand" />}
-              <span className="font-display text-base">{essay.plan ? "소재 찾기에서 정리한 메모·구성" : "전체에서 이 문항에 나눈 소재"}</span>
-            </span>
-            <ToolbarButton
-              tone={copiedNote ? "done" : "default"}
-              onClick={(e) => {
-                e.preventDefault();
-                void copyNote();
-              }}
-            >
-              {copiedNote ? <Check /> : <Copy />}
-              {copiedNote ? "복사했어요" : "복사"}
-            </ToolbarButton>
-          </summary>
-          {essay.plan ? (
-            <p className="text-wrap-ko mt-2 max-h-72 overflow-y-auto whitespace-pre-wrap text-[13px] leading-6 text-ink-sub">{note}</p>
-          ) : (
-            // 나눈 소재: 문항 탭 안에서는 "- 문항 0 (자기소개서 1):" 머리가 중복이라 떼고, 소재를 굵게 보여 준다
-            <ul className="mt-2 flex flex-col gap-1.5">
-              {note.split("\n").filter((l) => l.trim()).map((line, i) => (
-                <li key={i} className="text-wrap-ko text-sm font-semibold leading-6 text-ink">
-                  {line.replace(/^\s*-\s*문항\s*\d+\s*(\([^)]*\))?\s*:\s*/, "")}
-                </li>
-              ))}
-            </ul>
-          )}
-        </details>
-      )}
-
       {props.criteria.length > 0 && (
         <div className="flex flex-col gap-1.5">
         {/* 개수와 점검 결과는 박스 밖 오른쪽 위에 */}
@@ -167,8 +121,8 @@ export function EssayEditor(props: Props) {
                     </span>
                     <span className="sr-only">{fb?.status ?? "점검 전"}</span>
                     <span className="text-wrap-ko min-w-0 flex-1 text-[15px] font-bold leading-7 text-slate-900">{c.label}</span>
-                    {c.weight && <span className="shrink-0 rounded-full bg-slate-100 px-2 py-0.5 text-xs font-bold text-ink-sub">{c.weight}</span>}
-                    {fb && (fb.status === "서류로 평가" || fb.status === "면접으로 평가") && <span className={cn("shrink-0 rounded-full px-2 py-0.5 text-xs font-bold", CRITERION_STYLES[fb.status])}>{fb.status}</span>}
+                    {c.weight && <span className="shrink-0 rounded-lg border border-slate-200 bg-slate-100 px-2 py-0.5 text-xs font-bold text-ink-sub">{c.weight}</span>}
+                    {fb && (fb.status === "서류로 평가" || fb.status === "면접으로 평가") && <span className={cn("shrink-0 rounded-lg px-2 py-0.5 text-xs font-bold", CRITERION_STYLES[fb.status])}>{fb.status}</span>}
                   </div>
                   {fb?.evidence && <p className="text-wrap-ko ml-9 border-l-2 border-brand-line pl-3 text-[13px] leading-6 text-ink-sub">내 초안: “{fb.evidence}”</p>}
                   {fb?.advice && <p className="text-wrap-ko ml-9 text-[13px] leading-6 text-ink">{fb.advice}</p>}
@@ -229,7 +183,7 @@ export function EssayEditor(props: Props) {
         <div className="flex flex-wrap items-center justify-between gap-2">
           <h3 className={SECTION_TITLE}>평가 요소 기준 점검</h3>
           <Button className="h-8 px-3.5 text-[13px]" onClick={props.onReview} disabled={props.reviewing || countChars(essay.draft) < REVIEW_MIN}>
-            {props.reviewing ? <LoaderCircle className="h-3.5 w-3.5 animate-spin" /> : <CheckCircle2 className="h-3.5 w-3.5" />}
+            {props.reviewing && <LoaderCircle className="h-3.5 w-3.5 animate-spin" />}
             {props.reviewing ? "점검하고 있어요" : "점검받기"}
           </Button>
         </div>

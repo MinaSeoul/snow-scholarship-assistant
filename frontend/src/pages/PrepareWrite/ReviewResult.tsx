@@ -6,14 +6,14 @@ import { CRITERION_STYLES } from "@/pages/Prepare/writing";
 import { cn } from "@/lib/utils";
 
 const PLAN_STYLES: Record<string, string> = {
-  있음: "bg-eligible-soft text-eligible",
-  약함: "bg-purple-50 text-primary",
-  없음: "bg-ineligible-soft text-ineligible",
+  있음: "border border-eligible-line bg-eligible-soft text-eligible",
+  약함: "border border-brand-line bg-purple-50 text-primary",
+  없음: "border border-ineligible-line bg-ineligible-soft text-ineligible",
 };
 const CROSS_STYLES: Record<string, string> = {
-  중복: "bg-purple-50 text-primary",
-  불일치: "bg-ineligible-soft text-ineligible",
-  빠짐: "bg-slate-100 text-ink-sub",
+  중복: "border border-brand-line bg-purple-50 text-primary",
+  불일치: "border border-ineligible-line bg-ineligible-soft text-ineligible",
+  빠짐: "border border-slate-200 bg-slate-100 text-ink-sub",
 };
 
 function unitLabel(unit: "chars" | "bytes" | null | undefined) {
@@ -50,7 +50,7 @@ export function ReviewResult({ result, essayTitle, stale }: { result: ReviewResp
         <p className={cn(ITEM_TEXT, "text-[15px] leading-7 text-ink")}>{result.summary}</p>
         {result.question_fit && (
           <p className={ITEM_TEXT}>
-            <span className={cn("mr-1.5 rounded-full px-2.5 py-0.5 text-xs font-bold", CRITERION_STYLES[result.question_fit.status])}>문항 답변 {result.question_fit.status}</span>
+            <span className={cn("mr-1.5 rounded-lg px-2 py-0.5 text-xs font-bold", CRITERION_STYLES[result.question_fit.status])}>문항 답변 {result.question_fit.status}</span>
             {result.question_fit.advice}
           </p>
         )}
@@ -116,7 +116,7 @@ export function ReviewResult({ result, essayTitle, stale }: { result: ReviewResp
           <ul className="flex flex-col gap-2">
             {planCheck.map((p, i) => (
               <li key={i} className={cn(ITEM_TEXT, "flex flex-wrap items-start gap-2")}>
-                <span className={cn("shrink-0 rounded-full px-2.5 py-0.5 text-xs font-bold", PLAN_STYLES[p.status])}>{p.status}</span>
+                <span className={cn("shrink-0 rounded-lg px-2 py-0.5 text-xs font-bold", PLAN_STYLES[p.status])}>{p.status}</span>
                 <span className="font-semibold text-ink">{p.step}</span>
                 {p.advice && <span className="w-full">{p.advice}</span>}
               </li>
@@ -130,7 +130,7 @@ export function ReviewResult({ result, essayTitle, stale }: { result: ReviewResp
           <ul className="flex flex-col gap-2">
             {crossCheck.map((c, i) => (
               <li key={i} className={ITEM_TEXT}>
-                <span className={cn("mr-1.5 rounded-full px-2.5 py-0.5 text-xs font-bold", CROSS_STYLES[c.type])}>{c.type}</span>
+                <span className={cn("mr-1.5 rounded-lg px-2 py-0.5 text-xs font-bold", CROSS_STYLES[c.type])}>{c.type}</span>
                 <span className="text-slate-500">{c.essays.map(essayTitle).join(" · ")}</span>
                 <span className="block text-ink">{c.detail}</span>
               </li>

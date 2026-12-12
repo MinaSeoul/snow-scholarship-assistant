@@ -1,4 +1,4 @@
-import { ArrowRightLeft, BookmarkCheck, ClipboardList, FilePlus2, FileText, LoaderCircle, PencilLine, X } from "lucide-react";
+import { ArrowRightLeft, BookmarkCheck, ChevronUp, ClipboardList, FilePlus2, FileText, LoaderCircle, PencilLine, X } from "lucide-react";
 import { useEffect, useRef, useState, type ClipboardEvent } from "react";
 import { Link } from "react-router-dom";
 import { feedbackApi } from "@/api/client";
@@ -54,10 +54,11 @@ export function ExperiencesBox({ onDistribute, saving, onSave, value, fileName, 
   const areaRef = useRef<HTMLTextAreaElement>(null);
   const [typing, setTyping] = useState(false);
   const [showExamples, setShowExamples] = useState(false);
-  const showArea = typing || value.trim().length > 0; // 이미 쓴 내용이 있으면 처음부터 보인다
+  const [hidden, setHidden] = useState(false); // 「입력 칸 닫기」: 칸만 접고 쓴 내용은 그대로 둔다
+  const showArea = !hidden && (typing || value.trim().length > 0); // 이미 쓴 내용이 있으면 처음부터 보인다
   useEffect(() => {
-    if (typing) areaRef.current?.focus();
-  }, [typing]);
+    if (typing && !hidden) areaRef.current?.focus();
+  }, [typing, hidden]);
   const usedCount = profileFiles.filter((f) => !profileOff.includes(f.id)).length;
 
   const loadFile = async (file: File | undefined) => {
@@ -194,17 +195,19 @@ export function ExperiencesBox({ onDistribute, saving, onSave, value, fileName, 
           )}
         </div>
         <div className="flex flex-col gap-2">
-          {/* 제목 옆에 「입력 예시 보기」와 버튼을 한 줄로 (아래 「비교해 보기」와 같은 자리) */}
-          <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
+          {/* 제목은 왼쪽, 「입력 예시 보기」와 버튼은 오른쪽 끝 (아래 「공고 평가 기준과 비교」와 같은 배치) */}
+          <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2">
             <p className="flex items-center gap-1.5 text-[13px] font-bold text-ink">
               <span className="grid h-5 w-5 place-items-center rounded-full bg-brand-soft text-xs text-brand">2</span>직접 입력·붙여넣기
             </p>
-            <button type="button" aria-expanded={showExamples} onClick={() => setShowExamples((v) => !v)} className="inline-flex items-center gap-1 text-[13px] font-semibold text-brand hover:underline">
-              입력 예시 보기<span aria-hidden className="toggle-icon ml-0.5" />
-            </button>
-            <Button type="button" className="h-8 px-3.5 text-[13px]" variant="outline" onClick={() => (showArea ? areaRef.current?.focus() : setTyping(true))}>
-              <PencilLine className="h-3.5 w-3.5" />{showArea ? "아래 칸에 입력" : "입력 칸 열기"}
-            </Button>
+            <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
+              <button type="button" aria-expanded={showExamples} onClick={() => setShowExamples((v) => !v)} className="inline-flex items-center gap-1 text-[13px] font-semibold text-brand hover:underline">
+                입력 예시 보기<span aria-hidden className="toggle-icon ml-0.5" />
+              </button>
+              <Button type="button" className="h-8 px-3.5 text-[13px]" variant="outline" onClick={() => (showArea ? setHidden(true) : (setHidden(false), setTyping(true)))}>
+                {showArea ? <ChevronUp className="h-3.5 w-3.5" /> : <PencilLine className="h-3.5 w-3.5" />}{showArea ? "입력 칸 닫기" : "입력 칸 열기"}
+              </Button>
+            </div>
           </div>
           {showExamples && (
             <div className="flex flex-col gap-3">
@@ -249,7 +252,7 @@ export function ExperiencesBox({ onDistribute, saving, onSave, value, fileName, 
           rows={8}
           aria-label="이 공고에서만 더할 경험"
           placeholder={"예) 2025.03~12 | 본당 청년회 | 총무 | 수련회 2회 기획, 예산 관리\n    2025.09 | 학과 학술제 | 발표자 | 팀 프로젝트 결과 발표\n\n표를 복사해 붙여 넣거나, 한 줄에 경험 하나씩 적어 주세요."}
-          className="text-wrap-ko max-h-[420px] min-h-[200px] w-full resize-y rounded-xl border border-slate-300 bg-white px-3 py-2 text-[13px] leading-6 text-ink outline-none focus:border-brand"
+          className="text-wrap-ko max-h-[420px] min-h-[200px] w-full resize-y rounded-lg border border-line bg-white px-3 py-2 text-[13px] leading-6 text-ink outline-none focus:border-brand focus:ring-2 focus:ring-brand-soft"
         />
         <SaveBar
           saving={saving}

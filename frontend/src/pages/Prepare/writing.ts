@@ -147,9 +147,9 @@ export function errorText(error: unknown, fallback: string): string {
 }
 
 export const CRITERION_STYLES: Record<CriterionFeedback["status"], string> = {
-  충족: "bg-eligible-soft text-eligible",
-  "보완 필요": "bg-purple-50 text-primary",
-  "판단 어려움": "bg-slate-100 text-ink-muted",
+  충족: "border border-eligible-line bg-eligible-soft text-eligible",
+  "보완 필요": "border border-brand-line bg-purple-50 text-primary",
+  "판단 어려움": "border border-slate-200 bg-slate-100 text-ink-muted",
   // 글로 판단하는 요소가 아니라 증빙 서류·면접에서 보는 요소 (서버가 요소 이름으로 붙임)
   "서류로 평가": "border border-line bg-white text-ink-sub",
   "면접으로 평가": "border border-line bg-white text-ink-sub",

@@ -15,7 +15,7 @@ export function CoachLauncher({ whole, chatting, open, onOpen }: { whole: boolea
       aria-label={`${title} 열기. ${hint}. 글은 대신 써 주지 않아요.`}
       title="글은 대신 써 주지 않아요"
       className={cn(
-        "fixed bottom-6 right-6 z-40 flex items-center gap-3 rounded-full bg-brand py-2.5 pl-3.5 pr-5 text-left text-white shadow-lg shadow-purple-900/25 transition hover:bg-brand-deep",
+        "fixed bottom-6 right-6 z-40 flex items-center gap-3 rounded-xl bg-brand py-2.5 pl-3.5 pr-5 text-left text-white shadow-lg shadow-purple-900/25 transition hover:bg-brand-deep",
         open && "hidden",
       )}
     >
