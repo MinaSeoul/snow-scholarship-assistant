@@ -252,7 +252,7 @@ export function ExperiencesBox({ onDistribute, saving, onSave, value, fileName, 
           rows={8}
           aria-label="이 공고에서만 더할 경험"
           placeholder={"예) 2025.03~12 | 본당 청년회 | 총무 | 수련회 2회 기획, 예산 관리\n    2025.09 | 학과 학술제 | 발표자 | 팀 프로젝트 결과 발표\n\n표를 복사해 붙여 넣거나, 한 줄에 경험 하나씩 적어 주세요."}
-          className="text-wrap-ko max-h-[420px] min-h-[200px] w-full resize-y rounded-lg border border-line bg-white px-3 py-2 text-[13px] leading-6 text-ink outline-none focus:border-brand focus:ring-2 focus:ring-brand-soft"
+          className="text-wrap-ko h-60 w-full resize-none overflow-y-auto rounded-lg border border-line bg-white px-3 py-2 text-[13px] leading-6 text-ink outline-none focus:border-brand focus:ring-2 focus:ring-brand-soft"
         />
         <SaveBar
           saving={saving}
