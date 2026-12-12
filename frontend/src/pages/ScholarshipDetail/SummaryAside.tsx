@@ -160,7 +160,7 @@ export function SummaryAside({ scholarship, dday, onAsk, onPrepare, chatOpen = f
             {onPrepare && <PrepareButton scholarshipId={scholarship.id} scholarshipName={scholarship.name} onPrepare={onPrepare} className="h-12 text-base" />}
           </div>
         )}
-        {verified && <p className="mt-3 text-center text-[13px] font-medium leading-5 text-slate-500">정보 확인 {formatStamp(verified)}</p>}
+        {verified && <p className="mt-3 text-center text-[13px] font-medium leading-5 text-slate-500">Last Updated {formatStamp(verified).slice(0, 10)}</p>}
       </div>
       {chat}
     </aside>

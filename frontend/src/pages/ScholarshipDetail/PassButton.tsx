@@ -1,29 +1,38 @@
-import { Square, SquareCheckBig } from "lucide-react";
+import { Check } from "lucide-react";
 import { cn } from "@/lib/utils";
 
-export function PassButton({ label, passed, busy, onChange, tone = "met" }: {
-  label: string;
-  passed: boolean;
-  tone?: "met" | "unmet";
+type CheckChoice = "met" | "unmet";
+
+export function PassChoice({ labels, value, busy, onChange }: {
+  labels: Record<CheckChoice, string>;
+  value: CheckChoice | null;
   busy?: boolean;
-  onChange: (passed: boolean) => void;
+  onChange: (value: CheckChoice | null) => void;
 }) {
-  const Icon = passed ? SquareCheckBig : Square;
   return (
-    <button
-      type="button"
-      aria-pressed={passed}
-      disabled={busy}
-      onClick={() => onChange(!passed)}
-      className={cn(
-        "mt-2.5 inline-flex h-9 items-center gap-1.5 rounded-lg border px-3 text-sm font-bold transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-purple-300 disabled:opacity-50",
-        passed
-          ? tone === "met" ? "border-eligible-line bg-eligible-soft text-eligible" : "border-ineligible-line bg-ineligible-soft text-ineligible"
-          : "border-check-line bg-check-soft text-check hover:border-check-solid",
-      )}
-    >
-      <Icon className="h-4 w-4" strokeWidth={2.5} aria-hidden />
-      {label}
-    </button>
+    <div role="radiogroup" className="mt-2.5 grid w-full max-w-72 grid-cols-2 overflow-hidden rounded-lg border border-line bg-white">
+      {(["met", "unmet"] as const).map((choice) => {
+        const selected = value === choice;
+        return (
+          <button
+            key={choice}
+            type="button"
+            role="radio"
+            aria-checked={selected}
+            disabled={busy}
+            onClick={() => onChange(selected ? null : choice)}
+            className={cn(
+              "inline-flex h-9 items-center justify-center gap-1 whitespace-nowrap px-2 text-sm font-bold transition-colors first:border-r first:border-line focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-purple-300 disabled:opacity-50",
+              selected
+                ? choice === "met" ? "bg-eligible-soft text-eligible" : "bg-ineligible-soft text-ineligible"
+                : "text-slate-500 hover:bg-slate-50 hover:text-slate-800",
+            )}
+          >
+            {selected && <Check className="h-4 w-4" strokeWidth={2.75} aria-hidden />}
+            {labels[choice]}
+          </button>
+        );
+      })}
+    </div>
   );
 }
