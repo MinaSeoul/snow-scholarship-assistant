@@ -1,3 +1,4 @@
+import { kstToday } from "@/lib/today";
 export function displayValue(value: unknown, suffix = ""): string {
   if (value === null || value === undefined || value === "") return "미입력";
   return `${String(value)}${suffix}`;
@@ -47,6 +48,11 @@ export function safeUrl(url: string | null | undefined): string | null {
   return url && /^https?:\/\//i.test(url) ? url : null;
 }
 
+/** 공고 원문 주소: 여러 개면 「 | 」나 「, 」로 이어져 있어 첫 주소만 쓴다 (주소 안의 쉼표는 뒤에 공백이 없어 그대로 둔다) */
+export function firstSourceUrl(value: string | null | undefined): string | null {
+  return safeUrl(value?.split(/\s*\|\s*|,\s+/)[0].trim());
+}
+
 // 원문 파일 종류 → 학생이 볼 이름. 백엔드 app/snowchat/messages.py source_label과 같은 규칙
 const FILE_KINDS: Record<string, string> = {
   notice: "공고문",
@@ -80,7 +86,7 @@ export function documentLabel(name: string): string {
 export function formatKoreanDate(iso: string): string {
   const [y, m, d] = iso.slice(0, 10).split("-").map(Number);
   if (!y || !m || !d) return iso;
-  const year = y === new Date().getFullYear() ? "" : `${y}년 `;
+  const year = y === Number(kstToday().slice(0, 4)) ? "" : `${y}년 `;
   return `${year}${m}월 ${d}일 (${WEEKDAYS[new Date(y, m - 1, d).getDay()]})`;
 }
 

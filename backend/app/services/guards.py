@@ -31,7 +31,7 @@ from collections.abc import Iterator
 
 from fastapi import HTTPException, Request
 
-from app.services.dates import now_kst
+from app.services.dates import real_now_kst
 
 _MAX_TRACKED_KEYS = 5000  # 접속자 기록이 끝없이 늘지 않게
 
@@ -125,7 +125,7 @@ def ai_guard(request: Request) -> Iterator[None]:
     now = time.monotonic()
     st = _state
     with st.lock:
-        today = now_kst().date().isoformat()
+        today = real_now_kst().date().isoformat()  # 시연 기준일과 상관없이 실제 날짜로 하루 예산을 센다
         if st.day != today:
             st.day, st.day_count = today, 0
         if budget > 0 and st.day_count >= budget:

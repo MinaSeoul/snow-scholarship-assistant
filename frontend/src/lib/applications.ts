@@ -1,5 +1,5 @@
 /**
- * 나의 장학금: 학생이 지원하기로 한 공고(지원 준비 중)와 결과(수혜 확정·선발되지 않음). 서버 `/applications`에 저장한다.
+ * 나의 장학금: 학생이 지원하기로 한 공고(지원 준비 중)와 결과(수혜 확정·미수혜). 서버 `/applications`에 저장한다.
  *
  * - 관심 공고(lib/scraps.ts)와 따로 저장한다. 관심 공고에서 지원을 시작하면 관심 공고에서 빠지고, 취소하면 돌아간다.
  *   관심 공고를 거치지 않고 바로 지원할 수도 있다. 그래서 시작·취소 뒤에는 관심 공고도 다시 불러온다.
@@ -128,7 +128,7 @@ export function useApplications(studentId: string | null) {
 export const APPLICATION_STATUS_LABELS = {
   applying: "지원 준비 중",
   awarded: "수혜 확정",
-  not_awarded: "선발되지 않음",
+  not_awarded: "미수혜",
 } as const;
 
 /** 1500000 → "1,500,000원" */

@@ -304,6 +304,7 @@ class Scholarship(_Base):
     # 원문·관리
     source_url: Optional[str] = None
     raw_files: list[str] = Field(default_factory=list)
+    file_labels: dict[str, str] = Field(default_factory=dict, description="첨부 파일 이름 → 학생 화면에 보일 이름 (관리자가 고친 것만)")
     posted_at: Optional[date] = None
     collected_at: Optional[date] = None
     review: Review = Field(default_factory=Review)

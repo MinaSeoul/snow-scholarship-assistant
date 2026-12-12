@@ -76,7 +76,7 @@ def clean_name(filename: str) -> str:
 
 def validate(files: list[tuple[str, bytes]], taken: set[str]) -> list[tuple[str, bytes]]:
     if len(files) + len(taken) > MAX_FILES:
-        raise FileError(f"첨부파일은 공고 하나에 {MAX_FILES}개까지 올릴 수 있어요")
+        raise FileError(f"첨부 파일은 공고 하나에 {MAX_FILES}개까지 올릴 수 있어요")
     used = set(taken)
     result: list[tuple[str, bytes]] = []
     for filename, data in files:
@@ -141,7 +141,7 @@ def list_attachments(s: Scholarship) -> list[Attachment]:
         on_disk = stored.get(name) is not None and path.is_file()
         result.append(Attachment(
             name=name,
-            label=form_names.get(name) or (source_label(name) if name in originals else name),
+            label=s.file_labels.get(name) or form_names.get(name) or (source_label(name) if name in originals else name),
             size=upload["size"] if upload else path.stat().st_size if on_disk else None,
             available=bool(upload) or on_disk,
             inline=opens_inline(actual),
@@ -175,3 +175,25 @@ def upload(s: Scholarship, files: list[tuple[str, bytes]]) -> None:
 
 def remove(s: Scholarship, file_id: int) -> None:
     repository.remove_file(_engine(), s.id, file_id)
+
+
+def replace(s: Scholarship, name: str, filename: str, data: bytes) -> None:
+    if name not in {a.name for a in list_attachments(s)}:
+        raise FileError("바꿀 파일을 찾을 수 없어요")
+    if _ext(clean_name(filename)) != _ext(name):
+        raise FileError(f"{name}: 같은 형식({_ext(name)}) 파일로 바꿔 주세요")
+    [(stored, content)] = validate([(name, data)], set())
+    repository.replace_file(_engine(), s.id, stored, content, _now())
+
+
+def notice_uploads(s: Scholarship) -> list[tuple[str, bytes]]:
+    forms = {Path(f.raw_file).name for f in s.application.forms if f.raw_file}
+    uploads = []
+    for a in list_attachments(s):
+        if not a.available or a.name in forms:
+            continue
+        actual = stored_name(s, a.name)
+        data = read(s, actual)
+        if data:
+            uploads.append((actual, data))
+    return uploads[:MAX_FILES]

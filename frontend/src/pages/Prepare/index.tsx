@@ -1,5 +1,5 @@
 import { Count, SectionTitle } from "@/components/common/SectionTitle";
-import { ArrowLeft, Check, CheckCircle2, ClipboardCopy, Clock, Download, ExternalLink, FileText, Info, MessageCircleQuestion, PenLine } from "lucide-react";
+import { ArrowLeft, Check, ClipboardCopy, Clock, Download, ExternalLink, FileText, Info, MessageCircleQuestion, PenLine } from "lucide-react";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { Link, Navigate, useNavigate, useSearchParams } from "react-router-dom";
 import {
@@ -18,7 +18,7 @@ import { Loading } from "@/components/common/Loading";
 import { Button } from "@/components/ui/button";
 import { useStudent } from "@/hooks/useStudent";
 import { ApplyButton } from "@/components/common/ApplyButton";
-import { documentLabel, formatDeadline, formatMonthDay, isPlaceholderDocument, safeUrl } from "@/lib/format";
+import { documentLabel, firstSourceUrl, formatDeadline, formatMonthDay, isPlaceholderDocument, safeUrl } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import {
   EMPTY_ESSAY,
@@ -33,6 +33,8 @@ import {
   type WritingDoc,
   normalizeLimitInput,
 } from "./writing";
+import { CompletionDialog } from "./CompletionDialog";
+import { completionGuide, type CompletionGuide } from "./completion";
 
 // 화면 구성은 Claude Design 시안(docs/design/4_prepare.html): 왼쪽 서류 체크리스트, 오른쪽 지원서 요약 (작성은 /prepare/write)
 
@@ -85,12 +87,12 @@ function DocumentStep({ item, done, first, onToggle }: { item: DocumentItem; don
     <li
       className={cn(
         "flex items-start gap-2.5 rounded-2xl border p-3.5 sm:gap-3.5 sm:p-4",
-        done ? "border-line bg-purple-50" : first ? "border-[1.5px] border-brand-light bg-brand-soft" : "border-line bg-white",
+        done ? "border-line bg-white" : first ? "border-[1.5px] border-brand-light bg-brand-soft" : "border-line bg-white",
       )}
     >
       <div className="w-14 shrink-0 pt-0.5 text-center sm:w-[74px]">
         {done ? (
-          <CheckCircle2 className="mx-auto h-7 w-7 text-eligible-solid" />
+          <FileText className="mx-auto h-6 w-6 text-slate-400" aria-hidden />
         ) : item.start_by ? (
           <>
             {first && <p className="text-xs font-bold text-brand">가장 먼저</p>}
@@ -152,8 +154,10 @@ function DocumentStep({ item, done, first, onToggle }: { item: DocumentItem; don
   );
 }
 
-function ChecklistSection({ documents, failed, studentId, scholarship }: { documents: DocumentsResult | null; failed: boolean; studentId: string; scholarship: ScholarshipDetail }) {
+function ChecklistSection({ documents, failed, studentId, scholarship, dday }: { documents: DocumentsResult | null; failed: boolean; studentId: string; scholarship: ScholarshipDetail; dday: DdayResult | null }) {
+  const navigate = useNavigate();
   const { checked, toggle } = useCheckedDocuments(studentId, scholarship.id);
+  const [guide, setGuide] = useState<CompletionGuide | null>(null);
   const [copied, setCopied] = useState(false);
   const items = useMemo(() => sortDocuments((documents?.documents ?? []).filter((d) => !isPlaceholderDocument(d.name))), [documents]);
   const doneCount = items.filter((item, i) => checked.includes(docKey(item, i))).length;
@@ -162,6 +166,15 @@ function ChecklistSection({ documents, failed, studentId, scholarship }: { docum
   const app = scholarship.application;
   const submitUrl = safeUrl(app?.submit_url);
   const basisName = documents?.basis === "school" ? "교내" : documents?.basis === "foundation" ? "재단" : null;
+  // 필수 서류(필수가 없으면 전체)를 다 체크한 「그 순간」에만 띄운다. 이미 다 체크된 채로 들어오면 띄우지 않는다
+  const goalKeys = (items.some((item) => item.required) ? items.filter((item) => item.required) : items).map((item) => docKey(item, items.indexOf(item)));
+  const onToggle = async (key: string) => {
+    const wasDone = goalKeys.length > 0 && goalKeys.every((k) => checked.includes(k));
+    const next = checked.includes(key) ? checked.filter((k) => k !== key) : [...checked, key];
+    toggle(key);
+    if (wasDone || goalKeys.length === 0 || !goalKeys.every((k) => next.includes(k))) return;
+    setGuide(await buildGuide(scholarship, studentId, dday, items.some((item, i) => !item.required && !next.includes(docKey(item, i)))));
+  };
   const copyChecklist = async () => {
     try {
       await navigator.clipboard.writeText(checklistText(scholarship.name, documents));
@@ -208,7 +221,7 @@ function ChecklistSection({ documents, failed, studentId, scholarship }: { docum
       ) : (
         <ol className="flex flex-col gap-2.5">
           {items.map((item, i) => (
-            <DocumentStep key={docKey(item, i)} item={item} done={checked.includes(docKey(item, i))} first={i === firstOpen} onToggle={() => toggle(docKey(item, i))} />
+            <DocumentStep key={docKey(item, i)} item={item} done={checked.includes(docKey(item, i))} first={i === firstOpen} onToggle={() => void onToggle(docKey(item, i))} />
           ))}
         </ol>
       )}
@@ -246,8 +259,44 @@ function ChecklistSection({ documents, failed, studentId, scholarship }: { docum
           </ul>
         )}
       </div>
+      {guide && (
+        <CompletionDialog
+          guide={guide}
+          onClose={() => setGuide(null)}
+          onWrite={(essay) => navigate(`/prepare/write?scholarship_id=${encodeURIComponent(scholarship.id)}${essay != null ? `&essay=${essay}` : ""}`)}
+        />
+      )}
     </section>
   );
+}
+
+/** 완료 팝업 문구에 넣을 정보를 모은다. 지원서 작성 상태는 이 브라우저에 저장된 것만 읽는다 */
+async function buildGuide(scholarship: ScholarshipDetail, studentId: string, dday: DdayResult | null, optionalLeft: boolean): Promise<CompletionGuide> {
+  const app = scholarship.application;
+  const essays = app?.essays ?? [];
+  let doc: WritingDoc | null = null;
+  try {
+    doc = await localWritingStorage.load(studentId, scholarship.id);
+  } catch {
+    doc = null;
+  }
+  const emptyEssays = essays.flatMap((e, i) => {
+    const essay = doc?.essays[i] ?? EMPTY_ESSAY;
+    return essayStatus(essay, e.limit ?? (normalizeLimitInput(essay.limitOverride) || null)) === "empty" ? [i] : [];
+  });
+  return completionGuide({
+    school: dday?.school ?? null,
+    foundation: dday?.foundation ?? null,
+    rolling: scholarship.rolling ?? false,
+    method: app?.method ?? null,
+    submitUrl: safeUrl(app?.submit_url),
+    email: scholarship.contact_email?.trim() || null,
+    sourceUrl: firstSourceUrl(scholarship.source_url),
+    essayCount: essays.length,
+    emptyEssays,
+    writingForms: (app?.forms ?? []).filter((form) => form.feedback_upload).map((form) => form.name),
+    optionalLeft,
+  });
 }
 
 /* ---------- 오른쪽: 지원서 요약 (작성은 /prepare/write) ---------- */
@@ -429,11 +478,11 @@ export default function PreparePage() {
           {/* 서류 체크리스트 아래에 「지원서 준비」를 이어서 보여 준다. 쓸 문항(본문 문항·첨부 양식)이 없으면 「지원서 준비」는 빼고 체크리스트만 보여 준다 */}
           {needsWriting(scholarship) ? (
             <div className="flex flex-col gap-6">
-              <ChecklistSection key={`${studentId}:${scholarship.id}`} documents={documents} failed={documentsFailed} studentId={studentId} scholarship={scholarship} />
+              <ChecklistSection key={`${studentId}:${scholarship.id}`} documents={documents} failed={documentsFailed} studentId={studentId} scholarship={scholarship} dday={dday} />
               <WritingSummary key={`${studentId}:${scholarship.id}`} scholarship={scholarship} studentId={studentId} />
             </div>
           ) : (
-            <ChecklistSection key={`${studentId}:${scholarship.id}`} documents={documents} failed={documentsFailed} studentId={studentId} scholarship={scholarship} />
+            <ChecklistSection key={`${studentId}:${scholarship.id}`} documents={documents} failed={documentsFailed} studentId={studentId} scholarship={scholarship} dday={dday} />
           )}
         </>
       )}

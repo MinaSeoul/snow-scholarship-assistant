@@ -67,7 +67,7 @@ def test_daily_budget_resets_the_next_day(monkeypatch):
     from datetime import datetime, timedelta, timezone
 
     day = {"now": datetime(2026, 12, 11, 10, 0, tzinfo=timezone(timedelta(hours=9)))}
-    monkeypatch.setattr(guards, "now_kst", lambda: day["now"])
+    monkeypatch.setattr(guards, "real_now_kst", lambda: day["now"])
     monkeypatch.setenv("AI_DAILY_BUDGET", "1")
     assert ask().status_code == 200
     assert ask().status_code == 503

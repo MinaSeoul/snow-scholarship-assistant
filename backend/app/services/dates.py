@@ -6,6 +6,8 @@
 
 담당: ① 백엔드·판정
 """
+import logging
+import os
 from dataclasses import dataclass
 from datetime import date, datetime, time, timedelta, timezone
 from functools import lru_cache
@@ -14,9 +16,38 @@ import holidays
 
 KST = timezone(timedelta(hours=9))
 
+log = logging.getLogger("ssa.dates")
+
+
+@lru_cache(maxsize=4)
+def _parse_demo_today(value: str) -> date | None:
+    try:
+        return date.fromisoformat(value.strip())
+    except ValueError:
+        log.warning("DEMO_TODAY 값이 날짜(YYYY-MM-DD)가 아니라서 무시해요: %r", value)
+        return None
+
+
+def demo_today() -> date | None:
+    """시연 기준일. 환경변수 DEMO_TODAY(YYYY-MM-DD)가 있으면 그날을 '오늘'로 본다. 없으면 None."""
+    value = os.environ.get("DEMO_TODAY", "")
+    return _parse_demo_today(value) if value.strip() else None
+
+
+def real_now_kst() -> datetime:
+    """시연 모드와 상관없는 실제 한국 시각 (하루 예산처럼 실제 날짜로 세야 하는 것에 쓴다)."""
+    return datetime.now(KST)
+
 
 def now_kst() -> datetime:
-    return datetime.now(KST)
+    """지금 한국 시각. 시연 모드(DEMO_TODAY)에서는 날짜만 시연 기준일로 바꾸고 시각은 지금 시각을 쓴다.
+
+    D-day·마감/진행 구분·마감 알림·수혜 여부 알림이 모두 이 함수를 거쳐서 시연 기준일을 따른다.
+    관리자 작업 기록과 로그인 만료는 실제 시각을 쓴다 (admin.py, admin_auth.py).
+    """
+    now = datetime.now(KST)
+    today = demo_today()
+    return datetime.combine(today, now.timetz()) if today else now
 
 
 @dataclass(frozen=True)

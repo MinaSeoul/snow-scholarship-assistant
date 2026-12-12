@@ -36,6 +36,11 @@ function titleOf(condition: ConditionReason): string {
   return condition.label.replace(/\s*\(대전제\)$/, "");
 }
 
+function echoesTitle(condition: ConditionReason): boolean {
+  const evidence = condition.evidence;
+  return Boolean(evidence && !evidence.file && !evidence.page && evidence.quote?.trim() === titleOf(condition).trim());
+}
+
 function valueText(field: string, value: unknown): string {
   if (value === null || value === undefined) return "정보 없음";
   if (typeof value === "boolean") return value ? "예" : "아니요";
@@ -53,6 +58,22 @@ function ruleText({ field, operator, required, type }: ConditionReason): string 
     : operator === "bool" ? (required === false ? "아니요" : "예")
     : value;
   return type === "exclude" ? `제외 대상: ${rule}` : rule;
+}
+
+function josa(word: string, withFinal: string, withoutFinal: string): string {
+  const last = [...word].reverse().find((ch) => ch >= "가" && ch <= "힣");
+  if (!last) return withFinal;
+  return (last.charCodeAt(0) - 0xac00) % 28 === 0 ? withoutFinal : withFinal;
+}
+
+export function conditionSentence(condition: ConditionReason, rule: string): string {
+  const label = titleOf(condition);
+  if (condition.operator === "bool") {
+    const topic = label.replace(/\s*여부$/, "");
+    return condition.required === false ? `${topic}${josa(topic, "이", "가")} 아님` : `${topic}에 해당`;
+  }
+  const many = condition.operator === "in" && Array.isArray(condition.required) && condition.required.length > 1;
+  return `${label}${josa(label, "이", "가")} ${rule.replace(/^제외 대상: /, "")}${many ? " 중 하나" : ""}`;
 }
 
 interface MetRow {
@@ -115,6 +136,11 @@ function kindText(condition: ConditionReason): string | null {
   return condition.type === "exclude" ? "제외 조건" : null;
 }
 
+const CHECK_LABELS = {
+  required: { met: "충족해요", unmet: "충족하지 않아요" },
+  exclude: { met: "해당하지 않아요", unmet: "해당해요" },
+} as const;
+
 function ConditionRow({ condition, rule, scholarship, busy, onCheck }: {
   condition: ConditionReason;
   rule?: string;
@@ -133,9 +159,9 @@ function ConditionRow({ condition, rule, scholarship, busy, onCheck }: {
     <DetailItem
       icon={Icon ? <Icon className="h-5 w-5" strokeWidth={2.75} /> : "?"}
       iconClassName={style.icon}
-      title={<>{titleOf(condition)}{excluded && " (제외 조건)"}<span className="sr-only"> ({style.label})</span></>}
+      title={<>{plainMet ? conditionSentence(condition, rule ?? ruleText(condition)) : titleOf(condition)}{excluded && " (제외 조건)"}<span className="sr-only"> ({style.label})</span></>}
       aside={plainMet
-        ? <>{rule ?? ruleText(condition)}<span className="font-bold text-eligible"> → 내 정보: {valueText(condition.field, condition.actual)}</span></>
+        ? <span className="font-bold text-eligible">내 정보: {valueText(condition.field, condition.actual)}</span>
         : excluded ? null : kindText(condition)}
     >
       {!plainMet && !manual && condition.message && <p className={ITEM_TEXT}>{condition.message}</p>}
@@ -144,17 +170,25 @@ function ConditionRow({ condition, rule, scholarship, busy, onCheck }: {
           {isPrerequisite(condition) ? "규정" : "공고"} 기준: {ruleText(condition)} · <Link to="/profile" className="font-bold text-primary hover:underline">내 정보 입력하기</Link>
         </p>
       )}
-      <SourceQuote
-        source={condition.evidence && <ConditionSource condition={condition} scholarship={scholarship} />}
-        quote={condition.evidence?.quote}
-      />
-      {onCheck && (
-        <PassButton
-          label={condition.type === "exclude" ? "해당하지 않아요" : "충족해요"}
-          passed={checked && condition.result === "met"}
-          busy={busy}
-          onChange={(passed) => onCheck(passed ? "met" : null)}
+      {!echoesTitle(condition) && (
+        <SourceQuote
+          source={condition.evidence && <ConditionSource condition={condition} scholarship={scholarship} />}
+          quote={condition.evidence?.quote}
         />
+      )}
+      {onCheck && (
+        <div className="flex flex-wrap gap-2">
+          {(["met", "unmet"] as const).map((value) => (
+            <PassButton
+              key={value}
+              tone={value}
+              label={CHECK_LABELS[condition.type === "exclude" ? "exclude" : "required"][value]}
+              passed={checked && condition.result === value}
+              busy={busy}
+              onChange={(passed) => onCheck(passed ? value : null)}
+            />
+          ))}
+        </div>
       )}
     </DetailItem>
   );

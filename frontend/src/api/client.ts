@@ -1,3 +1,4 @@
+import type { PrepInfo } from "@/components/admin/PrepEditor";
 import type { components, operations } from "./types";
 import { FIELD_LABELS } from "@/lib/constants";
 import { getAdminToken, saveAdminSession } from "@/lib/admin/session";
@@ -281,7 +282,7 @@ export type ApplicationStatus = "applying" | "awarded" | "not_awarded";
 
 export interface ApplicationState {
   scholarship_id: string;
-  /** applying(지원 준비 중) / awarded(수혜 확정) / not_awarded(선발되지 않음). 지원하지 않았으면 null */
+  /** applying(지원 준비 중) / awarded(수혜 확정) / not_awarded(미수혜). 지원하지 않았으면 null */
   status: ApplicationStatus | null;
   /** 마감 알림(D-7·D-1). 지원을 시작하면 켜짐 */
   alert_enabled: boolean;
@@ -468,14 +469,26 @@ export interface NewNotice {
   method: NonNullable<ScholarshipDetail["application"]>["method"];
   submit_url: string;
   source_url: string;
+  recommendation: "" | "yes" | "no";
+  recommendation_from: string;
   contact_email: string;
   contact_phone: string;
   notice_text: string;
   conditions: (Pick<ExtractedCondition, "type" | "text"> & Partial<Omit<ExtractedCondition, "check">>)[];
   documents: { name: string; required: boolean }[];
+  forms: { name: string; required: boolean; file?: string | null; download_url?: string | null }[];
+  prep: PrepInfo;
+  group_id: string;
+  posted_at: string;
   extra_notes: ExtraNote[];
   post_award: PostAward[] | null;
   publish: boolean;
+}
+
+export interface AdminGroup {
+  group_id: string;
+  name: string;
+  rounds: number;
 }
 
 export interface Contact {
@@ -552,12 +565,12 @@ async function openAdminFile(id: string, file: Attachment): Promise<void> {
 
 export type ExtractStep = "read" | "conditions" | "dates" | "body" | "post_award";
 
-async function extractStream(body: FormData, onStep: (step: ExtractStep) => void, signal: AbortSignal): Promise<ExtractResult> {
+async function extractStream(path: string, body: FormData | undefined, onStep: (step: ExtractStep) => void, signal: AbortSignal): Promise<ExtractResult> {
   const token = getAdminToken();
   const lost = "연결이 끊겼어요. 다시 시도해 주세요.";
   let response: Response;
   try {
-    response = await fetch(`${API_BASE_URL}/admin/extract/stream`, { method: "POST", body, signal, headers: token ? { Authorization: `Bearer ${token}` } : {} });
+    response = await fetch(`${API_BASE_URL}/admin${path}`, { method: "POST", body, signal, headers: token ? { Authorization: `Bearer ${token}` } : {} });
   } catch {
     throw new ApiError("서버에 연결할 수 없습니다. 네트워크 상태와 API 실행 여부를 확인해 주세요.");
   }
@@ -593,15 +606,23 @@ export const adminApi = {
   extract: (noticeText: string, files: File[], onStep: (step: ExtractStep) => void, signal: AbortSignal) => {
     const body = filesForm(files);
     body.append("notice_text", noticeText);
-    return extractStream(body, onStep, signal);
+    return extractStream("/extract/stream", body, onStep, signal);
   },
+  extractSaved: (id: string, onStep: (step: ExtractStep) => void, signal: AbortSignal) =>
+    extractStream(`${adminPath(id)}/extract/stream`, undefined, onStep, signal),
   uploadFiles: (id: string, files: File[]) =>
     adminRequest<AdminDetailResponse>(`${adminPath(id)}/files`, { method: "POST", body: filesForm(files) }),
   removeFile: (id: string, fileId: number) =>
     adminRequest<AdminDetailResponse>(`${adminPath(id)}/files/${fileId}`, { method: "DELETE" }),
+  replaceFile: (id: string, name: string, file: File) => {
+    const form = new FormData();
+    form.append("file", file);
+    return adminRequest<AdminDetailResponse>(`${adminPath(id)}/files/${encodeURIComponent(name)}`, { method: "PUT", body: form });
+  },
   openFile: openAdminFile,
   downloadRecipients,
   contacts: () => adminRequest<{ items: Contact[] }>("/contacts"),
+  groups: () => adminRequest<{ items: AdminGroup[] }>("/groups"),
   login: (adminId: string, password: string) =>
     request<AdminLoginResponse>("/admin/login", {
       method: "POST",

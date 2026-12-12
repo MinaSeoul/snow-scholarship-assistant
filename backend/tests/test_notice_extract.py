@@ -34,7 +34,7 @@ MAIN = {
               "amount": "100만원", "quota": None, "contact_email": "a@sookmyung.ac.kr"},
     "conditions": [condition(), condition(evidence="없는 문구", value=2.0), condition(field="nonsense", value="추천"), {"type": "required"}],
     "documents": [{"name": "재학증명서", "required": True}],
-    "application": {"method": "email", "submit_url": "javascript:alert(1)"},
+    "application": {"method": "email", "submit_url": "javascript:alert(1)", "recommendation": {"required": True, "from": "지도교수"}},
     "duplicate_policy": {"note": "타 장학금과 중복 불가"}, "notes": ["금액 확인"],
 }
 POST_AWARD = {
@@ -82,6 +82,7 @@ def test_extract_fills_fields_and_checks_evidence(auth):
     assert fields["name"] == "새빛장학" and fields["deadline_school"] == "2099-12-20T17:00"
     assert fields["recruit_start"] == "2099-12-01" and fields["announce_at"] == "2099-12-25"
     assert "deadline_foundation" not in fields and "submit_url" not in fields and "quota" not in fields
+    assert (fields["recommendation"], fields["recommendation_from"]) == ("yes", "지도교수")
     good, missing, unknown = body["conditions"]
     assert (good["check"], good["page"], good["judgeable"], good["value"]) == ("ok", 2, True, 3.0)
     assert missing["check"] == "not_found" and not missing["judgeable"]
@@ -122,6 +123,17 @@ def test_post_award_is_filled_from_the_notice(auth):
 def test_missing_exception_is_pointed_out(detail, warned):
     item = notice_extract.PostAward(
         kind="duplicate", title="다른 장학금과 함께 받으면 안 돼요", detail=detail, evidence="타 장학금과 중복 수혜 불가(단, 국가장학금은 가능)")
+    assert bool(notice_extract.missing_exceptions([item])) is warned
+
+
+@pytest.mark.parametrize("title, detail, evidence, warned", [
+    ("교환학생을 가면 증빙 서류를 내야 해요", None, "다만, 재단에 교환학생 프로그램 참여 관련 증빙 서류를 제출하셔야 하며", False),
+    ("성적 3.0 이상을 유지해야 해요", "재학 중인 학기에만 지급돼요.", "직전 2개 학기 성적 3.0 이상 충족 시 계속 지원(단, 재학 중인 학기에만 장학금 지원)", False),
+    ("등록금 유형은 함께 받을 수 없어요", None, "유형 Ⅰ(등록금): 중복 수혜 불가 (단, 타 장학금 액수가 등록금에 미달 시 차액 범위 내 지급 가능)", True),
+    ("등록금 유형은 함께 받을 수 없어요", "차액만큼은 받을 수 있어요.", "유형 Ⅰ(등록금): 중복 수혜 불가 (단, 타 장학금 액수가 등록금에 미달 시 차액 범위 내 지급 가능)", False),
+])
+def test_exception_check_looks_at_what_the_exception_says(title, detail, evidence, warned):
+    item = notice_extract.PostAward(kind="duplicate", title=title, detail=detail, evidence=evidence)
     assert bool(notice_extract.missing_exceptions([item])) is warned
 
 
@@ -303,3 +315,25 @@ def test_unreadable_input_and_login(auth):
     assert extract(auth, files=[]).status_code == 422
     assert extract(auth, files=[("a.pdf", b"%PDF-1.4 broken")]).status_code == 422
     assert extract(auth, files=[], text="학부 재학생 모집 공고").status_code == 200
+
+
+def test_saved_external_notice_can_be_read_again(auth):
+    sid = "EX-2026-025"
+    client.post(f"/admin/scholarships/{sid}/files", headers=auth, files=[("files", ("extra.pdf", pdf()))])
+    sent = []
+
+    def spy(request):
+        sent.append(request.content)
+        return answer(request)
+    use(spy)
+    res = client.post(f"/admin/scholarships/{sid}/extract/stream", headers=auth)
+    events = [json.loads(line) for line in res.text.splitlines()]
+    assert res.status_code == 200 and events[-1]["result"]["fields"]["name"] == "새빛장학"
+    assert sent and any(EVIDENCE.encode() in body for body in sent)
+
+
+def test_internal_notice_can_be_read_again(auth):
+    use(answer)
+    client.post("/admin/scholarships/IN-2026-004/files", headers=auth, files=[("files", ("notice.pdf", pdf()))])
+    res = client.post("/admin/scholarships/IN-2026-004/extract/stream", headers=auth)
+    assert res.status_code == 200 and json.loads(res.text.splitlines()[-1])["result"]["fields"]["name"] == "새빛장학"

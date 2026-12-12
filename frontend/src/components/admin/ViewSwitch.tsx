@@ -20,7 +20,7 @@ export function ViewSwitch() {
   ] as const;
 
   return (
-    <div role="group" aria-label="화면 전환" className="inline-flex shrink-0 rounded-full border bg-slate-100 p-0.5">
+    <div role="group" aria-label="화면 전환" className="inline-flex shrink-0 gap-0.5 rounded-full border border-line bg-white p-0.5">
       {options.map(({ key, label, icon: Icon }) => (
         <button
           key={key}
@@ -30,7 +30,7 @@ export function ViewSwitch() {
           title={key === "student" ? "모든 학생에게 공통으로 보이는 공고 화면" : "공고 검수·수정 화면"}
           className={cn(
             "inline-flex h-8 items-center gap-1.5 whitespace-nowrap rounded-full px-3 text-xs font-bold transition-colors",
-            current === key ? "bg-white text-brand shadow-sm" : "text-slate-500 hover:text-slate-800",
+            current === key ? "bg-purple-100 text-primary ring-1 ring-inset ring-purple-200" : "text-slate-500 hover:text-primary",
           )}
         >
           <Icon className="h-3.5 w-3.5" />

@@ -326,6 +326,24 @@ def create_award_check(engine: Engine, application_id: int, notification: dict, 
             return False
 
 
+def reset_demo_state(engine: Engine, student_id: str, scholarship_id: str, now: str) -> dict[str, int]:
+    """시연 직전 초기화 (한 트랜잭션): 학생 활동 기록을 비우고, 시연 학생에게 지원 준비 중 1건을 넣는다.
+
+    비우는 것: 지원·수혜 기록, 관심 공고, 알림함, 마감 알림 기록. 공고·관리자 수정·동의·프로필 입력은 그대로 둔다.
+    """
+    with Session(engine) as db, db.begin():
+        counts = {
+            name: db.execute(delete(table)).rowcount or 0
+            for name, table in (
+                ("applications", ApplicationRow), ("scraps", ScrapRow),
+                ("notifications", NotificationRow), ("deadline_alerts", DeadlineAlertRow),
+            )
+        }
+        db.add(ApplicationRow(student_id=student_id, scholarship_id=scholarship_id, status="applying",
+                              alert_enabled=True, from_scrap=False, applied_at=now))
+    return counts
+
+
 def read_awarded(engine: Engine, scholarship_id: str) -> list[tuple[str, int | None]]:
     """그 공고에 수혜 확정을 입력한 (학생 id, 금액). 학생 id 순."""
     with Session(engine) as db:
@@ -789,6 +807,13 @@ def add_files(engine: Engine, scholarship_id: str, files: list[tuple[str, bytes]
             ScholarshipFileRow(scholarship_id=scholarship_id, name=name, size=len(data), data=data, created_at=now)
             for name, data in files
         )
+
+
+def replace_file(engine: Engine, scholarship_id: str, name: str, data: bytes, now: str) -> None:
+    with Session(engine) as db, db.begin():
+        db.execute(delete(ScholarshipFileRow).where(
+            ScholarshipFileRow.scholarship_id == scholarship_id, ScholarshipFileRow.name == name))
+        db.add(ScholarshipFileRow(scholarship_id=scholarship_id, name=name, size=len(data), data=data, created_at=now))
 
 
 def remove_file(engine: Engine, scholarship_id: str, file_id: int) -> None:

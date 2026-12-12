@@ -8,7 +8,7 @@ SSA 웹 화면의 색, 글꼴, 모양을 정리한 문서예요. **웹에만 적
 - **화면 코드에 `#hex`를 직접 쓰지 마세요.** 새 색이 필요하면 `palette.ts`에 이름을 붙여 추가하고 이 문서에도 적어요.
 - 대비값은 WCAG 기준이에요. 본문 글씨는 4.5:1 이상, 큰 글씨와 아이콘은 3:1 이상이어야 해요.
 
-> 아직 코드에는 반영하지 않았어요. 지금 앱은 숙명 Royal Blue 색이에요. 옮기는 순서는 맨 아래 "코드로 옮길 때"를 봐요.
+> 코드에 반영돼 있어요. 아래 "화면 패턴"은 학생 공고 카드·세부 공고·마이페이지와 관리자 화면에서 실제로 쓰는 모양을 정리한 거예요. 새 화면도 이 패턴을 따라요.
 
 ## 브랜드 팔레트 (6색)
 
@@ -107,30 +107,25 @@ Tailwind 기본 `slate-*` 자리를 이 단계로 바꿔요. 글씨 회색은 �
 | 30일 이내 (`normal`) | `#F9F3FC` + 테두리 `#D2BFDD` | 로고 보라 `#5F0080` (10.7:1) | `bg-normal-soft border-normal-line text-normal` |
 | 한 달 이상 (`later`) | `#FFFFFF` + 테두리 `#D2BFDD` | 로고 보라 `#5F0080` (11.7:1) | `bg-later-soft border-later-line text-later` |
 | 상시 (`rolling`) | 채우지 않음: 흰 바탕 + 테두리 `#D2BFDD` (마감 단계가 아니라서) | 보라 600 (8.7:1) | `bg-rolling-soft border-rolling-line text-rolling` |
-| 마감 | 연보라 `#FAF5FE` | 보라 500 `#7E5593` | `bg-purple-50 border-purple-200 text-purple-500` |
+| 마감 | 회색 `slate-100` | 회색 `slate-500` | `bg-slate-100 border-slate-200 text-slate-500` |
 
 - 알림함의 "오늘·내일 마감" 아이콘도 `urgent`를 써요. 읽지 않은 알림 개수와 점은 `brand`예요.
 - 마감과 상관없는 빨강(불이익 경고, 캘린더 일요일)은 판정 `ineligible` 색을 써요. `urgent`는 보라라서 빨강 대신 쓰면 안 돼요.
 
 ## CSS 변수
 
-로그인 화면처럼 Tailwind 밖에서 `var(--sm-...)`로 쓰는 값이에요. 이름은 기존 코드와 맞추려고 그대로 두고 값만 바꿔요.
+로그인 화면처럼 Tailwind 밖에서 `var(--sm-...)`로 쓰는 값이에요. 이름은 예전 코드에 맞춰 그대로 두고 값만 보라 팔레트로 바꿨어요 (`palette.ts`의 `cssVariables`).
 
-| 변수 | 지금 값 | 바꿀 값 |
-| --- | --- | --- |
-| `--sm-royal-blue` | `#003DA5` | `#5F0080` |
-| `--sm-royal-blue-deep` | `#003B7F` | `#4C0066` |
-| `--sm-royal-light-blue` | `#0072CE` | `#7E5593` |
-| `--sm-royal-yellow` | `#FFB81C` | `#D89E0B` |
-| `--sm-royal-orange` | `#E57200` | `#CE3C2C` |
-| `--sm-dark-gray` / `--sm-gray` / `--sm-light-gray` | Cool Gray | `#5D5852` / `#A29C93` / `#DDD8D0` |
-| `--sm-blue-soft` / `--sm-blue-ring` | `#EEF4FB` / `#DCE8F7` | `#FAF5FE` / `#F6EDFD` |
-| `--sm-page-gray` | `#F3F4F5` | `#F8F7FA` |
-| `--sm-login-gradient` | 파랑 그라데이션 | `linear-gradient(135deg, #4C0066 0%, #5F0080 48%, #7E5593 100%)` |
+| 변수 | 값 |
+| --- | --- |
+| `--sm-royal-blue` / `--sm-royal-blue-deep` / `--sm-royal-light-blue` | `#5F0080` / `#4C0066` / `#7E5593` |
+| `--sm-royal-yellow` / `--sm-royal-orange` | `#D89E0B` / `#CE3C2C` |
+| `--sm-dark-gray` / `--sm-gray` / `--sm-light-gray` | `#5D5852` / `#A29C93` / `#DDD8D0` |
+| `--sm-blue-soft` / `--sm-blue-ring` | `#FAF5FE` / `#F6EDFD` |
+| `--sm-page-gray` | `#F8F7FA` |
+| `--sm-login-gradient` | `linear-gradient(135deg, #4C0066 0%, #5F0080 48%, #7E5593 100%)` |
 
-`--sm-gold`, `--sm-silver`는 웹에서 쓰지 않아요. 지워도 돼요.
-
-## 글꼴 (변경 없음)
+## 글꼴
 
 | 용도 | 글꼴 | 코드 |
 | --- | --- | --- |
@@ -141,52 +136,122 @@ Tailwind 기본 `slate-*` 자리를 이 단계로 바꿔요. 글씨 회색은 �
 - Pretendard는 jsDelivr CDN에서 불러와요 (`frontend/index.html`).
 - 제목 자간은 `-0.01em`이에요. 한글 줄바꿈은 `text-wrap-ko`(단어 단위)를 써요.
 
-## 모양 (변경 없음)
+## 모양
 
 | 항목 | 값 |
 | --- | --- |
-| 카드 | `rounded-xl`(0.8rem), 흰 배경, `line` 테두리, `shadow-card` |
-| 카드 그림자 | `0 1px 3px rgba(56, 0, 75, 0.06), 0 8px 24px rgba(56, 0, 75, 0.04)` (파랑 기운 → 보라 기운으로만 바꿈) |
-| 배지·칩 | 완전히 둥글게 (`rounded-full`) |
-| 버튼·입력창 높이 | 최소 44px (터치하기 쉬운 크기) |
-| 최대 폭 | 1180px (`Layout`) |
+| 카드 | `surface` 클래스: `rounded-xl`(0.8rem), 흰 배경, `line` 테두리, `shadow-card` |
+| 본문 안 카드 (그림자 없음) | `DetailCard`: `rounded-xl border bg-white`. 세부 공고·마이페이지 본문에 써요 |
+| 카드 그림자 | `0 1px 3px rgba(56, 0, 75, 0.06), 0 8px 24px rgba(56, 0, 75, 0.04)` |
+| 카드 안 구분선 | `divide-slate-100` (= 옅은 줄 `#EBDDF5`) |
+| 배지 (판정·D-day·변경됨·검수 상태) | **`rounded-lg`**, 테두리 있음, `text-xs font-bold`, 아이콘 + 글자 |
+| 완전히 둥근 것 (`rounded-full`) | 화면 전환 스위치, 프로필 메뉴 버튼, 관리자 대기열의 "알림 다시 보내기" 같은 알약 버튼만 |
+| 버튼 | `rounded-lg`. 기본 `h-10`, 작은 버튼 `h-8 text-[13px]`, 주요 행동 `h-12 text-base` |
+| 입력창 | `h-10 rounded-lg border-line`, 포커스 때 `border-brand ring-2 ring-brand-soft` (`components/admin/FormParts.tsx`의 `INPUT`) |
+| 키보드 포커스 | `outline-2 outline-purple-300` (버튼은 `ring-primary`) |
+| 최대 폭 | 1180px. 학생은 `Layout`, 관리자는 `PAGE_CONTAINER`, 좌우 여백 `px-4 sm:px-6`, 위아래 `py-8 sm:py-10` |
+| 위 메뉴 바 | `h-16`, `sticky top-0`, `bg-white/95 backdrop-blur`, 아래 테두리. 학생·관리자 같음 |
 | 눈썹 글씨(`.eyebrow`) | `text-xs`, 굵게, 대문자, 자간 0.12em, `brand-light` |
+
+- 터치하기 쉬운 크기는 주요 버튼(`h-11`~`h-12`)과 필터 탭(`h-14`)에서 지켜요. 카드 안 작은 버튼(`h-8`~`h-9`)은 주변 여백까지 합쳐 누르기 쉽게 둬요.
+
+## 화면 패턴
+
+### 모든 화면 공통
+
+| 부품 | 모양 | 코드 |
+| --- | --- | --- |
+| 화면 제목 | 눈썹 글씨(영어 대문자, 예: `SCHOLARSHIP DETAIL`, `MY PAGE`, `ADMIN · REVIEW QUEUE`) → `h1 text-3xl font-extrabold` → 설명 `text-sm text-slate-600`. 아래 여백 `mb-7`, 오른쪽에 행동 버튼 | `PageTitle` |
+| 뒤로 가기 | 제목 위 `text-sm font-semibold text-slate-500` + 왼쪽 화살표, 마우스 올리면 `text-slate-900` | `PageTitle`의 `back` |
+| 섹션 제목 | 숙명눈꽃체 `text-base font-bold text-ink`. 개수는 옆에 `text-primary` 굵게 (예: "자격 조건 3건") | `SectionTitle`, `Count` |
+| 섹션 | 제목 줄(왼쪽 제목, 오른쪽 `text-sm text-slate-500` 안내) + 카드, 섹션 사이 `mb-9` | `DetailSection` |
+| 접는 줄 | 왼쪽 굵은 제목, 오른쪽 `text-xs font-bold text-primary` "접기/펼치기", 마우스 올리면 `bg-purple-50` | `CollapsibleRow`, `CollapsibleCard` |
+| 글자 링크 | `text-sm font-bold text-primary`, 바깥 링크는 ↗ 아이콘 | `TextLink` |
+| 마우스 올렸을 때 | 카드·줄·메뉴 모두 `hover:bg-purple-50`. 회색 hover는 로그아웃처럼 덜 중요한 것만 | |
+
+### 학생: 공고 카드 (`ScholarshipCard`)
+
+맞춤 리스트·관심 공고·캘린더 오른쪽에서 같은 카드를 써요.
+
+| 영역 | 모양 |
+| --- | --- |
+| 카드 | `surface`, `p-4 sm:p-5`, 세로 간격 `gap-3`. 마우스 올리면 `bg-purple-50` + `border-brand-line` |
+| 1줄: 배지 | 왼쪽에 D-day → 판정 → 변경됨 순서. 배지는 모두 같은 폭 `h-7 w-[5.25rem]`라 카드끼리 줄이 맞아요. 오른쪽 끝에 알림 종·책갈피 아이콘 버튼 |
+| 2줄: 제목 | `text-lg font-bold text-slate-900`, 단어 단위 줄바꿈. 그 아래 `text-xs font-semibold text-slate-500`로 "교내 · 성적" (출처 · 유형) |
+| 3줄: 요약 | "지원 금액 │ 300만 원", "선발 규모 │ 5명". 라벨 `text-slate-500`, 세로 막대 `h-3 w-px bg-purple-300`, 값 `text-sm`. 높이를 고정해 카드 높이가 같아요 |
+| 오른쪽 아래 | "상세 보기 ›" `text-sm font-bold text-primary`, 마우스 올리면 `bg-purple-100` |
+| 누르는 곳 | 카드 어디를 눌러도 상세로 가요 (제목 링크를 카드 크기로 늘림). 알림·책갈피·아래 버튼은 `z-10`으로 그 위에 둬요 |
+| 좁은 칸(`compact`) | 캘린더 오른쪽용. 배지 `h-6 w-[4.5rem] text-[11px]`, 제목 `text-sm`, 라벨 "금액·인원"으로 줄이고 "상세 보기"는 빼요 |
+
+- **D-day 배지**는 숙명눈꽃체 `text-sm font-bold tabular-nums`, 색은 위 "마감 임박도" 표를 따라요.
+- **판정 배지**(`StatusBadge`)는 아이콘(✓ / ! / ✕) + 글자, 색은 "판정 3상태" 표를 따라요.
+- 카드 목록 위 필터: 연보라 테두리 `rounded-2xl border-purple-200 bg-page` 상자 안에 검색창(`h-11 rounded-xl`)·선택 상자, 아래에 탭. 탭은 `h-14`, 선택되면 굵은 글씨 + 3px 밑줄. 판정 탭의 밑줄은 판정 진한 색(`-solid`), 나머지는 `primary`예요 (`FilterPanel`, `FilterTabs`).
+
+### 학생: 세부 공고 (`pages/ScholarshipDetail`)
+
+| 영역 | 모양 |
+| --- | --- |
+| 틀 | 데스크톱: 왼쪽 본문(`flex-1`) + 오른쪽 요약 칸(`w-[24rem]`, 간격 `gap-6`). 모바일: 요약이 위로 |
+| 제목 | `PageTitle`: 눈썹 `SCHOLARSHIP DETAIL`, 공고명, 설명 "기관 · 교내 · 성적 장학금" |
+| 오른쪽 요약 카드 | `surface p-5`, `lg:sticky lg:top-24`로 스크롤해도 따라와요. 머리에 "장학금 요약" + 지원 상태·알림·책갈피 |
+| 요약 항목 | 2열 `dl` (`grid-cols-[4.5rem_1fr]`, `text-sm leading-6`). 라벨 `font-medium text-slate-600`, 값 `font-bold text-slate-900`. 정보가 없으면 "문의 필요"를 `text-slate-500`로. 마감 옆 "n일 남음"은 `text-xs font-bold text-primary` |
+| 요약 버튼 | 세로로 두 개 `h-12 text-base`: "AI 자격 진단"(보라 채움) → "지원 준비"(테두리). 아래에 "정보 확인 날짜" `text-[13px] text-slate-500` 가운데 |
+| 상담 창을 열면 | 요약 카드를 한 줄로 접고("장학금 요약 · 12월 11일 · 3일 남음"), 남은 높이를 상담 창이 채워요 |
+| 본문 섹션 순서 | 자격 조건 → 기타 확인 사항 → 제출 서류 → 지원 양식 → 받은 뒤 지킬 것 → 공고 내용 |
+| 자격 조건 | 섹션 제목 옆에 판정 배지, 오른쪽에 "6개 중 4개 충족". 한 카드 안에 줄마다 조건 하나 (`divide-y`) |
+| 조건 한 줄 (`DetailItem`) | 왼쪽 아이콘 칸(`w-6`): 충족 ✓ `text-eligible`, 확인 전 ? `text-check`, 미충족 ✕ `text-ineligible`, 참고 – `text-slate-500`, 우대 ★. 제목 `text-[17px] font-bold`, 옆에 보라 세로 막대 + "내 정보: 3.8"(충족이면 `text-eligible`). 아래 근거 `text-sm text-slate-600` + 원문 쪽수 링크 |
+| 줄 순서 | 미충족 → 정보 필요 → 직접 확인 → 충족 → 우대·참고. 손볼 것을 위로 올려요 |
+| 직접 확인 버튼 | `h-9 rounded-lg border text-sm font-bold`. 누르기 전 호박색(`check`), 누른 뒤 충족이면 초록, 해당이면 적갈색 |
+| 제출 서류 | 필수/선택 카드를 나누고, 카드 안은 "12월 5일까지 발급"처럼 날짜별 묶음. 묶음 제목 `text-[13px] font-bold text-purple-600` + 시계 아이콘. 줄 오른쪽에 "양식"·"발급처" 링크 |
+| 공고 내용 | `DetailCard` 안 `text-sm leading-7 text-slate-700`, 줄바꿈 그대로 |
+| 맨 아래 | 위 테두리 + 오른쪽 "맨 위로" `text-sm font-semibold text-slate-500` |
+
+### 학생: 마이페이지 (`pages/Profile`)
+
+| 영역 | 모양 |
+| --- | --- |
+| 제목 | `PageTitle`: 눈썹 `MY PAGE`, "마이페이지" |
+| 학생 카드 | `rounded-xl border bg-white px-4 py-6` 한 줄: 보라 채운 네모 아이콘(`h-12 w-12 rounded-xl bg-primary`, 흰 학사모) → 이름(섹션 제목 글꼴) + 학번 `text-xs text-slate-600` → 오른쪽 "로그아웃" |
+| 탭 | 회색 홈(`rounded-xl bg-slate-100 p-1`) 안 세 칸 "학생 정보 · 마스터 자소서·이력 · 알림". 선택 칸은 `bg-white text-primary shadow-sm`, 나머지 `text-slate-500`. 높이 `h-10`, 아이콘 + 글자. 주소 `?tab=`로 바로 열려요 |
+| 학생 정보 | `DetailSection` 하나 + `DetailCard` 안에 접는 줄 5개(학적·성적, 경제 상황·기존 지원, 지역·기본 자격, 특수 자격, 취업·재직·활동). 줄 제목 앞에 보라 아이콘 |
+| 항목 | 펼치면 `grid sm:grid-cols-2 lg:grid-cols-3`. 라벨 `text-sm font-medium text-slate-500`, 값 `text-sm font-semibold text-ink-sub`. 포털에서 온 항목은 라벨 옆 자물쇠 아이콘(`text-slate-400`), "미입력"은 `text-check` |
+| 보조 버튼 | 테두리 작은 버튼 `h-8 px-3.5 text-[13px] border-purple-200 text-primary` ("포털 정보 가져오기", "로그아웃", "수정"). "모두 펼치기"는 글자 링크 |
+| 고칠 때 | 섹션 오른쪽 아래 "수정" → 같은 자리에서 입력창으로 바뀌고 "취소 · 저장" |
+| 자료 탭 | 마스터 자소서·이력 자료도 같은 `DetailSection` + 접는 줄 카드 |
+
+### 관리자 화면 (`pages/Admin`)
+
+| 영역 | 모양 |
+| --- | --- |
+| 위 메뉴 바 | 학생 메뉴 바와 같은 틀. 로고 옆 `bg-brand-deep` 흰 글씨 "관리자" 꼬리표(`rounded-md text-[11px]`), 메뉴는 하나("공고 검수"), 선택되면 2px 보라 밑줄 |
+| 오른쪽 | 화면 전환 스위치("관리자 화면 / 학생 화면", `rounded-full`, 선택 칸 `bg-purple-100 ring-purple-200`) + 관리자 메뉴 |
+| 제목 | 학생과 같은 `PageTitle`. 눈썹 `ADMIN · REVIEW QUEUE` 등. 학생 화면과 오가도 제목 위치가 그대로예요 |
+| 검수 대기열 | 학생 목록과 같은 필터 상자 + 탭(전체·임시저장·학생 공개·학생 숨김). 탭 밑줄은 학생 공개 = 초록, 학생 숨김 = 호박, 임시저장 = 회색 |
+| 대기열 목록 | 카드가 아니라 **표 같은 줄 목록**: `surface divide-y divide-purple-100` 안에 줄마다 상태 배지(`w-20`) → 공고명(굵게) + "교내 · 마감일" `text-xs text-slate-500` → 오른쪽 "마지막 확인" 날짜 → › |
+| 검수 상태 배지 | `ReviewStateBadge`: 학생 공개 = 판정 초록, 학생 숨김 = 판정 호박, 임시저장 = 회색(`slate-50` 바탕, `slate-300` 테두리) |
+| 편집 화면 | `DETAIL_GRID`: 왼쪽 접는 섹션들 + 오른쪽 `360px` 칸(공개·숨기기·삭제 버튼, 바뀐 내용). 섹션은 `surface` 카드에 제목 줄을 눌러 접고, 위에 "모두 펼치기" |
+| 입력 | 라벨 `text-xs font-bold text-slate-600`, 필수 `*`는 `text-ineligible`, 도움말 `text-[11px] text-slate-400`. 입력창은 `INPUT`·`TEXTAREA` |
+| 위험한 버튼 | 삭제: 테두리 버튼 `border-ineligible-line text-ineligible hover:bg-ineligible-soft`. 숨기기: 같은 모양에 `check` 색. 누르면 한 번 더 확인 |
+
+- 관리자 화면은 학생 화면과 **같은 부품**(`PageTitle`, `SectionTitle`, `surface`, `Button`)을 써요. 관리자만의 색은 "관리자" 꼬리표의 `brand-deep` 하나예요.
+- 관리자의 "학생 화면"(`/admin/preview`)은 학생 카드·세부 공고를 그대로 쓰고 판정 배지만 빼요.
 
 ## 로고·파비콘
 
-**로고는 새로 만들어 넣어요.** 지금 파일(`frontend/public/brand/ssa-logo-web.png`, `ssa-logo-square.png`)은 파란색이라 새 로고로 바꿔요. 파비콘도 새 로고에 맞춰 보라 팔레트로 바꿔요.
+로고와 파비콘은 `frontend/public/brand/`에 SVG로 들어 있어요.
 
-**로고**
+| 파일 | 쓰는 곳 |
+| --- | --- |
+| `snow-logo-horizontal.svg` | 학생·관리자 위 메뉴 바 (`h-11`) |
+| `snow-logo-horizontal-white.svg` 등 | 진한 배경(로그인 그라데이션) 위 |
+| `snow-icon.svg` | 파비콘 (`index.html`), `theme-color`는 `#5F0080` |
 
-| 종류 | 쓰는 곳 | 색 |
-| --- | --- | --- |
-| 가로형 (심볼 + 글자) | 헤더(`Header.tsx`), 로그인 화면 오른쪽 | 흰·밝은 바탕 위: 심볼·글자 `#5F0080`, 보조 글자 `#7E5593` |
-| 정사각형 (심볼만) | 로그인 화면 왼쪽, 파비콘 바탕 | 보라 바탕(`#5F0080`) 위: 심볼 흰색 또는 `#ECE8E2` |
+- 로고 색은 팔레트 6색 안에서만 골라요. 진한 배경 위에는 흰색 버전을 써요.
+- 버전(color · white · black · light-gray · monochrome)이 따로 있어요. 배경에 맞는 파일을 골라요.
 
-- 로고 색은 팔레트 6색 안에서만 골라요. 연보라(`#B499C1`, `#D2BFDD`)는 진한 보라 바탕 위 강조에만 써요.
-- 진한 배경(로그인 그라데이션) 위에는 흰색 버전을 써요. 버전은 두 가지(보라 / 흰색)를 준비해요.
-- 헤더 높이 기준 44px(`h-11`)에서 글자가 읽혀야 해요. 가는 선이 많으면 작은 크기에서 뭉개져요.
-- 파일은 가능하면 SVG로 넣어요. PNG면 2배 크기로 만들어요.
+## 색을 바꾸거나 더할 때
 
-**파비콘**
-
-| 파일 | 크기 | 모양 |
-| --- | --- | --- |
-| `favicon.svg` | 벡터 | `#5F0080` 둥근 사각형 바탕 + 흰 심볼 |
-| `favicon-32.png` | 32×32 | 위와 같음 (SVG를 못 읽는 브라우저용) |
-| `apple-touch-icon.png` | 180×180 | `#5F0080` 꽉 찬 바탕 + 흰 심볼, 투명 부분 없이 (iOS가 모서리를 알아서 깎아요) |
-
-- 바탕을 보라로 채우는 이유: 브라우저 탭이 밝은 테마든 어두운 테마든 잘 보여요. 투명 바탕에 보라 심볼만 두면 어두운 탭에서 안 보여요.
-- 16px에서도 알아볼 수 있게 심볼만 넣고 글자는 빼요.
-- `index.html`의 `theme-color`도 `#003da5` → `#5F0080`으로 바꿔요 (모바일 주소창 색).
-
-## 코드로 옮길 때
-
-1. `frontend/src/lib/palette.ts`
-   - `sookmyung` 객체를 웹용 `palette`(보라 6색)로 바꾸기. 숙명 공식 색은 PPT 문서에만 남겨요.
-   - `blue` → `purple` 단계, `slate` → 따뜻한 회색 단계로 값 교체. 기존 `bg-blue-50`, `text-slate-500` 클래스가 깨지지 않게 `blue`라는 이름에도 `purple` 단계를 그대로 넣어 둬요.
-   - `brand`, `status`, `deadline`, `surface`, `text`, `cssVariables` 값을 이 문서 표대로 교체. `deadline`은 `status` 값을 가리키게 해요.
-2. `frontend/tailwind.config.ts`: "숙명 Royal Blue·Cool Gray" 주석과 `boxShadow.card` 색 수정.
-3. 화면 코드에서 `#hex`나 `blue-*`를 직접 쓴 곳이 남았는지 찾아 정리 (`grep -rn "#[0-9A-Fa-f]\{6\}" frontend/src`).
-4. `docs/design/palette.md`와 `docs/design/README.md` 맨 위에 "웹 색은 DESIGN.md를 따라요" 링크 달기. palette.md는 PPT·Canva용으로 남겨요.
-5. 새 로고·파비콘 파일을 `frontend/public/brand/`에 넣고 연결하기: `index.html`(`icon`, `apple-touch-icon`, `theme-color`), `Header.tsx`, `PortalLogin/index.tsx`. 옛 파란 로고 PNG는 지워요.
+1. `frontend/src/lib/palette.ts`에 이름을 붙여 고치거나 더해요. Tailwind 색 이름과 CSS 변수는 여기서 자동으로 만들어져요.
+2. 이 문서의 표도 같이 고쳐요 (대비값 포함).
+3. 화면 코드에 `#hex`가 들어가지 않았는지 확인해요: `grep -rn "#[0-9A-Fa-f]\{6\}" frontend/src --include=*.tsx`
+4. 예전 `blue-*` 클래스는 `purple` 단계로 이어져 있어 깨지지 않지만, 새 코드는 `purple-*`이나 `brand`를 써요.

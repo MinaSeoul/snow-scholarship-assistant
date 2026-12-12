@@ -10,7 +10,7 @@ export function AlertToggle({ scholarshipId, scholarshipName, className }: { sch
   const { applicationOf, update } = useApplications(studentId);
   const application = applicationOf(scholarshipId);
   // 지원을 시작한 공고는 나의 장학금의 마감 알림을 켜고 끈다 (관심 공고에 다시 저장하지 않게).
-  // 결과를 입력한 공고(수혜 확정·선발되지 않음)는 마감 알림이 필요 없어 종을 숨긴다
+  // 결과를 입력한 공고(수혜 확정·미수혜)는 마감 알림이 필요 없어 종을 숨긴다
   if (application?.status && application.status !== "applying") return null;
   const applying = application?.status === "applying";
   const on = applying ? application.alert_enabled : (scrapOf(scholarshipId)?.alert_enabled ?? false);

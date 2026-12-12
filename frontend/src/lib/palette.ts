@@ -73,7 +73,7 @@ export const status = {
  * - soon: 7일 이내
  * - normal: 30일 이내 / later: 한 달 이상, 흰 바탕
  * - rolling: 상시, 채우지 않고 흰 바탕 + 보라 200 테두리 + 600 글씨 (마감 단계가 아니라서)
- * 마감은 purple-50 바탕 + purple-500 글씨
+ * 마감은 slate-100 바탕 + slate-500 글씨
  */
 export const deadline = {
   urgent: { DEFAULT: purple[700], solid: purple[400], soft: "#EAD6F5", line: purple[200] },

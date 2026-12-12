@@ -480,3 +480,154 @@ def test_deleted_notice_id_is_not_reused(auth):
     flag_notice(auth, SID)
     remove(auth, SID)
     assert SID in repository.read_all_scholarship_ids(session.get_engine())
+
+
+def test_approved_documents_change_keeps_known_issuers_and_finds_new_ones(auth):
+    base = BASE[SID].documents
+    documents = [{"name": base[1].name, "required": True}, {"name": "재학증명서", "required": False}]
+    changes = draft(auth, SID, fields_of(SID, documents=documents)).json()["record"]["history"][0]["changes"]
+    assert any(c["key"] == "documents" and c["after"] == f"필수: {base[1].name}\n선택: 재학증명서" for c in changes)
+    approve(auth, SID)
+    saved = client.get(f"/scholarships/{SID}").json()["documents"]
+    assert [(d["name"], d["required"]) for d in saved] == [(base[1].name, True), ("재학증명서", False)]
+    assert saved[0]["issuer_id"] == base[1].issuer_id and saved[1]["issuer_id"]
+
+
+def test_fields_without_documents_keep_the_notice_documents():
+    fields = fields_from_scholarship(BASE[SID]).model_copy(update={"documents": None})
+    assert apply_fields(BASE[SID], fields).documents == BASE[SID].documents
+
+
+def test_editing_source_category_link_method_and_recommendation(auth):
+    changes = dict(source="internal", category="기타", source_url="https://example.com/notice", method="visit", recommendation="yes", recommendation_from="학과장")
+    record = draft(auth, SID, fields_of(SID, **changes)).json()["record"]
+    labels = {c["label"] for c in record["history"][0]["changes"]}
+    assert {"구분", "유형", "공고 원문 링크", "제출 방법", "추천서", "추천인"} <= labels
+    approve(auth, SID)
+    saved = client.get(f"/scholarships/{SID}").json()
+    assert (saved["source"], saved["category"], saved["source_url"], saved["application"]["method"]) == ("internal", "기타", "https://example.com/notice", "visit")
+    assert saved["application"]["recommendation"] == {"required": True, "from": "학과장"}
+
+
+def test_bad_source_url_is_refused(auth):
+    res = draft(auth, SID, fields_of(SID, source_url="example.com"))
+    assert res.status_code == 422 and "공고 원문 링크" in res.text
+
+
+def test_old_drafts_without_new_fields_keep_the_notice_values():
+    fields = EditableFields(**{k: v for k, v in fields_from_scholarship(BASE[SID]).model_dump().items() if k not in {"source", "category", "source_url", "method", "recommendation", "recommendation_from", "documents"}})
+    assert apply_fields(BASE[SID], fields) == BASE[SID]
+
+
+def test_approved_forms_change_shows_the_form_to_students(auth):
+    forms = [{"name": "신청서", "required": True, "file": "EX-2026-025_guide.pdf"}, {"name": "온라인 양식", "required": False, "download_url": "https://example.com/form"}]
+    changes = draft(auth, SID, fields_of(SID, forms=forms)).json()["record"]["history"][0]["changes"]
+    assert any(c["key"] == "forms" and "[필수] 신청서 (EX-2026-025_guide.pdf)" in c["after"] for c in changes)
+    approve(auth, SID)
+    saved = client.get(f"/scholarships/{SID}").json()["application"]["forms"]
+    assert [(f["name"], f["raw_file"], f["download_url"]) for f in saved] == [("신청서", "EX-2026-025_guide.pdf", None), ("온라인 양식", None, "https://example.com/form")]
+
+
+def test_form_link_must_be_a_web_address(auth):
+    res = draft(auth, SID, fields_of(SID, forms=[{"name": "신청서", "download_url": "javascript:alert(1)"}]))
+    assert res.status_code == 422 and "양식 링크" in res.text
+
+
+def test_admin_can_add_remove_and_retype_conditions(auth):
+    base = client.get(f"/scholarships/{SID}").json()["conditions"]
+    first = fields_of(SID)["conditions"][0]
+    condition_list = [
+        {"source": 0, "type": "exclude", "text": first},
+        {"type": "preferred", "text": "봉사활동 100시간 이상"},
+    ]
+    changes = draft(auth, SID, fields_of(SID, condition_list=condition_list)).json()["record"]["history"][0]["changes"]
+    assert any(c["key"] == "conditions" and "[우대] 봉사활동 100시간 이상" in c["after"] for c in changes)
+    approve(auth, SID)
+    saved = client.get(f"/scholarships/{SID}").json()["conditions"]
+    assert len(saved) == 2
+    assert saved[0]["type"] == "exclude" and saved[0]["field"] == base[0]["field"] and saved[0]["evidence"] == base[0]["evidence"]
+    assert saved[1]["type"] == "preferred" and saved[1]["op"] == "manual" and saved[1]["value"] == "봉사활동 100시간 이상"
+
+
+def test_conditions_cannot_all_be_removed(auth):
+    res = draft(auth, SID, fields_of(SID, condition_list=[{"type": "required", "text": "  "}]))
+    assert res.status_code == 422 and "하나 이상" in res.text
+
+
+def test_approved_prep_info_reaches_students(auth):
+    prep = {
+        "purpose": "지역 인재 육성",
+        "evaluation_points": ["리더십", " "],
+        "evaluation": [{"item": "서류", "weight": 60}],
+        "essays": [{"title": "지원 동기", "prompt": "지원 동기를 적으세요", "limit": "500자 이내"}, {"prompt": "  "}],
+        "writing_rules": ["A4 2쪽 이내"],
+        "ai_policy": "AI로 쓴 글은 불합격",
+    }
+    changes = draft(auth, SID, fields_of(SID, prep=prep)).json()["record"]["history"][0]["changes"]
+    assert {c["label"] for c in changes} >= {"장학 취지", "자기소개서 문항", "AI 활용 규정"}
+    approve(auth, SID)
+    s = client.get(f"/scholarships/{SID}").json()
+    assert s["purpose"] == "지역 인재 육성" and s["evaluation_points"] == ["리더십"]
+    app = s["application"]
+    assert app["essays"] == [{"title": "지원 동기", "prompt": "지원 동기를 적으세요", "limit": "500자 이내"}]
+    assert app["evaluation"] == [{"item": "서류", "weight": 60}]
+    assert app["writing_rules"] == ["A4 2쪽 이내"] and app["ai_policy"] == "AI로 쓴 글은 불합격"
+
+
+def test_admin_can_regroup_and_set_posted_date(auth):
+    groups = client.get("/admin/groups", headers=auth).json()["items"]
+    daesan = next(g for g in groups if g["group_id"] == "DAESAN-SCHOLARSHIP")
+    assert daesan["rounds"] >= 2 and any(g["group_id"] == BASE[SID].group_id for g in groups)
+    changes = draft(auth, SID, fields_of(SID, group_id="DAESAN-SCHOLARSHIP", posted_at="2026-11-01")).json()["record"]["history"][0]["changes"]
+    assert {c["label"] for c in changes} >= {"같은 장학 묶음", "공고 게시일"}
+    approve(auth, SID)
+    s = client.get(f"/scholarships/{SID}").json()
+    assert s["group_id"] == "DAESAN-SCHOLARSHIP" and s["posted_at"] == "2026-11-01"
+
+
+def test_group_id_must_be_simple_text(auth):
+    res = draft(auth, SID, fields_of(SID, group_id="대산 장학"))
+    assert res.status_code == 422 and "같은 장학 묶음" in res.text
+
+
+def test_file_label_shows_to_students(auth):
+    name = next(a["name"] for a in client.get(f"/scholarships/{SID}").json()["attachments"])
+    changes = draft(auth, SID, fields_of(SID, file_labels={name: "모집 요강"})).json()["record"]["history"][0]["changes"]
+    assert any(c["label"] == "파일 이름" and "모집 요강" in c["after"] for c in changes)
+    approve(auth, SID)
+    labels = {a["name"]: a["label"] for a in client.get(f"/scholarships/{SID}").json()["attachments"]}
+    assert labels[name] == "모집 요강"
+
+
+def test_empty_saved_body_keeps_notice_body():
+    base = scholarships.load_scholarships_from_files().items[0]
+    fields = fields_from_scholarship(base).model_copy(update={"notice_text": ""})
+    assert base.notice_text
+    assert apply_fields(base, fields).notice_text == base.notice_text
+
+
+def test_old_approved_conditions_do_not_break_admin_list(auth):
+    approved = fields_of(SID)
+    approved["conditions"] = approved["conditions"][:-1]
+    repository.save_edit(
+        session.get_engine(), SID,
+        {"state": "approved", "approved": approved, "draft": None, "last_verified_at": None, "changed_at": None},
+        {"at": "2026-11-30T00:00:00+00:00", "by": "t", "action": "approve", "note": None, "changes": []},
+    )
+    response = client.get("/admin/scholarships", headers=auth)
+    assert response.status_code == 200
+    assert SID in [i["scholarship_id"] for i in response.json()["items"]]
+    assert SID in list_ids()
+    record = client.get(f"/admin/scholarships/{SID}", headers=auth).json()["record"]
+    assert len(record["approved"]["conditions"]) == len(BASE[SID].conditions)
+
+
+def test_old_saved_edit_shows_notice_body(auth):
+    approved = fields_of(SID, notice_text="")
+    repository.save_edit(
+        session.get_engine(), SID,
+        {"state": "approved", "approved": approved, "draft": approved, "last_verified_at": None, "changed_at": None},
+        {"at": "2026-11-30T00:00:00+00:00", "by": "t", "action": "approve", "note": None, "changes": []},
+    )
+    record = client.get(f"/admin/scholarships/{SID}", headers=auth).json()["record"]
+    assert record["approved"]["notice_text"] == record["draft"]["notice_text"] == BASE[SID].notice_text

@@ -293,15 +293,25 @@ def clean_post_award_items(items: Any, pages: list[Page], condition_count: int =
 
 
 HAS_EXCEPTION = re.compile(r"(?<![가-힣])단\s*[,，]|다만|예외")
-TELLS_EXCEPTION = re.compile(r"괜찮|가능|예외|제외|수 있|말고|빼고")
+WORD = re.compile(r"[가-힣A-Za-z0-9]{2,}")
+COMMON_STEMS = {"장학", "가능", "지급", "수혜", "지원", "경우", "해당", "예외", "제외", "원칙"}
+
+
+def _stems(text: str) -> set[str]:
+    return {word[:2] for word in WORD.findall(text)} - COMMON_STEMS
 
 
 def missing_exceptions(items: list[PostAward]) -> list[str]:
-    return [
-        f"'{item.title}'의 원문에 예외가 있어요. 설명에 적혀 있는지 확인해 주세요"
-        for item in items
-        if HAS_EXCEPTION.search(item.evidence or "") and not TELLS_EXCEPTION.search(f"{item.title} {item.detail or ''}")
-    ]
+    notes = []
+    for item in items:
+        evidence = item.evidence or ""
+        found = HAS_EXCEPTION.search(evidence)
+        if not found:
+            continue
+        stems = _stems(evidence[found.end():]) - _stems(evidence[:found.start()])
+        if stems and not stems & _stems(f"{item.title} {item.detail or ''}"):
+            notes.append(f"'{item.title}'의 원문에 예외가 있어요. 설명에 적혀 있는지 확인해 주세요")
+    return notes
 
 
 DATE_FIELDS = {"recruit_start": "recruit_start", "school_deadline": "deadline_school", "foundation_deadline": "deadline_foundation"}
@@ -444,6 +454,10 @@ def extract(
     for key, allowed in (("source", ("internal", "external")), ("category", get_args(Category))):
         fields[key] = basic[key] if basic.get(key) in allowed else ""
     fields["method"] = app["method"] if app.get("method") in ("online", "email", "visit", "foundation_site") else ""
+    recommendation = app.get("recommendation") if isinstance(app.get("recommendation"), dict) else {}
+    if recommendation.get("required") in (True, False):
+        fields["recommendation"] = "yes" if recommendation["required"] else "no"
+        fields["recommendation_from"] = _text(recommendation.get("from"), 100) if recommendation["required"] else ""
     url = _text(app.get("submit_url"), 500)
     if re.fullmatch(r"([A-Za-z0-9-]+\.)+[A-Za-z]{2,}(/\S*)?", url):
         url = f"https://{url}"

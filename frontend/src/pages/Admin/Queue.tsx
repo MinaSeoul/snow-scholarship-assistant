@@ -181,7 +181,7 @@ export default function AdminQueuePage() {
                 return (
                   <li key={s.scholarship_id}>
                     <Link to={`/admin/scholarships/${encodeURIComponent(s.scholarship_id)}`} className="flex items-center gap-4 px-4 py-3.5 hover:bg-purple-50 sm:px-5">
-                      <ReviewStateBadge state={s.state} className="w-28 justify-center" />
+                      <ReviewStateBadge state={s.state} className="w-20 justify-center" />
                       <div className="min-w-0 flex-1">
                         <p className="text-wrap-ko truncate font-bold text-slate-900">{s.name}</p>
                         <p className="mt-0.5 flex flex-wrap gap-x-2 text-xs text-slate-500">

@@ -9,6 +9,7 @@
 """
 import json
 import logging
+import re
 from dataclasses import dataclass, field
 from datetime import datetime
 from pathlib import Path
@@ -20,6 +21,14 @@ from app.models import Issuer, Scholarship
 from app.services.dates import business_days_before, dday_pair, deadline_text, now_kst
 
 log = logging.getLogger("ssa.documents")
+
+def issuer_id_for(name: str, issuers: dict[str, Issuer]) -> str | None:
+    plain = re.sub(r"\s", "", name)
+    for issuer in issuers.values():
+        if re.sub(r"\s|\(.*?\)", "", issuer.document) in plain:
+            return issuer.id
+    return None
+
 
 ISSUERS_PATH = Path(__file__).resolve().parents[3] / "data" / "issuers.json"
 

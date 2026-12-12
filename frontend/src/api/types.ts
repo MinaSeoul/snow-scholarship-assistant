@@ -1926,10 +1926,52 @@ export interface components {
              */
             post_award?: components["schemas"]["PostAward"][] | null;
             /**
+             * Documents
+             * @description 제출 서류. 비우면 기본 공고 값을 그대로 씀
+             */
+            documents?: { name: string; required?: boolean }[] | null;
+            /**
+             * Forms
+             * @description 지원 양식. 비우면 기본 공고 값을 그대로 씀
+             */
+            forms?: { name: string; required?: boolean; file?: string | null; download_url?: string | null }[] | null;
+            /**
              * Conditions
              * @description 조건 순서대로 기준값 (목록은 ', '로 이어 씀)
              */
             conditions?: string[];
+            /**
+             * File Labels
+             * @description 첨부 파일 이름 → 학생에게 보일 이름. 비우면 기본 공고 값을 그대로 씀
+             */
+            file_labels?: { [key: string]: string } | null;
+            /**
+             * Group Id
+             * @description 같은 장학 묶음 ID(이맘때 공고). 비우면(null) 기본 공고 값을 그대로 씀
+             */
+            group_id?: string | null;
+            /**
+             * Posted At
+             * @description 공고 게시일 YYYY-MM-DD. 빈 글자면 지움, null이면 기본 공고 값을 그대로 씀
+             */
+            posted_at?: string | null;
+            /**
+             * Prep
+             * @description 지원 준비 정보(취지·평가·문항·작성 규칙·AI 규정). 비우면 기본 공고 값을 그대로 씀
+             */
+            prep?: {
+                purpose?: string;
+                evaluation_points?: string[];
+                evaluation?: { item: string; weight?: number | null }[];
+                essays?: { title?: string; prompt: string; limit?: string }[];
+                writing_rules?: string[];
+                ai_policy?: string;
+            } | null;
+            /**
+             * Condition List
+             * @description 조건 추가·삭제·종류 변경. 있으면 conditions 대신 씀
+             */
+            condition_list?: { source?: number | null; type?: "required" | "exclude" | "preferred"; text: string }[] | null;
         };
         /**
          * Essay
@@ -3520,6 +3562,11 @@ export interface components {
             source_url?: string | null;
             /** Raw Files */
             raw_files?: string[];
+            /**
+             * File Labels
+             * @description 첨부 파일 이름 → 학생 화면에 보일 이름 (관리자가 고친 것만)
+             */
+            file_labels?: { [key: string]: string };
             /** Posted At */
             posted_at?: string | null;
             /** Collected At */
@@ -3627,6 +3674,11 @@ export interface components {
             source_url?: string | null;
             /** Raw Files */
             raw_files?: string[];
+            /**
+             * File Labels
+             * @description 첨부 파일 이름 → 학생 화면에 보일 이름 (관리자가 고친 것만)
+             */
+            file_labels?: { [key: string]: string };
             /** Posted At */
             posted_at?: string | null;
             /** Collected At */
