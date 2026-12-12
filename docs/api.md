@@ -927,6 +927,7 @@ VS-0007 두 번째 질문 때 SNOWCHAT에 보내는 `messages`
 - `vague[{sentence, chars, question}]`: 막연한 문장(최대 3개)과 구체화 질문.
 - `length_fix{status(over/under), current, target, unit, trim[{sentence, chars, reason}], after_trim, after_trim_status, expand[{target, advice}]}`: 넘치면 줄일 후보 문장과 **뺀 뒤 길이(코드 계산)**, 모자라면 더 보여 줄 평가 요소. 분량이 맞거나 없으면 `null`.
 - `plan_check[{step, status(있음/약함/없음), advice}]`: `plan`을 보냈을 때만.
+- 공고 상세 `application.essays[]`에는 `summary`(문항 요구를 평가 요소 이름처럼 줄인 명사구, 조건은 빼지 않음)가 있어요. 화면은 점검 전에도 이 값을 「이 문항의 평가 요소」 첫 항목으로 보여 주고, 없으면 점검 응답의 `question_summary`, 그것도 없으면 원문 첫 문장을 줄여 보여 줘요. 관리자가 문항 원문을 고치면 요약은 비워져요
 - `cross_check[{type(중복/불일치/빠짐), essays, detail}]`: `other_answers`가 있을 때만. `essays`는 지금 문항과 보낸 문항 번호만 남겨요.
 
 ### POST /feedback/coach (소재 찾기 대화)

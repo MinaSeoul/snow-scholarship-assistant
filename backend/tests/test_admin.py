@@ -569,9 +569,27 @@ def test_approved_prep_info_reaches_students(auth):
     s = client.get(f"/scholarships/{SID}").json()
     assert s["purpose"] == "지역 인재 육성" and s["evaluation_points"] == ["리더십"]
     app = s["application"]
-    assert app["essays"] == [{"title": "지원 동기", "prompt": "지원 동기를 적으세요", "limit": "500자 이내"}]
+    assert app["essays"] == [{"title": "지원 동기", "prompt": "지원 동기를 적으세요", "summary": None, "limit": "500자 이내"}]
     assert app["evaluation"] == [{"item": "서류", "weight": 60}]
     assert app["writing_rules"] == ["A4 2쪽 이내"] and app["ai_policy"] == "AI로 쓴 글은 불합격"
+
+
+def test_essay_summary_survives_admin_prep_edit_unless_prompt_changes():
+    """화면이 summary를 모르고 보내도 원문이 그대로면 기존 요약을 지키고, 원문을 고치면 요약을 비운다 (화면이 원문을 줄여 보여 줌)."""
+    from app.services.admin_edits import EssayEntry, PrepInfo, apply_prep
+
+    base = {"application": {"essays": [{"title": "학업 계획서", "prompt": "앞으로의 학업 계획을 구체적으로 기재하시기 바랍니다.", "summary": "구체적인 학업 계획", "limit": None}]}}
+    kept = PrepInfo(essays=[EssayEntry(title="학업 계획서", prompt="앞으로의 학업 계획을 구체적으로 기재하시기 바랍니다.")])
+    apply_prep(base, kept)
+    assert base["application"]["essays"][0]["summary"] == "구체적인 학업 계획"
+
+    changed = PrepInfo(essays=[EssayEntry(title="학업 계획서", prompt="학업 계획과 연구 계획을 쓰세요.")])
+    apply_prep(base, changed)
+    assert "summary" not in base["application"]["essays"][0]
+
+    explicit = PrepInfo(essays=[EssayEntry(prompt="학업 계획", summary="학업 계획")])
+    apply_prep(base, explicit)
+    assert base["application"]["essays"][0]["summary"] == "학업 계획"
 
 
 def test_admin_can_regroup_and_set_posted_date(auth):

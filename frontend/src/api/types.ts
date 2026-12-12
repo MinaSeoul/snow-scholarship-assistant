@@ -2343,6 +2343,12 @@ export interface components {
              */
             prompt: string;
             /**
+             * Summary
+             * @description 문항이 요구하는 내용을 평가 요소 이름처럼 줄인 명사구(원문의 조건은 빼지 않음). 화면의 「이 문항의 평가 요소」 첫 항목으로 쓴다. 없으면 화면이 원문을 줄여 보여 준다
+             * @example 구체적인 학업 계획(석·박사는 연구 계획 포함)
+             */
+            summary?: string | null;
+            /**
              * Limit
              * @example 1,000자 이내
              */
@@ -2518,6 +2524,11 @@ export interface components {
             title: string;
             /** Prompt */
             prompt: string;
+            /**
+             * Summary
+             * @default
+             */
+            summary: string;
             /**
              * Limit
              * @default

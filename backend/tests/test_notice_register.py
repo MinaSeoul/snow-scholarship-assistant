@@ -323,7 +323,7 @@ def test_registered_form_file_shows_as_a_form(auth):
 def test_registered_prep_info_is_saved(auth):
     prep = {"purpose": "취지", "essays": [{"prompt": "지원 동기"}], "writing_rules": ["1쪽 이내"], "ai_policy": ""}
     saved = register(auth, [("공고.pdf", PDF)], prep=prep).json()["scholarship"]
-    assert saved["purpose"] == "취지" and saved["application"]["essays"] == [{"title": None, "prompt": "지원 동기", "limit": None}]
+    assert saved["purpose"] == "취지" and saved["application"]["essays"] == [{"title": None, "prompt": "지원 동기", "summary": None, "limit": None}]
     assert saved["application"]["writing_rules"] == ["1쪽 이내"] and saved["application"]["ai_policy"] is None
 
 

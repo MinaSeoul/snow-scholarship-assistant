@@ -164,7 +164,7 @@ export function prepOf(s: ScholarshipDetail): PrepInfo {
     purpose: s.purpose ?? "",
     evaluation_points: s.evaluation_points ?? [],
     evaluation: (app?.evaluation ?? []).map((e) => ({ item: e.item, weight: e.weight ?? null })),
-    essays: (app?.essays ?? []).map((e) => ({ title: e.title ?? "", prompt: e.prompt, limit: e.limit ?? "" })),
+    essays: (app?.essays ?? []).map((e) => ({ title: e.title ?? "", prompt: e.prompt, summary: e.summary ?? "", limit: e.limit ?? "" })),
     writing_rules: app?.writing_rules ?? [],
     ai_policy: app?.ai_policy ?? "",
   };

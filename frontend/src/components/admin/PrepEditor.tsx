@@ -7,7 +7,7 @@ export interface PrepInfo {
   purpose: string;
   evaluation_points: string[];
   evaluation: { item: string; weight?: number | null }[];
-  essays: { title?: string; prompt: string; limit?: string }[];
+  essays: { title?: string; prompt: string; summary?: string; limit?: string }[];
   writing_rules: string[];
   ai_policy: string;
 }
@@ -44,7 +44,7 @@ export function PrepEditor({ value, onChange }: { value: PrepInfo; onChange: (va
                   <input className={INPUT} maxLength={200} value={essay.title ?? ""} onChange={(e) => setEssay(i, { title: e.target.value })} placeholder="문항 제목 (선택)" aria-label={`문항 ${i + 1} 제목`} />
                   <input className={INPUT} maxLength={100} value={essay.limit ?? ""} onChange={(e) => setEssay(i, { limit: e.target.value })} placeholder="분량 (예: 1,000자 이내)" aria-label={`문항 ${i + 1} 분량`} />
                 </div>
-                <textarea className={TEXTAREA} maxLength={2000} value={essay.prompt} onChange={(e) => setEssay(i, { prompt: e.target.value })} placeholder="문항 내용 (공고 원문 그대로)" aria-label={`문항 ${i + 1} 내용`} />
+                <textarea className={TEXTAREA} maxLength={2000} value={essay.prompt} onChange={(e) => setEssay(i, { prompt: e.target.value, summary: "" })} placeholder="문항 내용 (공고 원문 그대로)" aria-label={`문항 ${i + 1} 내용`} />
               </div>
               <Button type="button" variant="ghost" className="w-10 justify-self-end px-0" onClick={() => set("essays", value.essays.filter((_, n) => n !== i))} aria-label={`문항 ${i + 1} 지우기`}><Trash2 className="h-4 w-4" /></Button>
             </div>
