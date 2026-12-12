@@ -125,6 +125,17 @@ def test_missing_exception_is_pointed_out(detail, warned):
     assert bool(notice_extract.missing_exceptions([item])) is warned
 
 
+@pytest.mark.parametrize("title, detail, evidence, warned", [
+    ("교환학생을 가면 증빙 서류를 내야 해요", None, "다만, 재단에 교환학생 프로그램 참여 관련 증빙 서류를 제출하셔야 하며", False),
+    ("성적 3.0 이상을 유지해야 해요", "재학 중인 학기에만 지급돼요.", "직전 2개 학기 성적 3.0 이상 충족 시 계속 지원(단, 재학 중인 학기에만 장학금 지원)", False),
+    ("등록금 유형은 함께 받을 수 없어요", None, "유형 Ⅰ(등록금): 중복 수혜 불가 (단, 타 장학금 액수가 등록금에 미달 시 차액 범위 내 지급 가능)", True),
+    ("등록금 유형은 함께 받을 수 없어요", "차액만큼은 받을 수 있어요.", "유형 Ⅰ(등록금): 중복 수혜 불가 (단, 타 장학금 액수가 등록금에 미달 시 차액 범위 내 지급 가능)", False),
+])
+def test_exception_check_looks_at_what_the_exception_says(title, detail, evidence, warned):
+    item = notice_extract.PostAward(kind="duplicate", title=title, detail=detail, evidence=evidence)
+    assert bool(notice_extract.missing_exceptions([item])) is warned
+
+
 def test_post_award_request_lists_the_conditions(auth):
     seen = []
     def spy(request):
