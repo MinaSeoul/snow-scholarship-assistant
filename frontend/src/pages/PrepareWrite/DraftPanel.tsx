@@ -4,7 +4,6 @@ import { type EssayDraftParagraph, type EssayDraftResponse } from "@/api/client"
 import { SECTION_TITLE } from "@/components/common/SectionTitle";
 import { Button } from "@/components/ui/button";
 import { ToolbarButton } from "./ToolbarButton";
-import { cn } from "@/lib/utils";
 import { EXPERIENCES_MAX } from "@/pages/Prepare/writing";
 
 /** 소재 찾기 정리에서 소재 줄만 뽑아 보여 준다 (「- 문항 N (제목): 소재」의 머리를 떼고, 구성 단계 줄은 넘긴다) */
@@ -79,12 +78,6 @@ function SelectedList({ rows, more = 0 }: { rows: string[]; more?: number }) {
     </ul>
   );
 }
-
-const STATUS: Record<EssayDraftParagraph["status"], { label: string; style: string; hint: string | null }> = {
-  ok: { label: "인용 확인됨", style: "border-eligible-line bg-eligible-soft text-eligible", hint: null },
-  check_numbers: { label: "숫자 확인", style: "border-brand-line bg-white text-primary", hint: "글 속 숫자·날짜가 근거와 다를 수 있어요. 내 자료와 맞는지 확인해 주세요." },
-  no_source: { label: "근거 없음", style: "border-ineligible-line bg-ineligible-soft text-ineligible", hint: "내 자료에서 근거를 찾지 못한 문단이에요. 사실이 아니면 빼거나 고쳐 주세요." },
-};
 
 /** 「내 자료로 초안 만들기」: 마스터 자소서와 경험 목록(내가 쓴 내용)만 재료로 AI가 초안을 쓰고, 문단마다 근거를 보여 준다.
  *  초안은 서버에 저장되지 않는다. 읽고 고쳐 쓸 문단만 초안에 넣는다. */
@@ -182,33 +175,6 @@ export function DraftPanel(props: Props) {
           ) : (
             <>
               {result.paragraphs.length === 0 && <p className="text-wrap-ko rounded-lg bg-white px-3 py-2.5 text-[13px] leading-6 text-ink-sub">내 자료만으로는 이 문항을 쓸 수 있는 내용이 부족해서 초안을 쓰지 않았어요. 아래 빈 곳을 채워 보세요.</p>}
-              <ol className="flex flex-col gap-2.5">
-                {result.paragraphs.map((p, i) => {
-                  const st = STATUS[p.status];
-                  return (
-                    <li key={i} className="rounded-xl border border-line bg-white px-3.5 py-3">
-                      <div className="mb-1.5 flex flex-wrap items-center gap-2">
-                        <span className="grid h-5 w-5 place-items-center rounded-full bg-brand-soft text-xs font-bold text-brand">{i + 1}</span>
-                        {p.shows && <span className="text-xs font-semibold text-ink-sub">보여 주는 것: {p.shows}</span>}
-                        <span className={cn("rounded-lg border px-2 py-0.5 text-xs font-bold", st.style)}>{st.label}</span>
-                      </div>
-                      <p className="text-wrap-ko whitespace-pre-wrap text-sm leading-7 text-ink">{p.text}</p>
-                      {st.hint && <p className="text-wrap-ko mt-1 text-xs leading-5 text-ink-sub">{st.hint}{p.unverified_numbers.length > 0 && ` (확인할 숫자: ${p.unverified_numbers.join(", ")})`}</p>}
-                      {p.sources.length > 0 && (
-                        <details className="mt-1.5">
-                          <summary className="cursor-pointer text-xs font-semibold text-brand">근거 {p.sources.length}개 보기</summary>
-                          <ul className="mt-1.5 flex flex-col gap-1.5">
-                            {p.sources.map((s, j) => (
-                              <li key={j} className="text-wrap-ko border-l-2 border-brand-line pl-2.5 text-xs leading-5 text-ink-sub"><b className="text-ink">{s.label}</b> · “{s.quote}”</li>
-                            ))}
-                          </ul>
-                        </details>
-                      )}
-                    </li>
-                  );
-                })}
-              </ol>
-
               {result.paragraphs.length > 0 && (
                 <p className="text-wrap-ko flex items-center gap-1.5 text-[13px] font-semibold text-eligible"><Check className="h-4 w-4 shrink-0" strokeWidth={2.75} />만든 초안을 아래 「초안 쓰기」 칸에 넣었어요. 거기서 직접 고쳐 쓰면 돼요.</p>
               )}
