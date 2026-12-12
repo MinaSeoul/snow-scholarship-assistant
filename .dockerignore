@@ -12,6 +12,7 @@ docs
 eval
 studio
 openapi.json
-# 원본 공고 파일과 추출 중간 산출물은 서버가 읽지 않아요
-data/raw
+# 공고 원문은 첨부파일 제공에 사용하고, 원본 목록과 추출 중간 산출물은 제외해요
+data/raw/*
+!data/raw/originals/
 data/staging
