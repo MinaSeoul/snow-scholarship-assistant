@@ -1,7 +1,7 @@
-import { Info, LoaderCircle, PenLine, Trash2 } from "lucide-react";
-import { type ReactNode } from "react";
+import { Check, Copy, Info, LoaderCircle, PenLine, Trash2 } from "lucide-react";
+import { useState, type ReactNode } from "react";
 import { Button } from "@/components/ui/button";
-import { ToolbarButton } from "./ToolbarButton";
+import { ToolbarButton, ToolbarDivider } from "./ToolbarButton";
 import {
   DRAFT_MAX,
   REVIEW_MIN,
@@ -49,6 +49,16 @@ type Props = {
 /** 문항 하나의 초안 편집기와 점검. 링커리어 자소서 화면처럼 문항 카드 → 큰 편집기 → 글자 수·분량 정하기 → 점검. */
 export function EssayEditor(props: Props) {
   const { essay, onChange, announcedLimit } = props;
+  const [copied, setCopied] = useState(false);
+  const copyDraft = async () => {
+    try {
+      await navigator.clipboard.writeText(essay.draft.trim());
+      setCopied(true);
+      window.setTimeout(() => setCopied(false), 2000);
+    } catch {
+      setCopied(false);
+    }
+  };
   const limitText = announcedLimit ?? (normalizeLimitInput(essay.limitOverride) || null);
   const limit = parseLimit(limitText);
   const unitWord = limit?.unit === "bytes" ? "바이트" : "자";
@@ -96,7 +106,12 @@ export function EssayEditor(props: Props) {
       <section aria-label="초안 쓰기" className="flex flex-col gap-3">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h3 className={SECTION_TITLE}>초안 쓰기</h3>
-        {/* 「전체」 탭의 「작성 내용 모두 지우기」와 같은 글자 버튼 */}
+        <div className="flex items-center gap-3">
+        <ToolbarButton tone={copied ? "done" : "default"} onClick={() => void copyDraft()} disabled={!essay.draft.trim()}>
+          {copied ? <Check /> : <Copy />}
+          {copied ? "복사했어요" : "초안 복사"}
+        </ToolbarButton>
+        <ToolbarDivider />
         <ToolbarButton
           tone="danger"
           onClick={() => {
@@ -106,6 +121,7 @@ export function EssayEditor(props: Props) {
         >
           <Trash2 />초안 지우기
         </ToolbarButton>
+        </div>
       </div>
       <div className="flex flex-col rounded-xl border bg-white focus-within:border-brand">
         <textarea

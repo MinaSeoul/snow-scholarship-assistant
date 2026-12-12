@@ -193,7 +193,7 @@ function Writer({
   const multi = essays.length > 1;
   const criteria = useMemo(() => feedbackCriteria(scholarship), [scholarship]);
   const totalLimit = findTotalLimit(app?.writing_rules);
-  const { doc, loaded, saving, savedAt, saveNow, updateEssay, updateDraftWith, updateDoc, clearAll } = useWritingStore(studentId, scholarship.id);
+  const { doc, loaded, saving, savedAt, saveNow, updateEssay, updateDraftWith, updateDoc } = useWritingStore(studentId, scholarship.id);
 
   // 탭: ?essay=all | 0,1,2… (문항이 1개 이하면 탭 없이 0)
   const param = searchParams.get("essay");
@@ -560,11 +560,6 @@ ${res.length_note}` : ""} 마음에 안 들면 직접 고치거나 다시 말씀
                 onToggle={() => setFitOpen((v) => !v)}
               />
             }
-            onClearAll={() => {
-              clearAll();
-              setTurns({});
-              setFitSaved(null);
-            }}
           />
           </>
         ) : (

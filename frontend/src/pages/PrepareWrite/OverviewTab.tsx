@@ -1,5 +1,5 @@
 import { SectionTitle } from "@/components/common/SectionTitle";
-import { ArrowRight, Check, PenLine, ChevronsDownUp, ChevronsUpDown, Copy, Trash2 } from "lucide-react";
+import { ArrowRight, Check, PenLine, ChevronsDownUp, ChevronsUpDown, Copy } from "lucide-react";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { ToolbarButton, ToolbarDivider } from "./ToolbarButton";
@@ -29,10 +29,9 @@ type Props = {
   experiencesBox: ReactNode;
   /** 경험 목록 카드 안, 경험 입력 아래에 붙는 「내 자료가 이 공고에 맞는지 보기」 */
   fitCard?: ReactNode;
-  onClearAll: () => void;
 };
 
-/** 「전체」 탭 왼쪽: 문항별 요약, 경험 목록(모든 탭 공유), 모든 문항 점검, 전체 지우기 */
+/** 「전체」 탭 왼쪽: 문항별 요약, 경험 목록(모든 탭 공유), 경험 목록 */
 /** 소재 배분 줄에서 "- 문항 1 (지원 동기):" 같은 머리말과 "→ 맞는 이유"를 떼고 소재만 남긴다 */
 function materialLines(carryOver: string): string[] {
   return carryOver
@@ -41,10 +40,9 @@ function materialLines(carryOver: string): string[] {
     .filter(Boolean);
 }
 
-export function OverviewTab({ rows, onOpen, experiencesBox, fitCard, onClearAll }: Props) {
+export function OverviewTab({ rows, onOpen, experiencesBox, fitCard }: Props) {
   const [openSet, setOpenSet] = useState<Set<number>>(new Set());
   const [copied, setCopied] = useState(false);
-  const [confirmClear, setConfirmClear] = useState(false);
   const toggleOpen = (i: number) =>
     setOpenSet((prev) => {
       const next = new Set(prev);
@@ -79,30 +77,8 @@ export function OverviewTab({ rows, onOpen, experiencesBox, fitCard, onClearAll 
               {copied ? <Check /> : <Copy />}
               {copied ? "복사했어요" : "전체 복사"}
             </ToolbarButton>
-            <ToolbarDivider />
-            <ToolbarButton tone="danger" onClick={() => setConfirmClear(true)} disabled={confirmClear}>
-              <Trash2 />작성 내용 모두 지우기
-            </ToolbarButton>
           </div>
         </div>
-        {/* 한 번 누르면 바로 지우지 않고, 그 자리에서 다시 확인한 뒤에만 지운다 */}
-        {confirmClear && (
-          <div role="alertdialog" aria-label="작성 내용 삭제 확인" className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-ineligible-line bg-ineligible-soft px-3 py-2">
-            <span className="text-xs font-bold text-ineligible">초안·구성·소재·점검 결과·경험 목록이 이 브라우저에서 모두 지워져요. 정말 지울까요?</span>
-            <span className="flex items-center gap-2">
-              <Button
-                className="h-8 px-3.5 text-[13px] bg-ineligible-solid text-white hover:bg-ineligible"
-                onClick={() => {
-                  setConfirmClear(false);
-                  onClearAll();
-                }}
-              >
-                지우기
-              </Button>
-              <Button className="h-8 px-3.5 text-[13px]" variant="outline" onClick={() => setConfirmClear(false)}>취소</Button>
-            </span>
-          </div>
-        )}
         <ul className="divide-y divide-slate-100 overflow-hidden rounded-xl border bg-white">
           {rows.map((r) => {
             const open = openSet.has(r.index);
