@@ -39,8 +39,6 @@ type Props = {
   onReview: () => void;
   reviewing: boolean;
   reviewError: string | null;
-  usePlan: boolean;
-  onUsePlan: (value: boolean) => void;
   otherTitles: string[]; // 함께 보낼 다른 문항 초안의 제목
   essayTitle: (index: number) => string;
   draftPanel?: ReactNode; // 「내 자료로 초안 만들기」 (AI 활용 규정이 없는 공고에서도 항상 선택 사항)
@@ -82,22 +80,18 @@ export function EssayEditor(props: Props) {
   const stale = !!essay.review && essay.reviewedDraft !== essay.draft;
 
   const topic = essayTopic(props.prompt);
+  const questionText = props.prompt?.trim() || null;
+  // 다른 요소 이름처럼 짧게: 점검 챗봇이 줄여 준 이름(점검 전에는 문항 원문의 첫 문장을 28자까지만, 나머지는 말줄임)(전체는 마우스를 올리면 보인다)
+  const questionLabel = essay.review?.question_summary || (questionText ? (() => { const first = questionText.split(/(?<=[.?!。])\s|\n/)[0].replace(/[.。]$/, ""); return first.length > 28 ? `${first.slice(0, 28)}…` : first; })() : "");
   return (
     <div className="flex min-w-0 flex-col gap-9">
-      {/* 문항 카드: 지금 어느 문항을 쓰는지 한눈에 보이게 제목을 크게, 문항 원문은 색 있는 카드로 */}
+      {/* 문항 제목: 모든 문항이 같은 모양(번호 + 주제). 길게 적힌 문항 원문은 아래 「초안 쓰기」 안내로 둔다 */}
       <div className="flex flex-col gap-2.5">
         {/* 탭의 「01 지원동기」와 같은 제목: 주제가 없는 문항은 문항 이름이 그 자리에 온다 */}
         <h2 className="flex items-baseline gap-2.5 text-2xl font-extrabold text-ink">
           <span className="tabular-nums">{String(props.number).padStart(2, "0")}</span>
           {topic ?? shortEssayTitle(props.title, props.number - 1)}
         </h2>
-        {props.prompt && !topic ? (
-          <p className={`${ITEM_TEXT} rounded-xl border bg-white px-4 py-3.5 sm:px-5`}>{props.prompt}</p>
-        ) : !topic && (
-          <p className={`${ITEM_TEXT} flex items-start gap-2 rounded-xl border bg-white px-4 py-3.5 sm:px-5`}>
-            <Info className="mt-0.5 h-4 w-4 shrink-0" />{props.formsNote ?? "공고에서 문항을 찾지 못했어요. 양식의 문항을 보며 써 주세요."}
-          </p>
-        )}
       </div>
 
       {props.draftPanel}
@@ -160,10 +154,19 @@ export function EssayEditor(props: Props) {
           </Button>
         </div>
         <p className={`${ITEM_TEXT}`}>공고의 평가 요소 기준으로 내 초안을 살펴보고, 총평과 고치면 좋을 점을 알려 줘요.</p>
-        {props.criteria.length > 0 && (
+        {!questionText && (
+          <p className="flex items-start gap-2 text-[13px] leading-6 text-ink-sub">
+            <Info className="mt-1 h-3.5 w-3.5 shrink-0" />{props.formsNote ?? "공고에서 문항을 찾지 못했어요. 양식의 문항을 보며 써 주세요."}
+          </p>
+        )}
+        {(props.criteria.length > 0 || questionText) && (
           <div className="flex flex-col gap-1.5">
-            <h4 className="text-[13px] font-bold text-purple-600">이 문항의 평가 요소 <span className="tabular-nums">{props.criteria.length}개</span></h4>
+            <h4 className="text-[13px] font-bold text-purple-600">이 문항의 평가 요소 <span className="tabular-nums">{props.criteria.length + (questionText ? 1 : 0)}개</span></h4>
             <ul className="flex flex-wrap gap-x-4 gap-y-1">
+              {/* 문항 원문이 요구하는 것도 다른 요소와 같은 짧은 이름으로 맨 앞에 둔다(원문은 마우스를 올리면 보인다) */}
+              {questionText && (
+                <li className="max-w-full truncate text-sm font-semibold text-ink" title={questionText}>{questionLabel}</li>
+              )}
               {props.criteria.map((c, i) => (
                 <li key={`${c.label}-${i}`} className="text-wrap-ko text-sm font-semibold text-ink">
                   {c.label}{c.weight && <span className="ml-1.5 text-xs font-bold text-ink-muted">{c.weight}</span>}
@@ -171,12 +174,6 @@ export function EssayEditor(props: Props) {
               ))}
             </ul>
           </div>
-        )}
-        {(essay.plan || essay.carryOver) && (
-          <label className="flex items-center gap-2 text-sm text-slate-600">
-            <input type="checkbox" className="h-4 w-4 accent-brand" checked={props.usePlan} onChange={(e) => props.onUsePlan(e.target.checked)} />
-            소재 찾기에서 정리한 소재·구성을 초안 만들기와 점검에 반영해요
-          </label>
         )}
         {countChars(essay.draft) < REVIEW_MIN && <span className="flex items-center gap-1 text-sm text-ink-muted"><PenLine className="h-4 w-4" />{REVIEW_MIN}자 이상 쓰면 점검할 수 있어요.</span>}
         {props.reviewError && <span className="text-sm text-ineligible">{props.reviewError}</span>}

@@ -108,6 +108,13 @@ def test_parse_review_keeps_not_applicable_criteria():
     assert out["criteria"][0]["advice"] is None
 
 
+def test_parse_review_keeps_question_summary_only_with_a_question():
+    import json
+    raw = json.dumps({"summary": "총평", "question_summary": "구체적인 학업 계획(석·박사는 연구 계획 포함)", "criteria": []}, ensure_ascii=False)
+    assert parse_review(raw, CRITERIA, DRAFT, has_question=True)["question_summary"] == "구체적인 학업 계획(석·박사는 연구 계획 포함)"
+    assert parse_review(raw, CRITERIA, DRAFT, has_question=False)["question_summary"] is None
+
+
 def test_parse_review_accepts_code_fence_and_rejects_garbage():
     assert parse_review("```json\n" + review_json() + "\n```", CRITERIA, DRAFT, True)["summary"]
     with pytest.raises(ValueError):

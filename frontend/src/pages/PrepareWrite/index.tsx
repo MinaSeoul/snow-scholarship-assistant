@@ -286,7 +286,6 @@ function Writer({
       truncated={composed.truncated}
     />
   );
-  const [usePlan, setUsePlan] = useState(true);
   const [reviewing, setReviewing] = useState<Record<number, boolean>>({});
   const [reviewErrors, setReviewErrors] = useState<Record<number, string | null>>({});
 
@@ -356,7 +355,7 @@ function Writer({
       experiences: composed.text || null,
       limit_override: !essays[index]?.limit && essay.limitOverride.trim() ? normalizeLimitInput(essay.limitOverride) : null,
       other_drafts: otherDrafts(index),
-      plan: usePlan ? (essay.plan ?? essay.carryOver ?? null) : null,
+      plan: essay.plan ?? essay.carryOver ?? null,
       current_draft: essay.draft.slice(0, DRAFT_MAX),
       revision: request,
     });
@@ -371,7 +370,7 @@ ${res.length_note}` : ""} 마음에 안 들면 직접 고치거나 다시 말씀
 
   // 방금 초안 칸에 넣은 AI 초안(문항별). 「다시 만들기」 때 그 글만 새 글로 바꾸고, 학생이 쓴 다른 글은 그대로 둔다
   const lastGenerated = useRef<Record<number, string>>({});
-  const generateDraft = async (index: number, withPlan: boolean = usePlan) => {
+  const generateDraft = async (index: number) => {
     const essay = essayOf(index);
     setDraftBusy((b) => ({ ...b, [index]: true }));
     setDraftErrors((e) => ({ ...e, [index]: null }));
@@ -384,7 +383,7 @@ ${res.length_note}` : ""} 마음에 안 들면 직접 고치거나 다시 말씀
         experiences: composed.text || null,
         limit_override: !essays[index]?.limit && essay.limitOverride.trim() ? normalizeLimitInput(essay.limitOverride) : null,
         other_drafts: otherDrafts(index),
-        plan: withPlan ? (essay.plan ?? essay.carryOver ?? null) : null,
+        plan: essay.plan ?? essay.carryOver ?? null,
       });
       setDraftResults((r) => ({ ...r, [index]: toDraftResult(res) }));
       const text = (res.text ?? "").trim();
@@ -438,7 +437,7 @@ ${res.length_note}` : ""} 마음에 안 들면 직접 고치거나 다시 말씀
         essay_index: essays.length ? index : null,
         draft: essay.draft,
         limit_override: !essays[index]?.limit && essay.limitOverride.trim() ? normalizeLimitInput(essay.limitOverride) : null,
-        plan: usePlan && essay.plan ? essay.plan : null,
+        plan: essay.plan ? essay.plan : null,
         other_answers: others,
       });
       updateEssay(index, { review: res, reviewedDraft: essay.draft });
@@ -579,8 +578,6 @@ ${res.length_note}` : ""} 마음에 안 들면 직접 고치거나 다시 말씀
             onReview={() => void runReview(active)}
             reviewing={!!reviewing[active]}
             reviewError={reviewErrors[active] ?? null}
-            usePlan={usePlan}
-            onUsePlan={setUsePlan}
             otherTitles={rows.filter((r) => r.index !== active && r.draft.trim()).map((r) => r.title)}
             essayTitle={titleOf}
             draftPanel={
@@ -605,7 +602,7 @@ ${res.length_note}` : ""} 마음에 안 들면 직접 고치거나 다시 말씀
                 result={draftResults[active] ?? null}
                 onGenerate={() => void generateDraft(active)}
                 onClose={() => setDraftResults((r) => ({ ...r, [active]: null }))}
-                planUsed={usePlan && !!(essayOf(active).plan ?? essayOf(active).carryOver)}
+                planUsed={!!(essayOf(active).plan ?? essayOf(active).carryOver)}
                 onOpenCoach={() => setCoachOpen(true)}
               />
               </div>
@@ -658,8 +655,7 @@ ${res.length_note}` : ""} 마음에 안 들면 직접 고치거나 다시 말씀
                     const i = active;
                     setConfirmDraft(false);
                     setCoachOpen(false);
-                    setUsePlan(true);
-                    void generateDraft(i, true);
+                    void generateDraft(i);
                   }}
                 >
                   초안 만들기

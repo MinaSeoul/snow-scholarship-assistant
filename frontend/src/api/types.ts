@@ -3415,6 +3415,8 @@ export interface components {
             summary: string;
             /** @description 문항이 묻는 것에 답했는지. 문항이 없으면 null */
             question_fit?: components["schemas"]["QuestionFit"] | null;
+            /** 문항이 요구하는 내용을 짧게 줄인 이름 (문항이 없으면 null) */
+            question_summary?: string | null;
             /** Criteria */
             criteria: components["schemas"]["CriterionFeedback"][];
             /**

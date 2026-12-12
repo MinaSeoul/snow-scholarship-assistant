@@ -916,7 +916,7 @@ VS-0007 두 번째 질문 때 SNOWCHAT에 보내는 `messages`
 - `evidence`가 초안에 그대로 없으면 `null`로 바꿔요(지어낸 인용 차단).
 - JSON을 읽을 수 없으면 502.
 
-응답 `{request_id, scholarship_id, essay_index, count{chars_with_spaces, chars_without_spaces, bytes_cp949, limit, limit_source, limit_unit, limit_status}, summary, question_fit{status, advice} | null, criteria[{criterion, status(충족/보완 필요/판단 어려움/해당 없음/서류로 평가/면접으로 평가), evidence, advice}], vague[], length_fix | null, plan_check[], cross_check[], credits, elapsed_ms}`
+응답 `{request_id, scholarship_id, essay_index, count{chars_with_spaces, chars_without_spaces, bytes_cp949, limit, limit_source, limit_unit, limit_status}, summary, question_fit{status, advice} | null, question_summary(문항 요구를 줄인 이름, 20자 안팎) | null, criteria[{criterion, status(충족/보완 필요/판단 어려움/해당 없음/서류로 평가/면접으로 평가), evidence, advice}], vague[], length_fix | null, plan_check[], cross_check[], credits, elapsed_ms}`
 
 #### v2 (2026-11-29): 구체화 질문 · 분량 맞추기 · 구성 점검 · 여러 문항
 

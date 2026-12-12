@@ -178,6 +178,7 @@ class ReviewResponse(BaseModel):
     count: TextCountInfo
     summary: str
     question_fit: QuestionFit | None = Field(default=None, description="문항이 묻는 것에 답했는지. 문항이 없으면 null")
+    question_summary: str | None = Field(default=None, description="문항이 요구하는 내용을 짧게 줄인 이름(평가 요소 목록에 한 항목으로 보여 줌). 문항이 없으면 null")
     criteria: list[CriterionFeedback]
     vague: list[VagueSentence] = Field(default_factory=list, description="막연한 문장과 구체화 질문 (B)")
     length_fix: LengthFix | None = Field(default=None, description="분량이 넘치거나 모자랄 때 (C)")
@@ -482,6 +483,8 @@ def parse_review(
     if has_question and isinstance(qf, dict) and qf.get("status") in ("충족", "보완 필요"):
         fit = {"status": qf["status"], "advice": qf.get("advice") if isinstance(qf.get("advice"), str) else None}
 
+    question_summary = _text(data.get("question_summary"), 40) if has_question else None
+
     summary = data.get("summary")
     if not isinstance(summary, str) or not summary.strip():
         raise ValueError("summary가 없어요")
@@ -537,7 +540,7 @@ def parse_review(
         cross_check = cross_check[:4]
 
     return {
-        "summary": summary.strip(), "question_fit": fit, "criteria": rows,
+        "summary": summary.strip(), "question_fit": fit, "question_summary": question_summary or None, "criteria": rows,
         "vague": vague, "trim": trim, "expand": expand, "plan_check": plan_check, "cross_check": cross_check,
     }
 
