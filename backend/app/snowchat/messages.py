@@ -695,6 +695,8 @@ def build_draft_messages(
     notes: str = "[기타 확인 사항] 없음",
     others: str | None = None,
     plan: str | None = None,
+    current: str | None = None,
+    revision: str | None = None,
 ) -> list[dict[str, str]]:
     """초안 작성은 한 번 호출로 끝난다 (분량 재시도는 [분량 조정]을 붙인 새 호출). 같은 입력이면 항상 같은 출력.
 
@@ -703,6 +705,7 @@ def build_draft_messages(
     - limit: "공백 포함 1,000자 이내"처럼 단위가 있는 분량 (코드가 정함). adjust: 지난 초안 글자 수(코드가 센 값).
     - plan: 소재 찾기 대화에서 정리한 소재 메모·글의 구성(또는 전체 소재 배분). 있으면 초안이 그 소재를 중심으로 쓴다. 없으면 [소재 계획] 없음.
     - others: 같은 지원서의 다른 문항 제목과 이미 쓴 글 (겹치지 않게 재료를 나누는 데만 쓴다). 없으면 [다른 문항] 없음.
+    - current·revision: 채팅으로 고칠 때만. 편집기의 지금 글과 학생의 수정 요청. 있으면 처음부터 다시 쓰지 않고 그 글을 요청대로 고친다. 없으면 [현재 초안]·[수정 요청] 없음.
     - 챗봇 프롬프트의 「받는 정보」 블록 이름과 같아야 한다 (studio/feedback/draft_agent.md).
     """
     master_blocks = [f"## {item_id} | {title}\n{text}" for item_id, title, text in masters]
@@ -717,6 +720,8 @@ def build_draft_messages(
         "[학생 메모] " + ((memo or "").strip() or "없음"),
         "[소재 계획]" + ((chr(10) + plan.strip()) if (plan or "").strip() else " 없음"),
         "[다른 문항] " + ((others or "").strip() or "없음"),
+        "[현재 초안]" + ((chr(10) + current.strip()) if (current or "").strip() else " 없음"),
+        "[수정 요청] " + ((revision or "").strip() or "없음"),
     ]
     return [{"role": "user", "content": "\n".join(lines)}]
 

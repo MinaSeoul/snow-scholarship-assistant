@@ -232,6 +232,11 @@ class EssayDraftRequest(BaseModel):
         default_factory=list, max_length=8,
         description="같은 지원서의 다른 문항에 이미 쓴 글(편집기 글 또는 받은 초안). 같은 경험을 되풀이하지 않게 AI에 알린다. 저장하지 않음",
     )
+    current_draft: str | None = Field(
+        default=None, max_length=6000,
+        description="채팅으로 고칠 때 편집기의 지금 글. revision과 함께 줘야 하고, 있으면 처음부터 다시 쓰지 않고 이 글을 고친다. 저장하지 않음",
+    )
+    revision: str | None = Field(default=None, max_length=500, description="채팅으로 한 수정 요청 (예: 둘째 문단을 더 짧게). current_draft와 함께")
 
 
 class EssayDraftSource(BaseModel):
@@ -929,6 +934,8 @@ def draft(body: EssayDraftRequest, client: SnowchatClient = Depends(get_draft_cl
     scholarship, essays, essay_index = _load(body.scholarship_id, body.essay_index)
     if essay_index is None:
         raise HTTPException(status_code=422, detail="이 공고는 문항을 찾지 못해서 초안을 쓸 수 없어요. 공고 원문의 양식을 보며 직접 써 주세요.")
+    if (body.revision or "").strip() and not (body.current_draft or "").strip():
+        raise HTTPException(status_code=422, detail="고칠 글이 없어요. 초안을 먼저 받거나 써 주세요.")
     essay = essays[essay_index]
     app_info = scholarship.application
     base = dict(scholarship_id=scholarship.id, essay_index=essay_index)
@@ -962,6 +969,7 @@ def draft(body: EssayDraftRequest, client: SnowchatClient = Depends(get_draft_cl
         messages = build_draft_messages(
             context, masters, experiences, body.memo, _limit_phrase(limit) if limit else None, adjust,
             notes=extra_notes_block(scholarship), others=spread, plan=plan,
+            current=body.current_draft if body.revision else None, revision=body.revision,
         )
         request_id, result = _call(client, bot_id, "feedback_draft", scholarship.id, messages)
         try:
