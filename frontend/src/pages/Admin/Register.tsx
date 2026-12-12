@@ -18,7 +18,7 @@ import { FilePicker } from "@/components/admin/FilePicker";
 import { DocumentsInput, type DocumentEntry } from "@/components/admin/DocumentsInput";
 import { Field, INPUT, LONG_TEXTAREA, TEXTAREA } from "@/components/admin/FormParts";
 import { CategorySelect, MethodSelect, RecommendationFields, SourceSelect } from "@/components/admin/NoticeFields";
-import { DETAIL_GRID, PageTop, Section } from "@/components/admin/PageParts";
+import { DETAIL_GRID, PageTop, Section, SectionGroup } from "@/components/admin/PageParts";
 import { Button } from "@/components/ui/button";
 import { isEmail } from "@/lib/admin/email";
 import { MAX_FILES, NOTICE_ACCEPT, NOTICE_HINT } from "@/lib/admin/files";
@@ -152,7 +152,7 @@ export default function AdminRegisterPage() {
     <AdminLayout>
       <PageTop eyebrow="NEW SCHOLARSHIP" title="공고 직접 등록" />
       <div className={DETAIL_GRID}>
-        <div className="space-y-3">
+        <SectionGroup initiallyOpen={true}>
           <Section title="공고 파일">
             <FilePicker accept={NOTICE_ACCEPT} hint={NOTICE_HINT} disabled={busy || reading} onPick={(picked) => setNoticeFiles((now) => [...now, ...picked])} />
             <FileList files={noticeFiles} disabled={busy || reading} onChange={(next) => { setNoticeFiles(next); keepFiles([...next, ...forms].map((f) => f.name)); }} />
@@ -241,9 +241,9 @@ export default function AdminRegisterPage() {
             <FilePicker hint="신청서·자기소개서 양식 등 학생이 내려받을 파일, 파일당 10MB" disabled={busy || reading} onPick={(picked) => { setForms((now) => [...now, ...picked]); setFormRows((rows) => [...rows, ...picked.filter((f) => !rows.some((r) => r.file === f.name)).map((f) => formFromFile(f.name))]); }} />
             <FileList files={forms} disabled={busy || reading} onChange={(next) => { setForms(next); keepFiles([...noticeFiles, ...next].map((f) => f.name)); }} />
           </Section>
-        </div>
+        </SectionGroup>
 
-        <aside className="lg:sticky lg:top-24 lg:self-start">
+        <aside className="lg:mt-11 lg:sticky lg:top-24 lg:self-start">
           <section className="surface p-5">
             <SectionTitle>등록</SectionTitle>
             <div className="mt-4 grid gap-2">

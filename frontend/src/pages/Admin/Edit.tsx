@@ -19,7 +19,7 @@ import { GroupSelect } from "@/components/admin/GroupSelect";
 import { CategorySelect, MethodSelect, RecommendationFields, SourceSelect } from "@/components/admin/NoticeFields";
 import { Field, INPUT, LONG_TEXTAREA } from "@/components/admin/FormParts";
 import { ReviewStateBadge } from "@/components/admin/ReviewStateBadge";
-import { DETAIL_GRID, PageTop, Section } from "@/components/admin/PageParts";
+import { DETAIL_GRID, PageTop, Section, SectionGroup } from "@/components/admin/PageParts";
 import { EmptyState } from "@/components/common/EmptyState";
 import { EvidenceQuote } from "@/components/common/EvidenceQuote";
 import { Loading } from "@/components/common/Loading";
@@ -224,7 +224,7 @@ export default function AdminEditPage() {
       <PageTop eyebrow="SCHOLARSHIP DETAIL" title={fields.name || s.name} />
 
       <div className={DETAIL_GRID}>
-        <div className="space-y-3">
+        <SectionGroup initiallyOpen={false}>
           <Section title="공고 파일">
             <AttachmentsEditor
               scholarshipId={s.id}
@@ -296,14 +296,25 @@ export default function AdminEditPage() {
                 return (
                   <li key={i} className="grid gap-x-3 gap-y-1.5 border-t border-slate-100 pt-4 first:border-t-0 first:pt-0 md:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_2.5rem]">
                     <div className="flex min-h-7 items-center gap-2 text-xs">
-                      <select
-                        className="h-7 rounded-md border border-purple-200 bg-purple-50 px-1.5 text-xs font-bold text-primary outline-none focus:ring-2 focus:ring-brand-soft"
-                        value={item.type}
-                        onChange={(e) => setConditionItem(i, { type: e.target.value as ConditionEdit["type"] })}
-                        aria-label={`조건 ${i + 1} 종류`}
-                      >
-                        {(Object.keys(TYPE_LABELS) as ConditionEdit["type"][]).map((type) => <option key={type} value={type}>{TYPE_LABELS[type]}</option>)}
-                      </select>
+                      <div role="radiogroup" aria-label={`조건 ${i + 1} 종류`} className="inline-flex shrink-0 gap-0.5 rounded-lg border border-line bg-white p-0.5">
+                        {(Object.keys(TYPE_LABELS) as ConditionEdit["type"][]).map((type) => (
+                          <button
+                            key={type}
+                            type="button"
+                            role="radio"
+                            aria-checked={item.type === type}
+                            onClick={() => setConditionItem(i, { type })}
+                            className={cn(
+                              "h-6 rounded-md px-2.5 text-xs font-bold transition-colors",
+                              item.type === type
+                                ? type === "exclude" ? "bg-ineligible-soft text-ineligible" : "bg-purple-100 text-primary"
+                                : "text-slate-500 hover:bg-purple-50 hover:text-slate-800",
+                            )}
+                          >
+                            {TYPE_LABELS[type]}
+                          </button>
+                        ))}
+                      </div>
                       <span className="min-w-0 flex-1 font-bold text-slate-700">{label}</span>
                     </div>
                     <div className="hidden min-h-7 items-center gap-1.5 text-xs font-bold text-purple-800 md:flex">{c ? <><BookOpenText className="h-4 w-4" />공고 원문 근거</> : <span className="font-normal text-slate-500">직접 추가한 조건이에요</span>}</div>
@@ -351,9 +362,9 @@ export default function AdminEditPage() {
           <Section title="기타 확인 사항" defaultOpen={false}>
             <ExtraNotesEditor notes={fields.extra_notes} onChange={(notes) => set("extra_notes", notes)} />
           </Section>
-        </div>
+        </SectionGroup>
 
-        <aside className="space-y-5 lg:sticky lg:top-20 lg:flex lg:max-h-[calc(100vh-6.5rem)] lg:flex-col lg:self-start">
+        <aside className="lg:mt-11 space-y-5 lg:sticky lg:top-20 lg:flex lg:max-h-[calc(100vh-6.5rem)] lg:flex-col lg:self-start">
           <section className="surface shrink-0 p-5">
             <div className="flex items-center justify-between gap-2">
               <SectionTitle>검수 처리</SectionTitle>
