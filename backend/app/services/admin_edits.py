@@ -477,7 +477,7 @@ def apply_fields(base: Scholarship, fields: EditableFields) -> Scholarship:
     data["application"]["submit_url"] = submit_url or None
     data["contact_email"] = fields.contact_email.strip() or None
     data["contact_phone"] = fields.contact_phone.strip() or None
-    data["notice_text"] = fields.notice_text.strip() or None
+    data["notice_text"] = fields.notice_text.strip() or base.notice_text
     data["extra_notes"] = [n.model_dump() for n in clean_notes(fields.extra_notes)]
     if fields.documents is not None:
         known = {d.name: d.issuer_id for d in base.documents}

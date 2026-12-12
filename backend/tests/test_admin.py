@@ -597,3 +597,10 @@ def test_file_label_shows_to_students(auth):
     approve(auth, SID)
     labels = {a["name"]: a["label"] for a in client.get(f"/scholarships/{SID}").json()["attachments"]}
     assert labels[name] == "모집 요강"
+
+
+def test_empty_saved_body_keeps_notice_body():
+    base = scholarships.load_scholarships_from_files().items[0]
+    fields = fields_from_scholarship(base).model_copy(update={"notice_text": ""})
+    assert base.notice_text
+    assert apply_fields(base, fields).notice_text == base.notice_text
