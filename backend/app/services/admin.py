@@ -20,7 +20,7 @@ from app.db.session import db_enabled, get_engine
 from app.models import Scholarship
 from app.services.admin_auth import admin_id
 from app.services.admin_edits import (
-    ChangeItem, EditableFields, EditError, apply_fields, check_email, diff_fields, fields_from_scholarship,
+    ChangeItem, EditableFields, EditError, apply_fields, fit_stored, check_email, diff_fields, fields_from_scholarship,
 )
 
 log = logging.getLogger("ssa.admin")
@@ -75,11 +75,15 @@ def _default_record(base: Scholarship) -> AdminRecord:
     )
 
 
-def _parse(stored: dict) -> AdminRecord:
+def stored_fields(base: Scholarship, value: dict | None) -> EditableFields | None:
+    return fit_stored(base, EditableFields.model_validate(value)) if value else None
+
+
+def _parse(stored: dict, base: Scholarship) -> AdminRecord:
     return AdminRecord(
         state=stored["state"],
-        approved=EditableFields.model_validate(stored["approved"]) if stored["approved"] else None,
-        draft=EditableFields.model_validate(stored["draft"]) if stored["draft"] else None,
+        approved=stored_fields(base, stored["approved"]),
+        draft=stored_fields(base, stored["draft"]),
         last_verified_at=stored["last_verified_at"],
         changed_at=stored["changed_at"],
     )
@@ -88,7 +92,7 @@ def _parse(stored: dict) -> AdminRecord:
 def get_record(base: Scholarship, *, with_history: bool = True) -> AdminRecord:
     engine = _engine()
     stored = repository.read_edit(engine, base.id)
-    record = _parse(stored) if stored else _default_record(base)
+    record = _parse(stored, base) if stored else _default_record(base)
     if with_history:
         record.last_verified_at = record.last_verified_at or reviewed_at(base)
         record.history = [
@@ -217,7 +221,7 @@ def overlay_one(item: Scholarship, stored: dict | None) -> Scholarship | None:
     if not stored["approved"]:
         return item
     try:
-        return apply_fields(item, EditableFields.model_validate(stored["approved"]))
+        return apply_fields(item, stored_fields(item, stored["approved"]))
     except (EditError, ValueError):
         # 기본 공고가 바뀌어 승인본을 더는 적용할 수 없는 경우. 서비스는 계속하고 기본 공고를 쓴다.
         log.exception("%s: 승인본을 적용하지 못해 기본 공고를 써요", item.id)

@@ -107,7 +107,7 @@ Tailwind 기본 `slate-*` 자리를 이 단계로 바꿔요. 글씨 회색은 �
 | 30일 이내 (`normal`) | `#F9F3FC` + 테두리 `#D2BFDD` | 로고 보라 `#5F0080` (10.7:1) | `bg-normal-soft border-normal-line text-normal` |
 | 한 달 이상 (`later`) | `#FFFFFF` + 테두리 `#D2BFDD` | 로고 보라 `#5F0080` (11.7:1) | `bg-later-soft border-later-line text-later` |
 | 상시 (`rolling`) | 채우지 않음: 흰 바탕 + 테두리 `#D2BFDD` (마감 단계가 아니라서) | 보라 600 (8.7:1) | `bg-rolling-soft border-rolling-line text-rolling` |
-| 마감 | 연보라 `#FAF5FE` | 보라 500 `#7E5593` | `bg-purple-50 border-purple-200 text-purple-500` |
+| 마감 | 회색 `slate-100` | 회색 `slate-500` | `bg-slate-100 border-slate-200 text-slate-500` |
 
 - 알림함의 "오늘·내일 마감" 아이콘도 `urgent`를 써요. 읽지 않은 알림 개수와 점은 `brand`예요.
 - 마감과 상관없는 빨강(불이익 경고, 캘린더 일요일)은 판정 `ineligible` 색을 써요. `urgent`는 보라라서 빨강 대신 쓰면 안 돼요.

@@ -307,7 +307,7 @@ export default function AdminEditPage() {
                             className={cn(
                               "h-6 rounded-md px-2.5 text-xs font-bold transition-colors",
                               item.type === type
-                                ? type === "exclude" ? "bg-ineligible-soft text-ineligible" : "bg-purple-100 text-primary"
+                                ? type === "exclude" ? "bg-ineligible-soft text-ineligible" : type === "preferred" ? "bg-slate-100 text-slate-700" : "bg-purple-100 text-primary"
                                 : "text-slate-500 hover:bg-purple-50 hover:text-slate-800",
                             )}
                           >

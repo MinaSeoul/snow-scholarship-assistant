@@ -238,7 +238,10 @@ def list_scholarships(
             counts[item_state] += 1
             shown = base
             if stored and stored["approved"]:
-                shown = admin_edits.apply_fields(base, EditableFields.model_validate(stored["approved"]))
+                try:
+                    shown = admin_edits.apply_fields(base, admin_service.stored_fields(base, stored["approved"]))
+                except (EditError, ValueError):
+                    log.exception("%s: 승인본을 적용하지 못해 기본 공고를 써요", base.id)
             school, foundation = deadline_text(shown.deadlines.school), deadline_text(shown.deadlines.foundation)
             given = [d for d in (dday(school, now), dday(foundation, now)) if d]
             items.append(AdminListItem(
