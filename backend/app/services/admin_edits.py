@@ -43,6 +43,7 @@ class FormEntry(BaseModel):
 class EssayEntry(BaseModel):
     title: str = Field(default="", max_length=200)
     prompt: str = Field(max_length=2000)
+    summary: str = Field(default="", max_length=60)
     limit: str = Field(default="", max_length=100)
 
 
@@ -255,7 +256,7 @@ def prep_of(s: Scholarship) -> PrepInfo:
         purpose=s.purpose or "",
         evaluation_points=list(s.evaluation_points),
         evaluation=[EvaluationEntry(item=e.item, weight=e.weight) for e in app.evaluation],
-        essays=[EssayEntry(title=e.title or "", prompt=e.prompt, limit=e.limit or "") for e in app.essays],
+        essays=[EssayEntry(title=e.title or "", prompt=e.prompt, summary=e.summary or "", limit=e.limit or "") for e in app.essays],
         writing_rules=list(app.writing_rules),
         ai_policy=app.ai_policy or "",
     )
@@ -269,8 +270,16 @@ def apply_prep(data: dict, prep: PrepInfo) -> None:
     data["purpose"] = prep.purpose.strip() or None
     data["evaluation_points"] = _lines(prep.evaluation_points)
     data["application"]["evaluation"] = [{"item": e.item.strip(), "weight": e.weight} for e in prep.evaluation if e.item.strip()]
+    # 화면이 summary를 모르고 보내도 원문이 그대로면 기존 요약을 지키고, 원문을 고쳤으면 요약은 비워 둔다(화면이 원문을 줄여 보여 줌)
+    kept = {(x.get("prompt") or "").strip(): x.get("summary") for x in (data["application"].get("essays") or [])}
     data["application"]["essays"] = [
-        {"title": e.title.strip() or None, "prompt": e.prompt.strip(), "limit": e.limit.strip() or None} for e in prep.essays if e.prompt.strip()
+        {
+            "title": e.title.strip() or None,
+            "prompt": e.prompt.strip(),
+            **({"summary": s} if (s := e.summary.strip() or kept.get(e.prompt.strip())) else {}),
+            "limit": e.limit.strip() or None,
+        }
+        for e in prep.essays if e.prompt.strip()
     ]
     data["application"]["writing_rules"] = _lines(prep.writing_rules)
     data["application"]["ai_policy"] = prep.ai_policy.strip() or None

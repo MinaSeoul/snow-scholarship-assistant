@@ -189,21 +189,25 @@
       {
         "title": "자기소개서 1 (자기소개서 양식 2쪽)",
         "prompt": "장학금 신청사유",
+        "summary": "장학금 신청 사유",
         "limit": null
       },
       {
         "title": "자기소개서 2 (자기소개서 양식 2쪽)",
         "prompt": "경제적 사정 기술",
+        "summary": "경제적 사정",
         "limit": null
       },
       {
         "title": "자기소개서 3 (자기소개서 양식 2쪽)",
         "prompt": "학업계획 (재학중)",
+        "summary": "학업 계획(재학 중)",
         "limit": null
       },
       {
         "title": "자기소개서 4 (자기소개서 양식 2쪽)",
         "prompt": "진로계획 (졸업 이후)",
+        "summary": "졸업 이후 진로 계획",
         "limit": null
       }
     ]

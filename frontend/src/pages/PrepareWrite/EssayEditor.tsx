@@ -31,6 +31,7 @@ type Props = {
   number: number; // 문항 번호(1부터). 탭의 「01 지원동기」와 같은 모양으로 보인다
   title: string;
   prompt: string | null; // 문항 원문. 문항이 없는 공고는 null
+  promptSummary?: string | null; // 공고 데이터에 미리 저장된 문항 요약(평가 요소 이름처럼 짧은 명사구). 점검 전에도 이것을 보여 준다
   formsNote: string | null; // 문항이 첨부 양식에만 있을 때 안내
   announcedLimit: string | null; // 공고 데이터의 문항별 분량
   criteria: { label: string; weight: string | null }[];
@@ -81,8 +82,8 @@ export function EssayEditor(props: Props) {
 
   const topic = essayTopic(props.prompt);
   const questionText = props.prompt?.trim() || null;
-  // 다른 요소 이름처럼 짧게: 점검 챗봇이 줄여 준 이름(점검 전에는 문항 원문의 첫 문장을 28자까지만, 나머지는 말줄임)(전체는 마우스를 올리면 보인다)
-  const questionLabel = essay.review?.question_summary || (questionText ? (() => { const first = questionText.split(/(?<=[.?!。])\s|\n/)[0].replace(/[.。]$/, ""); return first.length > 28 ? `${first.slice(0, 28)}…` : first; })() : "");
+  // 다른 요소 이름처럼 짧게: 공고 데이터의 문항 요약 → 점검 챗봇이 줄여 준 이름 → (둘 다 없으면) 문항 원문의 첫 문장을 28자까지만, 나머지는 말줄임 (전체는 마우스를 올리면 보인다)
+  const questionLabel = props.promptSummary?.trim() || essay.review?.question_summary || (questionText ? (() => { const first = questionText.split(/(?<=[.?!。])\s|\n/)[0].replace(/[.。]$/, ""); return first.length > 28 ? `${first.slice(0, 28)}…` : first; })() : "");
   return (
     <div className="flex min-w-0 flex-col gap-9">
       {/* 문항 제목: 모든 문항이 같은 모양(번호 + 주제). 길게 적힌 문항 원문은 아래 「초안 쓰기」 안내로 둔다 */}

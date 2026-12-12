@@ -231,6 +231,12 @@ class Essay(_Base):
 
     title: Optional[str] = None
     prompt: str = Field(description="원문 그대로")
+    summary: Optional[str] = Field(
+        default=None,
+        max_length=60,
+        description="문항이 요구하는 내용을 평가 요소 이름처럼 줄인 명사구(원문의 조건은 빼지 않음). 화면의 「이 문항의 평가 요소」 첫 항목으로 쓴다. 없으면 화면이 원문을 줄여 보여 준다",
+        examples=["구체적인 학업 계획(석·박사는 연구 계획 포함)"],
+    )
     limit: Optional[str] = Field(default=None, examples=["1,000자 이내"])
 
 

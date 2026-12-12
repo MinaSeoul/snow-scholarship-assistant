@@ -578,6 +578,7 @@ ${res.length_note}` : ""} 마음에 안 들면 직접 고치거나 다시 말씀
             number={active + 1}
             title={essays[active] ? essays[active].title ?? `문항 ${active + 1}` : "지원서"}
             prompt={essays[active]?.prompt ?? null}
+            promptSummary={essays[active]?.summary ?? null}
             formsNote={formsNote}
             announcedLimit={essays[active]?.limit ?? null}
             criteria={criteria}
