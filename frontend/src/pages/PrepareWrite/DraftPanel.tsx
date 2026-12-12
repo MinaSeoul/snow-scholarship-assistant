@@ -158,7 +158,7 @@ export function DraftPanel(props: Props) {
           {props.planText ? (
             <SelectedList rows={planLines(props.planText)} />
           ) : (
-            <p className="text-sm text-slate-500">아직 없어요. 오른쪽 아래 「지원서 소재 찾기」로 소재를 고르면 여기에 나와요.</p>
+            <p className="text-sm text-slate-500">아직 없어요. 오른쪽 아래 「AI와 지원서 소재 찾기」로 소재를 고르면 여기에 나와요.</p>
           )}
         </div>
         {props.truncated && (
