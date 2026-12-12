@@ -1,4 +1,4 @@
-import { ArrowLeft } from "lucide-react";
+import { ArrowLeft, ArrowUp } from "lucide-react";
 import { useCallback, useEffect, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import {
@@ -164,9 +164,16 @@ export default function ScholarshipDetailPage() {
 
           <DetailBody scholarship={scholarship} documents={documentsFailed ? null : documents} />
 
-          <Link to="/scholarships" className="inline-flex items-center gap-1 whitespace-nowrap text-sm font-semibold text-slate-600 hover:text-slate-900">
-            <ArrowLeft className="h-4 w-4" aria-hidden />맞춤 리스트로
-          </Link>
+          {/* 긴 본문 끝: 돌아가기는 위쪽 링크 하나만 두고, 여기서는 맨 위로 올라간다 */}
+          <div className="flex justify-end border-t border-slate-200 pt-4">
+            <button
+              type="button"
+              onClick={() => window.scrollTo({ top: 0, behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" })}
+              className="inline-flex items-center gap-1 whitespace-nowrap rounded text-sm font-semibold text-slate-500 hover:text-slate-900 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-purple-300"
+            >
+              <ArrowUp className="h-4 w-4" aria-hidden />맨 위로
+            </button>
+          </div>
         </div>
       </div>
 
