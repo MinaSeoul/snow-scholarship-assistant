@@ -28,6 +28,8 @@ export function appendToDraft(current: string, text: string): { value: string; c
 
 export const COACH_START = "소재 찾기를 시작할게요.";
 /** 「소재 배분」 버튼: 질문을 기다리지 않고, 지금 있는 경험 목록으로 문항마다 소재를 먼저 나눈다 */
+/** 소재 찾기 창의 「소재 배분하기」 버튼: 지금까지 나눈 대화와 경험 목록으로 모든 문항에 소재를 나눈다 ('정리해 줘'를 대신함) */
+export const COACH_SUMMARIZE = "지금까지 나눈 대화와 내 경험 목록으로 각 문항에 쓸 소재를 소재 배분 형식으로 모든 문항을 정리해 주세요.";
 export const COACH_DISTRIBUTE = "질문은 나중에 하고, 지금 있는 내 경험 목록만으로 각 문항에 쓸 소재를 먼저 나눠 주세요. 소재 배분 형식으로 모든 문항을 정리해 주세요.";
 export const EXPERIENCES_MAX = 4000; // 서버 CoachRequest.experiences 최대 길이
 export const COACH_MESSAGE_MAX = 3000; // 서버 CoachRequest.message 최대 길이 (문단 쓰기 단계의 문단 포함)

@@ -1,10 +1,10 @@
-import { ArrowDownToLine, ArrowRight, ArrowRightLeft, Check, Copy, LoaderCircle, MessageCircleQuestion } from "lucide-react";
+import { ArrowDownToLine, ArrowRight, ArrowRightLeft, Check, Copy, LayoutList, LoaderCircle, MessageCircleQuestion } from "lucide-react";
 import { useEffect, useRef, useState, type FormEvent, type KeyboardEvent, type ReactNode } from "react";
 import { feedbackApi, type ChatTurn } from "@/api/client";
 import { BotBubble, BotMarkdown, UserBubble } from "@/components/chat/ChatParts";
 import { Button } from "@/components/ui/button";
 import { ToolbarButton } from "./ToolbarButton";
-import { COACH_MESSAGE_MAX, COACH_START, REVIEW_MIN, countChars, errorText } from "@/pages/Prepare/writing";
+import { COACH_MESSAGE_MAX, COACH_START, COACH_SUMMARIZE, REVIEW_MIN, countChars, errorText } from "@/pages/Prepare/writing";
 
 type Props = {
   scholarshipId: string;
@@ -83,7 +83,7 @@ export function CoachPanel({ scholarshipId, scope, essayIndex, turns, onTurns, e
       onAnswer(res.answer);
     } catch (e) {
       onTurns(turns);
-      if (text !== COACH_START && text !== startMessage) setInput(text);
+      if (text !== COACH_START && text !== COACH_SUMMARIZE && text !== startMessage) setInput(text);
       setError(errorText(e, "답변을 받지 못했어요. 잠시 후 다시 시도해 주세요."));
     } finally {
       setPending(false);
@@ -110,6 +110,10 @@ export function CoachPanel({ scholarshipId, scope, essayIndex, turns, onTurns, e
   // 글의 구성이 나온 뒤부터는 문단 쓰기 단계: 학생 문단에 「초안에 넣기」, 입력칸을 넓게
   const structureAt = turns.findIndex((t) => t.role === "assistant" && t.content.includes("글의 구성 제안"));
   const writingStage = !whole && structureAt >= 0;
+  // 지원서 전체 대화: 코치의 마지막 말풍선 바로 아래에 「소재 배분하기」. 배분을 한 번 받았으면 「다시 배분하기」
+  const canSummarize = whole && turns.some((t) => t.role === "assistant");
+  const lastAnswerAt = turns.map((t) => t.role).lastIndexOf("assistant");
+  const summarized = whole && turns.some((t) => t.role === "assistant" && t.content.includes("소재 배분"));
 
   if (turns.length === 0 && !pending) {
     return (
@@ -175,8 +179,18 @@ export function CoachPanel({ scholarshipId, scope, essayIndex, turns, onTurns, e
                   {copiedAt === index ? "복사했어요" : whole ? "소재 배분 복사" : "메모·구성 복사"}
                 </ToolbarButton>
               )}
+              {canSummarize && index === lastAnswerAt && !pending && (
+                <button
+                  type="button"
+                  onClick={() => void send(COACH_SUMMARIZE)}
+                  className="ml-10 inline-flex h-8 items-center gap-1.5 rounded-full border border-brand-line bg-brand-soft/60 px-3 text-[13px] font-semibold text-brand transition-colors hover:bg-brand-soft"
+                >
+                  <LayoutList className="h-3.5 w-3.5" />
+                  {summarized ? "다시 배분하기" : "지금까지 대화로 소재 배분하기"}
+                </button>
+              )}
               {whole && turn.content.includes("소재 배분") && (
-                <span className="ml-10 text-xs text-ink-muted">각 문항 탭에 나눈 소재를 넘겨 뒀어요. 문항 탭에서 「나눈 소재로 이어서 시작」을 눌러 보세요.</span>
+                <span className="ml-10 text-xs text-ink-muted">각 문항 탭에 나눈 소재와 구성을 넘겨 뒀어요. 문항 탭의 「내 자료로 초안 만들기」에서 초안을 받을 수 있어요.</span>
               )}
             </div>
           ),
@@ -206,7 +220,9 @@ export function CoachPanel({ scholarshipId, scope, essayIndex, turns, onTurns, e
             placeholder={
               writingStage
                 ? "구성 단계의 문단을 직접 써서 보내 주세요. 「초안에 넣기」로 편집기에 옮길 수 있어요."
-                : "답을 적어 주세요. (정리가 필요하면 '정리해 줘')"
+                : whole
+                  ? "답을 적어 주세요. 다 모였으면 답 아래 「소재 배분하기」를 눌러요"
+                  : "답을 적어 주세요. (정리가 필요하면 '정리해 줘')"
             }
             className="max-h-28 min-h-10 flex-1 resize-none bg-transparent py-2 text-sm text-ink outline-none placeholder:text-ink-muted disabled:cursor-not-allowed"
             disabled={pending}
