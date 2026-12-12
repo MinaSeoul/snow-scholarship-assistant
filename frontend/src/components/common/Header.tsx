@@ -32,7 +32,7 @@ export function Header() {
         </NavLink>
         <nav className="hidden h-full items-center md:flex">
           {links.map((item) => (
-            <Link key={item.to} to={item.href} aria-current={item.active ? "page" : undefined} className={cn("flex h-full w-24 items-center justify-center whitespace-nowrap border-b-2 text-sm font-semibold", item.active ? "border-brand font-bold text-brand" : "border-transparent text-ink-sub hover:text-ink")}>{item.label}</Link>
+            <Link key={item.to} to={item.href} aria-current={item.active ? "page" : undefined} className={cn("flex h-full items-center justify-center whitespace-nowrap px-5 border-b-2 text-sm font-semibold", item.active ? "border-brand font-bold text-brand" : "border-transparent text-ink-sub hover:text-ink")}>{item.label}</Link>
           ))}
         </nav>
         <div className="ml-auto flex items-center gap-2.5">
@@ -43,7 +43,7 @@ export function Header() {
       {/* 모바일: 메뉴를 헤더 아래 한 줄로 */}
       <nav className="flex gap-1 overflow-x-auto border-t px-4 md:hidden" aria-label="주요 메뉴">
         {links.map((item) => (
-          <Link key={item.to} to={item.href} aria-current={item.active ? "page" : undefined} className={cn("w-24 shrink-0 whitespace-nowrap border-b-2 py-2.5 text-center text-sm font-semibold", item.active ? "border-brand font-bold text-brand" : "border-transparent text-ink-sub")}>{item.label}</Link>
+          <Link key={item.to} to={item.href} aria-current={item.active ? "page" : undefined} className={cn("shrink-0 whitespace-nowrap border-b-2 px-4 py-2.5 text-center text-sm font-semibold", item.active ? "border-brand font-bold text-brand" : "border-transparent text-ink-sub")}>{item.label}</Link>
         ))}
       </nav>
     </header>
