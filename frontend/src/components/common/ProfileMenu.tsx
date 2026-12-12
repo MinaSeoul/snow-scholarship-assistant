@@ -5,7 +5,7 @@ import { useStudent } from "@/hooks/useStudent";
 import { cn } from "@/lib/utils";
 
 /** 헤더 우측 상단 프로필 박스 (1차 개발 멘토링: 프로필을 누르면 바로 이동하지 않고 세부 항목으로 나눠 이동).
- *  네이버처럼 이름·학번을 보여 주고 마이페이지, 마이페이지 안의 탭 바로가기, 로그아웃을 둔다. */
+ *  네이버처럼 이름·학번을 보여 주고, 마이페이지의 두 탭(학생 정보·마스터 자소서·이력)으로 바로 가는 항목과 로그아웃을 둔다. */
 const SHORTCUTS = [
   { to: "/profile?tab=info", label: "학생 정보", hint: "학적·성적, 포털 정보 가져오기", icon: UserRound },
   { to: "/profile?tab=materials", label: "마스터 자소서·이력", hint: "지원서 작성에 쓰는 내 자료", icon: FileText },
@@ -65,15 +65,12 @@ export function ProfileMenu() {
 
       {open && (
         <div role="dialog" aria-label="내 프로필" className="absolute right-0 top-11 z-40 w-[min(18rem,calc(100vw-2rem))] overflow-hidden rounded-2xl border bg-white shadow-xl shadow-purple-900/10">
-          <div className="flex items-center gap-3 px-4 pb-3 pt-4">
+          <div className="flex items-center gap-3 px-4 py-4">
             <span className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-brand-soft text-primary"><UserRound className="h-6 w-6" strokeWidth={1.8} /></span>
             <div className="min-w-0">
               <p className="truncate font-bold text-slate-900">{student.display_name}</p>
               <p className="truncate text-xs text-slate-500">{meta}</p>
             </div>
-          </div>
-          <div className="px-4 pb-3">
-            <Link to="/profile" className="flex h-9 w-full items-center justify-center rounded-lg bg-primary text-sm font-bold text-white hover:opacity-90">마이페이지</Link>
           </div>
           <ul className="border-t py-1">
             {SHORTCUTS.map(({ to, label, hint, icon: Icon }) => (
