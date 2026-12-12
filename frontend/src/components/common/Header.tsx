@@ -10,7 +10,6 @@ const navigation: { to: string; label: string; group?: ViewGroup }[] = [
   { to: "/timing", label: "이맘때 공고", group: "timing" },
   { to: "/saved", label: "관심 공고", group: "saved" },
   { to: "/my", label: "나의 장학금" },
-  { to: "/chat", label: "AI 자격 진단" },
 ];
 
 function isActive(to: string, pathname: string, search: string): boolean {
