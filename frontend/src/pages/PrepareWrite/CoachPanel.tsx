@@ -18,6 +18,8 @@ type Props = {
   carryOver: string | null;
   /** 코치 답이 올 때마다 부모에 알린다 (글의 구성·소재 배분을 문항 상태에 저장) */
   onAnswer: (answer: string) => void;
+  /** 이미 다른 문항에 나눈 소재(줄마다 "- 문항 N (제목): 소재"). 코치가 겹치지 않게 고르도록 매번 같이 보낸다 */
+  otherMaterials?: string | null;
   /** 대화 시작 전 화면에 보여 줄 것 (경험 목록 입력 등) */
   intro?: ReactNode;
   /** 글의 구성 이후 학생이 쓴 문단을 이 문항 초안 끝에 넣는다 (문항 범위에서만) */
@@ -35,7 +37,7 @@ type Props = {
 };
 
 /** 깔때기 질문으로 학생 자신의 소재를 끌어내는 대화. scope=all이면 지원서 전체 소재를 문항별로 배분한다. */
-export function CoachPanel({ scholarshipId, scope, essayIndex, turns, onTurns, experiences, carryOver, onAnswer, intro, onInsertDraft, inserted = [], onInserted, startToken, startMessage = COACH_START, startForce = false, startInExperiences = false }: Props) {
+export function CoachPanel({ scholarshipId, scope, essayIndex, turns, onTurns, experiences, carryOver, otherMaterials, onAnswer, intro, onInsertDraft, inserted = [], onInserted, startToken, startMessage = COACH_START, startForce = false, startInExperiences = false }: Props) {
   const [input, setInput] = useState("");
   const [pending, setPending] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -72,6 +74,7 @@ export function CoachPanel({ scholarshipId, scope, essayIndex, turns, onTurns, e
         scope,
         essay_index: whole ? null : essayIndex,
         carry_over: whole ? null : carryOver,
+        other_materials: otherMaterials?.trim() ? otherMaterials : null,
         message: text,
         history,
         experiences: experiences.trim() ? experiences : null,

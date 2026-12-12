@@ -198,6 +198,10 @@ class CoachRequest(BaseModel):
         default=None, max_length=MAX_EXPERIENCES_CHARS,
         description="학생이 붙여 넣은 경험 목록(엑셀·시트 복사 또는 텍스트 나열). 저장하지 않음. 대화마다 같이 보냄",
     )
+    other_materials: str | None = Field(
+        default=None, max_length=3000,
+        description="이미 다른 문항에 나눈 소재(줄마다 '- 문항 N (제목): 소재 요약'). 코치가 같은 경험을 겹쳐 고르지 않게 [다른 문항 소재]로 전달",
+    )
     history: list[ChatTurn] = Field(default_factory=list, max_length=40, description="이전 대화 (오래된 것부터)")
 
 
@@ -904,6 +908,7 @@ def coach(body: CoachRequest, client: SnowchatClient = Depends(get_snowchat_clie
         context, message, body.history, body.experiences,
         scope=body.scope, essay_count=len(essays),
         carry_over=None if whole else body.carry_over,
+        other_materials=body.other_materials,
     )
     request_id, result = _call(client, get_settings().snowchat_coach_chatbot_id, "feedback_coach", scholarship.id, messages)
     return CoachResponse(request_id=request_id, answer=result.content, credits=result.credits, elapsed_ms=result.elapsed_ms)

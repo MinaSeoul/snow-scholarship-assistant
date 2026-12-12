@@ -369,6 +369,16 @@ def test_coach_scope_all_sends_every_essay(configured):
     assert "[이전 정리] 없음" in first and "무시돼야 함" not in first
 
 
+def test_coach_sends_other_materials_block(configured):
+    fake = FakeClient("이미 나눈 문항은 건너뛰고 다음 문항부터 물을게요.")
+    use(fake)
+    others = "- 문항 1 (지원 동기): 본당 청년회 총무로 수련회 2회를 기획 → 책임감"
+    client.post("/feedback/coach", json={"scholarship_id": SID, "scope": "all", "other_materials": others, "message": "소재 찾기를 시작할게요."})
+    assert "[다른 문항 소재]\n" + others in fake.calls[0][1][0]["content"]
+    client.post("/feedback/coach", json={"scholarship_id": SID, "scope": "all", "message": "소재 찾기를 시작할게요."})
+    assert "[다른 문항 소재] 없음" in fake.calls[1][1][0]["content"]
+
+
 def test_coach_essay_scope_carries_over(configured):
     fake = FakeClient("그 경험에서 맡은 역할은 무엇이었나요?")
     use(fake)

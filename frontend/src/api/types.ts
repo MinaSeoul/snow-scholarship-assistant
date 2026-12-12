@@ -1430,6 +1430,11 @@ export interface components {
              */
             experiences?: string | null;
             /**
+             * Other Materials
+             * @description 이미 다른 문항에 나눈 소재(줄마다 '- 문항 N (제목): 소재 요약'). 코치가 같은 경험을 겹쳐 고르지 않게 [다른 문항 소재]로 전달
+             */
+            other_materials?: string | null;
+            /**
              * History
              * @description 이전 대화 (오래된 것부터)
              */

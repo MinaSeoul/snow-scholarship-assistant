@@ -473,6 +473,13 @@ ${res.length_note}` : ""} 마음에 안 들면 직접 고치거나 다시 말씀
 
   // 소재 찾기 챗봇은 하나: 어느 탭에서 열어도 같은 대화이고, 모든 문항을 함께 보며 소재를 나눠 준다
   const essayKey = "all";
+  // 이미 문항에 나눠 둔 소재(줄마다 "- 문항 N (제목): 소재 → 이유"). 코치가 이어서 대화할 때 겹치지 않게 같이 보낸다
+  const allocatedMaterials = essays
+    .map((_, i) => essayOf(i).carryOver?.trim() ?? "")
+    .filter(Boolean)
+    .join("\n")
+    .slice(0, 3000);
+
   const coach = (
     <CoachPanel
       key={`${essayKey}-${coachReset}`}
@@ -486,6 +493,7 @@ ${res.length_note}` : ""} 마음에 안 들면 직접 고치거나 다시 말씀
       }}
       experiences={composed.text}
       carryOver={null}
+      otherMaterials={allocatedMaterials}
       onAnswer={onAnswer("all")}
       intro={!multi ? experiencesBox : undefined}
       startToken={coachStart}
