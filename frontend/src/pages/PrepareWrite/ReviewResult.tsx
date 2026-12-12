@@ -1,40 +1,37 @@
-import { MessageCircleQuestion } from "lucide-react";
+import { Check, Minus, X } from "lucide-react";
 import type { ReactNode } from "react";
 import type { ReviewResponse } from "@/api/client";
-import { ITEM_TEXT } from "@/components/common/DetailParts";
-import { CRITERION_STYLES } from "@/pages/Prepare/writing";
+import { DetailCard, DetailItem, ITEM_TEXT } from "@/components/common/DetailParts";
 import { cn } from "@/lib/utils";
 
-const PLAN_STYLES: Record<string, string> = {
-  있음: "bg-eligible-soft text-eligible",
-  약함: "bg-purple-50 text-primary",
-  없음: "bg-ineligible-soft text-ineligible",
+/** 공고 상세의 자격 조건 줄과 같은 표시: 충족 ✓ 초록, 확인 ? 보라, 미충족 ✕ 적갈색, 참고 – 회색 */
+const MARK = {
+  ok: { icon: <Check className="h-5 w-5" strokeWidth={2.75} />, className: "text-eligible" },
+  ask: { icon: "?", className: "text-primary" },
+  bad: { icon: <X className="h-5 w-5" strokeWidth={2.75} />, className: "text-ineligible" },
+  note: { icon: <Minus className="h-5 w-5" strokeWidth={2.75} />, className: "text-slate-500" },
 };
-const CROSS_STYLES: Record<string, string> = {
-  중복: "bg-purple-50 text-primary",
-  불일치: "bg-ineligible-soft text-ineligible",
-  빠짐: "bg-slate-100 text-ink-sub",
-};
+const PLAN_MARK: Record<string, keyof typeof MARK> = { 있음: "ok", 약함: "ask", 없음: "bad" };
+const CROSS_MARK: Record<string, keyof typeof MARK> = { 중복: "ask", 불일치: "bad", 빠짐: "note" };
 
 function unitLabel(unit: "chars" | "bytes" | null | undefined) {
   return unit === "bytes" ? "바이트" : "자";
 }
 
-/** 점검 결과 한 덩어리: 공고 상세의 항목처럼 제목은 굵게, 설명은 한 단계 큰 글씨, 덩어리 사이는 옅은 구분선 */
+/** 점검 결과 한 덩어리: 공고 상세의 제출 서류 묶음 제목처럼 작은 보라 굵은 글씨, 덩어리 사이는 옅은 구분선 */
 function ResultBlock({ title, children }: { title: string; children: ReactNode }) {
   return (
     <section className="flex flex-col gap-2 py-4 first:pt-0 last:pb-0">
-      <h4 className="text-[15px] font-bold text-slate-900">{title}</h4>
+      <h4 className="text-[13px] font-bold text-purple-600">{title}</h4>
       {children}
     </section>
   );
 }
 
 /** 초안 점검 결과 (총평·분량 맞추기·구체화 질문·구성 점검·다른 문항 비교). 평가 요소별 결과는 문항 카드에 붙여 보여 준다. */
-export function ReviewResult({ result, essayTitle, stale }: { result: ReviewResponse; essayTitle: (index: number) => string; stale: boolean }) {
+export function ReviewResult({ result, essayTitle }: { result: ReviewResponse; essayTitle: (index: number) => string }) {
   const count = result.count;
   const unit = unitLabel(count.limit_unit);
-  const limitNote = count.limit_status === "over" ? " · 분량 넘침" : count.limit_status === "under" ? " · 분량 모자람" : count.limit_status === "ok" ? " · 분량 맞음" : "";
   const fix = result.length_fix;
   const trim = fix?.trim ?? [];
   const expand = fix?.expand ?? [];
@@ -43,24 +40,8 @@ export function ReviewResult({ result, essayTitle, stale }: { result: ReviewResp
   const crossCheck = result.cross_check ?? [];
   return (
     <div className="flex flex-col divide-y divide-slate-100">
-      {stale && (
-        <p className="pb-4 text-sm font-semibold text-primary">점검한 뒤 초안을 고쳤어요. 아래 결과는 고치기 전 초안 기준이에요.</p>
-      )}
       <ResultBlock title="총평">
         <p className={cn(ITEM_TEXT, "text-[15px] leading-7 text-ink")}>{result.summary}</p>
-        {result.question_fit && (
-          <p className={ITEM_TEXT}>
-            <span className={cn("mr-1.5 rounded-full px-2.5 py-0.5 text-xs font-bold", CRITERION_STYLES[result.question_fit.status])}>문항 답변 {result.question_fit.status}</span>
-            {result.question_fit.advice}
-          </p>
-        )}
-        <p
-          className={cn("text-sm font-medium tabular-nums text-slate-500", count.limit_status && count.limit_status !== "ok" && "font-bold text-ineligible")}
-          title={`공백 포함 기준 · 공백 제외 ${count.chars_without_spaces.toLocaleString()}자`}
-        >
-          내 초안 {count.chars_with_spaces.toLocaleString()}자
-          {count.limit ? ` · 분량 ${count.limit}` : ""}{limitNote}
-        </p>
       </ResultBlock>
 
       {fix && (
@@ -102,7 +83,7 @@ export function ReviewResult({ result, essayTitle, stale }: { result: ReviewResp
                   <p className={cn(ITEM_TEXT, "text-[15px] leading-7 text-ink")}>“{v.sentence}”</p>
                 </div>
                 <div className="flex flex-col gap-1 rounded-xl border bg-white px-4 py-3">
-                  <span className="flex items-center gap-1 text-xs font-bold text-primary"><MessageCircleQuestion className="h-3.5 w-3.5" />이렇게 구체화해 보세요</span>
+                  <span className="text-xs font-bold text-primary">이렇게 구체화해 보세요</span>
                   <p className={cn(ITEM_TEXT, "text-[15px] font-semibold leading-7 text-ink")}>{v.question}</p>
                 </div>
               </li>
@@ -113,29 +94,29 @@ export function ReviewResult({ result, essayTitle, stale }: { result: ReviewResp
 
       {planCheck.length > 0 && (
         <ResultBlock title="소재 찾기에서 만든 구성대로 썼는지">
-          <ul className="flex flex-col gap-2">
-            {planCheck.map((p, i) => (
-              <li key={i} className={cn(ITEM_TEXT, "flex flex-wrap items-start gap-2")}>
-                <span className={cn("shrink-0 rounded-full px-2.5 py-0.5 text-xs font-bold", PLAN_STYLES[p.status])}>{p.status}</span>
-                <span className="font-semibold text-ink">{p.step}</span>
-                {p.advice && <span className="w-full">{p.advice}</span>}
-              </li>
-            ))}
-          </ul>
+          <DetailCard>
+            <ul className="divide-y divide-slate-100">
+              {planCheck.map((p, i) => (
+                <DetailItem key={i} icon={MARK[PLAN_MARK[p.status] ?? "note"].icon} iconClassName={MARK[PLAN_MARK[p.status] ?? "note"].className} title={p.step} aside={<span className="text-sm font-bold text-slate-600">{p.status}</span>}>
+                  {p.advice && <p className={cn(ITEM_TEXT, "mt-0.5")}>{p.advice}</p>}
+                </DetailItem>
+              ))}
+            </ul>
+          </DetailCard>
         </ResultBlock>
       )}
 
       {crossCheck.length > 0 && (
         <ResultBlock title="다른 문항과 함께 보면">
-          <ul className="flex flex-col gap-2">
-            {crossCheck.map((c, i) => (
-              <li key={i} className={ITEM_TEXT}>
-                <span className={cn("mr-1.5 rounded-full px-2.5 py-0.5 text-xs font-bold", CROSS_STYLES[c.type])}>{c.type}</span>
-                <span className="text-slate-500">{c.essays.map(essayTitle).join(" · ")}</span>
-                <span className="block text-ink">{c.detail}</span>
-              </li>
-            ))}
-          </ul>
+          <DetailCard>
+            <ul className="divide-y divide-slate-100">
+              {crossCheck.map((c, i) => (
+                <DetailItem key={i} icon={MARK[CROSS_MARK[c.type] ?? "note"].icon} iconClassName={MARK[CROSS_MARK[c.type] ?? "note"].className} title={c.type} aside={<span className="text-sm font-medium text-slate-600">{c.essays.map(essayTitle).join(" · ")}</span>}>
+                  <p className={cn(ITEM_TEXT, "mt-0.5 text-ink")}>{c.detail}</p>
+                </DetailItem>
+              ))}
+            </ul>
+          </DetailCard>
         </ResultBlock>
       )}
     </div>

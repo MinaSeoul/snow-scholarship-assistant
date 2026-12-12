@@ -1,5 +1,5 @@
 import { ArrowLeft, Cloud, CloudOff } from "lucide-react";
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { ApiError, feedbackApi, profileMaterialsApi, scholarshipApi, type ChatTurn, type DdayResult, type ScholarshipDetail } from "@/api/client";
 import { EmptyState } from "@/components/common/EmptyState";
@@ -19,6 +19,11 @@ import {
   errorText,
   essayStatus,
   appendToDraft,
+  fingerprint,
+  loadCoachTurns,
+  loadFit,
+  saveCoachTurns,
+  saveFit,
   COACH_DISTRIBUTE,
   COACH_START,
   DRAFT_MAX,
@@ -89,6 +94,15 @@ function useWritingStore(studentId: string, scholarshipId: string, storage: Writ
     }));
   }, []);
 
+  /** 초안 칸의 글을 지금 값을 바탕으로 바꾼다. 답을 기다리는 동안 학생이 쓴 글을 덮어쓰지 않도록 최신 값으로 계산한다. */
+  const updateDraftWith = useCallback((index: number, fn: (current: string) => string) => {
+    setDoc((d) => ({
+      ...d,
+      updatedAt: new Date().toISOString(),
+      essays: { ...d.essays, [index]: { ...EMPTY_ESSAY, ...d.essays[index], draft: fn(d.essays[index]?.draft ?? "") } },
+    }));
+  }, []);
+
   const updateDoc = useCallback((patch: Partial<Omit<WritingDoc, "version" | "updatedAt" | "essays">>) => {
     setDoc((d) => ({ ...d, ...patch, updatedAt: new Date().toISOString() }));
   }, []);
@@ -99,7 +113,7 @@ function useWritingStore(studentId: string, scholarshipId: string, storage: Writ
     setSavedAt(null);
   }, [storage, studentId, scholarshipId]);
 
-  return { doc, loaded, saving: loaded && !!doc.updatedAt && doc.updatedAt !== savedAt, savedAt, saveNow, updateEssay, updateDoc, clearAll };
+  return { doc, loaded, saving: loaded && !!doc.updatedAt && doc.updatedAt !== savedAt, savedAt, saveNow, updateEssay, updateDraftWith, updateDoc, clearAll };
 }
 
 function savedLabel(iso: string | null): string {
@@ -179,7 +193,7 @@ function Writer({
   const multi = essays.length > 1;
   const criteria = useMemo(() => feedbackCriteria(scholarship), [scholarship]);
   const totalLimit = findTotalLimit(app?.writing_rules);
-  const { doc, loaded, saving, savedAt, saveNow, updateEssay, updateDoc, clearAll } = useWritingStore(studentId, scholarship.id);
+  const { doc, loaded, saving, savedAt, saveNow, updateEssay, updateDraftWith, updateDoc } = useWritingStore(studentId, scholarship.id);
 
   // 탭: ?essay=all | 0,1,2… (문항이 1개 이하면 탭 없이 0)
   const param = searchParams.get("essay");
@@ -194,22 +208,14 @@ function Writer({
     window.scrollTo({ top: 0 });
   }, [active]);
 
-  // 저장하지 않는 것: 코치 대화(문항별). 경험 목록은 doc에 같이 저장
-  const [turns, setTurns] = useState<Record<string, ChatTurn[]>>({});
+  // 소재 찾기 대화는 이 브라우저에 저장해서, 페이지를 나갔다 와도 「새 대화」 전까지 이어서 한다
+  const [turns, setTurns] = useState<Record<string, ChatTurn[]>>(() => loadCoachTurns(studentId, scholarship.id) as Record<string, ChatTurn[]>);
+  useEffect(() => {
+    saveCoachTurns(studentId, scholarship.id, turns);
+  }, [turns, studentId, scholarship.id]);
   const [insertNotice, setInsertNotice] = useState<string | null>(null); // 초안에 넣다가 6,000자를 넘겨 잘랐을 때 안내
   const [inserted, setInserted] = useState<Record<string, number[]>>({}); // 「초안에 넣기」 한 메시지 번호 (문항별)
-  const hasChat = Object.values(turns).some((t) => t.length > 0);
 
-  // 코치 대화는 저장하지 않으니, 대화가 있으면 새로고침·탭 닫기 전에 묻는다
-  useEffect(() => {
-    if (!hasChat) return;
-    const warn = (e: BeforeUnloadEvent) => {
-      e.preventDefault();
-      e.returnValue = "";
-    };
-    window.addEventListener("beforeunload", warn);
-    return () => window.removeEventListener("beforeunload", warn);
-  }, [hasChat]);
   // 이 공고에서만 더한 경험 (doc에 저장)
   const experiences = doc.experiences ?? "";
   const setExperiences = (value: string, file?: string | null) =>
@@ -280,10 +286,8 @@ function Writer({
       truncated={composed.truncated}
     />
   );
-  const [usePlan, setUsePlan] = useState(true);
   const [reviewing, setReviewing] = useState<Record<number, boolean>>({});
   const [reviewErrors, setReviewErrors] = useState<Record<number, string | null>>({});
-  const [reviewingAll, setReviewingAll] = useState<{ done: number; total: number } | null>(null);
 
   // 내 자료로 초안 만들기: 결과는 서버에도 이 브라우저에도 저장하지 않는다 (초안에 넣은 문단만 저장됨)
   const [draftResults, setDraftResults] = useState<Record<number, DraftResult | null>>({});
@@ -291,7 +295,12 @@ function Writer({
   const [draftBusy, setDraftBusy] = useState<Record<number, boolean>>({});
   const [draftErrors, setDraftErrors] = useState<Record<number, string | null>>({});
   // 적합성 분석은 공고 전체에 대한 것이라 문항 탭과 상관없이 하나만 둔다 (저장하지 않음)
-  const [fitResult, setFitResult] = useState<FitResult | null>(null);
+  // 비교 결과는 이 브라우저에 저장한다. 비교에 쓴 자료(경험 목록·마스터 자소서 선택)가 그대로면 다시 받지 않고 그대로 보여 준다.
+  const fitKeyNow = fingerprint([composed.text, [...masterOff].sort(), masterItems.map((m) => `${m.id}:${m.title}`)]);
+  const [fitSaved, setFitSaved] = useState<{ key: string; result: FitResult } | null>(() => loadFit<FitResult>(studentId, scholarship.id));
+  const fitFresh = !!fitSaved && fitSaved.key === fitKeyNow; // 저장된 결과가 지금 자료와 같은 자료로 만든 것인지
+  const fitResult = fitFresh ? fitSaved.result : null;
+  const [fitOpen, setFitOpen] = useState(true); // 「결과 닫기」는 접어 둘 뿐 지우지 않는다
   const [fitBusy, setFitBusy] = useState(false);
   const [fitError, setFitError] = useState<string | null>(null);
   const hasDraftResult = Object.values(draftResults).some((r) => r && !r.blocked && r.paragraphs.length > 0);
@@ -346,7 +355,7 @@ function Writer({
       experiences: composed.text || null,
       limit_override: !essays[index]?.limit && essay.limitOverride.trim() ? normalizeLimitInput(essay.limitOverride) : null,
       other_drafts: otherDrafts(index),
-      plan: usePlan ? (essay.plan ?? essay.carryOver ?? null) : null,
+      plan: essay.plan ?? essay.carryOver ?? null,
       current_draft: essay.draft.slice(0, DRAFT_MAX),
       revision: request,
     });
@@ -359,7 +368,9 @@ function Writer({
 ${res.length_note}` : ""} 마음에 안 들면 직접 고치거나 다시 말씀해 주세요.`;
   };
 
-  const generateDraft = async (index: number, withPlan: boolean = usePlan) => {
+  // 방금 초안 칸에 넣은 AI 초안(문항별). 「다시 만들기」 때 그 글만 새 글로 바꾸고, 학생이 쓴 다른 글은 그대로 둔다
+  const lastGenerated = useRef<Record<number, string>>({});
+  const generateDraft = async (index: number) => {
     const essay = essayOf(index);
     setDraftBusy((b) => ({ ...b, [index]: true }));
     setDraftErrors((e) => ({ ...e, [index]: null }));
@@ -372,9 +383,18 @@ ${res.length_note}` : ""} 마음에 안 들면 직접 고치거나 다시 말씀
         experiences: composed.text || null,
         limit_override: !essays[index]?.limit && essay.limitOverride.trim() ? normalizeLimitInput(essay.limitOverride) : null,
         other_drafts: otherDrafts(index),
-        plan: withPlan ? (essay.plan ?? essay.carryOver ?? null) : null,
+        plan: essay.plan ?? essay.carryOver ?? null,
       });
       setDraftResults((r) => ({ ...r, [index]: toDraftResult(res) }));
+      const text = (res.text ?? "").trim();
+      if (!res.blocked && text) {
+        // 만든 초안을 바로 초안 칸에 넣는다: 칸이 비어 있으면 그대로, 쓴 글이 있으면 뒤에 붙이고, 직전에 넣은 AI 초안이 그대로 있으면 새 글로 바꾼다
+        const prev = lastGenerated.current[index];
+        const before = essayOf(index).draft;
+        updateDraftWith(index, (cur) => (prev && cur.includes(prev) ? cur.replace(prev, text).slice(0, DRAFT_MAX) : appendToDraft(cur, text).value));
+        lastGenerated.current[index] = text;
+        setInsertNotice(before.length + text.length > DRAFT_MAX && !(prev && before.includes(prev)) ? `초안은 ${DRAFT_MAX.toLocaleString()}자까지 쓸 수 있어서 들어가는 만큼만 넣었어요. 나머지는 직접 줄여서 넣어 주세요.` : null);
+      }
       setDraftLimits((l) => ({ ...l, [index]: limitTextOf(index) }));
     } catch (e) {
       setDraftErrors((er) => ({ ...er, [index]: errorText(e, "초안을 받지 못했어요. 잠시 후 다시 시도해 주세요.") }));
@@ -393,7 +413,10 @@ ${res.length_note}` : ""} 마음에 안 들면 직접 고치거나 다시 말씀
         exclude_items: masterOff,
         experiences: composed.text || null,
       });
-      setFitResult(toFitResult(res));
+      const saved = { key: fitKeyNow, result: toFitResult(res) };
+      setFitSaved(saved);
+      saveFit(studentId, scholarship.id, saved);
+      setFitOpen(true);
     } catch (e) {
       setFitError(errorText(e, "분석 결과를 받지 못했어요. 잠시 후 다시 시도해 주세요."));
     } finally {
@@ -414,7 +437,7 @@ ${res.length_note}` : ""} 마음에 안 들면 직접 고치거나 다시 말씀
         essay_index: essays.length ? index : null,
         draft: essay.draft,
         limit_override: !essays[index]?.limit && essay.limitOverride.trim() ? normalizeLimitInput(essay.limitOverride) : null,
-        plan: usePlan && essay.plan ? essay.plan : null,
+        plan: essay.plan ? essay.plan : null,
         other_answers: others,
       });
       updateEssay(index, { review: res, reviewedDraft: essay.draft });
@@ -423,16 +446,6 @@ ${res.length_note}` : ""} 마음에 안 들면 직접 고치거나 다시 말씀
     } finally {
       setReviewing((r) => ({ ...r, [index]: false }));
     }
-  };
-
-  const reviewAll = async () => {
-    const targets = Array.from({ length: essayCount }, (_, i) => i).filter((i) => countChars(essayOf(i).draft) >= REVIEW_MIN);
-    setReviewingAll({ done: 0, total: targets.length });
-    for (const [n, i] of targets.entries()) {
-      await runReview(i);
-      setReviewingAll({ done: n + 1, total: targets.length });
-    }
-    setReviewingAll(null);
   };
 
   const rows = essays.map((e, i) => ({
@@ -444,6 +457,7 @@ ${res.length_note}` : ""} 마음에 안 들면 직접 고치거나 다시 말씀
     draft: essayOf(i).draft,
     status: essayStatus(essayOf(i), limitTextOf(i)),
     hasCarryOver: !!essayOf(i).carryOver,
+    carryOver: essayOf(i).carryOver ?? null,
     plan: essayOf(i).plan ?? essayOf(i).carryOver ?? null,
   }));
 
@@ -459,6 +473,13 @@ ${res.length_note}` : ""} 마음에 안 들면 직접 고치거나 다시 말씀
 
   // 소재 찾기 챗봇은 하나: 어느 탭에서 열어도 같은 대화이고, 모든 문항을 함께 보며 소재를 나눠 준다
   const essayKey = "all";
+  // 이미 문항에 나눠 둔 소재(줄마다 "- 문항 N (제목): 소재 → 이유"). 코치가 이어서 대화할 때 겹치지 않게 같이 보낸다
+  const allocatedMaterials = essays
+    .map((_, i) => essayOf(i).carryOver?.trim() ?? "")
+    .filter(Boolean)
+    .join("\n")
+    .slice(0, 3000);
+
   const coach = (
     <CoachPanel
       key={`${essayKey}-${coachReset}`}
@@ -472,6 +493,7 @@ ${res.length_note}` : ""} 마음에 안 들면 직접 고치거나 다시 말씀
       }}
       experiences={composed.text}
       carryOver={null}
+      otherMaterials={allocatedMaterials}
       onAnswer={onAnswer("all")}
       intro={!multi ? experiencesBox : undefined}
       startToken={coachStart}
@@ -496,9 +518,6 @@ ${res.length_note}` : ""} 마음에 안 들면 직접 고치거나 다시 말씀
         back={{
           to: `/prepare?scholarship_id=${encodeURIComponent(scholarship.id)}`,
           label: "지원 준비로",
-          onClick: (e) => {
-            if (hasChat && !window.confirm("소재 찾기 대화는 저장되지 않아요. 지원 준비로 나갈까요? (초안은 저장돼 있어요)")) e.preventDefault();
-          },
         }}
         action={
           <span className="flex items-center gap-1.5 text-xs text-ink-muted" aria-live="polite">
@@ -516,7 +535,7 @@ ${res.length_note}` : ""} 마음에 안 들면 직접 고치거나 다시 말씀
 
       {totalLimit && (
         <div className="text-wrap-ko mb-4 flex flex-wrap items-center gap-x-2 gap-y-1 rounded-xl bg-purple-50/60 px-4 py-2.5" title={`공고 원문: ${totalLimit.source}`}>
-          <span className="whitespace-nowrap rounded-full bg-brand-soft px-2.5 py-0.5 text-[13px] font-bold text-brand">{totalLimitLabel(totalLimit, essays.length)}</span>
+          <span className="whitespace-nowrap rounded-lg border border-brand-line bg-brand-soft px-2 py-0.5 text-xs font-bold text-brand">{totalLimitLabel(totalLimit, essays.length)}</span>
           <span className="text-[13px] tabular-nums text-ink-sub">
             지금 합계 {totalNow.toLocaleString()}{totalUnit}
             {totalNote && (
@@ -541,16 +560,13 @@ ${res.length_note}` : ""} 마음에 안 들면 직접 고치거나 다시 말씀
                 busy={fitBusy}
                 error={fitError}
                 result={fitResult}
+                open={fitOpen}
+                upToDate={fitFresh}
+                changed={!!fitSaved && !fitFresh}
                 onRun={() => void runFit()}
-                onClose={() => setFitResult(null)}
+                onToggle={() => setFitOpen((v) => !v)}
               />
             }
-            onReviewAll={() => void reviewAll()}
-            reviewingAll={reviewingAll}
-            onClearAll={() => {
-              clearAll();
-              setTurns({});
-            }}
           />
           </>
         ) : (
@@ -570,8 +586,6 @@ ${res.length_note}` : ""} 마음에 안 들면 직접 고치거나 다시 말씀
             onReview={() => void runReview(active)}
             reviewing={!!reviewing[active]}
             reviewError={reviewErrors[active] ?? null}
-            usePlan={usePlan}
-            onUsePlan={setUsePlan}
             otherTitles={rows.filter((r) => r.index !== active && r.draft.trim()).map((r) => r.title)}
             essayTitle={titleOf}
             draftPanel={
@@ -595,9 +609,8 @@ ${res.length_note}` : ""} 마음에 안 들면 직접 고치거나 다시 말씀
                 error={draftErrors[active] ?? null}
                 result={draftResults[active] ?? null}
                 onGenerate={() => void generateDraft(active)}
-                onInsert={(text) => insertIntoDraft(text)}
                 onClose={() => setDraftResults((r) => ({ ...r, [active]: null }))}
-                planUsed={usePlan && !!(essayOf(active).plan ?? essayOf(active).carryOver)}
+                planUsed={!!(essayOf(active).plan ?? essayOf(active).carryOver)}
                 onOpenCoach={() => setCoachOpen(true)}
               />
               </div>
@@ -650,8 +663,7 @@ ${res.length_note}` : ""} 마음에 안 들면 직접 고치거나 다시 말씀
                     const i = active;
                     setConfirmDraft(false);
                     setCoachOpen(false);
-                    setUsePlan(true);
-                    void generateDraft(i, true);
+                    void generateDraft(i);
                   }}
                 >
                   초안 만들기
