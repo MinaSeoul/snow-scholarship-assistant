@@ -246,7 +246,7 @@ export default function ProfileImportPage() {
                   {result.warnings?.map((w) => <li key={w}>{w}</li>)}
                 </ul>
               )}
-              {result.profile && <ProfileSections student={result.profile} />}
+              {result.profile && <ProfileSections student={result.profile} withContact />}
             </>
           )}
         </section>

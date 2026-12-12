@@ -13,7 +13,7 @@ export interface StudentProfileSectionProps {
   toggle?: ProfileSectionToggle;
 }
 
-export const PROFILE_SECTION_TITLES = ["학적·성적", "경제 상황·기존 지원", "지역·기본 자격", "특수 자격", "취업·재직·활동", "연락처·알림"];
+export const PROFILE_SECTION_TITLES = ["학적·성적", "경제 상황·기존 지원", "지역·기본 자격", "특수 자격", "취업·재직·활동"];
 
 export function AcademicProfileSection({ student, variant = "full", sources, toggle }: StudentProfileSectionProps) {
   const majors = student.majors == null ? "미입력" : student.majors.length ? student.majors.join(", ") : "해당 없음";
@@ -88,7 +88,8 @@ export function ActivityProfileSection({ student, variant = "full", sources, tog
   );
 }
 
-/** 마감 알림 메일을 받는 주소. 챗봇 등 요약 화면(compact)에는 넣지 않는다 (판정에 쓰지 않는 개인정보) */
+/** 마감 알림 메일을 받는 주소. 판정에 쓰지 않는 개인정보라 학생 정보 묶음(ProfileSections)에는 넣지 않고,
+ *  마이페이지 「알림」 탭과 포털 정보 가져오기 결과(withContact)에서만 보여 준다 */
 export function ContactProfileSection({ student, variant = "full", sources, toggle }: StudentProfileSectionProps) {
   return (
     <ProfileSection title="연락처·알림" icon={Mail} variant={variant} toggle={toggle}>
@@ -102,7 +103,7 @@ export function ContactProfileSection({ student, variant = "full", sources, togg
   );
 }
 
-export function ProfileSections({ student, variant = "full", sources, toggle }: StudentProfileSectionProps) {
+export function ProfileSections({ student, variant = "full", sources, toggle, withContact = false }: StudentProfileSectionProps & { withContact?: boolean }) {
   return (
     <div className={toggle ? "divide-y divide-slate-100" : cn("grid", variant === "compact" ? "gap-3" : "gap-5")}>
       <AcademicProfileSection student={student} variant={variant} sources={sources} toggle={toggle} />
@@ -110,7 +111,7 @@ export function ProfileSections({ student, variant = "full", sources, toggle }: 
       <RegionProfileSection student={student} variant={variant} sources={sources} toggle={toggle} />
       <SpecialStatusProfileSection student={student} variant={variant} sources={sources} toggle={toggle} />
       <ActivityProfileSection student={student} variant={variant} sources={sources} toggle={toggle} />
-      {variant === "full" && <ContactProfileSection student={student} variant={variant} sources={sources} toggle={toggle} />}
+      {withContact && <ContactProfileSection student={student} variant={variant} sources={sources} />}
     </div>
   );
 }

@@ -1,5 +1,5 @@
 import { SECTION_TITLE } from "@/components/common/SectionTitle";
-import { Download, FileText, GraduationCap, LogOut, UserRound } from "lucide-react";
+import { Bell, Download, FileText, GraduationCap, LogOut, UserRound } from "lucide-react";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { profileApi, type ProfileEdits } from "@/api/client";
@@ -15,18 +15,21 @@ import { PROFILE_SECTION_TITLES, ProfileSections } from "@/components/common/pro
 import { Button } from "@/components/ui/button";
 import { useStudent } from "@/hooks/useStudent";
 import { cn } from "@/lib/utils";
+import { NotificationsTab } from "./NotificationsTab";
 import { SsaFieldsForm } from "./SsaFieldsForm";
 
 /** 마이페이지 탭. 헤더 프로필 박스의 바로가기가 ?tab= 으로 바로 연다 */
 const TABS = [
   { key: "info", label: "학생 정보", icon: UserRound },
   { key: "materials", label: "마스터 자소서·이력", icon: FileText },
+  { key: "notifications", label: "알림", icon: Bell },
 ] as const;
 type TabKey = (typeof TABS)[number]["key"];
 
 export default function ProfilePage() {
   const navigate = useNavigate(); const [searchParams, setSearchParams] = useSearchParams();
-  const tab: TabKey = searchParams.get("tab") === "materials" ? "materials" : "info";
+  const tabParam = searchParams.get("tab");
+  const tab: TabKey = TABS.some((t) => t.key === tabParam) ? (tabParam as TabKey) : "info";
   const selectTab = (key: TabKey) => setSearchParams(key === "info" ? {} : { tab: key }, { replace: true });
   const { student, isLoading, error, reloadStudent, clearStudent, replaceStudent } = useStudent();
   const [edits, setEdits] = useState<ProfileEdits | null>(null);
@@ -64,10 +67,10 @@ export default function ProfilePage() {
         <div className="min-w-0 flex-1"><h2 className={SECTION_TITLE}>{student.display_name}</h2><p className="text-xs font-semibold text-slate-600">{student.student_id}</p></div>
         <Button variant="outline" className="h-8 border-purple-200 px-3.5 text-[13px] text-primary hover:bg-purple-50" onClick={logout}><LogOut className="h-4 w-4" />로그아웃</Button>
       </div>
-      <div role="tablist" aria-label="마이페이지 메뉴" className="mb-8 grid grid-cols-2 rounded-xl bg-slate-100 p-1 sm:inline-grid sm:min-w-[24rem]">
+      <div role="tablist" aria-label="마이페이지 메뉴" className="mb-8 grid grid-cols-3 rounded-xl bg-slate-100 p-1 sm:inline-grid sm:min-w-[30rem]">
         {TABS.map(({ key, label, icon: Icon }) => (
           <button key={key} type="button" role="tab" id={`profile-tab-${key}`} aria-selected={tab === key} aria-controls={`profile-panel-${key}`} onClick={() => selectTab(key)}
-            className={cn("inline-flex h-10 items-center justify-center gap-1.5 rounded-lg px-4 text-sm font-bold transition-colors", tab === key ? "bg-white text-primary shadow-sm" : "text-slate-500 hover:text-slate-700")}>
+            className={cn("inline-flex h-10 items-center justify-center gap-1.5 rounded-lg px-2 text-sm font-bold sm:px-4 transition-colors", tab === key ? "bg-white text-primary shadow-sm" : "text-slate-500 hover:text-slate-700")}>
             <Icon className="h-4 w-4" />{label}
           </button>
         ))}
@@ -79,9 +82,13 @@ export default function ProfilePage() {
           </DetailSection>
           {edits && <SsaFieldsForm key={student.student_id} student={student} edits={edits} onSaved={handleSaved} />}
         </div>
-      ) : (
+      ) : tab === "materials" ? (
         <div role="tabpanel" id="profile-panel-materials" aria-labelledby="profile-tab-materials">
           <ProfileMaterials studentId={student.student_id} />
+        </div>
+      ) : (
+        <div role="tabpanel" id="profile-panel-notifications" aria-labelledby="profile-tab-notifications">
+          <NotificationsTab student={student} />
         </div>
       )}
     </Layout>
