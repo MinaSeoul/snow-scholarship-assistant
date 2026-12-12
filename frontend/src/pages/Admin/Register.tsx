@@ -12,9 +12,10 @@ import { AutofillProgress } from "@/components/admin/AutofillProgress";
 import { ExtractedConditions } from "@/components/admin/ExtractedConditions";
 import { FileList } from "@/components/admin/FileList";
 import { FilePicker } from "@/components/admin/FilePicker";
+import { DocumentsInput, type DocumentEntry } from "@/components/admin/DocumentsInput";
 import { Field, INPUT } from "@/components/admin/FormParts";
+import { CategorySelect, MethodSelect, RecommendationFields, SourceSelect } from "@/components/admin/NoticeFields";
 import { DETAIL_GRID, PageTop, Section } from "@/components/admin/PageParts";
-import { CATEGORIES } from "@/components/common/ListFilters";
 import { Button } from "@/components/ui/button";
 import { isEmail } from "@/lib/admin/email";
 import { MAX_FILES, NOTICE_ACCEPT, NOTICE_HINT } from "@/lib/admin/files";
@@ -24,7 +25,7 @@ import { cn } from "@/lib/utils";
 const EMPTY: NewNotice = {
   source: "", category: "", name: "", organization: "", amount: "", quota: "",
   recruit_start: "", deadline_school: "", deadline_foundation: "", announce_at: "", rolling: false,
-  method: null, submit_url: "", source_url: "", contact_email: "", contact_phone: "", notice_text: "",
+  method: null, submit_url: "", source_url: "", recommendation: "", recommendation_from: "", contact_email: "", contact_phone: "", notice_text: "",
   conditions: [], documents: [], extra_notes: [], post_award: null, publish: true,
 };
 
@@ -51,7 +52,7 @@ export default function AdminRegisterPage() {
   const [notice, setNotice] = useState<NewNotice>(EMPTY);
   const [required, setRequired] = useState("");
   const [excluded, setExcluded] = useState("");
-  const [documents, setDocuments] = useState("");
+  const [documents, setDocuments] = useState<DocumentEntry[]>([]);
   const [noticeFiles, setNoticeFiles] = useState<File[]>([]);
   const [forms, setForms] = useState<File[]>([]);
   const files = [...noticeFiles, ...forms];
@@ -103,8 +104,8 @@ export default function AdminRegisterPage() {
       setFinished(true);
       setMissing(result.missing ?? {});
       setNotes(result.notes ?? []);
-      const found = (result.documents ?? []).map((d) => (d.required === false ? `${d.name} (선택)` : d.name)).join("\n");
-      setDocuments((now) => (now.trim() ? now : found));
+      const found = (result.documents ?? []).map((d) => ({ name: d.name, required: d.required !== false }));
+      setDocuments((now) => (now.length > 0 ? now : found));
     } catch (e) {
       if (!controller.signal.aborted) setReadError(errorMessage(e, "공고를 읽지 못했어요."));
     } finally {
@@ -127,7 +128,7 @@ export default function AdminRegisterPage() {
             ...lines(required).map((text) => ({ type: "required" as const, text })),
             ...lines(excluded).map((text) => ({ type: "exclude" as const, text })),
           ],
-          documents: lines(documents).map((name) => ({ name: name.replace(/\s*\(선택\)\s*$/, ""), required: !/\(선택\)\s*$/.test(name) })),
+          documents,
         },
         files,
       );
@@ -142,7 +143,7 @@ export default function AdminRegisterPage() {
     <AdminLayout>
       <PageTop eyebrow="NEW SCHOLARSHIP" title="공고 직접 등록" />
       <div className={DETAIL_GRID}>
-        <div className="space-y-5">
+        <div className="space-y-9">
           <Section title="공고 파일">
             <FilePicker accept={NOTICE_ACCEPT} hint={NOTICE_HINT} disabled={busy || reading} onPick={(picked) => setNoticeFiles((now) => [...now, ...picked])} />
             <FileList files={noticeFiles} disabled={busy || reading} onChange={setNoticeFiles} />
@@ -157,11 +158,6 @@ export default function AdminRegisterPage() {
             )}
           </Section>
 
-          <Section title="첨부파일">
-            <FilePicker hint="신청서·자기소개서 양식 등 학생이 내려받을 파일, 파일당 10MB" disabled={busy || reading} onPick={(picked) => setForms((now) => [...now, ...picked])} />
-            <FileList files={forms} disabled={busy || reading} onChange={setForms} />
-          </Section>
-
           <Section title="공고 내용">
             <div className="space-y-4">
               <Field label="공고명" check={needsCheck("name")} required><input className={INPUT} maxLength={200} value={notice.name} onChange={(e) => set("name", e.target.value)} /></Field>
@@ -171,22 +167,12 @@ export default function AdminRegisterPage() {
 
           <Section title="기본 정보">
             <div className="grid gap-4 sm:grid-cols-2">
-              <Field label="구분" check={needsCheck("source")} required>
-                <select className={INPUT} value={notice.source} onChange={(e) => set("source", e.target.value as NewNotice["source"])}>
-                  <option value="" disabled>선택하세요</option>
-                  <option value="internal">교내</option>
-                  <option value="external">교외</option>
-                </select>
-              </Field>
-              <Field label="유형" check={needsCheck("category")} required>
-                <select className={INPUT} value={notice.category} onChange={(e) => set("category", e.target.value as NewNotice["category"])}>
-                  <option value="" disabled>선택하세요</option>
-                  {CATEGORIES.map((c) => <option key={c}>{c}</option>)}
-                </select>
-              </Field>
+              <SourceSelect value={notice.source} onChange={(value) => set("source", value)} check={needsCheck("source")} />
+              <CategorySelect value={notice.category} onChange={(value) => set("category", value)} check={needsCheck("category")} />
               <Field label="기관" check={needsCheck("organization")}><input className={INPUT} maxLength={100} value={notice.organization} onChange={(e) => set("organization", e.target.value)} placeholder="예: 학생지원팀" /></Field>
               <Field label="선발 규모" check={needsCheck("quota")}><input className={INPUT} value={notice.quota} onChange={(e) => set("quota", e.target.value)} placeholder="예: 20명 내외" /></Field>
               <div className="sm:col-span-2"><Field label="지원 금액" check={needsCheck("amount")}><input className={INPUT} value={notice.amount} onChange={(e) => set("amount", e.target.value)} placeholder="예: 100만원" /></Field></div>
+              <RecommendationFields need={notice.recommendation} from={notice.recommendation_from} onNeed={(value) => set("recommendation", value)} onFrom={(value) => set("recommendation_from", value)} check={needsCheck("recommendation")} />
               <div className="sm:col-span-2"><Field label="공고 원문 링크" check={needsCheck("source_url")}><input type="url" className={INPUT} value={notice.source_url} onChange={(e) => set("source_url", e.target.value)} placeholder="https://" /></Field></div>
             </div>
           </Section>
@@ -205,28 +191,23 @@ export default function AdminRegisterPage() {
 
           <Section title="제출처·문의처">
             <div className="grid gap-4 sm:grid-cols-2">
-              <Field label="제출 방법" check={needsCheck("method")}>
-                <select className={INPUT} value={notice.method ?? ""} onChange={(e) => set("method", (e.target.value || null) as NewNotice["method"])}>
-                  <option value="">선택 안 함</option>
-                  <option value="online">온라인 접수</option>
-                  <option value="email">이메일 제출</option>
-                  <option value="visit">방문 제출</option>
-                  <option value="foundation_site">재단 홈페이지</option>
-                </select>
-              </Field>
+              <MethodSelect value={notice.method} onChange={(value) => set("method", value)} check={needsCheck("method")} />
               <Field label="제출처 링크" check={needsCheck("submit_url")}><input type="url" className={INPUT} value={notice.submit_url} onChange={(e) => set("submit_url", e.target.value)} placeholder="https://" /></Field>
               <EmailField label="제출·문의 이메일" check={needsCheck("contact_email")} value={notice.contact_email} onChange={(value) => set("contact_email", value)} />
               <Field label="문의 전화" check={needsCheck("contact_phone")}><input type="tel" className={INPUT} maxLength={50} value={notice.contact_phone} onChange={(e) => set("contact_phone", e.target.value)} placeholder="02-000-0000" /></Field>
             </div>
           </Section>
 
-          <Section title="자격 조건·제출 서류">
+          <Section title="자격 조건">
             {extracted.length > 0 && <div className="mb-5 border-b border-slate-100 pb-5"><ExtractedConditions items={extracted} onChange={setExtracted} /></div>}
-            <div className="grid gap-4 sm:grid-cols-2">
-              <Field label={extracted.length > 0 ? "필수 조건 추가" : "필수 조건"} check={read && extracted.length === 0 && !required.trim() && "확인 필요 (공고 미명시)"}><textarea className={TEXTAREA} value={required} onChange={(e) => setRequired(e.target.value)} placeholder={"학부 재학생\n직전 학기 평점 3.0 이상"} /></Field>
-              <Field label={extracted.length > 0 ? "제외 조건 추가" : "제외 조건"}><textarea className={TEXTAREA} value={excluded} onChange={(e) => setExcluded(e.target.value)} placeholder="타 장학금 중복 수혜자" /></Field>
-              <div className="sm:col-span-2"><Field label="제출 서류" check={read && !documents.trim() && "확인 필요 (공고 미명시)"} hint="선택 서류는 끝에 (선택) 표시"><textarea className={TEXTAREA} value={documents} onChange={(e) => setDocuments(e.target.value)} placeholder={"재학증명서\n추천서 (선택)"} /></Field></div>
+            <div className="grid gap-4">
+              <Field label={extracted.length > 0 ? "필수 조건 추가" : "필수 조건"} check={read && extracted.length === 0 && !required.trim() && "확인 필요 (공고 미명시)"} hint="한 줄에 하나씩 적어 주세요"><textarea className={TEXTAREA} value={required} onChange={(e) => setRequired(e.target.value)} placeholder={"학부 재학생\n직전 학기 평점 3.0 이상"} /></Field>
+              <Field label={extracted.length > 0 ? "제외 조건 추가" : "제외 조건"} hint="한 줄에 하나씩 적어 주세요"><textarea className={TEXTAREA} value={excluded} onChange={(e) => setExcluded(e.target.value)} placeholder="타 장학금 중복 수혜자" /></Field>
             </div>
+          </Section>
+
+          <Section title="제출 서류">
+            <DocumentsInput items={documents} onChange={setDocuments} check={read && documents.length === 0 && "확인 필요 (공고 미명시)"} />
           </Section>
 
           <Section title="받은 뒤 지킬 것">
@@ -236,9 +217,14 @@ export default function AdminRegisterPage() {
           <Section title="기타 확인 사항">
             <ExtraNotesEditor notes={notice.extra_notes} onChange={(notes) => set("extra_notes", notes)} />
           </Section>
+
+          <Section title="첨부 파일">
+            <FilePicker hint="신청서·자기소개서 양식 등 학생이 내려받을 파일, 파일당 10MB" disabled={busy || reading} onPick={(picked) => setForms((now) => [...now, ...picked])} />
+            <FileList files={forms} disabled={busy || reading} onChange={setForms} />
+          </Section>
         </div>
 
-        <aside className="lg:sticky lg:top-24 lg:self-start">
+        <aside className="lg:sticky lg:top-24 lg:mt-9 lg:self-start">
           <section className="surface p-5">
             <SectionTitle>등록</SectionTitle>
             <div className="mt-4 grid gap-2">

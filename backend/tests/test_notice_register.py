@@ -301,3 +301,10 @@ def test_edit_without_post_award_keeps_the_notice_value(auth):
 def test_new_notice_can_have_post_award(auth):
     sid = register(auth, post_award=[{"kind": "report", "title": "매 학기 성적표를 내야 해요"}]).json()["scholarship"]["id"]
     assert client.get(f"/scholarships/{sid}").json()["post_award"][0]["title"] == "매 학기 성적표를 내야 해요"
+
+
+def test_registered_recommendation_shows_on_the_notice(auth):
+    saved = register(auth, recommendation="yes", recommendation_from="지도교수").json()["scholarship"]
+    assert saved["application"]["recommendation"] == {"required": True, "from": "지도교수"}
+    none = register(auth, name="추천서 없는 장학", recommendation="no", recommendation_from="무시").json()["scholarship"]
+    assert none["application"]["recommendation"] == {"required": False, "from": None}

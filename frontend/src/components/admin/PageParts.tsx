@@ -18,9 +18,9 @@ export function PageTop({ eyebrow, title }: { eyebrow: string; title: string }) 
 
 export function Section({ title, children }: { title: ReactNode; children: ReactNode }) {
   return (
-    <section className="surface p-5">
-      <SectionTitle>{title}</SectionTitle>
-      <div className="mt-4">{children}</div>
+    <section>
+      <SectionTitle className="mb-3">{title}</SectionTitle>
+      <div className="surface p-5">{children}</div>
     </section>
   );
 }

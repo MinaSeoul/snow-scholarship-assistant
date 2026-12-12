@@ -1926,6 +1926,11 @@ export interface components {
              */
             post_award?: components["schemas"]["PostAward"][] | null;
             /**
+             * Documents
+             * @description 제출 서류. 비우면 기본 공고 값을 그대로 씀
+             */
+            documents?: { name: string; required?: boolean }[] | null;
+            /**
              * Conditions
              * @description 조건 순서대로 기준값 (목록은 ', '로 이어 씀)
              */

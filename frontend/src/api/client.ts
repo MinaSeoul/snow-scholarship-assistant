@@ -468,6 +468,8 @@ export interface NewNotice {
   method: NonNullable<ScholarshipDetail["application"]>["method"];
   submit_url: string;
   source_url: string;
+  recommendation: "" | "yes" | "no";
+  recommendation_from: string;
   contact_email: string;
   contact_phone: string;
   notice_text: string;

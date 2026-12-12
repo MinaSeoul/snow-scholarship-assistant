@@ -6,6 +6,8 @@
  * - 확인 필요로 숨긴 공고는 수정만으로는 다시 보이지 않고, 승인해야 보인다 (서버 규칙).
  * - 서버는 조건의 기준값 글자만 고칠 수 있다 (조건 추가·삭제, 원문 근거·조건 종류는 못 고침).
  */
+import type { DocumentEntry } from "@/components/admin/DocumentsInput";
+import { METHOD_LABELS, RECOMMENDATION_LABELS, SOURCE_LABELS, type Method, type RecommendationNeed } from "@/components/admin/NoticeFields";
 import { useCallback, useEffect, useState } from "react";
 import { adminApi, ApiError, type AdminDetailResponse, type AdminListResponse, type ExtraNote, type PostAward, type ScholarshipDetail } from "@/api/client";
 import { postAwardItems, postAwardText } from "@/lib/postAward";
@@ -53,6 +55,13 @@ export interface EditableFields {
   notice_text: string;
   extra_notes: ExtraNote[];
   post_award?: PostAward[] | null;
+  documents?: DocumentEntry[] | null;
+  source?: ScholarshipDetail["source"] | null;
+  category?: ScholarshipDetail["category"] | null;
+  source_url?: string | null;
+  method?: Method | "" | null;
+  recommendation?: RecommendationNeed | null;
+  recommendation_from?: string | null;
   /** 조건 순서대로 기준값 (목록은 ", "로 이어 씀) */
   conditions: string[];
 }
@@ -109,6 +118,18 @@ export function conditionValueText(value: unknown): string {
   return String(value);
 }
 
+export function documentEntries(s: ScholarshipDetail): DocumentEntry[] {
+  return (s.documents ?? []).map((d) => ({ name: d.name, required: d.required ?? true }));
+}
+
+function documentsText(items: DocumentEntry[]): string {
+  return [true, false]
+    .map((required) => [required ? "필수" : "선택", items.filter((d) => d.required === required).map((d) => d.name.trim()).filter(Boolean).join(", ")])
+    .filter(([, names]) => names)
+    .map(([label, names]) => `${label}: ${names}`)
+    .join("\n");
+}
+
 export function fieldsFromScholarship(s: ScholarshipDetail): EditableFields {
   return {
     name: s.name,
@@ -126,6 +147,13 @@ export function fieldsFromScholarship(s: ScholarshipDetail): EditableFields {
     notice_text: s.notice_text ?? "",
     extra_notes: s.extra_notes ?? [],
     post_award: s.post_award ?? null,
+    documents: documentEntries(s),
+    source: s.source,
+    category: s.category,
+    source_url: s.source_url ?? "",
+    method: s.application?.method ?? "",
+    recommendation: s.application?.recommendation?.required == null ? "" : s.application.recommendation.required ? "yes" : "no",
+    recommendation_from: s.application?.recommendation?.from ?? "",
     conditions: (s.conditions ?? []).map((c) => conditionValueText(c.value)),
   };
 }
@@ -149,7 +177,7 @@ export function conditionLabel(s: ScholarshipDetail, index: number): string {
   return field;
 }
 
-const SCALAR_LABELS: Record<Exclude<keyof EditableFields, "conditions" | "extra_notes" | "post_award" | "rolling">, string> = {
+const SCALAR_LABELS: Record<Exclude<keyof EditableFields, "conditions" | "extra_notes" | "post_award" | "documents" | "rolling" | OptionalKey>, string> = {
   name: "공고명",
   organization: "기관",
   amount: "지원 금액",
@@ -163,6 +191,17 @@ const SCALAR_LABELS: Record<Exclude<keyof EditableFields, "conditions" | "extra_
   contact_phone: "문의 전화",
   notice_text: "공고 본문",
 };
+
+type OptionalKey = "source" | "category" | "source_url" | "method" | "recommendation" | "recommendation_from";
+
+const OPTIONAL_LABELS: { key: OptionalKey; label: string; show: (value: string) => string }[] = [
+  { key: "source", label: "구분", show: (v) => SOURCE_LABELS[v as keyof typeof SOURCE_LABELS] ?? v },
+  { key: "category", label: "유형", show: (v) => v },
+  { key: "source_url", label: "공고 원문 링크", show: (v) => v },
+  { key: "method", label: "제출 방법", show: (v) => METHOD_LABELS[v as Method] ?? "" },
+  { key: "recommendation", label: "추천서", show: (v) => RECOMMENDATION_LABELS[v as RecommendationNeed] ?? "" },
+  { key: "recommendation_from", label: "추천인", show: (v) => v },
+];
 
 function notesText(notes: ExtraNote[]): string {
   return notes.filter((n) => n.text.trim()).map((n) => `[${n.kind}] ${n.text.trim()}`).join("\n");
@@ -186,6 +225,15 @@ export function diffFields(before: EditableFields, after: EditableFields, schola
   const oldPost = postAwardText(before.post_award ?? postAwardItems(scholarship));
   const newPost = postAwardText(after.post_award ?? postAwardItems(scholarship));
   if (oldPost !== newPost) changes.push({ key: "post_award", label: "받은 뒤 지킬 것", before: oldPost, after: newPost });
+  const base = fieldsFromScholarship(scholarship);
+  for (const { key, label, show } of OPTIONAL_LABELS) {
+    const b = show(String(before[key] ?? base[key] ?? "")).trim();
+    const a = show(String(after[key] ?? base[key] ?? "")).trim();
+    if (b !== a) changes.push({ key, label, before: b, after: a });
+  }
+  const oldDocs = documentsText(before.documents ?? documentEntries(scholarship));
+  const newDocs = documentsText(after.documents ?? documentEntries(scholarship));
+  if (oldDocs !== newDocs) changes.push({ key: "documents", label: "제출 서류", before: oldDocs, after: newDocs });
   const n = Math.max(before.conditions.length, after.conditions.length);
   for (let i = 0; i < n; i++) {
     const b = before.conditions[i] ?? "";

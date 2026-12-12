@@ -11,13 +11,25 @@ from __future__ import annotations
 
 import re
 from datetime import date, datetime, timedelta, timezone
-from typing import Any
+from typing import Any, Literal
 
 from pydantic import BaseModel, Field, ValidationError
 
-from app.models import ExtraNote, PostAward, Scholarship
+from app.models import Category, ExtraNote, PostAward, Scholarship, Source
+from app.services.documents import issuer_id_for, load_issuers
 
 KST = timezone(timedelta(hours=9))
+
+
+Method = Literal["online", "email", "visit", "foundation_site"]
+RecommendationNeed = Literal["", "yes", "no"]
+
+METHOD_LABELS = {"online": "온라인 접수", "email": "이메일 제출", "visit": "방문 제출", "foundation_site": "재단 홈페이지"}
+
+
+class DocumentEntry(BaseModel):
+    name: str = Field(max_length=200)
+    required: bool = True
 
 
 class EditableFields(BaseModel):
@@ -38,6 +50,13 @@ class EditableFields(BaseModel):
     notice_text: str = Field(default="", max_length=20000, description="직접 등록한 공고의 본문")
     extra_notes: list[ExtraNote] = Field(default_factory=list, max_length=20, description="기타 확인 사항")
     post_award: list[PostAward] | None = Field(default=None, max_length=20, description="받은 뒤 지킬 것. 비우면 기본 공고 값을 그대로 씀")
+    documents: list[DocumentEntry] | None = Field(default=None, max_length=30, description="제출 서류. 비우면 기본 공고 값을 그대로 씀")
+    source: Source | None = Field(default=None, description="교내·교외. 비우면 기본 공고 값을 그대로 씀")
+    category: Category | None = Field(default=None, description="장학 유형. 비우면 기본 공고 값을 그대로 씀")
+    source_url: str | None = Field(default=None, max_length=500, description="공고 원문 링크. 비우면(null) 기본 공고 값을 그대로 씀")
+    method: Method | Literal[""] | None = Field(default=None, description="제출 방법. 빈 글자면 지움, null이면 기본 공고 값을 그대로 씀")
+    recommendation: RecommendationNeed | None = Field(default=None, description="추천서 필요 여부(yes·no, 빈 글자면 모름). null이면 기본 공고 값을 그대로 씀")
+    recommendation_from: str | None = Field(default=None, max_length=100, description="추천인. null이면 기본 공고 값을 그대로 씀")
     conditions: list[str] = Field(default_factory=list, description="조건 순서대로 기준값 (목록은 ', '로 이어 씀)")
 
 
@@ -112,6 +131,30 @@ def post_award_text(items: list[PostAward]) -> str:
     )
 
 
+def documents_text(items: list[DocumentEntry]) -> str:
+    names = {required: ", ".join(d.name.strip() for d in items if d.required is required and d.name.strip()) for required in (True, False)}
+    return "\n".join(f"{label}: {names[required]}" for required, label in ((True, "필수"), (False, "선택")) if names[required])
+
+
+def recommendation_need(s: Scholarship) -> RecommendationNeed:
+    required = s.application.recommendation.required if s.application.recommendation else None
+    return "" if required is None else "yes" if required else "no"
+
+
+def recommendation_dict(need: RecommendationNeed, who: str) -> dict | None:
+    if not need:
+        return None
+    return {"required": need == "yes", "from": (who.strip() or None) if need == "yes" else None}
+
+
+def _recommendation_from(s: Scholarship) -> str:
+    return (s.application.recommendation.from_ if s.application.recommendation else None) or ""
+
+
+def _documents(base: Scholarship) -> list[DocumentEntry]:
+    return [DocumentEntry(name=d.name, required=d.required) for d in base.documents]
+
+
 # ---------- 공고 → 글자 ----------
 
 def _local(value: datetime | None) -> str:
@@ -145,6 +188,13 @@ def fields_from_scholarship(s: Scholarship) -> EditableFields:
         notice_text=s.notice_text or "",
         extra_notes=list(s.extra_notes),
         post_award=s.post_award,
+        documents=_documents(s),
+        source=s.source,
+        category=s.category,
+        source_url=s.source_url or "",
+        method=s.application.method or "",
+        recommendation=recommendation_need(s),
+        recommendation_from=_recommendation_from(s),
         conditions=[value_text(c.value) for c in s.conditions],
     )
 
@@ -222,8 +272,23 @@ def apply_fields(base: Scholarship, fields: EditableFields) -> Scholarship:
     if submit_url and submit_url != (base.application.submit_url or "") and not submit_url.lower().startswith(("http://", "https://")):
         raise EditError("제출처 링크는 http:// 또는 https://로 시작해야 해요")
 
+    source_url = (fields.source_url if fields.source_url is not None else base.source_url or "").strip()
+    if source_url != (base.source_url or "") and source_url and not source_url.lower().startswith(("http://", "https://")):
+        raise EditError("공고 원문 링크는 http:// 또는 https://로 시작해야 해요")
+
     data = base.model_dump(mode="python", by_alias=True)
     data["name"] = name
+    data["source_url"] = source_url or None
+    if fields.source is not None:
+        data["source"] = fields.source
+    if fields.category is not None:
+        data["category"] = fields.category
+    if fields.method is not None:
+        data["application"]["method"] = fields.method or None
+    need = recommendation_need(base) if fields.recommendation is None else fields.recommendation
+    who = _recommendation_from(base) if fields.recommendation_from is None else fields.recommendation_from
+    if (need, who.strip()) != (recommendation_need(base), _recommendation_from(base)):
+        data["application"]["recommendation"] = recommendation_dict(need, who)
     data["organization"] = organization
     data["amount"] = fields.amount.strip() or None
     data["quota"] = fields.quota.strip() or None
@@ -240,6 +305,19 @@ def apply_fields(base: Scholarship, fields: EditableFields) -> Scholarship:
     data["contact_phone"] = fields.contact_phone.strip() or None
     data["notice_text"] = fields.notice_text.strip() or None
     data["extra_notes"] = [n.model_dump() for n in clean_notes(fields.extra_notes)]
+    if fields.documents is not None:
+        known = {d.name: d.issuer_id for d in base.documents}
+        issuers = None
+        documents = []
+        for d in fields.documents:
+            name = d.name.strip()
+            if not name:
+                continue
+            if name not in known and issuers is None:
+                issuers = load_issuers().items
+            issuer = known[name] if name in known else issuer_id_for(name, issuers)
+            documents.append({"name": name, "required": d.required, "issuer_id": issuer})
+        data["documents"] = documents
     if fields.post_award is not None:
         data["post_award"] = [item.model_dump() for item in clean_post_award(fields.post_award)]
     for index, (text, condition) in enumerate(zip(fields.conditions, base.conditions)):
@@ -272,6 +350,24 @@ def diff_fields(before: EditableFields, after: EditableFields, base: Scholarship
     new_post = post_award_text((base.post_award if after.post_award is None else after.post_award) or [])
     if old_post != new_post:
         changes.append(ChangeItem(key="post_award", label="받은 뒤 지킬 것", before=old_post, after=new_post))
+    for key, label, show in (
+        ("source", "구분", lambda v: {"internal": "교내", "external": "교외"}.get(v, v)),
+        ("category", "유형", str),
+        ("source_url", "공고 원문 링크", str),
+        ("method", "제출 방법", lambda v: METHOD_LABELS.get(v, "")),
+        ("recommendation", "추천서", lambda v: {"yes": "필요", "no": "필요 없음"}.get(v, "")),
+        ("recommendation_from", "추천인", str),
+    ):
+        default = getattr(fields_from_scholarship(base), key)
+        old = getattr(before, key)
+        new = getattr(after, key)
+        old_text, new_text = show(default if old is None else old).strip(), show(default if new is None else new).strip()
+        if old_text != new_text:
+            changes.append(ChangeItem(key=key, label=label, before=old_text, after=new_text))
+    old_docs = documents_text(_documents(base) if before.documents is None else before.documents)
+    new_docs = documents_text(_documents(base) if after.documents is None else after.documents)
+    if old_docs != new_docs:
+        changes.append(ChangeItem(key="documents", label="제출 서류", before=old_docs, after=new_docs))
     for index in range(max(len(before.conditions), len(after.conditions))):
         old = before.conditions[index] if index < len(before.conditions) else ""
         new = after.conditions[index] if index < len(after.conditions) else ""

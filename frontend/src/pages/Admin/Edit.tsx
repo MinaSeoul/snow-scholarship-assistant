@@ -11,6 +11,8 @@ import { DateTimeField } from "@/components/admin/DateTimeField";
 import { EmailField } from "@/components/admin/EmailField";
 import { ExtraNotesEditor } from "@/components/admin/ExtraNotesEditor";
 import { PostAwardEditor } from "@/components/admin/PostAwardEditor";
+import { DocumentsInput } from "@/components/admin/DocumentsInput";
+import { CategorySelect, MethodSelect, RecommendationFields, SourceSelect } from "@/components/admin/NoticeFields";
 import { Field, INPUT } from "@/components/admin/FormParts";
 import { ReviewStateBadge } from "@/components/admin/ReviewStateBadge";
 import { DETAIL_GRID, PageTop, Section } from "@/components/admin/PageParts";
@@ -23,6 +25,7 @@ import { CONDITION_TYPE_LABELS as TYPE_LABELS } from "@/lib/admin/preview";
 import {
   conditionLabel,
   diffFields,
+  documentEntries,
   errorMessage,
   fieldsFromScholarship,
   isVisibleToStudents,
@@ -74,7 +77,7 @@ export default function AdminEditPage() {
   const pendingChanges = diffFields(approvedFields, fields, s);
   const approveLabel = record.state === "pending" ? "공개하기" : record.state === "needs_check" ? "다시 공개하기" : pendingChanges.length > 0 ? "수정 반영하기" : "확인 완료";
   const changed = (...keys: (keyof EditableFields)[]) => keys.some((key) => form[key] !== approvedForm[key]);
-  const bodyOutdated = Boolean(detail?.manual) && form.notice_text.trim() !== "" && changed("deadline_school", "deadline_foundation") && !changed("notice_text");
+  const bodyOutdated = form.notice_text.trim() !== "" && changed("deadline_school", "deadline_foundation") && !changed("notice_text");
   const set = <K extends keyof EditableFields>(key: K, value: EditableFields[K]) => setFields({ ...form, [key]: value });
   const setCondition = (index: number, value: string) => set("conditions", form.conditions.map((v, i) => (i === index ? value : v)));
   const flash = (text: string, isError = false) => {
@@ -159,13 +162,23 @@ export default function AdminEditPage() {
       <PageTop eyebrow="SCHOLARSHIP DETAIL" title={fields.name || s.name} />
 
       <div className={DETAIL_GRID}>
-        <div className="space-y-5">
+        <div className="space-y-9">
+          <Section title="공고 내용">
+            <div className="grid gap-4">
+              <Field label="공고명"><input className={INPUT} value={fields.name} onChange={(e) => set("name", e.target.value)} /></Field>
+              <Field label="공고 본문"><textarea className={cn(INPUT, "h-64 py-2 leading-6")} maxLength={20000} value={fields.notice_text} onChange={(e) => set("notice_text", e.target.value)} placeholder="공고 글을 그대로 붙여 넣으세요." /></Field>
+            </div>
+          </Section>
+
           <Section title="기본 정보">
             <div className="grid gap-4 sm:grid-cols-2">
-              <div className="sm:col-span-2"><Field label="공고명"><input className={INPUT} value={fields.name} onChange={(e) => set("name", e.target.value)} /></Field></div>
+              <SourceSelect value={fields.source ?? s.source} onChange={(value) => set("source", value)} />
+              <CategorySelect value={fields.category ?? s.category} onChange={(value) => set("category", value)} />
               <Field label="기관"><input className={INPUT} value={fields.organization} onChange={(e) => set("organization", e.target.value)} /></Field>
               <Field label="선발 규모"><input className={INPUT} value={fields.quota} onChange={(e) => set("quota", e.target.value)} /></Field>
               <div className="sm:col-span-2"><Field label="지원 금액"><input className={INPUT} value={fields.amount} onChange={(e) => set("amount", e.target.value)} /></Field></div>
+              <RecommendationFields need={fields.recommendation ?? base?.recommendation ?? ""} from={fields.recommendation_from ?? base?.recommendation_from ?? ""} onNeed={(value) => set("recommendation", value)} onFrom={(value) => set("recommendation_from", value)} />
+              <div className="sm:col-span-2"><Field label="공고 원문 링크"><input type="url" className={INPUT} value={fields.source_url ?? base?.source_url ?? ""} onChange={(e) => set("source_url", e.target.value)} placeholder="https://" /></Field></div>
             </div>
           </Section>
 
@@ -184,17 +197,12 @@ export default function AdminEditPage() {
 
           <Section title="제출처·문의처">
             <div className="grid gap-4 sm:grid-cols-2">
-              <div className="sm:col-span-2"><Field label="제출처 링크"><input type="url" className={INPUT} value={fields.submit_url} onChange={(e) => set("submit_url", e.target.value)} placeholder="https://" /></Field></div>
+              <MethodSelect value={fields.method ?? base?.method ?? ""} onChange={(value) => set("method", value ?? "")} />
+              <Field label="제출처 링크"><input type="url" className={INPUT} value={fields.submit_url} onChange={(e) => set("submit_url", e.target.value)} placeholder="https://" /></Field>
               <EmailField label="제출·문의 이메일" value={fields.contact_email} onChange={(value) => set("contact_email", value)} />
               <Field label="문의 전화"><input type="tel" className={INPUT} value={fields.contact_phone} onChange={(e) => set("contact_phone", e.target.value)} placeholder="02-000-0000" /></Field>
             </div>
           </Section>
-
-          {detail?.manual && (
-            <Section title="공고 본문">
-              <textarea className={cn(INPUT, "h-64 py-2 leading-6")} value={fields.notice_text} onChange={(e) => set("notice_text", e.target.value)} aria-label="공고 본문" />
-            </Section>
-          )}
 
           <Section title="자격 조건">
             <ol className="space-y-4">
@@ -202,7 +210,7 @@ export default function AdminEditPage() {
                 <li key={i} className="grid gap-x-4 gap-y-3 border-t border-slate-100 pt-4 first:border-t-0 first:pt-0 md:grid-cols-2">
                   <div className="flex flex-col">
                     <div className="mb-1.5 flex min-h-5 flex-wrap items-center gap-1.5 text-xs">
-                      <span className="rounded bg-slate-100 px-1.5 py-0.5 font-semibold text-slate-600">{TYPE_LABELS[c.type]}</span>
+                      <span className="rounded-md border border-purple-200 bg-purple-50 px-1.5 py-0.5 font-bold text-primary">{TYPE_LABELS[c.type]}</span>
                       <span className="font-bold text-slate-700">{conditionLabel(s, i)}</span>
                     </div>
                     <ConditionInput condition={c} value={fields.conditions[i] ?? ""} onChange={(value) => setCondition(i, value)} label={conditionLabel(s, i)} />
@@ -220,6 +228,10 @@ export default function AdminEditPage() {
             </ol>
           </Section>
 
+          <Section title="제출 서류">
+            <DocumentsInput items={fields.documents ?? documentEntries(s)} onChange={(items) => set("documents", items)} />
+          </Section>
+
           <Section title="받은 뒤 지킬 것">
             <PostAwardEditor items={fields.post_award ?? postAwardItems(s)} onChange={(items) => set("post_award", items)} />
           </Section>
@@ -228,12 +240,12 @@ export default function AdminEditPage() {
             <ExtraNotesEditor notes={fields.extra_notes} onChange={(notes) => set("extra_notes", notes)} />
           </Section>
 
-          <Section title="첨부파일">
+          <Section title="첨부 파일">
             <AttachmentsEditor scholarshipId={s.id} attachments={detail?.attachments ?? []} onChanged={setDetail} />
           </Section>
         </div>
 
-        <aside className="space-y-5 lg:sticky lg:top-20 lg:flex lg:max-h-[calc(100vh-6.5rem)] lg:flex-col lg:self-start">
+        <aside className="space-y-5 lg:sticky lg:top-20 lg:mt-9 lg:flex lg:max-h-[calc(100vh-6.5rem)] lg:flex-col lg:self-start">
           <section className="surface shrink-0 p-5">
             <div className="flex items-center justify-between gap-2">
               <SectionTitle>검수 처리</SectionTitle>

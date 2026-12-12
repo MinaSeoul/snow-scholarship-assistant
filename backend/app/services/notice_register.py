@@ -11,9 +11,9 @@ from app.models import Category, ConditionField, ConditionType, ExtraNote, Op, P
 from app.services import notice_extract, notice_files
 from app.services.admin import ADMIN_NAME, _engine, _now
 from app.services.admin_auth import admin_id
-from app.services.admin_edits import EditError, _condition_value, _date, _datetime, check_email, clean_notes, clean_post_award
+from app.services.admin_edits import DocumentEntry as NewDocument, EditError, RecommendationNeed, recommendation_dict, _condition_value, _date, _datetime, check_email, clean_notes, clean_post_award
 from app.services.dates import now_kst
-from app.services.documents import load_issuers
+from app.services.documents import issuer_id_for, load_issuers
 
 FIRST_NUMBER = 901
 DEFAULT_CONDITION = "공고 원문에서 자격 요건을 직접 확인"
@@ -33,11 +33,6 @@ class NewCondition(BaseModel):
     file: str | None = Field(default=None, max_length=200)
 
 
-class NewDocument(BaseModel):
-    name: str = Field(max_length=200)
-    required: bool = True
-
-
 class NewNotice(BaseModel):
     source: Source
     category: Category
@@ -53,6 +48,8 @@ class NewNotice(BaseModel):
     method: Literal["online", "email", "visit", "foundation_site"] | None = None
     submit_url: str = ""
     source_url: str = ""
+    recommendation: RecommendationNeed = ""
+    recommendation_from: str = Field(default="", max_length=100)
     contact_email: str = Field(default="", max_length=200)
     contact_phone: str = Field(default="", max_length=50)
     notice_text: str = Field(default="", max_length=20000)
@@ -68,14 +65,6 @@ def _url(text: str, label: str) -> str | None:
     if url and not url.lower().startswith(("http://", "https://")):
         raise EditError(f"{label}는 http:// 또는 https://로 시작해야 해요")
     return url or None
-
-
-def _issuer_id(name: str, issuers: dict) -> str | None:
-    plain = re.sub(r"\s", "", name)
-    for issuer in issuers.values():
-        if re.sub(r"\s|\(.*?\)", "", issuer.document) in plain:
-            return issuer.id
-    return None
 
 
 def _condition(c: NewCondition, file_names: set[str]) -> dict:
@@ -126,9 +115,12 @@ def build_scholarship(notice: NewNotice, scholarship_id: str, file_names: set[st
             "rolling": notice.rolling,
             "conditions": [_condition(c, file_names) for c in conditions],
             "documents": [
-                {"name": doc, "required": required, "issuer_id": _issuer_id(doc, issuers)} for doc, required in documents
+                {"name": doc, "required": required, "issuer_id": issuer_id_for(doc, issuers)} for doc, required in documents
             ],
-            "application": {"method": notice.method, "submit_url": _url(notice.submit_url, "제출처 링크")},
+            "application": {
+                "method": notice.method, "submit_url": _url(notice.submit_url, "제출처 링크"),
+                "recommendation": recommendation_dict(notice.recommendation, notice.recommendation_from),
+            },
             "contact_email": check_email(notice.contact_email) or None,
             "contact_phone": notice.contact_phone.strip() or None,
             "extra_notes": [n.model_dump() for n in clean_notes(notice.extra_notes)],
@@ -154,7 +146,7 @@ def _next_id(existing: set[str], source: str) -> str:
 def register(notice: NewNotice, files: list[tuple[str, bytes]]) -> Scholarship:
     engine = _engine()
     if not notice.notice_text.strip() and not files:
-        raise EditError("공고 본문을 적거나 첨부파일을 올려 주세요")
+        raise EditError("공고 본문을 적거나 첨부 파일을 올려 주세요")
     checked = notice_files.validate(files, set())
     for _ in range(5):
         scholarship = build_scholarship(notice, _next_id(repository.read_all_scholarship_ids(engine), notice.source), {n for n, _ in checked})

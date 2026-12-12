@@ -34,7 +34,7 @@ MAIN = {
               "amount": "100만원", "quota": None, "contact_email": "a@sookmyung.ac.kr"},
     "conditions": [condition(), condition(evidence="없는 문구", value=2.0), condition(field="nonsense", value="추천"), {"type": "required"}],
     "documents": [{"name": "재학증명서", "required": True}],
-    "application": {"method": "email", "submit_url": "javascript:alert(1)"},
+    "application": {"method": "email", "submit_url": "javascript:alert(1)", "recommendation": {"required": True, "from": "지도교수"}},
     "duplicate_policy": {"note": "타 장학금과 중복 불가"}, "notes": ["금액 확인"],
 }
 POST_AWARD = {
@@ -82,6 +82,7 @@ def test_extract_fills_fields_and_checks_evidence(auth):
     assert fields["name"] == "새빛장학" and fields["deadline_school"] == "2099-12-20T17:00"
     assert fields["recruit_start"] == "2099-12-01" and fields["announce_at"] == "2099-12-25"
     assert "deadline_foundation" not in fields and "submit_url" not in fields and "quota" not in fields
+    assert (fields["recommendation"], fields["recommendation_from"]) == ("yes", "지도교수")
     good, missing, unknown = body["conditions"]
     assert (good["check"], good["page"], good["judgeable"], good["value"]) == ("ok", 2, True, 3.0)
     assert missing["check"] == "not_found" and not missing["judgeable"]

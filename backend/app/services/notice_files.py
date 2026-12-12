@@ -76,7 +76,7 @@ def clean_name(filename: str) -> str:
 
 def validate(files: list[tuple[str, bytes]], taken: set[str]) -> list[tuple[str, bytes]]:
     if len(files) + len(taken) > MAX_FILES:
-        raise FileError(f"첨부파일은 공고 하나에 {MAX_FILES}개까지 올릴 수 있어요")
+        raise FileError(f"첨부 파일은 공고 하나에 {MAX_FILES}개까지 올릴 수 있어요")
     used = set(taken)
     result: list[tuple[str, bytes]] = []
     for filename, data in files:

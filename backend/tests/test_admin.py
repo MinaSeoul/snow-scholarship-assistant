@@ -480,3 +480,40 @@ def test_deleted_notice_id_is_not_reused(auth):
     flag_notice(auth, SID)
     remove(auth, SID)
     assert SID in repository.read_all_scholarship_ids(session.get_engine())
+
+
+def test_approved_documents_change_keeps_known_issuers_and_finds_new_ones(auth):
+    base = BASE[SID].documents
+    documents = [{"name": base[1].name, "required": True}, {"name": "재학증명서", "required": False}]
+    changes = draft(auth, SID, fields_of(SID, documents=documents)).json()["record"]["history"][0]["changes"]
+    assert any(c["key"] == "documents" and c["after"] == f"필수: {base[1].name}\n선택: 재학증명서" for c in changes)
+    approve(auth, SID)
+    saved = client.get(f"/scholarships/{SID}").json()["documents"]
+    assert [(d["name"], d["required"]) for d in saved] == [(base[1].name, True), ("재학증명서", False)]
+    assert saved[0]["issuer_id"] == base[1].issuer_id and saved[1]["issuer_id"]
+
+
+def test_fields_without_documents_keep_the_notice_documents():
+    fields = fields_from_scholarship(BASE[SID]).model_copy(update={"documents": None})
+    assert apply_fields(BASE[SID], fields).documents == BASE[SID].documents
+
+
+def test_editing_source_category_link_method_and_recommendation(auth):
+    changes = dict(source="internal", category="기타", source_url="https://example.com/notice", method="visit", recommendation="yes", recommendation_from="학과장")
+    record = draft(auth, SID, fields_of(SID, **changes)).json()["record"]
+    labels = {c["label"] for c in record["history"][0]["changes"]}
+    assert {"구분", "유형", "공고 원문 링크", "제출 방법", "추천서", "추천인"} <= labels
+    approve(auth, SID)
+    saved = client.get(f"/scholarships/{SID}").json()
+    assert (saved["source"], saved["category"], saved["source_url"], saved["application"]["method"]) == ("internal", "기타", "https://example.com/notice", "visit")
+    assert saved["application"]["recommendation"] == {"required": True, "from": "학과장"}
+
+
+def test_bad_source_url_is_refused(auth):
+    res = draft(auth, SID, fields_of(SID, source_url="example.com"))
+    assert res.status_code == 422 and "공고 원문 링크" in res.text
+
+
+def test_old_drafts_without_new_fields_keep_the_notice_values():
+    fields = EditableFields(**{k: v for k, v in fields_from_scholarship(BASE[SID]).model_dump().items() if k not in {"source", "category", "source_url", "method", "recommendation", "recommendation_from", "documents"}})
+    assert apply_fields(BASE[SID], fields) == BASE[SID]

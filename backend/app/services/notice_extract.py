@@ -454,6 +454,10 @@ def extract(
     for key, allowed in (("source", ("internal", "external")), ("category", get_args(Category))):
         fields[key] = basic[key] if basic.get(key) in allowed else ""
     fields["method"] = app["method"] if app.get("method") in ("online", "email", "visit", "foundation_site") else ""
+    recommendation = app.get("recommendation") if isinstance(app.get("recommendation"), dict) else {}
+    if recommendation.get("required") in (True, False):
+        fields["recommendation"] = "yes" if recommendation["required"] else "no"
+        fields["recommendation_from"] = _text(recommendation.get("from"), 100) if recommendation["required"] else ""
     url = _text(app.get("submit_url"), 500)
     if re.fullmatch(r"([A-Za-z0-9-]+\.)+[A-Za-z]{2,}(/\S*)?", url):
         url = f"https://{url}"

@@ -40,7 +40,7 @@ def file_response(scholarship: Scholarship, filename: str, download: bool) -> Re
     name = notice_files.stored_name(scholarship, unicodedata.normalize("NFC", filename))
     data = notice_files.read(scholarship, name)
     if data is None:
-        raise HTTPException(status_code=404, detail="첨부파일을 찾을 수 없어요. 공고 원문에서 확인해 주세요.")
+        raise HTTPException(status_code=404, detail="첨부 파일을 찾을 수 없어요. 공고 원문에서 확인해 주세요.")
     inline = notice_files.opens_inline(name) and not download
     return Response(data, media_type=notice_files.media_type(name), headers={
         "Content-Disposition": f"{'inline' if inline else 'attachment'}; filename*=UTF-8''{quote(name)}",
