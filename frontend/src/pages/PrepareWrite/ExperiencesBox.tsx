@@ -1,5 +1,5 @@
 import { BookmarkCheck, Check, ClipboardList, FilePlus2, FileText, LoaderCircle, X } from "lucide-react";
-import { useState, type ClipboardEvent } from "react";
+import { useEffect, useRef, useState, type ClipboardEvent } from "react";
 import { Link } from "react-router-dom";
 import { feedbackApi } from "@/api/client";
 import { FilePicker } from "@/components/admin/FilePicker";
@@ -51,6 +51,21 @@ export function ExperiencesBox({ onDistribute, saving, onSave, value, fileName, 
   const [converting, setConverting] = useState(false);
   const [openFile, setOpenFile] = useState<number | null>(null);
   const [showExamples, setShowExamples] = useState(false);
+  const examplesRef = useRef<HTMLDivElement>(null);
+  // 예시 창은 바깥을 누르거나 Esc를 누르면 닫는다
+  useEffect(() => {
+    if (!showExamples) return;
+    const onDown = (e: MouseEvent) => {
+      if (examplesRef.current && !examplesRef.current.contains(e.target as Node)) setShowExamples(false);
+    };
+    const onKey = (e: KeyboardEvent) => e.key === "Escape" && setShowExamples(false);
+    document.addEventListener("mousedown", onDown);
+    document.addEventListener("keydown", onKey);
+    return () => {
+      document.removeEventListener("mousedown", onDown);
+      document.removeEventListener("keydown", onKey);
+    };
+  }, [showExamples]);
   const canDistribute = !!onDistribute && composedChars > 0; // 보낼 경험이 있을 때만 저장 뒤 소재 배분을 한다
   const usedCount = profileFiles.filter((f) => !profileOff.includes(f.id)).length;
 
@@ -203,22 +218,29 @@ export function ExperiencesBox({ onDistribute, saving, onSave, value, fileName, 
             <p className="flex items-center gap-1.5 text-[13px] font-bold text-ink">
               <span className="grid h-5 w-5 place-items-center rounded-full bg-brand-soft text-xs text-brand">2</span>직접 입력·붙여넣기
             </p>
-            <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
-              <button type="button" aria-expanded={showExamples} onClick={() => setShowExamples((v) => !v)} className="inline-flex items-center gap-1 text-[13px] font-semibold text-brand hover:underline">
-                입력 예시 보기<span aria-hidden className="toggle-icon ml-0.5" />
+            <div ref={examplesRef} className="relative">
+              <button type="button" aria-expanded={showExamples} aria-haspopup="dialog" onClick={() => setShowExamples((v) => !v)} className="inline-flex items-center gap-1 text-[13px] font-semibold text-brand hover:underline">
+                입력 예시 보기
               </button>
+              {/* 버튼 아래에 떠 있는 창: 아래 입력칸 위에 겹쳐 뜬다 */}
+              {showExamples && (
+                <div role="dialog" aria-label="입력 예시" className="absolute right-0 top-full z-20 mt-2 flex w-[min(30rem,calc(100vw-3rem))] flex-col gap-3 rounded-xl border bg-white p-4 shadow-lg">
+                  <div className="flex items-center justify-between">
+                    <p className="text-[13px] font-bold text-ink">입력 예시</p>
+                    <button type="button" aria-label="입력 예시 닫기" onClick={() => setShowExamples(false)} className="rounded text-ink-muted hover:text-ink">
+                      <X className="h-4 w-4" />
+                    </button>
+                  </div>
+                  {EXAMPLES.map((ex) => (
+                    <div key={ex.title} className="flex flex-col gap-1">
+                      <p className="text-xs font-bold text-ink-sub">{ex.title}</p>
+                      <pre className="text-wrap-ko overflow-x-auto whitespace-pre-wrap rounded-lg bg-purple-50/60 px-3 py-2 text-xs leading-5 text-ink-sub">{ex.text}</pre>
+                    </div>
+                  ))}
+                </div>
+              )}
             </div>
           </div>
-          {showExamples && (
-            <div className="flex flex-col gap-3">
-              {EXAMPLES.map((ex) => (
-                <div key={ex.title} className="flex flex-col gap-1">
-                  <p className="text-xs font-bold text-ink-sub">{ex.title}</p>
-                  <pre className="text-wrap-ko overflow-x-auto whitespace-pre-wrap rounded-lg bg-purple-50/60 px-3 py-2 text-xs leading-5 text-ink-sub">{ex.text}</pre>
-                </div>
-              ))}
-            </div>
-          )}
         </div>
       </div>
 
