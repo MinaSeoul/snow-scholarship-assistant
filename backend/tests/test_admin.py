@@ -517,3 +517,83 @@ def test_bad_source_url_is_refused(auth):
 def test_old_drafts_without_new_fields_keep_the_notice_values():
     fields = EditableFields(**{k: v for k, v in fields_from_scholarship(BASE[SID]).model_dump().items() if k not in {"source", "category", "source_url", "method", "recommendation", "recommendation_from", "documents"}})
     assert apply_fields(BASE[SID], fields) == BASE[SID]
+
+
+def test_approved_forms_change_shows_the_form_to_students(auth):
+    forms = [{"name": "신청서", "required": True, "file": "EX-2026-025_guide.pdf"}, {"name": "온라인 양식", "required": False, "download_url": "https://example.com/form"}]
+    changes = draft(auth, SID, fields_of(SID, forms=forms)).json()["record"]["history"][0]["changes"]
+    assert any(c["key"] == "forms" and "[필수] 신청서 (EX-2026-025_guide.pdf)" in c["after"] for c in changes)
+    approve(auth, SID)
+    saved = client.get(f"/scholarships/{SID}").json()["application"]["forms"]
+    assert [(f["name"], f["raw_file"], f["download_url"]) for f in saved] == [("신청서", "EX-2026-025_guide.pdf", None), ("온라인 양식", None, "https://example.com/form")]
+
+
+def test_form_link_must_be_a_web_address(auth):
+    res = draft(auth, SID, fields_of(SID, forms=[{"name": "신청서", "download_url": "javascript:alert(1)"}]))
+    assert res.status_code == 422 and "양식 링크" in res.text
+
+
+def test_admin_can_add_remove_and_retype_conditions(auth):
+    base = client.get(f"/scholarships/{SID}").json()["conditions"]
+    first = fields_of(SID)["conditions"][0]
+    condition_list = [
+        {"source": 0, "type": "exclude", "text": first},
+        {"type": "preferred", "text": "봉사활동 100시간 이상"},
+    ]
+    changes = draft(auth, SID, fields_of(SID, condition_list=condition_list)).json()["record"]["history"][0]["changes"]
+    assert any(c["key"] == "conditions" and "[우대] 봉사활동 100시간 이상" in c["after"] for c in changes)
+    approve(auth, SID)
+    saved = client.get(f"/scholarships/{SID}").json()["conditions"]
+    assert len(saved) == 2
+    assert saved[0]["type"] == "exclude" and saved[0]["field"] == base[0]["field"] and saved[0]["evidence"] == base[0]["evidence"]
+    assert saved[1]["type"] == "preferred" and saved[1]["op"] == "manual" and saved[1]["value"] == "봉사활동 100시간 이상"
+
+
+def test_conditions_cannot_all_be_removed(auth):
+    res = draft(auth, SID, fields_of(SID, condition_list=[{"type": "required", "text": "  "}]))
+    assert res.status_code == 422 and "하나 이상" in res.text
+
+
+def test_approved_prep_info_reaches_students(auth):
+    prep = {
+        "purpose": "지역 인재 육성",
+        "evaluation_points": ["리더십", " "],
+        "evaluation": [{"item": "서류", "weight": 60}],
+        "essays": [{"title": "지원 동기", "prompt": "지원 동기를 적으세요", "limit": "500자 이내"}, {"prompt": "  "}],
+        "writing_rules": ["A4 2쪽 이내"],
+        "ai_policy": "AI로 쓴 글은 불합격",
+    }
+    changes = draft(auth, SID, fields_of(SID, prep=prep)).json()["record"]["history"][0]["changes"]
+    assert {c["label"] for c in changes} >= {"장학 취지", "자기소개서 문항", "AI 활용 규정"}
+    approve(auth, SID)
+    s = client.get(f"/scholarships/{SID}").json()
+    assert s["purpose"] == "지역 인재 육성" and s["evaluation_points"] == ["리더십"]
+    app = s["application"]
+    assert app["essays"] == [{"title": "지원 동기", "prompt": "지원 동기를 적으세요", "limit": "500자 이내"}]
+    assert app["evaluation"] == [{"item": "서류", "weight": 60}]
+    assert app["writing_rules"] == ["A4 2쪽 이내"] and app["ai_policy"] == "AI로 쓴 글은 불합격"
+
+
+def test_admin_can_regroup_and_set_posted_date(auth):
+    groups = client.get("/admin/groups", headers=auth).json()["items"]
+    daesan = next(g for g in groups if g["group_id"] == "DAESAN-SCHOLARSHIP")
+    assert daesan["rounds"] >= 2 and any(g["group_id"] == BASE[SID].group_id for g in groups)
+    changes = draft(auth, SID, fields_of(SID, group_id="DAESAN-SCHOLARSHIP", posted_at="2026-11-01")).json()["record"]["history"][0]["changes"]
+    assert {c["label"] for c in changes} >= {"같은 장학 묶음", "공고 게시일"}
+    approve(auth, SID)
+    s = client.get(f"/scholarships/{SID}").json()
+    assert s["group_id"] == "DAESAN-SCHOLARSHIP" and s["posted_at"] == "2026-11-01"
+
+
+def test_group_id_must_be_simple_text(auth):
+    res = draft(auth, SID, fields_of(SID, group_id="대산 장학"))
+    assert res.status_code == 422 and "같은 장학 묶음" in res.text
+
+
+def test_file_label_shows_to_students(auth):
+    name = next(a["name"] for a in client.get(f"/scholarships/{SID}").json()["attachments"])
+    changes = draft(auth, SID, fields_of(SID, file_labels={name: "모집 요강"})).json()["record"]["history"][0]["changes"]
+    assert any(c["label"] == "파일 이름" and "모집 요강" in c["after"] for c in changes)
+    approve(auth, SID)
+    labels = {a["name"]: a["label"] for a in client.get(f"/scholarships/{SID}").json()["attachments"]}
+    assert labels[name] == "모집 요강"

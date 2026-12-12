@@ -11,7 +11,7 @@ from app.models import Category, ConditionField, ConditionType, ExtraNote, Op, P
 from app.services import notice_extract, notice_files
 from app.services.admin import ADMIN_NAME, _engine, _now
 from app.services.admin_auth import admin_id
-from app.services.admin_edits import DocumentEntry as NewDocument, EditError, RecommendationNeed, recommendation_dict, _condition_value, _date, _datetime, check_email, clean_notes, clean_post_award
+from app.services.admin_edits import DocumentEntry as NewDocument, EditError, FormEntry, PrepInfo, apply_prep, build_forms, check_group_id, RecommendationNeed, recommendation_dict, _condition_value, _date, _datetime, check_email, clean_notes, clean_post_award
 from app.services.dates import now_kst
 from app.services.documents import issuer_id_for, load_issuers
 
@@ -55,6 +55,10 @@ class NewNotice(BaseModel):
     notice_text: str = Field(default="", max_length=20000)
     conditions: list[NewCondition] = Field(default_factory=list, max_length=30)
     documents: list[NewDocument] = Field(default_factory=list, max_length=30)
+    forms: list[FormEntry] = Field(default_factory=list, max_length=20)
+    prep: PrepInfo = Field(default_factory=PrepInfo)
+    group_id: str = Field(default="", max_length=80, description="같은 장학 묶음 ID. 비우면 새 공고 ID")
+    posted_at: str = Field(default="", max_length=10, description="공고 게시일. 비우면 오늘")
     extra_notes: list[ExtraNote] = Field(default_factory=list, max_length=20)
     post_award: list[PostAward] | None = Field(default=None, max_length=20)
     publish: bool = Field(default=True, description="true면 바로 학생에게 공개, false면 미검수로 저장")
@@ -99,39 +103,42 @@ def build_scholarship(notice: NewNotice, scholarship_id: str, file_names: set[st
     issuers = load_issuers().items
     conditions = [c for c in notice.conditions if c.text.strip()] or [NewCondition(text=DEFAULT_CONDITION)]
     documents = [(d.name.strip(), d.required) for d in notice.documents if d.name.strip()]
+    data = {
+        "id": scholarship_id,
+        "source": notice.source,
+        "name": name,
+        "group_id": check_group_id(notice.group_id) if notice.group_id.strip() else scholarship_id,
+        "organization": organization,
+        "category": notice.category,
+        "quota": notice.quota.strip() or None,
+        "amount": notice.amount.strip() or None,
+        "recruit_start": start,
+        "deadlines": {"school": school, "foundation": foundation},
+        "announce_at": _date(notice.announce_at, "발표일"),
+        "rolling": notice.rolling,
+        "conditions": [_condition(c, file_names) for c in conditions],
+        "documents": [
+            {"name": doc, "required": required, "issuer_id": issuer_id_for(doc, issuers)} for doc, required in documents
+        ],
+        "application": {
+            "method": notice.method, "submit_url": _url(notice.submit_url, "제출처 링크"),
+            "recommendation": recommendation_dict(notice.recommendation, notice.recommendation_from),
+            "forms": build_forms([f for f in notice.forms if not f.file or f.file in file_names]),
+        },
+        "contact_email": check_email(notice.contact_email) or None,
+        "contact_phone": notice.contact_phone.strip() or None,
+        "extra_notes": [n.model_dump() for n in clean_notes(notice.extra_notes)],
+        "post_award": _post_award(notice.post_award, file_names),
+        "notice_text": notice.notice_text.strip() or None,
+        "source_url": _url(notice.source_url, "공고 원문 링크"),
+        "posted_at": _date(notice.posted_at, "공고 게시일") or now_kst().date(),
+        "collected_at": now_kst().date(),
+        "review": {"status": "approved", "reviewer": ADMIN_NAME, "reviewed_at": now_kst().date()}
+        if notice.publish else {"status": "draft"},
+    }
+    apply_prep(data, notice.prep)
     try:
-        return Scholarship.model_validate({
-            "id": scholarship_id,
-            "source": notice.source,
-            "name": name,
-            "group_id": scholarship_id,
-            "organization": organization,
-            "category": notice.category,
-            "quota": notice.quota.strip() or None,
-            "amount": notice.amount.strip() or None,
-            "recruit_start": start,
-            "deadlines": {"school": school, "foundation": foundation},
-            "announce_at": _date(notice.announce_at, "발표일"),
-            "rolling": notice.rolling,
-            "conditions": [_condition(c, file_names) for c in conditions],
-            "documents": [
-                {"name": doc, "required": required, "issuer_id": issuer_id_for(doc, issuers)} for doc, required in documents
-            ],
-            "application": {
-                "method": notice.method, "submit_url": _url(notice.submit_url, "제출처 링크"),
-                "recommendation": recommendation_dict(notice.recommendation, notice.recommendation_from),
-            },
-            "contact_email": check_email(notice.contact_email) or None,
-            "contact_phone": notice.contact_phone.strip() or None,
-            "extra_notes": [n.model_dump() for n in clean_notes(notice.extra_notes)],
-            "post_award": _post_award(notice.post_award, file_names),
-            "notice_text": notice.notice_text.strip() or None,
-            "source_url": _url(notice.source_url, "공고 원문 링크"),
-            "posted_at": now_kst().date(),
-            "collected_at": now_kst().date(),
-            "review": {"status": "approved", "reviewer": ADMIN_NAME, "reviewed_at": now_kst().date()}
-            if notice.publish else {"status": "draft"},
-        })
+        return Scholarship.model_validate(data)
     except ValidationError as exc:
         first = exc.errors()[0]
         raise EditError(f"공고 형식에 맞지 않아요 ({'.'.join(map(str, first['loc']))}: {first['msg']})") from exc

@@ -315,3 +315,28 @@ def test_unreadable_input_and_login(auth):
     assert extract(auth, files=[]).status_code == 422
     assert extract(auth, files=[("a.pdf", b"%PDF-1.4 broken")]).status_code == 422
     assert extract(auth, files=[], text="학부 재학생 모집 공고").status_code == 200
+
+
+def test_saved_external_notice_can_be_read_again(auth):
+    sid = "EX-2026-025"
+    client.post(f"/admin/scholarships/{sid}/files", headers=auth, files=[("files", ("extra.pdf", pdf()))])
+    sent = []
+
+    def spy(request):
+        sent.append(request.content)
+        return answer(request)
+    use(spy)
+    res = client.post(f"/admin/scholarships/{sid}/extract/stream", headers=auth)
+    events = [json.loads(line) for line in res.text.splitlines()]
+    assert res.status_code == 200 and events[-1]["result"]["fields"]["name"] == "새빛장학"
+    assert sent and any(EVIDENCE.encode() in body for body in sent)
+
+
+def test_internal_notice_is_never_sent_to_outside_ai(auth):
+    sent = []
+    use(lambda request: sent.append(1) or answer(request))
+    assert client.post("/admin/scholarships/IN-2026-004/extract/stream", headers=auth).status_code == 403
+    fields = fields_from_scholarship(get_base_scholarship("EX-2026-025")).model_dump()
+    client.put("/admin/scholarships/EX-2026-025/draft", headers=auth, json={**fields, "source": "internal"})
+    assert client.post("/admin/scholarships/EX-2026-025/extract/stream", headers=auth).status_code == 403
+    assert sent == []

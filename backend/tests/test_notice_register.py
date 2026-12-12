@@ -308,3 +308,45 @@ def test_registered_recommendation_shows_on_the_notice(auth):
     assert saved["application"]["recommendation"] == {"required": True, "from": "지도교수"}
     none = register(auth, name="추천서 없는 장학", recommendation="no", recommendation_from="무시").json()["scholarship"]
     assert none["application"]["recommendation"] == {"required": False, "from": None}
+
+
+def test_registered_form_file_shows_as_a_form(auth):
+    forms = [{"name": "자기소개서 양식", "required": True, "file": "자기소개서.pdf"}, {"name": "없는 파일 양식", "file": "nope.pdf"}]
+    saved = register(auth, [("공고.pdf", PDF), ("자기소개서.pdf", PDF)], forms=forms).json()["scholarship"]
+    assert saved["application"]["forms"] == [{
+        "name": "자기소개서 양식", "required": True, "raw_file": "자기소개서.pdf", "download_url": None, "feedback_upload": True,
+    }]
+    attachments = client.get(f"/scholarships/{saved['id']}").json()["attachments"]
+    assert any(a["name"] == "자기소개서.pdf" and a["label"] == "자기소개서 양식" for a in attachments)
+
+
+def test_registered_prep_info_is_saved(auth):
+    prep = {"purpose": "취지", "essays": [{"prompt": "지원 동기"}], "writing_rules": ["1쪽 이내"], "ai_policy": ""}
+    saved = register(auth, [("공고.pdf", PDF)], prep=prep).json()["scholarship"]
+    assert saved["purpose"] == "취지" and saved["application"]["essays"] == [{"title": None, "prompt": "지원 동기", "limit": None}]
+    assert saved["application"]["writing_rules"] == ["1쪽 이내"] and saved["application"]["ai_policy"] is None
+
+
+def test_registered_notice_can_join_a_group(auth):
+    saved = register(auth, [("공고.pdf", PDF)], group_id="DAESAN-SCHOLARSHIP", posted_at="2026-09-01").json()["scholarship"]
+    assert saved["group_id"] == "DAESAN-SCHOLARSHIP" and saved["posted_at"] == "2026-09-01"
+
+
+def test_original_file_can_be_replaced_and_restored(auth):
+    name = f"{SID}_notice.pdf"
+    url = f"/admin/scholarships/{SID}/files/{quote(name)}"
+    assert client.put(url, headers=auth, files={"file": ("새 공고.hwp", b"x")}).status_code == 422
+    detail = client.put(url, headers=auth, files={"file": ("새 공고.pdf", PDF + b" new")}).json()
+    replaced = next(a for a in detail["attachments"] if a["name"] == name)
+    assert replaced["available"] and replaced["file_id"] is not None
+    assert client.get(f"/scholarships/{SID}/files/{name}").content == PDF + b" new"
+    again = client.put(url, headers=auth, files={"file": ("또.pdf", PDF + b" again")}).json()["attachments"]
+    assert [a["name"] for a in again].count(name) == 1
+    file_id = next(a["file_id"] for a in again if a["name"] == name)
+    restored = client.delete(f"/admin/scholarships/{SID}/files/{file_id}", headers=auth).json()["attachments"]
+    assert next(a for a in restored if a["name"] == name)["file_id"] is None
+
+
+def test_unknown_file_cannot_be_replaced(auth):
+    res = client.put(f"/admin/scholarships/{SID}/files/nope.pdf", headers=auth, files={"file": ("nope.pdf", PDF)})
+    assert res.status_code == 422

@@ -179,3 +179,15 @@ def describe(result: HistoryResult) -> str:
 
 
 _BASIS_LABEL: dict[str, str] = {"recruit_start": "모집 시작", "posted_at": "공고 게시"}
+
+
+def list_groups(scholarships: list[Scholarship]) -> list[tuple[str, str, int]]:
+    """(묶음 ID, 대표 이름, 지난 공고 수). 이력표와 지금 공고를 함께 본다."""
+    names: dict[str, str] = {}
+    counts: dict[str, int] = {}
+    for row in sorted(_load_rows(), key=lambda r: (base_of(r) or (date.min, ""))[0]):
+        names[row.group_id] = row.name
+        counts[row.group_id] = counts.get(row.group_id, 0) + 1
+    for s in scholarships:
+        names.setdefault(s.group_id, s.name)
+    return sorted(((g, names[g], counts.get(g, 0)) for g in names), key=lambda item: item[1])

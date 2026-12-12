@@ -4,9 +4,11 @@
  * - 공고마다 검수 상태, 승인본, 수정 중인 초안, 마지막 확인 시각, 변경 이력을 서버가 가진다.
  * - 학생 화면·판정·챗봇에는 승인본이 있는 공고(승인·변경됨)만 보인다. 서버가 학생 API에 바로 반영한다.
  * - 확인 필요로 숨긴 공고는 수정만으로는 다시 보이지 않고, 승인해야 보인다 (서버 규칙).
- * - 서버는 조건의 기준값 글자만 고칠 수 있다 (조건 추가·삭제, 원문 근거·조건 종류는 못 고침).
+ * - 조건은 기준값을 고치고, condition_list로 추가·삭제·종류를 바꿀 수 있다 (원래 조건의 원문 근거는 그대로).
  */
 import type { DocumentEntry } from "@/components/admin/DocumentsInput";
+import type { FormEntry } from "@/components/admin/FormsEditor";
+import type { PrepInfo } from "@/components/admin/PrepEditor";
 import { METHOD_LABELS, RECOMMENDATION_LABELS, SOURCE_LABELS, type Method, type RecommendationNeed } from "@/components/admin/NoticeFields";
 import { useCallback, useEffect, useState } from "react";
 import { adminApi, ApiError, type AdminDetailResponse, type AdminListResponse, type ExtraNote, type PostAward, type ScholarshipDetail } from "@/api/client";
@@ -56,6 +58,11 @@ export interface EditableFields {
   extra_notes: ExtraNote[];
   post_award?: PostAward[] | null;
   documents?: DocumentEntry[] | null;
+  forms?: FormEntry[] | null;
+  prep?: PrepInfo | null;
+  file_labels?: Record<string, string> | null;
+  group_id?: string | null;
+  posted_at?: string | null;
   source?: ScholarshipDetail["source"] | null;
   category?: ScholarshipDetail["category"] | null;
   source_url?: string | null;
@@ -64,6 +71,26 @@ export interface EditableFields {
   recommendation_from?: string | null;
   /** 조건 순서대로 기준값 (목록은 ", "로 이어 씀) */
   conditions: string[];
+  condition_list?: ConditionEdit[] | null;
+}
+
+export interface ConditionEdit {
+  source?: number | null;
+  type: "required" | "exclude" | "preferred";
+  text: string;
+}
+
+export function conditionItems(fields: EditableFields, s: ScholarshipDetail): ConditionEdit[] {
+  return fields.condition_list ?? (s.conditions ?? []).map((c, i) => ({ source: i, type: c.type, text: fields.conditions[i] ?? "" }));
+}
+
+const CONDITION_TYPE_NAMES = { required: "필수", exclude: "제외", preferred: "우대" } as const;
+
+function conditionLines(fields: EditableFields, s: ScholarshipDetail): string {
+  return conditionItems(fields, s)
+    .filter((c) => c.source != null || c.text.trim())
+    .map((c) => `[${CONDITION_TYPE_NAMES[c.type]}] ${c.text.trim()}`)
+    .join("\n");
 }
 
 export interface ChangeItem {
@@ -122,6 +149,58 @@ export function documentEntries(s: ScholarshipDetail): DocumentEntry[] {
   return (s.documents ?? []).map((d) => ({ name: d.name, required: d.required ?? true }));
 }
 
+export function formEntries(s: ScholarshipDetail): FormEntry[] {
+  return (s.application?.forms ?? []).map((f) => ({
+    name: f.name,
+    required: f.required ?? true,
+    file: f.raw_file ? f.raw_file.split("/").pop() ?? null : null,
+    download_url: f.download_url ?? null,
+  }));
+}
+
+export function prepOf(s: ScholarshipDetail): PrepInfo {
+  const app = s.application;
+  return {
+    purpose: s.purpose ?? "",
+    evaluation_points: s.evaluation_points ?? [],
+    evaluation: (app?.evaluation ?? []).map((e) => ({ item: e.item, weight: e.weight ?? null })),
+    essays: (app?.essays ?? []).map((e) => ({ title: e.title ?? "", prompt: e.prompt, limit: e.limit ?? "" })),
+    writing_rules: app?.writing_rules ?? [],
+    ai_policy: app?.ai_policy ?? "",
+  };
+}
+
+const trimLines = (items: string[]) => items.map((line) => line.trim()).filter(Boolean).join("\n");
+
+const PREP_LABELS: { key: keyof PrepInfo; label: string; show: (p: PrepInfo) => string }[] = [
+  { key: "purpose", label: "장학 취지", show: (p) => p.purpose.trim() },
+  { key: "evaluation_points", label: "평가 요소", show: (p) => trimLines(p.evaluation_points) },
+  { key: "evaluation", label: "평가 항목·배점", show: (p) => p.evaluation.filter((e) => e.item.trim()).map((e) => `${e.item.trim()}${e.weight == null ? "" : ` (${e.weight}점)`}`).join("\n") },
+  {
+    key: "essays",
+    label: "자기소개서 문항",
+    show: (p) => p.essays.filter((e) => e.prompt.trim()).map((e) => [e.title?.trim() && `[${e.title.trim()}]`, e.prompt.trim(), e.limit?.trim() && `(${e.limit.trim()})`].filter(Boolean).join(" ")).join("\n"),
+  },
+  { key: "writing_rules", label: "작성 규칙", show: (p) => trimLines(p.writing_rules) },
+  { key: "ai_policy", label: "AI 활용 규정", show: (p) => p.ai_policy.trim() },
+];
+
+function labelsText(labels: Record<string, string>): string {
+  return Object.entries(labels)
+    .map(([name, label]) => [name, label.trim()] as const)
+    .filter(([, label]) => label)
+    .sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0))
+    .map(([name, label]) => `${name} → ${label}`)
+    .join("\n");
+}
+
+function formsText(items: FormEntry[]): string {
+  return items
+    .filter((f) => f.name.trim())
+    .map((f) => [`[${f.required ? "필수" : "선택"}] ${f.name.trim()}`, f.file && `(${f.file})`, f.download_url?.trim()].filter(Boolean).join(" "))
+    .join("\n");
+}
+
 function documentsText(items: DocumentEntry[]): string {
   return [true, false]
     .map((required) => [required ? "필수" : "선택", items.filter((d) => d.required === required).map((d) => d.name.trim()).filter(Boolean).join(", ")])
@@ -148,6 +227,11 @@ export function fieldsFromScholarship(s: ScholarshipDetail): EditableFields {
     extra_notes: s.extra_notes ?? [],
     post_award: s.post_award ?? null,
     documents: documentEntries(s),
+    forms: formEntries(s),
+    prep: prepOf(s),
+    file_labels: s.file_labels ?? {},
+    group_id: s.group_id,
+    posted_at: s.posted_at ?? "",
     source: s.source,
     category: s.category,
     source_url: s.source_url ?? "",
@@ -177,7 +261,7 @@ export function conditionLabel(s: ScholarshipDetail, index: number): string {
   return field;
 }
 
-const SCALAR_LABELS: Record<Exclude<keyof EditableFields, "conditions" | "extra_notes" | "post_award" | "documents" | "rolling" | OptionalKey>, string> = {
+const SCALAR_LABELS: Record<Exclude<keyof EditableFields, "conditions" | "condition_list" | "extra_notes" | "post_award" | "documents" | "forms" | "prep" | "file_labels" | "rolling" | OptionalKey>, string> = {
   name: "공고명",
   organization: "기관",
   amount: "지원 금액",
@@ -192,7 +276,7 @@ const SCALAR_LABELS: Record<Exclude<keyof EditableFields, "conditions" | "extra_
   notice_text: "공고 본문",
 };
 
-type OptionalKey = "source" | "category" | "source_url" | "method" | "recommendation" | "recommendation_from";
+type OptionalKey = "source" | "category" | "source_url" | "method" | "recommendation" | "recommendation_from" | "group_id" | "posted_at";
 
 const OPTIONAL_LABELS: { key: OptionalKey; label: string; show: (value: string) => string }[] = [
   { key: "source", label: "구분", show: (v) => SOURCE_LABELS[v as keyof typeof SOURCE_LABELS] ?? v },
@@ -201,6 +285,8 @@ const OPTIONAL_LABELS: { key: OptionalKey; label: string; show: (value: string) 
   { key: "method", label: "제출 방법", show: (v) => METHOD_LABELS[v as Method] ?? "" },
   { key: "recommendation", label: "추천서", show: (v) => RECOMMENDATION_LABELS[v as RecommendationNeed] ?? "" },
   { key: "recommendation_from", label: "추천인", show: (v) => v },
+  { key: "group_id", label: "같은 장학 묶음", show: (v) => v },
+  { key: "posted_at", label: "공고 게시일", show: (v) => v },
 ];
 
 function notesText(notes: ExtraNote[]): string {
@@ -234,6 +320,23 @@ export function diffFields(before: EditableFields, after: EditableFields, schola
   const oldDocs = documentsText(before.documents ?? documentEntries(scholarship));
   const newDocs = documentsText(after.documents ?? documentEntries(scholarship));
   if (oldDocs !== newDocs) changes.push({ key: "documents", label: "제출 서류", before: oldDocs, after: newDocs });
+  const oldLabels = labelsText(before.file_labels ?? scholarship.file_labels ?? {});
+  const newLabels = labelsText(after.file_labels ?? scholarship.file_labels ?? {});
+  if (oldLabels !== newLabels) changes.push({ key: "file_labels", label: "파일 이름", before: oldLabels, after: newLabels });
+  const oldPrep = before.prep ?? prepOf(scholarship);
+  const newPrep = after.prep ?? prepOf(scholarship);
+  for (const { key, label, show } of PREP_LABELS) {
+    if (show(oldPrep) !== show(newPrep)) changes.push({ key: `prep.${key}`, label, before: show(oldPrep), after: show(newPrep) });
+  }
+  const oldForms = formsText(before.forms ?? formEntries(scholarship));
+  const newForms = formsText(after.forms ?? formEntries(scholarship));
+  if (oldForms !== newForms) changes.push({ key: "forms", label: "지원 양식", before: oldForms, after: newForms });
+  if (before.condition_list || after.condition_list) {
+    const b = conditionLines(before, scholarship);
+    const a = conditionLines(after, scholarship);
+    if (b !== a) changes.push({ key: "conditions", label: "자격 조건", before: b, after: a });
+    return changes;
+  }
   const n = Math.max(before.conditions.length, after.conditions.length);
   for (let i = 0; i < n; i++) {
     const b = before.conditions[i] ?? "";

@@ -11,6 +11,9 @@ import { PostAwardEditor } from "@/components/admin/PostAwardEditor";
 import { AutofillProgress } from "@/components/admin/AutofillProgress";
 import { ExtractedConditions } from "@/components/admin/ExtractedConditions";
 import { FileList } from "@/components/admin/FileList";
+import { formFromFile, FormsEditor, type FormEntry } from "@/components/admin/FormsEditor";
+import { EMPTY_PREP, PrepEditor } from "@/components/admin/PrepEditor";
+import { GroupSelect } from "@/components/admin/GroupSelect";
 import { FilePicker } from "@/components/admin/FilePicker";
 import { DocumentsInput, type DocumentEntry } from "@/components/admin/DocumentsInput";
 import { Field, INPUT } from "@/components/admin/FormParts";
@@ -26,7 +29,7 @@ const EMPTY: NewNotice = {
   source: "", category: "", name: "", organization: "", amount: "", quota: "",
   recruit_start: "", deadline_school: "", deadline_foundation: "", announce_at: "", rolling: false,
   method: null, submit_url: "", source_url: "", recommendation: "", recommendation_from: "", contact_email: "", contact_phone: "", notice_text: "",
-  conditions: [], documents: [], extra_notes: [], post_award: null, publish: true,
+  conditions: [], documents: [], forms: [], prep: EMPTY_PREP, group_id: "", posted_at: "", extra_notes: [], post_award: null, publish: true,
 };
 
 const TEXTAREA = cn(INPUT, "h-auto min-h-24 py-2 leading-6");
@@ -55,7 +58,13 @@ export default function AdminRegisterPage() {
   const [documents, setDocuments] = useState<DocumentEntry[]>([]);
   const [noticeFiles, setNoticeFiles] = useState<File[]>([]);
   const [forms, setForms] = useState<File[]>([]);
+  const [formRows, setFormRows] = useState<FormEntry[]>([]);
   const files = [...noticeFiles, ...forms];
+  const fileNames = files.map((f) => f.name);
+
+  function keepFiles(names: string[]) {
+    setFormRows((rows) => rows.map((row) => (row.file && !names.includes(row.file) ? { ...row, file: null } : row)));
+  }
   const abort = useRef<AbortController | null>(null);
   const [busy, setBusy] = useState(false);
   const [reading, setReading] = useState(false);
@@ -129,6 +138,7 @@ export default function AdminRegisterPage() {
             ...lines(excluded).map((text) => ({ type: "exclude" as const, text })),
           ],
           documents,
+          forms: formRows.filter((row) => row.name.trim()),
         },
         files,
       );
@@ -146,7 +156,7 @@ export default function AdminRegisterPage() {
         <div className="space-y-9">
           <Section title="공고 파일">
             <FilePicker accept={NOTICE_ACCEPT} hint={NOTICE_HINT} disabled={busy || reading} onPick={(picked) => setNoticeFiles((now) => [...now, ...picked])} />
-            <FileList files={noticeFiles} disabled={busy || reading} onChange={setNoticeFiles} />
+            <FileList files={noticeFiles} disabled={busy || reading} onChange={(next) => { setNoticeFiles(next); keepFiles([...next, ...forms].map((f) => f.name)); }} />
             <Button type="button" className="mt-3" disabled={busy || reading || (noticeFiles.length === 0 && !notice.notice_text.trim())} onClick={() => void autofill()}>
               <Sparkles className="h-4 w-4" />{reading ? "공고 읽는 중…" : "공고에서 자동 채우기"}
             </Button>
@@ -174,6 +184,7 @@ export default function AdminRegisterPage() {
               <div className="sm:col-span-2"><Field label="지원 금액" check={needsCheck("amount")}><input className={INPUT} value={notice.amount} onChange={(e) => set("amount", e.target.value)} placeholder="예: 100만원" /></Field></div>
               <RecommendationFields need={notice.recommendation} from={notice.recommendation_from} onNeed={(value) => set("recommendation", value)} onFrom={(value) => set("recommendation_from", value)} check={needsCheck("recommendation")} />
               <div className="sm:col-span-2"><Field label="공고 원문 링크" check={needsCheck("source_url")}><input type="url" className={INPUT} value={notice.source_url} onChange={(e) => set("source_url", e.target.value)} placeholder="https://" /></Field></div>
+              <div className="sm:col-span-2"><GroupSelect value={notice.group_id} onChange={(value) => set("group_id", value)} emptyLabel="새 장학 (묶지 않음)" /></div>
             </div>
           </Section>
 
@@ -183,6 +194,7 @@ export default function AdminRegisterPage() {
               <Field label="발표일" check={needsCheck("announce_at")}><input type="date" className={INPUT} value={notice.announce_at} onChange={(e) => set("announce_at", e.target.value)} /></Field>
               <DateTimeField label="교내 마감" check={dateCheck("deadline_school")} value={notice.deadline_school} onChange={(value) => set("deadline_school", value)} />
               <DateTimeField label="재단 마감" check={dateCheck("deadline_foundation")} value={notice.deadline_foundation} onChange={(value) => set("deadline_foundation", value)} />
+              <Field label="공고 게시일" hint="비우면 오늘"><input type="date" className={INPUT} value={notice.posted_at} onChange={(e) => set("posted_at", e.target.value)} /></Field>
             </div>
             <label className="mt-3 flex w-fit cursor-pointer items-center gap-2 text-sm font-semibold text-slate-700">
               <input type="checkbox" className="h-4 w-4 accent-brand" checked={notice.rolling} onChange={(e) => set("rolling", e.target.checked)} />연중 수시 모집
@@ -210,6 +222,14 @@ export default function AdminRegisterPage() {
             <DocumentsInput items={documents} onChange={setDocuments} check={read && documents.length === 0 && "확인 필요 (공고 미명시)"} />
           </Section>
 
+          <Section title="지원 양식">
+            <FormsEditor items={formRows} files={fileNames} onChange={setFormRows} />
+          </Section>
+
+          <Section title="지원 준비">
+            <PrepEditor value={notice.prep} onChange={(prep) => setNotice((n) => ({ ...n, prep }))} />
+          </Section>
+
           <Section title="받은 뒤 지킬 것">
             <PostAwardEditor items={notice.post_award ?? []} onChange={(items) => set("post_award", items)} />
           </Section>
@@ -219,8 +239,8 @@ export default function AdminRegisterPage() {
           </Section>
 
           <Section title="첨부 파일">
-            <FilePicker hint="신청서·자기소개서 양식 등 학생이 내려받을 파일, 파일당 10MB" disabled={busy || reading} onPick={(picked) => setForms((now) => [...now, ...picked])} />
-            <FileList files={forms} disabled={busy || reading} onChange={setForms} />
+            <FilePicker hint="신청서·자기소개서 양식 등 학생이 내려받을 파일, 파일당 10MB" disabled={busy || reading} onPick={(picked) => { setForms((now) => [...now, ...picked]); setFormRows((rows) => [...rows, ...picked.filter((f) => !rows.some((r) => r.file === f.name)).map((f) => formFromFile(f.name))]); }} />
+            <FileList files={forms} disabled={busy || reading} onChange={(next) => { setForms(next); keepFiles([...noticeFiles, ...next].map((f) => f.name)); }} />
           </Section>
         </div>
 

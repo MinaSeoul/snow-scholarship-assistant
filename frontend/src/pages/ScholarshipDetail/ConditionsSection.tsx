@@ -36,6 +36,11 @@ function titleOf(condition: ConditionReason): string {
   return condition.label.replace(/\s*\(대전제\)$/, "");
 }
 
+function echoesTitle(condition: ConditionReason): boolean {
+  const evidence = condition.evidence;
+  return Boolean(evidence && !evidence.file && !evidence.page && evidence.quote?.trim() === titleOf(condition).trim());
+}
+
 function valueText(field: string, value: unknown): string {
   if (value === null || value === undefined) return "정보 없음";
   if (typeof value === "boolean") return value ? "예" : "아니요";
@@ -144,10 +149,12 @@ function ConditionRow({ condition, rule, scholarship, busy, onCheck }: {
           {isPrerequisite(condition) ? "규정" : "공고"} 기준: {ruleText(condition)} · <Link to="/profile" className="font-bold text-primary hover:underline">내 정보 입력하기</Link>
         </p>
       )}
-      <SourceQuote
-        source={condition.evidence && <ConditionSource condition={condition} scholarship={scholarship} />}
-        quote={condition.evidence?.quote}
-      />
+      {!echoesTitle(condition) && (
+        <SourceQuote
+          source={condition.evidence && <ConditionSource condition={condition} scholarship={scholarship} />}
+          quote={condition.evidence?.quote}
+        />
+      )}
       {onCheck && (
         <PassButton
           label={condition.type === "exclude" ? "해당하지 않아요" : "충족해요"}

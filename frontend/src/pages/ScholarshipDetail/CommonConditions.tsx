@@ -50,7 +50,9 @@ export function CommonConditions({ scholarship }: { scholarship: ScholarshipDeta
                   title={excluded ? `${condition.label} (제외 조건)` : condition.label}
                   aside={rule}
                 >
-                  <SourceQuote source={(file || page) && <SourceLink file={file} page={page} href={attachmentUrl(scholarship, file, page)} />} quote={quote} />
+                  {(file || page || quote?.trim() !== condition.label.trim()) && (
+                    <SourceQuote source={(file || page) && <SourceLink file={file} page={page} href={attachmentUrl(scholarship, file, page)} />} quote={quote} />
+                  )}
                 </DetailItem>
               );
             })}

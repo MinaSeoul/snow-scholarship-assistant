@@ -809,6 +809,13 @@ def add_files(engine: Engine, scholarship_id: str, files: list[tuple[str, bytes]
         )
 
 
+def replace_file(engine: Engine, scholarship_id: str, name: str, data: bytes, now: str) -> None:
+    with Session(engine) as db, db.begin():
+        db.execute(delete(ScholarshipFileRow).where(
+            ScholarshipFileRow.scholarship_id == scholarship_id, ScholarshipFileRow.name == name))
+        db.add(ScholarshipFileRow(scholarship_id=scholarship_id, name=name, size=len(data), data=data, created_at=now))
+
+
 def remove_file(engine: Engine, scholarship_id: str, file_id: int) -> None:
     with Session(engine) as db, db.begin():
         db.execute(delete(ScholarshipFileRow).where(

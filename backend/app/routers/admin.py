@@ -27,7 +27,7 @@ from app.services.notice_files import Attachment, FileError
 from app.services.notice_extract import ExtractResult
 from app.services.notice_register import NewNotice
 from app.services.notifications import process_pending
-from app.services import admin_edits, contacts, guards, deadline_alerts, mail, mail_templates, notice_extract, notice_files, notice_register, recipients
+from app.services import admin_edits, contacts, history, guards, deadline_alerts, mail, mail_templates, notice_extract, notice_files, notice_register, recipients
 from app.services.dates import dday, dday_pair, deadline_text, now_kst
 from app.services.listing import matches_scholarship, matches_text, normalize_query, organization_names
 from app.services.scholarships import get_base_scholarship, load_base_scholarships
@@ -298,7 +298,22 @@ def extract_notice_stream(
     notice_text: str = Form(default="", max_length=20000), files: list[UploadFile] = File(default=[]),
     gateway: GatewayClient = Depends(get_gateway_client),
 ) -> StreamingResponse:
-    uploads = _guard(lambda: _read_uploads(files))
+    return _extract_stream(_guard(lambda: _read_uploads(files)), notice_text, gateway)
+
+
+@router.post("/scholarships/{scholarship_id}/extract/stream", dependencies=[Depends(require_admin)], response_class=StreamingResponse)
+def extract_saved_stream(scholarship_id: str = _ID, gateway: GatewayClient = Depends(get_gateway_client)) -> StreamingResponse:
+    base = _base(scholarship_id)
+    record = _guard(lambda: admin_service.get_record(base))
+    if "internal" in {base.source, *(f.source for f in (record.approved, record.draft) if f and f.source)}:
+        raise HTTPException(status_code=403, detail="교내 공고는 외부 AI로 읽지 않아요")
+    uploads = notice_files.notice_uploads(base)
+    if not uploads and not (base.notice_text or "").strip():
+        raise HTTPException(status_code=422, detail="읽을 공고 파일이나 본문이 없어요")
+    return _extract_stream(uploads, "" if uploads else base.notice_text or "", gateway)
+
+
+def _extract_stream(uploads: list[tuple[str, bytes]], notice_text: str, gateway: GatewayClient) -> StreamingResponse:
     events: queue.Queue[dict | None] = queue.Queue()
 
     def work() -> None:
@@ -341,6 +356,14 @@ def upload_files(files: list[UploadFile] = File(), scholarship_id: str = _ID) ->
     return _detail(base, _guard(lambda: admin_service.get_record(base)))
 
 
+@router.put("/scholarships/{scholarship_id}/files/{filename}", response_model=AdminDetail, dependencies=[Depends(require_admin)])
+def replace_file(filename: str, file: UploadFile = File(), scholarship_id: str = _ID) -> AdminDetail:
+    base = _base(scholarship_id)
+    [(name, data)] = _read_uploads([file])
+    _guard(lambda: notice_files.replace(base, filename, name, data))
+    return _detail(base, _guard(lambda: admin_service.get_record(base)))
+
+
 @router.delete("/scholarships/{scholarship_id}/files/{file_id}", response_model=AdminDetail, dependencies=[Depends(require_admin)])
 def delete_file(file_id: int, scholarship_id: str = _ID) -> AdminDetail:
     base = _base(scholarship_id)
@@ -351,6 +374,22 @@ def delete_file(file_id: int, scholarship_id: str = _ID) -> AdminDetail:
 @router.get("/scholarships/{scholarship_id}/files/{filename}", dependencies=[Depends(require_admin)])
 def read_file(filename: str, scholarship_id: str = _ID):
     return file_response(_base(scholarship_id), filename, download=False)
+
+
+class Group(BaseModel):
+    group_id: str
+    name: str
+    rounds: int = Field(description="이력표에 있는 지난 공고 수")
+
+
+class GroupsResponse(BaseModel):
+    items: list[Group]
+
+
+@router.get("/groups", response_model=GroupsResponse, dependencies=[Depends(require_admin)])
+def list_groups() -> GroupsResponse:
+    groups = history.list_groups(load_base_scholarships())
+    return GroupsResponse(items=[Group(group_id=g, name=name, rounds=rounds) for g, name, rounds in groups])
 
 
 class ContactsResponse(BaseModel):
