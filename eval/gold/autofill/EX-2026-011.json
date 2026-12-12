@@ -1,0 +1,186 @@
+{
+ "id": "EX-2026-011",
+ "name": "저소득대학생장학금",
+ "rolling": false,
+ "fields": {
+  "source": {
+   "value": "external",
+   "also_ok": [],
+   "empty_ok": false
+  },
+  "category": {
+   "value": "생활",
+   "also_ok": [],
+   "empty_ok": false
+  },
+  "method": {
+   "value": "visit",
+   "also_ok": [],
+   "empty_ok": false
+  },
+  "recommendation": {
+   "value": "no",
+   "also_ok": [],
+   "empty_ok": true
+  },
+  "recruit_start": {
+   "value": "2026-11-02",
+   "also_ok": [],
+   "empty_ok": false
+  },
+  "deadline_school": {
+   "value": "",
+   "also_ok": [],
+   "empty_ok": false
+  },
+  "deadline_foundation": {
+   "value": "2026-11-23",
+   "also_ok": [],
+   "empty_ok": false
+  },
+  "announce_at": {
+   "value": "",
+   "also_ok": [],
+   "empty_ok": false
+  },
+  "name": {
+   "value": "저소득대학생장학금",
+   "also_ok": [],
+   "empty_ok": false
+  },
+  "organization": {
+   "value": "경상남도 통영시청",
+   "also_ok": [],
+   "empty_ok": false
+  },
+  "amount": {
+   "value": "상한액 100만원 (선발결과에 따라 지원인원·금액 조정 가능)",
+   "also_ok": [],
+   "empty_ok": false
+  },
+  "quota": {
+   "value": "00명",
+   "also_ok": [],
+   "empty_ok": false
+  },
+  "recommendation_from": {
+   "value": "",
+   "also_ok": [],
+   "empty_ok": false
+  },
+  "contact_email": {
+   "value": "",
+   "also_ok": [],
+   "empty_ok": false
+  },
+  "contact_phone": {
+   "value": "055-650-2622",
+   "also_ok": [],
+   "empty_ok": false
+  },
+  "source_url": {
+   "value": "https://snowe.sookmyung.ac.kr/bbs5/boards/notice/1207513?boardKey=1&sort=sequence&order=desc&rows=20&messageCategoryKey=3&pageNumber=1&viewType=noticeGeneric&targetType=12&targetKey=1&status=&period=&startdt=&enddt=&queryField=&query=&validDateType=&processStatusType=&boardDiv=",
+   "also_ok": [],
+   "empty_ok": true
+  },
+  "submit_url": {
+   "value": "",
+   "also_ok": [],
+   "empty_ok": false
+  }
+ },
+ "conditions": [
+  {
+   "type": "required",
+   "text": "기초생활수급, 차상위",
+   "evidence": "가.「국민기초생활 보장법」에 따른 기초생활수급자 및 차상위 계층 대학생으로,",
+   "출처": "정답표"
+  },
+  {
+   "type": "required",
+   "text": "C학점 이상(2026년 1학기 성적 기준)",
+   "evidence": "나. 학업성적 평균 C학점 이상(2026년 1학기 성적 기준)을 취득하고,",
+   "출처": "정답표"
+  },
+  {
+   "type": "required",
+   "text": "통영시 공고일 현재 주민등록상 6년 이상 주소",
+   "evidence": "다. 관내 고등학교 졸업자로, 공고일 현재 주민등록상 6년 이상 통영시에 주소를 두고,",
+   "출처": "정답표"
+  },
+  {
+   "type": "required",
+   "text": "관내 고등학교 졸업자이며 통영시 관내 학교를 6년 이상 다닌 자",
+   "evidence": "통영시 관내 학교를 6년 이상 다닌 자",
+   "출처": "정답표"
+  },
+  {
+   "type": "exclude",
+   "text": "통영시 저소득 대학생 장학금 4회 이상 수혜자",
+   "evidence": "통영시 저소득 대학생 장학금 4회 이상 수혜자",
+   "출처": "정답표"
+  },
+  {
+   "type": "exclude",
+   "text": "2026년도 통영시 성적우수 장학금, 지역대학생 장학금, 인재육성장학금 수혜자",
+   "evidence": "2026년도 통영시 성적우수 장학금, 지역대학생 장학금, 인재육성장학금 수혜자",
+   "출처": "정답표"
+  },
+  {
+   "type": "exclude",
+   "text": "등록금이 아닌 생활비 성격의 장학금 수혜자",
+   "evidence": "등록금이 아닌 생활비 성격의 장학금 수혜자",
+   "출처": "정답표"
+  },
+  {
+   "type": "exclude",
+   "text": "대학원",
+   "evidence": "대학원생",
+   "출처": "정답표"
+  },
+  {
+   "type": "exclude",
+   "text": "휴학",
+   "evidence": "휴학생",
+   "출처": "정답표"
+  },
+  {
+   "type": "required",
+   "text": "통영시 관내 고등학교 졸업자",
+   "evidence": "관내 고등학교 졸업자로",
+   "출처": "추가"
+  }
+ ],
+ "documents": [
+  {
+   "name": "장학금 지급신청서(지정서식, 개인정보수집·이용동의서 포함) / 공고일 이후 발급분",
+   "출처": "정답표"
+  },
+  {
+   "name": "기초생활수급자 또는 차상위계층 증명서 / 공고일 이후 발급분",
+   "출처": "정답표"
+  },
+  {
+   "name": "재학증명서 / 공고일 이후 발급분",
+   "출처": "정답표"
+  },
+  {
+   "name": "성적증명서(2026년 1학기 성적, 평균 C학점 이상 확인용) / 공고일 이후 발급분",
+   "출처": "정답표"
+  },
+  {
+   "name": "생활기록부(통영시 관내학교 6년 이상 재학 사실 확인용, 초·중·고 중 확인 가능하면 됨) / 공고일 이후 발급분",
+   "출처": "정답표"
+  },
+  {
+   "name": "주민등록초본(전체 주소이력 표시) / 공고일 이후 발급분",
+   "출처": "정답표"
+  },
+  {
+   "name": "통장사본 / 공고일 이후 발급분",
+   "출처": "정답표"
+  }
+ ],
+ "post_award": [],
+ "확인할 것": []
+}

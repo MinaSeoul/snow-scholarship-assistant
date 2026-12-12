@@ -1,0 +1,189 @@
+{
+ "id": "IN-2026-001",
+ "name": "[장학] ★ 26-2 국가우수(이공계) 일시지원 장학생 선발 안내",
+ "rolling": false,
+ "fields": {
+  "source": {
+   "value": "internal",
+   "also_ok": [],
+   "empty_ok": false
+  },
+  "category": {
+   "value": "성적",
+   "also_ok": [],
+   "empty_ok": false
+  },
+  "method": {
+   "value": "email",
+   "also_ok": [],
+   "empty_ok": false
+  },
+  "recommendation": {
+   "value": "yes",
+   "also_ok": [],
+   "empty_ok": true
+  },
+  "recruit_start": {
+   "value": "2026-11-17",
+   "also_ok": [],
+   "empty_ok": false
+  },
+  "deadline_school": {
+   "value": "2026-11-24",
+   "also_ok": [],
+   "empty_ok": false
+  },
+  "deadline_foundation": {
+   "value": "2026-11-27",
+   "also_ok": [],
+   "empty_ok": false
+  },
+  "announce_at": {
+   "value": "",
+   "also_ok": [],
+   "empty_ok": false
+  },
+  "name": {
+   "value": "[장학] ★ 26-2 국가우수(이공계) 일시지원 장학생 선발 안내",
+   "also_ok": [],
+   "empty_ok": false
+  },
+  "organization": {
+   "value": "학생지원센터",
+   "also_ok": [],
+   "empty_ok": false
+  },
+  "amount": {
+   "value": "등록금 전액(기수혜 장학금이 있으면 차액)",
+   "also_ok": [],
+   "empty_ok": false
+  },
+  "quota": {
+   "value": "2명",
+   "also_ok": [],
+   "empty_ok": false
+  },
+  "recommendation_from": {
+   "value": "지도교수",
+   "also_ok": [],
+   "empty_ok": false
+  },
+  "contact_email": {
+   "value": "scholarship@sookmyung.ac.kr",
+   "also_ok": [],
+   "empty_ok": false
+  },
+  "contact_phone": {
+   "value": "",
+   "also_ok": [],
+   "empty_ok": false
+  },
+  "source_url": {
+   "value": "https://snowe.sookmyung.ac.kr/bbs5/boards/notice/1208112?boardKey=1&boardName=notice&viewType=noticeGeneric&rows=20&sort=sequence&order=desc&pageNumber=1&messageCategoryKey=3&status=&period=&starPointdt=&enddt=&queryField=&query=#.",
+   "also_ok": [],
+   "empty_ok": true
+  },
+  "submit_url": {
+   "value": "https://www.kosaf.go.kr",
+   "also_ok": [],
+   "empty_ok": false
+  }
+ },
+ "conditions": [
+  {
+   "type": "required",
+   "text": "재학",
+   "evidence": "3학년 정규학기 재학생",
+   "출처": "정답표"
+  },
+  {
+   "type": "required",
+   "text": "3",
+   "evidence": "3학년 정규학기 재학생",
+   "출처": "정답표"
+  },
+  {
+   "type": "required",
+   "text": "자연과학·공학계열",
+   "evidence": "자연과학·공학계열 학과(부)",
+   "출처": "정답표"
+  },
+  {
+   "type": "required",
+   "text": "국가우수(이공계) 장학생 선발이력 없음",
+   "evidence": "선발이력이 없는 자연과학·공학계열",
+   "출처": "정답표"
+  },
+  {
+   "type": "required",
+   "text": "9",
+   "evidence": "직전학기 이수학점 9학점 이상",
+   "출처": "정답표"
+  },
+  {
+   "type": "exclude",
+   "text": "전액장학금 수혜자",
+   "evidence": "전액장학금 수혜자 및 편입생은 선발 제외",
+   "출처": "정답표"
+  },
+  {
+   "type": "exclude",
+   "text": "편입생",
+   "evidence": "전액장학금 수혜자 및 편입생은 선발 제외",
+   "출처": "정답표"
+  },
+  {
+   "type": "exclude",
+   "text": "국가우수장학금(이공계) 자격유지자",
+   "evidence": "국가우수장학금(이공계) 자격유지자",
+   "출처": "정답표"
+  },
+  {
+   "type": "exclude",
+   "text": "정규수업연한초과이수자",
+   "evidence": "정규수업연한초과이수자(복수전공, 미졸업등)",
+   "출처": "정답표"
+  },
+  {
+   "type": "exclude",
+   "text": "국가우수장학금(이공계) 지원종료자",
+   "evidence": "지원종료된자(조기졸업, 정규졸업등)",
+   "출처": "정답표"
+  },
+  {
+   "type": "exclude",
+   "text": "국가우수장학금(이공계) 영구탈락자",
+   "evidence": "국가우수장학금(이공계) 영구탈락자",
+   "출처": "정답표"
+  },
+  {
+   "type": "required",
+   "text": "직전학기 3.3 이상(4.3 만점), 또는 백분위 87점 이상·3.5 이상(4.5 만점)",
+   "evidence": "직전학기 백분위 87점 이상 또는 3.5이상/4.5만점 기준 (3.3이상/4.3만점기준)",
+   "택일": true,
+   "출처": "수정"
+  }
+ ],
+ "documents": [
+  {
+   "name": "성적증명서 1부(전체학기 성적증명서 스캔 후 PDF)",
+   "출처": "정답표"
+  },
+  {
+   "name": "각종 수상실적 및 봉사활동 증빙 각 1부",
+   "출처": "정답표"
+  },
+  {
+   "name": "학업계획서 1부(A4용지 1매)",
+   "출처": "정답표"
+  },
+  {
+   "name": "지도교수추천서 1부(자유양식)",
+   "출처": "정답표"
+  }
+ ],
+ "post_award": [],
+ "확인할 것": [
+  "'백분위 87 또는 3.5/4.5(3.3/4.3)'를 하나의 조건(택일)으로 둠"
+ ]
+}

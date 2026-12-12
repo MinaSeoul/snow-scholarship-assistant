@@ -1,0 +1,205 @@
+{
+ "id": "EX-2026-020",
+ "name": "2027 대학생교육비지원사업 '나다움'(26.11.05. 접수마감)",
+ "rolling": false,
+ "fields": {
+  "source": {
+   "value": "external",
+   "also_ok": [],
+   "empty_ok": false
+  },
+  "category": {
+   "value": "생활",
+   "also_ok": [],
+   "empty_ok": false
+  },
+  "method": {
+   "value": "online",
+   "also_ok": [],
+   "empty_ok": false
+  },
+  "recommendation": {
+   "value": "no",
+   "also_ok": [],
+   "empty_ok": true
+  },
+  "recruit_start": {
+   "value": "2026-10-12",
+   "also_ok": [],
+   "empty_ok": false
+  },
+  "deadline_school": {
+   "value": "",
+   "also_ok": [],
+   "empty_ok": false
+  },
+  "deadline_foundation": {
+   "value": "2026-11-05",
+   "also_ok": [],
+   "empty_ok": false
+  },
+  "announce_at": {
+   "value": "2026-12-17",
+   "also_ok": [],
+   "empty_ok": false
+  },
+  "name": {
+   "value": "2027 대학생교육비지원사업 '나다움'(26.11.05. 접수마감)",
+   "also_ok": [],
+   "empty_ok": false
+  },
+  "organization": {
+   "value": "아름다운재단·(사)푸른고래리커버리센터",
+   "also_ok": [],
+   "empty_ok": false
+  },
+  "amount": {
+   "value": "연 최대 500만원",
+   "also_ok": [],
+   "empty_ok": false
+  },
+  "quota": {
+   "value": "35명(기존 장학생 포함)",
+   "also_ok": [
+    "총 35명 (신규 00명 / 연속 00명)"
+   ],
+   "empty_ok": false
+  },
+  "recommendation_from": {
+   "value": "",
+   "also_ok": [],
+   "empty_ok": false
+  },
+  "contact_email": {
+   "value": "recovery.leeyc@gmail.com",
+   "also_ok": [],
+   "empty_ok": false
+  },
+  "contact_phone": {
+   "value": "02-6494-2031",
+   "also_ok": [],
+   "empty_ok": false
+  },
+  "source_url": {
+   "value": "https://change.beautifulfund.org/13592/",
+   "also_ok": [
+    "https://change.beautifulfund.org/notice/"
+   ],
+   "empty_ok": true
+  },
+  "submit_url": {
+   "value": "https://gwon.net/27%EB%82%98%EB%8B%A4%EC%9B%80",
+   "also_ok": [],
+   "empty_ok": false
+  }
+ },
+ "conditions": [
+  {
+   "type": "required",
+   "text": "아동양육시설(그룹홈 포함) 또는 가정위탁 보호종료·연장 대학생",
+   "evidence": "전국 아동양육시설(그룹홈 포함) 및 가정위탁 보호종료 또는 연장 대학생 총 35명",
+   "출처": "정답표"
+  },
+  {
+   "type": "required",
+   "text": "21세~29세 (2027년 기준, 2007년생~1999년생)",
+   "evidence": "지원 연령 : 21세 ~ 29세 (2027년 기준 / 2007년생~1999년생)",
+   "출처": "정답표"
+  },
+  {
+   "type": "required",
+   "text": "2027년 기준 2학년 이상",
+   "evidence": "2027년 기준 2학년 이상 지원가능",
+   "출처": "정답표"
+  },
+  {
+   "type": "required",
+   "text": "잔여학기 2학기 이상인 대학생",
+   "evidence": "잔여학기가 2학기 이상인 대학생",
+   "출처": "정답표"
+  },
+  {
+   "type": "required",
+   "text": "2026년 1학기 복학 예정 휴학생",
+   "evidence": "2026년 1학기 복학 예정 휴학생",
+   "출처": "정답표"
+  },
+  {
+   "type": "exclude",
+   "text": "2027년 신입생",
+   "evidence": "지원 제외 : 2027년 신입생",
+   "출처": "정답표"
+  },
+  {
+   "type": "exclude",
+   "text": "방송통신대학교 또는 사이버대학교 재학생",
+   "evidence": "방송통신대학교, 사이버대학교 재학생",
+   "출처": "정답표"
+  },
+  {
+   "type": "exclude",
+   "text": "최근 3년 이내 아름다운재단 타 지원사업 참여자",
+   "evidence": "최근 3년 이내 아름다운재단 타지원사업 참여자",
+   "출처": "정답표"
+  },
+  {
+   "type": "exclude",
+   "text": "2027년 타 민간기관 교육비 지원사업 참여자",
+   "evidence": "2027년 타민간기관 교육비 지원사업 참여자",
+   "출처": "정답표"
+  },
+  {
+   "type": "exclude",
+   "text": "본 사업 2년 이상 참여자",
+   "evidence": "본 사업 2년 이상 참여자",
+   "출처": "정답표"
+  },
+  {
+   "type": "required",
+   "text": "지원기간 내 자퇴·휴학 등 학적변동 없음",
+   "evidence": "지원기간 내 자퇴, 휴학 등 학적변동이 있을 경우 지원이 취소됩니다.",
+   "출처": "정답표"
+  },
+  {
+   "type": "required",
+   "text": "학부",
+   "evidence": "대학 2학년 이상",
+   "출처": "추가"
+  }
+ ],
+ "documents": [
+  {
+   "name": "온라인 지원신청서 (온라인 작성)",
+   "출처": "정답표"
+  },
+  {
+   "name": "보호종료확인서 (보호연장일 경우 보호확인서)",
+   "출처": "정답표"
+  },
+  {
+   "name": "재학증명서 또는 휴학증명서",
+   "출처": "정답표"
+  },
+  {
+   "name": "수급자/차상위 증명서 (선택)",
+   "출처": "정답표"
+  },
+  {
+   "name": "부채증빙서류 (선택)",
+   "출처": "정답표"
+  }
+ ],
+ "post_award": [
+  {
+   "title": "OT, 팀별 활동, MT, 연말모임에 참석해야 해요",
+   "evidence": "선정 이후 활동(OT, 팀별 활동, MT, 연말모임 등)에 적극적으로 참여해야 합니다.",
+   "출처": "정답표"
+  },
+  {
+   "title": "지원금은 정해진 목적에만 써야 해요",
+   "evidence": "사업보고 및 평가를 통해 지원사업 목적 외 다른 용도로 지원금을 사용 또는 부적절하게 집행된 것으로",
+   "출처": "추가"
+  }
+ ],
+ "확인할 것": []
+}

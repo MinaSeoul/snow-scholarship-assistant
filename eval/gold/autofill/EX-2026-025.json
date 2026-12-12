@@ -1,0 +1,172 @@
+{
+ "id": "EX-2026-025",
+ "name": "문우림 제6기 장학생 선발",
+ "rolling": false,
+ "fields": {
+  "source": {
+   "value": "external",
+   "also_ok": [],
+   "empty_ok": false
+  },
+  "category": {
+   "value": "활동",
+   "also_ok": [],
+   "empty_ok": false
+  },
+  "method": {
+   "value": "online",
+   "also_ok": [],
+   "empty_ok": false
+  },
+  "recommendation": {
+   "value": "no",
+   "also_ok": [],
+   "empty_ok": true
+  },
+  "recruit_start": {
+   "value": "2026-11-09",
+   "also_ok": [],
+   "empty_ok": false
+  },
+  "deadline_school": {
+   "value": "",
+   "also_ok": [],
+   "empty_ok": false
+  },
+  "deadline_foundation": {
+   "value": "2026-12-11",
+   "also_ok": [],
+   "empty_ok": false
+  },
+  "announce_at": {
+   "value": "2027-02-10",
+   "also_ok": [],
+   "empty_ok": false
+  },
+  "name": {
+   "value": "문우림 제6기 장학생 선발",
+   "also_ok": [],
+   "empty_ok": false
+  },
+  "organization": {
+   "value": "(재)한국고등교육재단",
+   "also_ok": [],
+   "empty_ok": false
+  },
+  "amount": {
+   "value": "연 800만원 + 교육비·답사비 전액(수도권 외 거주자 교통비)",
+   "also_ok": [],
+   "empty_ok": false
+  },
+  "quota": {
+   "value": "10명 내외",
+   "also_ok": [],
+   "empty_ok": false
+  },
+  "recommendation_from": {
+   "value": "지도교수가 아니어도 학업 능력·연구 관심·성품을 평가할 수 있는 분 (공식 소속기관 이메일 계정 사용)",
+   "also_ok": [],
+   "empty_ok": false
+  },
+  "contact_email": {
+   "value": "forest.learning@kfas.or.kr",
+   "also_ok": [],
+   "empty_ok": false
+  },
+  "contact_phone": {
+   "value": "02-6310-7878",
+   "also_ok": [],
+   "empty_ok": false
+  },
+  "source_url": {
+   "value": "https://snowe.sookmyung.ac.kr/bbs5/boards/notice/1207926",
+   "also_ok": [],
+   "empty_ok": true
+  },
+  "submit_url": {
+   "value": "https://apply.kfas.or.kr",
+   "also_ok": [],
+   "empty_ok": false
+  }
+ },
+ "conditions": [
+  {
+   "type": "required",
+   "text": "대한민국 국적 보유자 (복수국적자 지원 가능)",
+   "evidence": "대한민국 국적 보유자 ※복수국적자 지원 가능",
+   "출처": "정답표"
+  },
+  {
+   "type": "required",
+   "text": "학부",
+   "evidence": "학부 2, 3 학년이며 2 개 학기 이상 이수자",
+   "출처": "정답표"
+  },
+  {
+   "type": "required",
+   "text": "2",
+   "evidence": "학부 2, 3 학년이며 2 개 학기 이상 이수자",
+   "출처": "정답표"
+  },
+  {
+   "type": "required",
+   "text": "3",
+   "evidence": "학부 2, 3 학년이며 2 개 학기 이상 이수자",
+   "출처": "정답표"
+  },
+  {
+   "type": "required",
+   "text": "2",
+   "evidence": "2 개 학기 이상 이수자",
+   "출처": "정답표"
+  },
+  {
+   "type": "required",
+   "text": "3.5",
+   "evidence": "평균 학점 3.5 이상인 자(4.5 만점 기준)",
+   "출처": "정답표"
+  },
+  {
+   "type": "required",
+   "text": "2년간 재단 연수 프로그램 대면 참여 가능자",
+   "evidence": "2 년간 재단 연수 프로그램에 대면 참여할 수 있는 자",
+   "출처": "정답표"
+  },
+  {
+   "type": "required",
+   "text": "재학, 휴학",
+   "evidence": "2026년 10월 기준, 1학년 2학기 이수 후~3학년 2학기 이수 후 휴학중인 자",
+   "출처": "추가"
+  }
+ ],
+ "documents": [
+  {
+   "name": "온라인 지원서 (기본사항·학력사항 작성, essay 3개 문항 작성 후 최종 제출)",
+   "출처": "정답표"
+  },
+  {
+   "name": "대학교 성적증명서 (최근 학기 성적 반영, 공식 성적증명서만 인정, 원본 스캔본 또는 발급처 다운로드 파일)",
+   "출처": "정답표"
+  },
+  {
+   "name": "추천서 1부 (추천인 요청 후 2026.12.11까지 제출)",
+   "출처": "정답표"
+  },
+  {
+   "name": "공인 어학 성적증명서 (마감일 기준 2년 이내 성적)",
+   "출처": "정답표"
+  },
+  {
+   "name": "편입생의 경우 전 학교 성적증명서 병합 제출 (편입생에 한함)",
+   "출처": "추가"
+  }
+ ],
+ "post_award": [
+  {
+   "title": "오리엔테이션에 꼭 참석해야 해요",
+   "evidence": "제6기 오리엔테이션 2027. 2. 26.(금)~2. 27.(토) 장소 별도 공지, 필수 참석",
+   "출처": "정답표"
+  }
+ ],
+ "확인할 것": []
+}

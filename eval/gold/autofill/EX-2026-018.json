@@ -1,0 +1,182 @@
+{
+ "id": "EX-2026-018",
+ "name": "옥한흠장학회 제22기 장학생 공모",
+ "rolling": false,
+ "fields": {
+  "source": {
+   "value": "external",
+   "also_ok": [],
+   "empty_ok": false
+  },
+  "category": {
+   "value": "성적",
+   "also_ok": [],
+   "empty_ok": false
+  },
+  "method": {
+   "value": "online",
+   "also_ok": [],
+   "empty_ok": false
+  },
+  "recommendation": {
+   "value": "yes",
+   "also_ok": [],
+   "empty_ok": true
+  },
+  "recruit_start": {
+   "value": "2026-10-19",
+   "also_ok": [],
+   "empty_ok": false
+  },
+  "deadline_school": {
+   "value": "",
+   "also_ok": [],
+   "empty_ok": false
+  },
+  "deadline_foundation": {
+   "value": "2026-11-09",
+   "also_ok": [],
+   "empty_ok": false
+  },
+  "announce_at": {
+   "value": "",
+   "also_ok": [],
+   "empty_ok": false
+  },
+  "name": {
+   "value": "옥한흠장학회 제22기 장학생 공모",
+   "also_ok": [],
+   "empty_ok": false
+  },
+  "organization": {
+   "value": "옥한흠장학회(사랑의교회)",
+   "also_ok": [],
+   "empty_ok": false
+  },
+  "amount": {
+   "value": "",
+   "also_ok": [],
+   "empty_ok": false
+  },
+  "quota": {
+   "value": "",
+   "also_ok": [],
+   "empty_ok": false
+  },
+  "recommendation_from": {
+   "value": "소속학교 지도교수 또는 학장(추천서 메일 발송), 기독교인인 경우 소속교회 담임목사 추천서 추가",
+   "also_ok": [],
+   "empty_ok": false
+  },
+  "contact_email": {
+   "value": "scholarship@sarang.org",
+   "also_ok": [],
+   "empty_ok": false
+  },
+  "contact_phone": {
+   "value": "02-3489-4200",
+   "also_ok": [],
+   "empty_ok": false
+  },
+  "source_url": {
+   "value": "https://scholarship.sarang.org/howto/howto_jiwon_01.asp",
+   "also_ok": [],
+   "empty_ok": true
+  },
+  "submit_url": {
+   "value": "",
+   "also_ok": [],
+   "empty_ok": false
+  }
+ },
+ "conditions": [
+  {
+   "type": "required",
+   "text": "학부, 대학원",
+   "evidence": "국내외 대학원 및 대학 재학생 또는 휴학생",
+   "출처": "정답표"
+  },
+  {
+   "type": "required",
+   "text": "재학, 휴학",
+   "evidence": "국내외 대학원 및 대학 재학생 또는 휴학생",
+   "출처": "정답표"
+  },
+  {
+   "type": "required",
+   "text": "학업성적이 우수",
+   "evidence": "학업성적이 우수하거나",
+   "출처": "정답표"
+  },
+  {
+   "type": "required",
+   "text": "재정사정이 어려운 학생",
+   "evidence": "재정사정이 어려운 학생",
+   "출처": "정답표"
+  },
+  {
+   "type": "exclude",
+   "text": "예",
+   "evidence": "내년(2027년) 중 졸업하거나 학위 과정 수료 또는 수료 예정 학생",
+   "출처": "정답표"
+  },
+  {
+   "type": "required",
+   "text": "휴학생은 2027년 봄학기 등록 시에만 지원 가능",
+   "evidence": "휴학생의 경우에는 2027년 봄학기에 등록하는 경우에 한함",
+   "출처": "추가"
+  },
+  {
+   "type": "exclude",
+   "text": "2027년 9월 학기 외국대학 또는 대학원 입학 예정 학생",
+   "evidence": "2027년 9월 학기 외국대학 또는 대학원 입학 예정 학생",
+   "출처": "추가"
+  }
+ ],
+ "documents": [
+  {
+   "name": "장학금 지원서(소정양식, 서식파일 사용)",
+   "출처": "정답표"
+  },
+  {
+   "name": "자기소개서(소정양식, 대학생 이상만 제출, 양식 내 지정 사항 포함)",
+   "출처": "정답표"
+  },
+  {
+   "name": "재학증명서",
+   "출처": "정답표"
+  },
+  {
+   "name": "전학년 성적증명서(대학원 이상 지원자는 대학교 전학년 성적증명서 추가)",
+   "출처": "정답표"
+  },
+  {
+   "name": "소속학교 추천서(소정양식, 지도교수 또는 학장 작성 후 scholarship@sarang.org로 직접 메일 발송)",
+   "출처": "정답표"
+  },
+  {
+   "name": "가족관계증명서(외국인은 인적사항 증명 서류)",
+   "출처": "정답표"
+  },
+  {
+   "name": "기독교인인 경우 소속교회 담임목사 추천서(소정양식, 사랑의교회 교인은 소속부서 또는 지역 담당 교역자 추천서)",
+   "출처": "정답표"
+  },
+  {
+   "name": "미자립교회 목회자 자녀의 경우 해당교회 최근 주보 1매",
+   "출처": "정답표"
+  },
+  {
+   "name": "기타 위원회가 필요 시 추가로 요구하는 서류",
+   "출처": "정답표"
+  }
+ ],
+ "post_award": [
+  {
+   "title": "다른 장학금은 함께 받을 수 없어요",
+   "evidence": "본 장학금 수여일을 기준으로 선정 수혜자가 국가장학금을 포함한 다른 장학혜택을 받는 이중 수혜자일 경우, 본 장학금 지원 대상에서 제외하며, 장학금은 학비 내에서만 지급됨",
+   "출처": "정답표"
+  }
+ ],
+ "확인할 것": []
+}

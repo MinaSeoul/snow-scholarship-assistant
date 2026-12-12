@@ -1,0 +1,166 @@
+{
+ "id": "EX-2026-004",
+ "name": "다자녀가정 특별지원 장학금",
+ "rolling": false,
+ "fields": {
+  "source": {
+   "value": "external",
+   "also_ok": [],
+   "empty_ok": false
+  },
+  "category": {
+   "value": "생활",
+   "also_ok": [],
+   "empty_ok": false
+  },
+  "method": {
+   "value": "visit",
+   "also_ok": [],
+   "empty_ok": false
+  },
+  "recommendation": {
+   "value": "no",
+   "also_ok": [],
+   "empty_ok": true
+  },
+  "recruit_start": {
+   "value": "2026-08-03",
+   "also_ok": [],
+   "empty_ok": false
+  },
+  "deadline_school": {
+   "value": "",
+   "also_ok": [],
+   "empty_ok": false
+  },
+  "deadline_foundation": {
+   "value": "2026-12-11",
+   "also_ok": [],
+   "empty_ok": false
+  },
+  "announce_at": {
+   "value": "",
+   "also_ok": [],
+   "empty_ok": false
+  },
+  "name": {
+   "value": "다자녀가정 특별지원 장학금",
+   "also_ok": [],
+   "empty_ok": false
+  },
+  "organization": {
+   "value": "강원도 원주시청",
+   "also_ok": [],
+   "empty_ok": false
+  },
+  "amount": {
+   "value": "생애 1회, 대학등록금 100만원 한도 내 실비 지원",
+   "also_ok": [],
+   "empty_ok": false
+  },
+  "quota": {
+   "value": "",
+   "also_ok": [],
+   "empty_ok": false
+  },
+  "recommendation_from": {
+   "value": "",
+   "also_ok": [],
+   "empty_ok": false
+  },
+  "contact_email": {
+   "value": "",
+   "also_ok": [],
+   "empty_ok": false
+  },
+  "contact_phone": {
+   "value": "033-737-2309",
+   "also_ok": [],
+   "empty_ok": false
+  },
+  "source_url": {
+   "value": "https://www.wonju.go.kr/www/selectBbsNttView.do?key=211&bbsNo=1&nttNo=478878&searchCtgry=&searchCnd=all&searchKrwd=&pageIndex=3&integrDeptCode=",
+   "also_ok": [],
+   "empty_ok": true
+  },
+  "submit_url": {
+   "value": "",
+   "also_ok": [],
+   "empty_ok": false
+  }
+ },
+ "conditions": [
+  {
+   "type": "required",
+   "text": "보호자가 신청일 기준 6개월 이상 원주시 관내 주민등록 및 계속 거주",
+   "evidence": "보호자가 신청일 기준으로 6개월 이상 원주시 관내에 주민등록을 두고 계속 거주하는",
+   "출처": "정답표"
+  },
+  {
+   "type": "required",
+   "text": "24",
+   "evidence": "만 24세 이하의 둘째아 이상 자녀",
+   "출처": "정답표"
+  },
+  {
+   "type": "required",
+   "text": "2",
+   "evidence": "만 24세 이하의 둘째아 이상 자녀",
+   "출처": "정답표"
+  },
+  {
+   "type": "required",
+   "text": "둘째 자녀는 2025년 대학 입학생부터 지원 가능",
+   "evidence": "둘째 자녀의 경우 2025년 대학 입학생부터 지원 가능",
+   "출처": "정답표"
+  },
+  {
+   "type": "exclude",
+   "text": "1",
+   "evidence": "첫째 자녀는 지원 대상에서 제외",
+   "출처": "정답표"
+  },
+  {
+   "type": "exclude",
+   "text": "한국장학재단, 국가기관, 지방자치단체, 민간단체 등에서 학자금을 전액 지원받은 경우",
+   "evidence": "명칭 불구 한국장학재단 또는 국가기관 및 지방자치단체, 민간단체 등에서 학자금을 전액 지원 받은 경우",
+   "출처": "정답표"
+  },
+  {
+   "type": "exclude",
+   "text": "시간제 등록생(학점인정 과정, 학점은행제 과정, 독학사 등)",
+   "evidence": "시간제 등록생（학점인정 과정 및 학점은행제 과정, 독학사 등）",
+   "출처": "정답표"
+  },
+  {
+   "type": "exclude",
+   "text": "다자녀가정 특별지원(대학등록금) 사업 기 수혜자",
+   "evidence": "다자녀가정 특별지원（대학등록금, 구 셋째아 이상 자녀 학비 지원） 사업 기 수혜자",
+   "출처": "정답표"
+  }
+ ],
+ "documents": [
+  {
+   "name": "지원신청서(첨부 서식: 다자녀가정 특별지원(대학등록금) 지원신청서.hwp)",
+   "출처": "정답표"
+  },
+  {
+   "name": "등록금 납부필증 또는 납입증명(확인)서 1부",
+   "출처": "정답표"
+  },
+  {
+   "name": "통장사본(보호자 또는 자녀) 1부",
+   "출처": "정답표"
+  },
+  {
+   "name": "주민등록등본(보호자 기준) 1부",
+   "출처": "정답표"
+  },
+  {
+   "name": "가족관계증명서(보호자 기준) 1부",
+   "출처": "정답표"
+  }
+ ],
+ "post_award": [],
+ "확인할 것": []
+}

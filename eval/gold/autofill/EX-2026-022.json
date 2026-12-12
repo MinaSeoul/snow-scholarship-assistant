@@ -1,0 +1,160 @@
+{
+ "id": "EX-2026-022",
+ "name": "2027년도 대산농촌재단 장학생 선발 안내",
+ "rolling": false,
+ "fields": {
+  "source": {
+   "value": "external",
+   "also_ok": [],
+   "empty_ok": false
+  },
+  "category": {
+   "value": "기타",
+   "also_ok": [],
+   "empty_ok": false
+  },
+  "method": {
+   "value": "email",
+   "also_ok": [],
+   "empty_ok": false
+  },
+  "recommendation": {
+   "value": "no",
+   "also_ok": [],
+   "empty_ok": true
+  },
+  "recruit_start": {
+   "value": "",
+   "also_ok": [],
+   "empty_ok": false
+  },
+  "deadline_school": {
+   "value": "",
+   "also_ok": [],
+   "empty_ok": false
+  },
+  "deadline_foundation": {
+   "value": "2026-11-11",
+   "also_ok": [],
+   "empty_ok": false
+  },
+  "announce_at": {
+   "value": "",
+   "also_ok": [],
+   "empty_ok": false
+  },
+  "name": {
+   "value": "2027년도 대산농촌재단 장학생 선발 안내",
+   "also_ok": [],
+   "empty_ok": false
+  },
+  "organization": {
+   "value": "대산농촌재단(교보생명 설립)",
+   "also_ok": [],
+   "empty_ok": false
+  },
+  "amount": {
+   "value": "등록금 전액(4학기)",
+   "also_ok": [],
+   "empty_ok": false
+  },
+  "quota": {
+   "value": "5명",
+   "also_ok": [],
+   "empty_ok": false
+  },
+  "recommendation_from": {
+   "value": "",
+   "also_ok": [],
+   "empty_ok": false
+  },
+  "contact_email": {
+   "value": "dsa@dsa.or.kr",
+   "also_ok": [],
+   "empty_ok": false
+  },
+  "contact_phone": {
+   "value": "02-922-1600",
+   "also_ok": [],
+   "empty_ok": false
+  },
+  "source_url": {
+   "value": "https://www.dongseo.ac.kr/kr/index.php?idx=103373&mode=view&pCode=MN2000195",
+   "also_ok": [],
+   "empty_ok": true
+  },
+  "submit_url": {
+   "value": "",
+   "also_ok": [],
+   "empty_ok": false
+  }
+ },
+ "conditions": [
+  {
+   "type": "required",
+   "text": "재학",
+   "evidence": "국내 4년제 대학 2학년 2학기 이상 재학생",
+   "출처": "정답표"
+  },
+  {
+   "type": "required",
+   "text": "4",
+   "evidence": "국내 4년제 대학 2학년 2학기 이상 재학생",
+   "출처": "정답표"
+  },
+  {
+   "type": "required",
+   "text": "3.5",
+   "evidence": "직전 학기까지 누계 평균 평점 3.5 이상(4.5 만점 기준)인 학생",
+   "출처": "정답표"
+  },
+  {
+   "type": "required",
+   "text": "농업계 진출 의지와 실천 계획을 세운 학생(졸업 후 농업계 종사, 농업리더 성장 의지)",
+   "evidence": "졸업 후 농업계에 종사하며 농업리더(영농, 농업연구, 유통 등 농업관련 분야 진출)로 성장하겠다는 투철한 의지와 실천 계획을 세운 학생",
+   "출처": "정답표"
+  },
+  {
+   "type": "preferred",
+   "text": "영농기반이 있는 영농희망자",
+   "evidence": "영농기반이 있는 영농희망자",
+   "출처": "정답표"
+  },
+  {
+   "type": "preferred",
+   "text": "농학계열 재학생",
+   "evidence": "농학계열 재학생",
+   "출처": "정답표"
+  }
+ ],
+ "documents": [
+  {
+   "name": "대산농업리더장학생 지원서(소정양식, 대산농촌재단 홈페이지에서 내려받아 작성)",
+   "출처": "정답표"
+  },
+  {
+   "name": "재학증명서(2차, 면접 시 제출/서류전형 합격자에 한함)",
+   "출처": "정답표"
+  },
+  {
+   "name": "성적증명서(2차, 면접 시 제출/서류전형 합격자에 한함)",
+   "출처": "정답표"
+  },
+  {
+   "name": "가족관계증명서(2차, 면접 시 제출/서류전형 합격자에 한함)",
+   "출처": "정답표"
+  },
+  {
+   "name": "영농현황 자료(본인 또는 보호자, 2차, 해당자에 한함)",
+   "출처": "정답표"
+  },
+  {
+   "name": "영농교육 수료증명서(본인, 2차, 해당자에 한함)",
+   "출처": "정답표"
+  }
+ ],
+ "post_award": [],
+ "확인할 것": [
+  "유형: 농업 리더 육성(성적 3.5). 활동/성적/기타 중 무엇으로 할지"
+ ]
+}

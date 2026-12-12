@@ -1,0 +1,155 @@
+{
+ "id": "EX-2026-007",
+ "name": "다자녀가정 대학등록금",
+ "rolling": true,
+ "fields": {
+  "source": {
+   "value": "external",
+   "also_ok": [],
+   "empty_ok": false
+  },
+  "category": {
+   "value": "생활",
+   "also_ok": [],
+   "empty_ok": false
+  },
+  "method": {
+   "value": "visit",
+   "also_ok": [],
+   "empty_ok": false
+  },
+  "recommendation": {
+   "value": "no",
+   "also_ok": [],
+   "empty_ok": true
+  },
+  "recruit_start": {
+   "value": "",
+   "also_ok": [],
+   "empty_ok": false
+  },
+  "deadline_school": {
+   "value": "",
+   "also_ok": [],
+   "empty_ok": false
+  },
+  "deadline_foundation": {
+   "value": "",
+   "also_ok": [],
+   "empty_ok": false
+  },
+  "announce_at": {
+   "value": "",
+   "also_ok": [],
+   "empty_ok": false
+  },
+  "name": {
+   "value": "다자녀가정 대학등록금",
+   "also_ok": [],
+   "empty_ok": false
+  },
+  "organization": {
+   "value": "강원특별자치도 고성군청",
+   "also_ok": [],
+   "empty_ok": false
+  },
+  "amount": {
+   "value": "대학등록금 100만원 한도 내 지원",
+   "also_ok": [],
+   "empty_ok": false
+  },
+  "quota": {
+   "value": "",
+   "also_ok": [],
+   "empty_ok": false
+  },
+  "recommendation_from": {
+   "value": "",
+   "also_ok": [],
+   "empty_ok": false
+  },
+  "contact_email": {
+   "value": "",
+   "also_ok": [],
+   "empty_ok": false
+  },
+  "contact_phone": {
+   "value": "033-680-3314",
+   "also_ok": [],
+   "empty_ok": false
+  },
+  "source_url": {
+   "value": "https://www.gwgs.go.kr/prog/bbsArticle/BBSMSTR_000000000412/view.do?nttId=B000000076178Ek7xK9q",
+   "also_ok": [],
+   "empty_ok": true
+  },
+  "submit_url": {
+   "value": "",
+   "also_ok": [],
+   "empty_ok": false
+  }
+ },
+ "conditions": [
+  {
+   "type": "required",
+   "text": "고성군 관내 주민등록 후 계속 거주(신청일 전 6개월 이상, 보호자 기준)",
+   "evidence": "보호자가 신청일 전 6개월 이상 고성군 관내에 주민등록을 두고 계속 거주하는 24세 이하 둘째아 이상 자녀",
+   "출처": "정답표"
+  },
+  {
+   "type": "required",
+   "text": "다자녀",
+   "evidence": "둘째아 이상 자녀",
+   "출처": "정답표"
+  },
+  {
+   "type": "required",
+   "text": "24",
+   "evidence": "24세 이하",
+   "출처": "정답표"
+  },
+  {
+   "type": "required",
+   "text": "※ 단, 둘째아의 경우 '25년 입학생 이후의 경우 지원 가능",
+   "evidence": "※ 단, 둘째아의 경우 '25년 입학생 이후의 경우 지원 가능",
+   "출처": "추가"
+  }
+ ],
+ "documents": [
+  {
+   "name": "다자녀가정 대학등록금 지원신청서 1부(붙임 서식)",
+   "출처": "정답표"
+  },
+  {
+   "name": "주민등록등본 1부",
+   "출처": "정답표"
+  },
+  {
+   "name": "피부양자와의 관계 증명 서류(가족관계증명서 등) 1부 (주민등록등본으로 관계 확인 가능하면 생략)",
+   "출처": "정답표"
+  },
+  {
+   "name": "대학등록금 납부필증(납입증명서) 1부",
+   "출처": "정답표"
+  },
+  {
+   "name": "대학교 재학증명서 1부",
+   "출처": "정답표"
+  },
+  {
+   "name": "학생 또는 보호자 명의의 통장사본 1부",
+   "출처": "정답표"
+  }
+ ],
+ "post_award": [
+  {
+   "title": "이 장학금은 생애 한 번만 받을 수 있어요",
+   "evidence": "생애 1회, 대학등록금 100만원 한도 내 지원",
+   "출처": "추가"
+  }
+ ],
+ "확인할 것": [
+  "원문에 시작일이 없어 빈칸으로 둠(정답표 3/18은 게시일)",
+  "원문은 '2학기 말까지'라 빈칸으로 둠(정답표 12/31은 추정)"
+ ]
+}

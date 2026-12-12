@@ -1,0 +1,146 @@
+{
+ "id": "EX-2026-012",
+ "name": "2027학년도 강남장학회 장학생 모집 안내",
+ "rolling": false,
+ "fields": {
+  "source": {
+   "value": "external",
+   "also_ok": [],
+   "empty_ok": false
+  },
+  "category": {
+   "value": "활동",
+   "also_ok": [],
+   "empty_ok": false
+  },
+  "method": {
+   "value": "email",
+   "also_ok": [],
+   "empty_ok": false
+  },
+  "recommendation": {
+   "value": "no",
+   "also_ok": [],
+   "empty_ok": true
+  },
+  "recruit_start": {
+   "value": "2026-11-23",
+   "also_ok": [],
+   "empty_ok": false
+  },
+  "deadline_school": {
+   "value": "",
+   "also_ok": [],
+   "empty_ok": false
+  },
+  "deadline_foundation": {
+   "value": "2026-12-13",
+   "also_ok": [],
+   "empty_ok": false
+  },
+  "announce_at": {
+   "value": "2026-12-23",
+   "also_ok": [],
+   "empty_ok": false
+  },
+  "name": {
+   "value": "2027학년도 강남장학회 장학생 모집 안내",
+   "also_ok": [],
+   "empty_ok": false
+  },
+  "organization": {
+   "value": "강남장학회(원불교 강남교당 주관)",
+   "also_ok": [],
+   "empty_ok": false
+  },
+  "amount": {
+   "value": "사립대 학기당 등록금 50%(최대 250만원)",
+   "also_ok": [],
+   "empty_ok": false
+  },
+  "quota": {
+   "value": "8명",
+   "also_ok": [],
+   "empty_ok": false
+  },
+  "recommendation_from": {
+   "value": "",
+   "also_ok": [],
+   "empty_ok": false
+  },
+  "contact_email": {
+   "value": "won204-19@naver.com",
+   "also_ok": [],
+   "empty_ok": false
+  },
+  "contact_phone": {
+   "value": "02-574-6282",
+   "also_ok": [],
+   "empty_ok": false
+  },
+  "source_url": {
+   "value": "https://www.yonsei.ac.kr/bbs/sc/58/944647/artclView.do",
+   "also_ok": [],
+   "empty_ok": true
+  },
+  "submit_url": {
+   "value": "www.wongangnam.com",
+   "also_ok": [],
+   "empty_ok": false
+  }
+ },
+ "conditions": [
+  {
+   "type": "required",
+   "text": "학부, 대학원",
+   "evidence": "모집대상: 서울·경기 소재의 사립대학교 (학부·대학원) 8명",
+   "출처": "정답표"
+  },
+  {
+   "type": "required",
+   "text": "재학",
+   "evidence": "재학증명서",
+   "출처": "정답표"
+  }
+ ],
+ "documents": [
+  {
+   "name": "신청서 (이메일 제출)",
+   "출처": "정답표"
+  },
+  {
+   "name": "자기소개서",
+   "출처": "정답표"
+  },
+  {
+   "name": "개인정보 활용동의서",
+   "출처": "정답표"
+  },
+  {
+   "name": "재학증명서 (3개월 이내 발급)",
+   "출처": "정답표"
+  },
+  {
+   "name": "직전학기까지의 성적증명서 (3개월 이내 발급)",
+   "출처": "정답표"
+  }
+ ],
+ "post_award": [
+  {
+   "title": "겨울·여름 청년마음훈련에 참여해야 해요",
+   "evidence": "최종 합격자는 2027 겨울청년마음훈련을 시작으로, 안내된 활동내용에 성실히 참여해야 합니다.",
+   "출처": "정답표"
+  },
+  {
+   "title": "독서모임과 마음공부에 2주마다 참여해야 해요",
+   "evidence": "장학생 독서모임 및 마음공부 : 격주(2주에 1번) 정기적으로 진행되며",
+   "출처": "정답표"
+  },
+  {
+   "title": "청년법회에 월 1회 이상 참석해야 해요",
+   "evidence": "청년법회 참석 : 매주 일요일 오후 4시, 원불교 강남교당에서 진행되는 청년법회에 월 1회 이상 참석합니다.",
+   "출처": "정답표"
+  }
+ ],
+ "확인할 것": []
+}

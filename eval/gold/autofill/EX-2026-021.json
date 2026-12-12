@@ -1,0 +1,174 @@
+{
+ "id": "EX-2026-021",
+ "name": "[외부장학/재공지] 2027년도 해동과학문화재단 장학생 모집 공고",
+ "rolling": false,
+ "fields": {
+  "source": {
+   "value": "external",
+   "also_ok": [],
+   "empty_ok": false
+  },
+  "category": {
+   "value": "생활",
+   "also_ok": [],
+   "empty_ok": false
+  },
+  "method": {
+   "value": "email",
+   "also_ok": [],
+   "empty_ok": false
+  },
+  "recommendation": {
+   "value": "yes",
+   "also_ok": [],
+   "empty_ok": true
+  },
+  "recruit_start": {
+   "value": "2026-10-01",
+   "also_ok": [],
+   "empty_ok": false
+  },
+  "deadline_school": {
+   "value": "",
+   "also_ok": [],
+   "empty_ok": false
+  },
+  "deadline_foundation": {
+   "value": "2026-11-04",
+   "also_ok": [],
+   "empty_ok": false
+  },
+  "announce_at": {
+   "value": "2026-11-23",
+   "also_ok": [],
+   "empty_ok": false
+  },
+  "name": {
+   "value": "[외부장학/재공지] 2027년도 해동과학문화재단 장학생 모집 공고",
+   "also_ok": [],
+   "empty_ok": false
+  },
+  "organization": {
+   "value": "재단법인 해동과학문화재단",
+   "also_ok": [],
+   "empty_ok": false
+  },
+  "amount": {
+   "value": "월 100만원(연 1,200만원)",
+   "also_ok": [],
+   "empty_ok": false
+  },
+  "quota": {
+   "value": "",
+   "also_ok": [],
+   "empty_ok": false
+  },
+  "recommendation_from": {
+   "value": "대학 추천(추천인원 제한없음, 신청자 전원 접수 후 재단에서 선발)",
+   "also_ok": [],
+   "empty_ok": false
+  },
+  "contact_email": {
+   "value": "",
+   "also_ok": [],
+   "empty_ok": false
+  },
+  "contact_phone": {
+   "value": "02-521-2711",
+   "also_ok": [],
+   "empty_ok": false
+  },
+  "source_url": {
+   "value": "https://hyds.hanyang.ac.kr/front/notice/unN/notice-view?id=1899&page=1",
+   "also_ok": [],
+   "empty_ok": true
+  },
+  "submit_url": {
+   "value": "",
+   "also_ok": [],
+   "empty_ok": false
+  }
+ },
+ "conditions": [
+  {
+   "type": "required",
+   "text": "전자공학, 반도체공학, 화학공학, 신소재공학, 재료공학, 인공지능공학, 로봇공학",
+   "evidence": "전자공학, 반도체공학, 화학공학, 신소재공학, 재료공학, 인공지능공학, 로봇공학 中 1",
+   "출처": "정답표"
+  },
+  {
+   "type": "required",
+   "text": "4",
+   "evidence": "소득분위 4구간 이내",
+   "출처": "정답표"
+  },
+  {
+   "type": "required",
+   "text": "2",
+   "evidence": "27년 1학기 기준 2-1,2-2.3-1 진학",
+   "출처": "정답표"
+  },
+  {
+   "type": "required",
+   "text": "4",
+   "evidence": "27년 1학기 기준 2-1,2-2.3-1 진학",
+   "출처": "정답표"
+  },
+  {
+   "type": "required",
+   "text": "2학기 이상 연속 학업 가능한 자",
+   "evidence": "2학기이상연속학업가능한자",
+   "출처": "정답표"
+  },
+  {
+   "type": "required",
+   "text": "학부",
+   "evidence": "학부 공지사항",
+   "출처": "추가"
+  }
+ ],
+ "documents": [
+  {
+   "name": "장학금 신청서(대학 장학 담당처 접수)",
+   "출처": "정답표"
+  },
+  {
+   "name": "자기소개서",
+   "출처": "정답표"
+  },
+  {
+   "name": "추천서(대학 추천)",
+   "출처": "정답표"
+  },
+  {
+   "name": "성적증명서(4.5점 기준, 2026년 1학기 포함 — 원문에 2026-2학기 포함으로도 적혀 있음)",
+   "출처": "정답표"
+  },
+  {
+   "name": "한국장학재단 소득분위 확인서(2026년 1학기 기준)",
+   "출처": "정답표"
+  },
+  {
+   "name": "개인정보 수집·이용·제공 동의서",
+   "출처": "정답표"
+  }
+ ],
+ "post_award": [
+  {
+   "title": "직전 학기에 12학점 이상 들어야 계속 받아요",
+   "evidence": "선발장학생은 직전학기 12학점 이상 수강 및 자기계발 성취도 만족 시 졸업까지 장학혜택이 주어집니다.",
+   "출처": "정답표"
+  },
+  {
+   "title": "2027년 2월 25일 증서수여식에 참석해야 해요",
+   "evidence": "장학생 합격자는 수여식에 불참 및 장학금 수혜증명서 미제출 시 장학생 선정이 취소될 수 있습니다.",
+   "출처": "정답표"
+  },
+  {
+   "title": "다른 학업장려금은 함께 받을 수 없어요",
+   "evidence": "학업장려금성 장학금 중복수혜 불가",
+   "출처": "정답표"
+  }
+ ],
+ "확인할 것": []
+}
