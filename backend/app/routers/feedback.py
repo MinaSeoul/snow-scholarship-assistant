@@ -734,12 +734,22 @@ def _split_total_limit(rules: list[str], essays: list, essay_index: int) -> tupl
 
 
 def _plan_quotes(plan: str | None) -> str:
-    """소재 찾기 정리에서 학생이 한 말(큰따옴표 인용)만 모은다. 문항 원문 줄은 학생의 말이 아니라 뺀다. 근거 확인용."""
+    """소재 찾기 정리에서 학생이 한 말을 근거 확인용으로 모은다. 문항 원문 줄은 학생의 말이 아니라 뺀다.
+
+    - 소재 메모·글의 구성: 큰따옴표 인용
+    - 소재 배분(「- 문항 N (제목): 소재 요약 → 이유」): 따옴표가 없으면 요약 부분(콜론 뒤 ~ 화살표 앞).
+      코치가 학생이 대화에서 한 말을 정리한 것이라, 이 요약의 사실은 학생 재료로 쓸 수 있다. 「→ 이유」는 코치의 말이라 뺀다.
+    """
     quotes: list[str] = []
     for line in (plan or "").splitlines():
         if line.lstrip("-• ").startswith("문항:"):
             continue
-        quotes += [q.strip() for q in re.findall(r'["“]([^"”]{4,})["”]', line)]
+        found = [q.strip() for q in re.findall(r'["“]([^"”]{4,})["”]', line)]
+        if not found:
+            m = re.match(r"^\s*[-•]?\s*문항\s*\d+\s*(?:\([^)]*\))?\s*[:：]\s*(.+?)\s*(?:→.*)?$", line)
+            if m and len(m.group(1)) >= 4 and "아직 소재 없음" not in m.group(1):
+                found = [m.group(1).strip()]
+        quotes += found
     return chr(10).join(dict.fromkeys(quotes))
 
 
