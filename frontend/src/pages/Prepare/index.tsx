@@ -450,9 +450,9 @@ export default function PreparePage() {
             description={scholarship.name}
             back={{ to: `/scholarships/${encodeURIComponent(scholarshipId)}`, label: "결과 상세로" }}
             action={<>
-              <ApplyButton scholarshipId={scholarship.id} scholarshipName={scholarship.name} />
+              <ApplyButton scholarshipId={scholarship.id} scholarshipName={scholarship.name} size="large" />
               {scholarship.rolling ? (
-                <DdayBadge rolling className="h-7 w-[5.25rem] shrink-0 justify-center px-0 py-0 text-xs" />
+                <DdayBadge rolling className="h-12 shrink-0 justify-center rounded-xl px-4 py-0 text-sm" />
               ) : deadline ? (
                 <span className="inline-flex h-12 items-center gap-2 rounded-xl bg-brand-deep px-4 text-white">
                   <span className="font-display text-xl font-bold tabular-nums text-brand-ink">{deadline.closed ? "마감" : deadline.label}</span>

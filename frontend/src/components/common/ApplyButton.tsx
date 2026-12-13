@@ -12,7 +12,7 @@ import { StartApplicationDialog } from "./StartApplicationDialog";
  * 관심 공고(책갈피)와 달리 "지원하기로 했다"는 결정이라 글자가 있는 채워진 버튼으로 둔다.
  * 누른 뒤에는 상태 칩(지원 준비 중 ▾)으로 바뀌고, 메뉴에서 나의 장학금으로 가거나 지원을 취소한다.
  */
-export function ApplyButton({ scholarshipId, scholarshipName = "", className, statusOnly = false }: { scholarshipId: string; /** 시작 확인 팝업에 보여 줄 공고명 */ scholarshipName?: string; className?: string; /** 지원하지 않은 공고면 아무것도 보여 주지 않는다 (상세 요약처럼 시작 버튼이 따로 있을 때) */ statusOnly?: boolean }) {
+export function ApplyButton({ scholarshipId, scholarshipName = "", className, statusOnly = false, size = "compact" }: { scholarshipId: string; /** 시작 확인 팝업에 보여 줄 공고명 */ scholarshipName?: string; className?: string; size?: "compact" | "large"; /** 지원하지 않은 공고면 아무것도 보여 주지 않는다 (상세 요약처럼 시작 버튼이 따로 있을 때) */ statusOnly?: boolean }) {
   const { studentId } = useStudent();
   const navigate = useNavigate();
   const { applicationOf, cancel, isBusy, loading } = useApplications(studentId);
@@ -21,6 +21,8 @@ export function ApplyButton({ scholarshipId, scholarshipName = "", className, st
   const rootRef = useRef<HTMLDivElement>(null);
   const application = applicationOf(scholarshipId);
   const busy = isBusy(scholarshipId);
+  const sizing = size === "large" ? "h-12 gap-2 rounded-xl px-4 text-sm" : "h-9 gap-1.5 rounded-lg px-3 text-xs";
+  const iconSizing = size === "large" ? "h-4 w-4" : "h-5 w-5";
 
   useEffect(() => {
     if (!open) return;
@@ -42,8 +44,8 @@ export function ApplyButton({ scholarshipId, scholarshipName = "", className, st
     if (statusOnly) return null;
     return (
       <>
-        <Button size="sm" className={cn("rounded-lg", className)} disabled={busy} onClick={() => setConfirming(true)}>
-          <ClipboardCheck className="h-4 w-4" aria-hidden />
+        <Button size="sm" className={cn(sizing, className)} disabled={busy} onClick={() => setConfirming(true)}>
+          <ClipboardCheck className={cn("shrink-0", iconSizing)} aria-hidden />
           {busy ? "시작하는 중" : "지원 준비 시작"}
         </Button>
         {confirming && (
@@ -74,11 +76,11 @@ export function ApplyButton({ scholarshipId, scholarshipName = "", className, st
         aria-haspopup="menu"
         aria-expanded={open}
         onClick={() => setOpen((v) => !v)}
-        className={cn("inline-flex items-center gap-1 rounded-lg border px-2.5 py-1 text-xs font-bold focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand", tone)}
+        className={cn("inline-flex items-center whitespace-nowrap border font-bold focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand", sizing, tone)}
       >
-        <Icon className="h-3.5 w-3.5" aria-hidden />
+        <Icon className={cn("shrink-0", iconSizing)} aria-hidden />
         {APPLICATION_STATUS_LABELS[status]}
-        <ChevronDown className="h-3.5 w-3.5" aria-hidden />
+        <ChevronDown className="h-4 w-4 shrink-0" aria-hidden />
       </button>
       {open && (
         <div role="menu" className="absolute right-0 z-20 mt-1.5 w-48 overflow-hidden rounded-xl border bg-white py-1 text-sm shadow-lg">

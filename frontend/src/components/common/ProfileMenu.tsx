@@ -7,7 +7,7 @@ import { cn } from "@/lib/utils";
 /** 헤더 우측 상단 프로필 박스 (1차 개발 멘토링: 프로필을 누르면 바로 이동하지 않고 세부 항목으로 나눠 이동).
  *  네이버처럼 이름·학번을 보여 주고, 마이페이지의 두 탭(학생 정보·마스터 자소서·이력)으로 바로 가는 항목과 로그아웃을 둔다. */
 const SHORTCUTS = [
-  { to: "/profile?tab=info", label: "학생 정보", hint: "학적·성적, 포털 정보 가져오기", icon: UserRound },
+  { to: "/profile?tab=info", label: "학생 정보", hint: "학적·성적, 포털 연동 정보", icon: UserRound },
   { to: "/profile?tab=materials", label: "마스터 자소서·이력", hint: "지원서 작성에 쓰는 내 자료", icon: FileText },
 ];
 

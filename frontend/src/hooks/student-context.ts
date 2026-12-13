@@ -4,6 +4,7 @@ import type { StudentProfile } from "@/api/client";
 export interface StudentContextValue {
   studentId: string | null;
   student: StudentProfile | null;
+  portalSyncedAt: string | null;
   isLoading: boolean;
   error: string | null;
   selectStudent: (studentId: string) => Promise<StudentProfile>;
