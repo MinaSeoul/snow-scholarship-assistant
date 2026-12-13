@@ -1,5 +1,5 @@
 import { AlertToggle } from "@/components/common/AlertToggle";
-import { ApplyButton, PrepareButton } from "@/components/common/ApplyButton";
+import { PrepareButton } from "@/components/common/ApplyButton";
 import { SectionTitle } from "@/components/common/SectionTitle";
 import { ScrapButton } from "@/components/common/ScrapButton";
 import { ChevronDown } from "lucide-react";
@@ -77,7 +77,6 @@ export function SummaryAside({ scholarship, dday, onAsk, onPrepare, chatOpen = f
   const closed = given.length > 0 && given.every((d) => d.closed);
   const saveButtons = onAsk && (
     <span className="flex items-center">
-      <ApplyButton scholarshipId={scholarship.id} statusOnly className="mr-1" />
       {!closed && <AlertToggle scholarshipId={scholarship.id} scholarshipName={scholarship.name} />}
       <ScrapButton scholarshipId={scholarship.id} scholarshipName={scholarship.name} />
     </span>

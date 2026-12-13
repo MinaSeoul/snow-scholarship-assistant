@@ -109,10 +109,11 @@ export function ApplyButton({ scholarshipId, scholarshipName = "", className, st
 }
 
 /**
- * 장학금 상세 요약의 큰 「지원 준비」 버튼. 지원하지 않은 공고면 확인 팝업을 띄우고, 시작에 성공하면 지원 준비 화면으로 간다.
+ * 장학금 상세 요약의 큰 「지원 준비」 버튼. 지원하지 않은 공고면 확인 팝업을 띄우고, 시작에 성공하면 나의 장학금으로 간다.
  * 이미 지원 중이면 팝업 없이 지원 준비 화면으로 간다.
  */
 export function PrepareButton({ scholarshipId, scholarshipName, onPrepare, className }: { scholarshipId: string; scholarshipName: string; onPrepare: () => void; className?: string }) {
+  const navigate = useNavigate();
   const { studentId } = useStudent();
   const { applicationOf, isBusy } = useApplications(studentId);
   const [confirming, setConfirming] = useState(false);
@@ -130,8 +131,9 @@ export function PrepareButton({ scholarshipId, scholarshipName, onPrepare, class
           scholarshipName={scholarshipName}
           onStarted={() => {
             setConfirming(false);
-            onPrepare();
+            navigate("/my");
           }}
+          confirmLabel="시작하고 나의 장학금 보기"
           onClose={() => setConfirming(false)}
         />
       )}

@@ -1,6 +1,6 @@
 /**
  * 지원 준비 시작 확인 팝업: 누르기 전에 무엇이 바뀌는지(나의 장학금 추가, 관심 공고에서 옮김, 수혜 여부 알림) 알려 준다.
- * 시작하는 동안 버튼을 막고, 성공하면 onStarted(보통 지원 준비 화면으로 이동), 실패하면 팝업 안에 문구를 보여 준다.
+ * 시작하는 동안 버튼을 막고, 성공하면 onStarted를 호출하고, 실패하면 팝업 안에 문구를 보여 준다.
  * 모양은 수혜 결과 입력 팝업(AwardResultDialog)과 같다.
  */
 import { X } from "lucide-react";
@@ -15,9 +15,10 @@ interface StartApplicationDialogProps {
   scholarshipName: string;
   onStarted: () => void;
   onClose: () => void;
+  confirmLabel?: string;
 }
 
-export function StartApplicationDialog({ scholarshipId, scholarshipName, onStarted, onClose }: StartApplicationDialogProps) {
+export function StartApplicationDialog({ scholarshipId, scholarshipName, onStarted, onClose, confirmLabel = "시작하고 준비하기" }: StartApplicationDialogProps) {
   const { studentId } = useStudent();
   const { start, isBusy, actionError } = useApplications(studentId);
   const [tried, setTried] = useState(false);
@@ -72,7 +73,7 @@ export function StartApplicationDialog({ scholarshipId, scholarshipName, onStart
 
           <div className="mt-5 flex justify-end gap-2">
             <Button type="button" variant="outline" onClick={onClose} disabled={busy}>취소</Button>
-            <Button type="button" onClick={() => void confirm()} disabled={busy}>{busy ? "시작하는 중" : "시작하고 준비하기"}</Button>
+            <Button type="button" onClick={() => void confirm()} disabled={busy}>{busy ? "시작하는 중" : confirmLabel}</Button>
           </div>
         </div>
       </div>
