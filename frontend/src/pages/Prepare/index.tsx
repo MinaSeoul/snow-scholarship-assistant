@@ -1,5 +1,5 @@
 import { Count, SectionTitle } from "@/components/common/SectionTitle";
-import { ArrowLeft, Check, Copy, Clock, Download, ExternalLink, FileText, Info, MessageCircleQuestion, PenLine, Square } from "lucide-react";
+import { ArrowLeft, Check, Copy, Clock, Download, ExternalLink, FileText, Info, PenLine, Square } from "lucide-react";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { Link, Navigate, useNavigate, useSearchParams } from "react-router-dom";
 import {
@@ -394,7 +394,6 @@ function checklistText(name: string, documents: DocumentsResult | null, checked:
 
 export default function PreparePage() {
   const [searchParams] = useSearchParams();
-  const navigate = useNavigate();
   const { studentId } = useStudent();
   const scholarshipId = searchParams.get("scholarship_id");
   const [scholarship, setScholarship] = useState<ScholarshipDetail | null>(null);
@@ -459,9 +458,6 @@ export default function PreparePage() {
                   <span className="text-[13px] text-purple-100">{deadlineTitle} {formatDeadline(deadline.deadline)}</span>
                 </span>
               ) : null}
-              <Button variant="outline" className="h-12 rounded-xl border-brand-deep px-4 text-sm font-bold text-brand-deep hover:bg-purple-50" onClick={() => navigate(`/chat?scholarship_id=${encodeURIComponent(scholarshipId)}`)}>
-                <MessageCircleQuestion className="h-4 w-4" />AI에게 자격 묻기
-              </Button>
             </>}
           />
           {/* 서류 체크리스트 아래에 「지원서 준비」를 이어서 보여 준다. 쓸 문항(본문 문항·첨부 양식)이 없으면 「지원서 준비」는 빼고 체크리스트만 보여 준다 */}
