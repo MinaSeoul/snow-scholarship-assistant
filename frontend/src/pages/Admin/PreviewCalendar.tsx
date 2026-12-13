@@ -20,7 +20,7 @@ export default function AdminPreviewCalendarPage() {
   return (
     <PreviewLayout>
       <PageHeader
-        eyebrow="CALENDAR"
+        eyebrow="SCHOLARSHIPS"
         title="장학 캘린더"
         description="모집 시작·마감·발표 날짜를 보여 드려요."
         action={<ViewToggle current="calendar" group="admin" />}
