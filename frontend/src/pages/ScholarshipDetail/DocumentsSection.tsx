@@ -32,7 +32,7 @@ interface DateGroup {
   items: DocumentItem[];
 }
 
-function groupByDate(items: DocumentItem[]): DateGroup[] {
+export function groupByDate(items: DocumentItem[]): DateGroup[] {
   const dated = new Map<string, DocumentItem[]>();
   const rest: DocumentItem[] = [];
   for (const item of items) {
@@ -76,7 +76,7 @@ function DocumentRow({ item, scholarship }: { item: DocumentItem; scholarship: S
   );
 }
 
-function GroupLabel({ label, count }: { label: string; count: number }) {
+export function GroupLabel({ label, count }: { label: string; count: number }) {
   return <span className="text-sm font-bold text-ink-sub">{label} <Count>{count}개</Count></span>;
 }
 
