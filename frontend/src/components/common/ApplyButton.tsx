@@ -1,4 +1,4 @@
-import { Award, CheckCircle2, ChevronDown, ClipboardCheck, XCircle } from "lucide-react";
+import { Award, ChevronDown, ClipboardCheck, XCircle } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { Button } from "@/components/ui/button";
@@ -61,7 +61,7 @@ export function ApplyButton({ scholarshipId, scholarshipName = "", className, st
   }
 
   const status = application.status;
-  const Icon = status === "awarded" ? Award : status === "not_awarded" ? XCircle : CheckCircle2;
+  const Icon = status === "awarded" ? Award : status === "not_awarded" ? XCircle : null;
   const tone =
     status === "awarded"
       ? "border-eligible-line bg-eligible-soft text-eligible"
@@ -78,7 +78,7 @@ export function ApplyButton({ scholarshipId, scholarshipName = "", className, st
         onClick={() => setOpen((v) => !v)}
         className={cn("inline-flex items-center whitespace-nowrap border font-bold focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand", sizing, tone)}
       >
-        <Icon className={cn("shrink-0", iconSizing)} aria-hidden />
+        {Icon && <Icon className={cn("shrink-0", iconSizing)} aria-hidden />}
         {APPLICATION_STATUS_LABELS[status]}
         <ChevronDown className="h-4 w-4 shrink-0" aria-hidden />
       </button>
