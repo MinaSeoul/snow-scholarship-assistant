@@ -1,4 +1,4 @@
-import { ArrowRight, LoaderCircle, MessageSquareText } from "lucide-react";
+import { ArrowUp, LoaderCircle, MessageSquareText } from "lucide-react";
 import { useEffect, useRef, useState, type FormEvent, type KeyboardEvent } from "react";
 import { BotBubble, BotMarkdown, UserBubble } from "@/components/chat/ChatParts";
 import { SECTION_TITLE } from "@/components/common/SectionTitle";
@@ -6,7 +6,12 @@ import { errorText } from "@/pages/Prepare/writing";
 
 type Turn = { role: "user" | "assistant"; content: string };
 
-const QUICK = ["더 짧게 줄여 줘", "첫 문장을 더 구체적으로", "문장을 더 자연스럽게"];
+/**
+ * 챗봇이 처음 말을 걸 때 말풍선 아래에 보이는 시작 질문. SNOWCHAT 챗봇 설정의 「시작 질문」과 같은 내용으로 맞춘다.
+ * (SNOWCHAT API로 읽어 오는 방법을 확인하면 이 목록 대신 그 값을 쓴다)
+ */
+export const DRAFT_CHAT_STARTERS = ["더 짧게 줄여 줘", "첫 문장을 더 구체적으로", "문장을 더 자연스럽게"];
+const INPUT_MAX_HEIGHT = 160; // 입력창이 늘어나는 최대 높이(px). 넘으면 안에서 스크롤
 
 /** 초안 챗봇과 채팅으로 초안 고치기. 요청하면 아래 「초안 쓰기」 칸의 글을 고쳐서 바로 반영한다. 대화는 저장하지 않는다. */
 export function DraftChat({ hasDraft, onRevise }: { hasDraft: boolean; onRevise: (request: string) => Promise<string> }) {
@@ -14,6 +19,15 @@ export function DraftChat({ hasDraft, onRevise }: { hasDraft: boolean; onRevise:
   const [input, setInput] = useState("");
   const [pending, setPending] = useState(false);
   const bottomRef = useRef<HTMLDivElement>(null);
+  const inputRef = useRef<HTMLTextAreaElement>(null);
+
+  // 입력창은 글자 수에 맞춰 늘어나고(GPT 입력창처럼) 보낸 뒤에는 한 줄로 돌아온다
+  useEffect(() => {
+    const el = inputRef.current;
+    if (!el) return;
+    el.style.height = "auto";
+    el.style.height = `${Math.min(el.scrollHeight, INPUT_MAX_HEIGHT)}px`;
+  }, [input]);
 
   useEffect(() => {
     // 대화가 아직 없을 때(화면이 막 열렸을 때)는 움직이지 않는다. 열릴 때마다 페이지가 이 칸까지 내려가던 것을 막는다
@@ -56,9 +70,24 @@ export function DraftChat({ hasDraft, onRevise }: { hasDraft: boolean; onRevise:
     <section aria-label="채팅으로 초안 고치기" className="flex flex-col gap-2.5 rounded-xl border bg-white px-4 py-5 sm:px-5">
       <h3 className={`flex items-center gap-2 ${SECTION_TITLE}`}><MessageSquareText className="h-5 w-5 text-brand" />채팅으로 초안 고치기</h3>
       <p className="text-wrap-ko text-xs leading-5 text-ink-sub">고치고 싶은 점을 말하면 위 「초안 쓰기」 칸의 글이 바로 바뀌어요. 내 자료에 없는 내용은 더하지 않아요.</p>
-      <div className="flex h-80 flex-col gap-3 overflow-y-auto rounded-xl border bg-white px-3 py-3">
+      <div className="flex h-96 flex-col gap-3 overflow-y-auto rounded-2xl bg-sunken px-3 py-4">
         {turns.length === 0 && !pending && (
-          <BotBubble wide><p>어떻게 고칠까요? 예를 들어 &ldquo;둘째 문단을 더 짧게&rdquo;, &ldquo;말투를 더 차분하게&rdquo;처럼 말해 주세요.</p></BotBubble>
+          <div className="flex flex-col gap-2.5">
+            <BotBubble wide><p>어떻게 고칠까요? 아래 질문을 누르거나 직접 말해 주세요.</p></BotBubble>
+            {/* 시작 질문: 첫 말풍선 아래, 챗봇 프로필 폭만큼 들여 쓴다. 하나라도 보내면 사라진다 */}
+            <div className="flex flex-wrap gap-2 pl-[40px]">
+              {DRAFT_CHAT_STARTERS.map((q) => (
+                <button
+                  key={q}
+                  type="button"
+                  onClick={() => void send(q)}
+                  className="rounded-full border border-line bg-white px-3.5 py-1.5 text-left text-[13px] font-medium text-ink transition-colors hover:border-brand hover:bg-purple-50"
+                >
+                  {q}
+                </button>
+              ))}
+            </div>
+          </div>
         )}
         {turns.map((t, i) =>
           t.role === "user" ? <UserBubble key={i}>{t.content}</UserBubble> : <BotBubble key={i} wide><BotMarkdown>{t.content}</BotMarkdown></BotBubble>,
@@ -68,25 +97,30 @@ export function DraftChat({ hasDraft, onRevise }: { hasDraft: boolean; onRevise:
         )}
         <div ref={bottomRef} />
       </div>
-      <div className="flex flex-wrap gap-1.5">
-        {QUICK.map((q) => (
-          <button key={q} type="button" disabled={pending} onClick={() => void send(q)} className="rounded-lg border bg-white px-3 py-1 text-xs font-semibold text-ink-sub transition-colors hover:bg-purple-50 disabled:opacity-50">{q}</button>
-        ))}
-      </div>
-      <form onSubmit={submit} className="flex items-end gap-2">
+      <form
+        onSubmit={submit}
+        className="flex items-end gap-2 rounded-3xl border border-line bg-white py-2 pl-4 pr-2 shadow-sm transition-colors focus-within:border-brand focus-within:ring-2 focus-within:ring-brand-soft"
+      >
         <textarea
+          ref={inputRef}
           value={input}
           onChange={(e) => setInput(e.target.value.slice(0, 500))}
           onKeyDown={onKeyDown}
-          rows={2}
+          rows={1}
           aria-label="초안 수정 요청"
-          placeholder="고치고 싶은 점을 적어 주세요. (Enter로 보내기)"
-          className="text-wrap-ko min-h-[3rem] flex-1 resize-none rounded-lg border border-line bg-white px-3 py-2 text-[13px] leading-6 text-ink outline-none focus:border-brand focus:ring-2 focus:ring-brand-soft"
+          placeholder="고치고 싶은 점을 말해 주세요"
+          className="text-wrap-ko max-h-40 min-h-[2.25rem] flex-1 resize-none bg-transparent py-1.5 text-sm leading-6 text-ink outline-none placeholder:text-ink-muted"
         />
-        <button type="submit" disabled={pending || !input.trim()} aria-label="보내기" className="grid h-10 w-10 shrink-0 place-items-center rounded-lg bg-primary text-white transition-colors hover:bg-brand-deep disabled:opacity-50">
-          <ArrowRight className="h-4 w-4" />
+        <button
+          type="submit"
+          disabled={pending || !input.trim()}
+          aria-label="보내기"
+          className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-brand text-white transition-colors hover:bg-brand-deep disabled:bg-slate-200 disabled:text-slate-400"
+        >
+          <ArrowUp className="h-[18px] w-[18px]" />
         </button>
       </form>
+      <p className="text-center text-[11px] text-ink-muted">Enter로 보내고, Shift+Enter로 줄을 바꿔요</p>
     </section>
   );
 }
