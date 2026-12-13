@@ -960,6 +960,7 @@ VS-0007 두 번째 질문 때 SNOWCHAT에 보내는 `messages`
 - 문단 `status`: `ok` / `no_source`(확인된 근거가 하나도 없음) / `check_numbers`(글 속 숫자가 근거에 없음, `unverified_numbers`에 숫자). 숫자는 통째로 비교해요(지어낸 5가 근거의 2025 안에 있다고 통과시키지 않음).
 - **글자 수는 코드가 세요.** 분량(공고 또는 `limit_override`)을 벗어나면 `[분량 조정] 지난 초안 n자: m자 넘침/모자람`을 붙여 **한 번만** 다시 쓰게 해요. 다시 쓴 것이 더 나빠지거나 읽을 수 없으면 처음 초안을 쓰고, 그래도 안 맞으면 `length_note`에 숫자와 함께 안내해요. 크레딧·시간은 두 호출을 합쳐요.
 - 초안과 재료는 저장하지 않고, 로그에는 글자 수와 크레딧만 남겨요.
+- **챗봇 요청 맨 위에 머리 줄 3개**를 붙여요(`/feedback/draft`, `/feedback/fit`): `[요청 종류]`(초안 만들기 / 초안 수정 / 적합성 분석), `[직전 역할] 없음`, `[현재 초안 유무]`. 챗봇 워크플로의 분류 노드가 학생 메모·재료 글이 아니라 이 줄만 보고 분기하게 하려는 거예요(`studio/workspace/classify.md`). 분량 재시도 요청에도 같은 줄이 붙어요. 요청·응답 형식은 그대로예요.
 
 응답 `{request_id, scholarship_id, essay_index, blocked, reason, text, paragraphs[{text, shows, sources[{source, label, quote}], status, unverified_numbers}], unfilled[{topic, ask}], count{...}, length_note, retried, notice, credits, elapsed_ms}`
 - `text`는 문단을 빈 줄로 이은 초안, `unfilled`는 재료에 없어서 쓰지 못한 부분(학생이 채울 방향). `notice`("AI가 쓴 초안이에요. 직접 읽고 고쳐서 쓰세요…")는 화면에 항상 함께 보여 주세요.

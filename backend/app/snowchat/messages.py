@@ -707,6 +707,20 @@ def format_experiences(text: str | None) -> str | None:
     return "\n".join(normalize_experience_text(text)) or None
 
 
+def request_header(kind: str, has_current_draft: bool = False) -> list[str]:
+    """작성 도우미 챗봇의 분류 노드가 읽는 머리 줄 (studio/workspace/classify.md).
+
+    서버가 정한 값이라 학생 글보다 앞(메시지 맨 위)에 둔다. 분류가 메모·재료 안의 지시문에 흔들리지 않고
+    이 줄만 보고 분기하게 한다. 초안·적합성 분석은 한 번 호출로 끝나서 [직전 역할]은 항상 없음이다.
+    기존 초안 프롬프트(v1.13)가 받아도 모르는 줄이라 무시하므로 되돌려도 깨지지 않는다.
+    """
+    return [
+        f"[요청 종류] {kind}",
+        "[직전 역할] 없음",
+        f"[현재 초안 유무] {'있음' if has_current_draft else '없음'}",
+    ]
+
+
 def build_draft_messages(
     context: str,
     masters: Iterable[tuple[str, str, str]],
@@ -729,10 +743,14 @@ def build_draft_messages(
     - others: 같은 지원서의 다른 문항 제목과 이미 쓴 글 (겹치지 않게 재료를 나누는 데만 쓴다). 없으면 [다른 문항] 없음.
     - current·revision: 채팅으로 고칠 때만. 편집기의 지금 글과 학생의 수정 요청. 있으면 처음부터 다시 쓰지 않고 그 글을 요청대로 고친다. 없으면 [현재 초안]·[수정 요청] 없음.
     - 챗봇 프롬프트의 「받는 정보」 블록 이름과 같아야 한다 (studio/feedback/draft_agent.md).
+    - 맨 위 머리 줄: [요청 종류]는 현재 초안과 수정 요청이 모두 있으면 「초안 수정」, 아니면 「초안 만들기」.
     """
     master_blocks = [f"## {item_id} | {title}\n{text}" for item_id, title, text in masters]
     formatted = format_experiences(experiences)
+    has_current = bool((current or "").strip())
+    editing = has_current and bool((revision or "").strip())
     lines = [
+        *request_header("초안 수정" if editing else "초안 만들기", has_current),
         context,
         notes,
         "[분량] " + (limit or "없음"),
@@ -761,6 +779,7 @@ def build_fit_messages(
     master_blocks = [f"## {item_id} | {title}\n{text}" for item_id, title, text in masters]
     formatted = format_experiences(experiences)
     lines = [
+        *request_header("적합성 분석"),
         context,
         "[모드] 적합성 분석",
         notes,
