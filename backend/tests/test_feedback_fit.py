@@ -100,6 +100,7 @@ def test_levels_evidence_and_order_follow_the_notice(configured):
     assert bot_id == "333" and len(messages) == 1
     sent = messages[0]["content"]
     assert "[모드] 적합성 분석" in sent and "[경험 목록]" in sent and "[분량]" not in sent and "[학생 메모]" not in sent
+    assert sent.splitlines()[:3] == ["[요청 종류] 적합성 분석", "[직전 역할] 없음", "[현재 초안 유무] 없음"]  # 분류 노드가 읽는 머리 줄
 
 
 def test_profile_master_essay_is_used_as_material(configured, db):
