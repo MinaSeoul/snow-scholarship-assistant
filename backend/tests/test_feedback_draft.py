@@ -342,11 +342,31 @@ def test_meta_sentences_are_removed_from_body():
     "이 부분은 학생이 직접 써 주세요.",
     "그 내용은 말씀드릴 수 있습니다.",
     "주 15시간 근무하며 학업과 일을 병행한 경험은 있지만, 현재의 경제적 상황이나 지원 규모에 대해서는 구체적으로 적지 않았습니다.",  # 운영 점검(12/13)에서 본문에 남은 문장
+    "다만 현재 제가 부담하는 등록금의 구체적인 규모나 다른 재정 사정은 적지 않아, 이 내용만으로 지원 필요성을 충분히 설명하기는 어렵습니다.",  # 운영 점검(12/13, 풍부한 재료)에서 남은 문장
+    "이 내용만으로는 지원 필요성이 충분하지 않습니다.",
+    "이 경험만으로 필요성을 설명하기에는 부족합니다.",
+    "아직 충분히 설명하기는 어렵습니다.",
+    "가정 형편은 자세히 적지 않아 확인이 어렵습니다.",
 ])
 def test_each_meta_pattern_is_caught(sentence):
     sources = {"list": EXP}
     data = json.dumps({"paragraphs": [{"text": "수련회 2회를 기획했습니다. " + sentence, "sources": [{"from": "list", "quote": Q1}]}], "unfilled": []}, ensure_ascii=False)
     assert parse_draft(data, sources, {})["paragraphs"][0]["text"] == "수련회 2회를 기획했습니다."
+
+
+@pytest.mark.parametrize("sentence", [
+    "교회 신문 기사를 적지 않은 수로 분류해 발표했습니다.",
+    "청년회에서 적지 않은 경험을 쌓았습니다.",
+    "이 경험만으로 끝내지 않고 연구를 이어 가고자 합니다.",
+    "자료를 충분히 설명할 수 있도록 목록을 만들었습니다.",
+    "행사 규모가 적지 않아 예산을 꼼꼼히 관리했습니다.",
+])
+def test_ordinary_self_evaluation_lookalikes_are_kept(sentence):
+    sources = {"list": EXP}
+    data = json.dumps({"paragraphs": [{"text": sentence, "sources": [{"from": "list", "quote": Q1}]}], "unfilled": []}, ensure_ascii=False)
+    out = parse_draft(data, sources, {})
+    assert out["paragraphs"][0]["text"] == sentence
+    assert out["meta_removed"] == 0
 
 
 def test_ordinary_sentences_are_not_removed():
