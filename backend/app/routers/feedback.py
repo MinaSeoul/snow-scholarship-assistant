@@ -1010,28 +1010,68 @@ def _run_coach(body: CoachRequest, client: SnowchatClient):
     return request_id, result, scholarship, essay_index
 
 
-# 코치가 답 맨 끝에 쓰는 신호 줄. 학생에게는 보이지 않고 서버가 읽어 초안 챗봇을 이어 부른다 (studio/workspace/coach_agent.md 「초안 반영과 수정 요청」).
+# 코치가 답에 쓰는 신호 (studio/workspace/coach_agent.md 「초안 반영과 수정 요청」). 학생에게는 보이지 않고 서버가 읽어 초안 챗봇을 이어 부른다.
+# - 주 방식: 초안이 있을 때 매 답의 첫 줄 「[판단] 질문|반영|수정」.
+# - 옛 방식(받아 준다): 답 맨 끝의 「[초안 반영]」·「[초안 수정]」 블록.
+_JUDGE_LINE = re.compile(r"^\[판단\][ \t]*(질문|반영|수정)[ \t]*$")
 _ACTION_LINE = re.compile(r"^\[(초안 반영|초안 수정)\][ \t]*$", re.M)
 
 
+def _action_payload(kind: str, lines: list[str]) -> tuple[str, list[str]]:
+    """신호 아래 줄에서 (본문, 나머지 줄)을 나눈다. 반영은 「- 」로 시작하는 연속 줄 3개·1,500자, 수정은 첫 줄·500자."""
+    while lines and not lines[0].strip():
+        lines = lines[1:]
+    if kind == "reflect":
+        n = 0
+        while n < len(lines) and lines[n].strip().startswith("-"):
+            n += 1
+        return "\n".join(ln.strip() for ln in lines[:n][:3])[:1500], lines[n:]
+    return (lines[0].strip()[:500], lines[1:]) if lines else ("", [])
+
+
 def split_chat_action(answer: str) -> tuple[str, str | None, str]:
-    """코치 답에서 맨 끝의 [초안 반영]/[초안 수정] 블록을 떼어 (학생에게 보일 글, 종류, 본문)을 돌려준다.
+    """코치 답에서 신호를 떼어 (학생에게 보일 글, 종류, 본문)을 돌려준다.
 
     - 종류는 "reflect"(학생이 대화에서 말한 소재를 초안에 반영) / "revise"(초안 문장 수정 요청) / None.
-    - 답 중간에 같은 줄이 있어도 **마지막 것**만 신호로 본다. 본문은 반영이면 「- 」 줄 3개·1,500자, 수정이면 첫 줄·500자까지.
-    - 블록이 있으면 신호로 쓰든 못 쓰든 학생에게 보일 글에서는 항상 뺀다.
+    - 첫 줄이 「[판단] …」이면 그 줄과 본문 줄을 떼고 나머지가 학생에게 보일 글이다. 「질문」이면 종류 없이 나머지를 그대로 돌려준다.
+    - 첫 줄이 판단 줄이 아니면 옛 방식(맨 끝 블록)으로 읽는다: 마지막 블록만 신호로 본다.
+    - 신호 줄은 쓰든 못 쓰든 학생에게 보일 글에서는 항상 뺀다.
     """
-    matches = list(_ACTION_LINE.finditer(answer))
+    text = answer.strip()
+    lines = text.split("\n")
+    judge = _JUDGE_LINE.match(lines[0].strip()) if lines else None
+    if judge:
+        kind = {"질문": None, "반영": "reflect", "수정": "revise"}[judge.group(1)]
+        if kind is None:
+            return "\n".join(lines[1:]).strip(), None, ""
+        payload, rest = _action_payload(kind, lines[1:])
+        return "\n".join(rest).strip(), kind, payload
+    matches = list(_ACTION_LINE.finditer(text))
     if not matches:
-        return answer.strip(), None, ""
+        return text, None, ""
     last = matches[-1]
     kind = "reflect" if last.group(1) == "초안 반영" else "revise"
-    rest = answer[last.end():].strip()
-    if kind == "reflect":
-        payload = "\n".join([ln.strip() for ln in rest.splitlines() if ln.strip().startswith("-")][:3])[:1500]
-    else:
-        payload = next((ln.strip() for ln in rest.splitlines() if ln.strip()), "")[:500]
-    return answer[: last.start()].strip(), kind, payload
+    payload, _ = _action_payload(kind, text[last.end():].split("\n"))
+    return text[: last.start()].strip(), kind, payload
+
+
+MISROUTE_NOTICE = "요청을 잘 이해하지 못했어요. 더 이야기하고 싶은 경험이나, 초안에서 고치고 싶은 부분을 한 번 더 말해 주세요."
+
+
+def is_draft_agent_reply(text: str) -> bool:
+    """분류가 학생 말을 초안 Agent로 보냈을 때 나오는 JSON 답(초안·막힘 안내)인지.
+
+    API 응답에는 어느 분기가 답했는지 표시가 없어서, 코치 답이 이 JSON 모양이면 초안 Agent가 답한 것으로 본다.
+    이 답은 학생에게 그대로 보이면 안 되고, 서버가 초안 요청으로 다시 처리하거나 안내문으로 바꾼다.
+    """
+    t = text.strip()
+    if not t.startswith("{"):
+        return False
+    try:
+        data = json.loads(t)
+    except ValueError:
+        return False
+    return isinstance(data, dict) and ("paragraphs" in data or "blocked" in data)
 
 
 @router.post("/coach", response_model=CoachResponse, dependencies=[Depends(ai_guard)])
@@ -1041,7 +1081,10 @@ def coach(body: CoachRequest, client: SnowchatClient = Depends(get_coach_client)
     경험 목록을 붙여 넣으면 그 안에서 문항·평가 요소에 맞는 경험을 먼저 추천한다.
     """
     request_id, result, _, _ = _run_coach(body, client)
-    answer = split_chat_action(result.content)[0] if coach_uses_workspace() else result.content
+    if coach_uses_workspace():
+        answer = MISROUTE_NOTICE if is_draft_agent_reply(result.content) else split_chat_action(result.content)[0]
+    else:
+        answer = result.content
     return CoachResponse(request_id=request_id, answer=answer, credits=result.credits, elapsed_ms=result.elapsed_ms)
 
 
@@ -1233,6 +1276,11 @@ def chat(
         raise HTTPException(status_code=422, detail="한 창 대화는 문항 하나씩 해요. 문항을 골라 주세요.")
     request_id, result, _, essay_index = _run_coach(body, coach_client)
     answer, kind, payload = split_chat_action(result.content)
+    if is_draft_agent_reply(result.content):
+        # 분류가 학생 말을 초안 Agent로 보낸 경우(예: 문장 고쳐 달라는 말). 그 답에는 쓸 수 있는 글이 없으니 버리고,
+        # 학생 말을 수정 요청으로 초안 요청에 이어서 처리한다. 고칠 초안이 없으면 안내문만 돌려준다.
+        has_draft = bool((body.current_draft or "").strip())
+        answer, kind, payload = ("초안을 고칠게요.", "revise", body.message.strip()[:500]) if has_draft else (MISROUTE_NOTICE, None, "")
     credits, elapsed = result.credits, result.elapsed_ms
     action, draft_resp, draft_error = None, None, None
     if kind and payload and (body.current_draft or "").strip():
