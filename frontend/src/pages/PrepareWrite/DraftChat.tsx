@@ -13,8 +13,11 @@ type Turn = { role: "user" | "assistant"; content: string };
 export const DRAFT_CHAT_STARTERS = ["더 짧게 줄여 줘", "첫 문장을 더 구체적으로", "문장을 더 자연스럽게"];
 const INPUT_MAX_HEIGHT = 160; // 입력창이 늘어나는 최대 높이(px). 넘으면 안에서 스크롤
 
-/** 초안 챗봇과 채팅으로 초안 고치기. 요청하면 아래 「초안 쓰기」 칸의 글을 고쳐서 바로 반영한다. 대화는 저장하지 않는다. */
-export function DraftChat({ hasDraft, onRevise }: { hasDraft: boolean; onRevise: (request: string) => Promise<string> }) {
+/**
+ * 한 창 대화: 소재 찾기 코치와 이야기하고, 반영에 동의하거나 「넣어 줘」「줄여 줘」처럼 요청하면 위 「초안 쓰기」 칸의 글이 바로 바뀐다.
+ * 편집기의 최신 글(직접 고친 것 포함)은 보낼 때마다 서버로 간다(onChat 안에서). 대화는 저장하지 않는다.
+ */
+export function DraftChat({ hasDraft, onChat }: { hasDraft: boolean; onChat: (message: string, history: Turn[]) => Promise<string> }) {
   const [turns, setTurns] = useState<Turn[]>([]);
   const [input, setInput] = useState("");
   const [pending, setPending] = useState(false);
@@ -38,18 +41,15 @@ export function DraftChat({ hasDraft, onRevise }: { hasDraft: boolean; onRevise:
   const send = async (message: string) => {
     const text = message.trim();
     if (!text || pending) return;
+    const history = turns; // 이번 말 이전의 대화. 이번 말은 서버가 따로 받는다
     setTurns((t) => [...t, { role: "user", content: text }]);
     setInput("");
-    if (!hasDraft) {
-      setTurns((t) => [...t, { role: "assistant", content: "고칠 글이 아직 없어요. 위에서 초안을 만들거나, 위 「초안 쓰기」 칸에 글을 쓴 뒤 다시 말씀해 주세요." }]);
-      return;
-    }
     setPending(true);
     try {
-      const answer = await onRevise(text);
+      const answer = await onChat(text, history);
       setTurns((t) => [...t, { role: "assistant", content: answer }]);
     } catch (e) {
-      setTurns((t) => [...t, { role: "assistant", content: errorText(e, "초안을 고치지 못했어요. 잠시 후 다시 시도해 주세요.") }]);
+      setTurns((t) => [...t, { role: "assistant", content: errorText(e, "답을 받지 못했어요. 잠시 후 다시 시도해 주세요.") }]);
     } finally {
       setPending(false);
     }
@@ -69,11 +69,11 @@ export function DraftChat({ hasDraft, onRevise }: { hasDraft: boolean; onRevise:
   return (
     <section aria-label="채팅으로 초안 고치기" className="flex flex-col gap-2.5 rounded-xl border bg-white px-4 py-5 sm:px-5">
       <h3 className={`flex items-center gap-2 ${SECTION_TITLE}`}><MessageSquareText className="h-5 w-5 text-brand" />채팅으로 초안 고치기</h3>
-      <p className="text-wrap-ko text-xs leading-5 text-ink-sub">고치고 싶은 점을 말하면 위 「초안 쓰기」 칸의 글이 바로 바뀌어요. 내 자료에 없는 내용은 더하지 않아요.</p>
+      <p className="text-wrap-ko text-xs leading-5 text-ink-sub">경험을 더 이야기하면 초안에 반영할지 물어봐요. 고치고 싶은 점을 말하면 위 「초안 쓰기」 칸의 글이 바로 바뀌어요. 내 자료에 없는 내용은 더하지 않아요.</p>
       <div className="flex h-96 flex-col gap-3 overflow-y-auto rounded-2xl bg-sunken px-3 py-4">
         {turns.length === 0 && !pending && (
           <div className="flex flex-col gap-2.5">
-            <BotBubble wide><p>어떻게 고칠까요? 아래 질문을 누르거나 직접 말해 주세요.</p></BotBubble>
+            <BotBubble wide><p>{hasDraft ? "초안을 보고 있어요. 더 이야기하고 싶은 경험이나 고치고 싶은 점을 말해 주세요." : "초안을 먼저 만들거나 위 「초안 쓰기」 칸에 글을 쓰면 반영할 수 있어요. 쓸 경험은 지금도 같이 이야기해 볼 수 있어요."}</p></BotBubble>
             {/* 시작 질문: 첫 말풍선 아래, 챗봇 프로필 폭만큼 들여 쓴다. 하나라도 보내면 사라진다 */}
             <div className="flex flex-wrap gap-2 pl-[40px]">
               {DRAFT_CHAT_STARTERS.map((q) => (
@@ -93,7 +93,7 @@ export function DraftChat({ hasDraft, onRevise }: { hasDraft: boolean; onRevise:
           t.role === "user" ? <UserBubble key={i}>{t.content}</UserBubble> : <BotBubble key={i} wide><BotMarkdown>{t.content}</BotMarkdown></BotBubble>,
         )}
         {pending && (
-          <BotBubble><p className="flex items-center gap-2 text-ink-sub"><LoaderCircle className="h-4 w-4 animate-spin" />고치고 있어요 (10초 안팎)</p></BotBubble>
+          <BotBubble><p className="flex items-center gap-2 text-ink-sub"><LoaderCircle className="h-4 w-4 animate-spin" />답하고 있어요 (10~20초)</p></BotBubble>
         )}
         <div ref={bottomRef} />
       </div>
@@ -107,8 +107,8 @@ export function DraftChat({ hasDraft, onRevise }: { hasDraft: boolean; onRevise:
           onChange={(e) => setInput(e.target.value.slice(0, 500))}
           onKeyDown={onKeyDown}
           rows={1}
-          aria-label="초안 수정 요청"
-          placeholder="고치고 싶은 점을 말해 주세요"
+          aria-label="채팅 입력"
+          placeholder="이야기하거나 고치고 싶은 점을 말해 주세요"
           className="text-wrap-ko max-h-40 min-h-[2.25rem] flex-1 resize-none bg-transparent py-1.5 text-sm leading-6 text-ink outline-none placeholder:text-ink-muted"
         />
         <button

@@ -683,6 +683,10 @@ export type FitResponse = components["schemas"]["FitResponse"];
 export type FitCriterion = components["schemas"]["FitCriterion"];
 export type ExperienceFileResponse = components["schemas"]["ExperienceFileResponse"];
 
+/** 한 창 대화(소재 찾기 + 초안 반영·수정). 코치가 답하고, 학생이 반영에 동의하거나 요청하면 서버가 초안을 이어 고친다 */
+export type ChatRequest = components["schemas"]["ChatRequest"];
+export type ChatResponse = components["schemas"]["ChatResponse"];
+
 /** 지원서 초안 점검·소재 찾기. 초안과 대화는 서버에 저장하지 않아요. */
 export const feedbackApi = {
   review: (body: ReviewRequest) =>
@@ -693,6 +697,13 @@ export const feedbackApi = {
     }),
   coach: (body: CoachRequest) =>
     request<CoachResponse>("/feedback/coach", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(body),
+    }),
+  /** 소재 찾기 대화 한 턴. 호출 1회(코치), 반영·수정이 있으면 +1회(초안), 약 6~20초. 편집기의 최신 글을 current_draft로 매번 보낸다 */
+  chat: (body: ChatRequest) =>
+    request<ChatResponse>("/feedback/chat", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(body),
