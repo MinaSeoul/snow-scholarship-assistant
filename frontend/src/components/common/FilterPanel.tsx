@@ -51,7 +51,9 @@ export function FilterTabs<T extends string>({ label, tabs, value, onChange }: {
   onChange: (value: T) => void;
 }) {
   return (
-    <div className="flex overflow-x-auto overflow-y-hidden px-4 sm:gap-1 sm:px-6" role="group" aria-label={label}>
+    <div className="overflow-x-auto overflow-y-hidden px-4 sm:px-6">
+    {/* 가장 긴 탭 기준으로 모든 탭 너비를 같게: 열이 max-content 중 최댓값으로 균등 분배된다 */}
+    <div className="grid w-max grid-flow-col auto-cols-fr sm:gap-1" role="group" aria-label={label}>
       {tabs.map((tab) => (
         <button
           key={tab.key}
@@ -60,7 +62,7 @@ export function FilterTabs<T extends string>({ label, tabs, value, onChange }: {
           title={tab.hint}
           onClick={() => onChange(tab.key)}
           className={cn(
-            "inline-flex h-14 w-[6.5rem] shrink-0 items-center justify-center gap-1.5 whitespace-nowrap border-b-[3px] pt-[3px] text-base transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-purple-300",
+            "inline-flex h-14 min-w-[6.5rem] items-center justify-center gap-1.5 whitespace-nowrap px-3 border-b-[3px] pt-[3px] text-base transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-purple-300",
             value === tab.key ? cn("font-bold", tab.active ?? "border-primary text-primary") : "border-transparent font-medium text-slate-600 hover:text-ink",
           )}
         >
@@ -68,6 +70,7 @@ export function FilterTabs<T extends string>({ label, tabs, value, onChange }: {
           <span className="ml-1 text-sm tabular-nums">{tab.n}</span>
         </button>
       ))}
+    </div>
     </div>
   );
 }
