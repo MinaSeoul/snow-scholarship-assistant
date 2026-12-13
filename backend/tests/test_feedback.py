@@ -673,3 +673,78 @@ def test_coach_endpoint_hides_signal_blocks_too_in_workspace_mode(workspace):
     use(SeqFake(REFLECT_ANSWER))
     res = client.post("/feedback/coach", json={"scholarship_id": SID, "essay_index": 0, "message": "네", "history": HISTORY})
     assert res.status_code == 200 and res.json()["answer"] == "좋아요. 초안에 반영할게요."
+
+
+# ---------- 분류가 학생 말을 초안 Agent로 보냈을 때(JSON 답) ----------
+
+BLOCKED_JSON = '{"blocked": true, "reason": "초안을 수정하려면 요청 종류가 초안 수정으로 전달되어야 해요."}'
+EMPTY_DRAFT_JSON = '{"paragraphs":[],"unfilled":[{"topic":"역할","ask":"덧붙여 보기"}]}'
+
+
+def test_is_draft_agent_reply_only_matches_the_draft_json_shapes():
+    f = feedback_router.is_draft_agent_reply
+    assert f(BLOCKED_JSON) and f(EMPTY_DRAFT_JSON) and f("  " + BLOCKED_JSON + "\n")
+    assert not f("그 경험에서 가장 기억에 남는 장면이 뭐예요?") and not f('{"memo": "x"}') and not f("{ 중괄호로 시작하는 말") and not f("[]")
+
+
+def test_chat_turns_a_draft_agent_reply_into_a_revision_of_the_students_request(workspace):
+    fake = SeqFake(BLOCKED_JSON, DRAFT_REPLY)
+    use(fake)
+    body = client.post("/feedback/chat", json=chat_body(message="전체 말투를 더 정중하게 바꿔 줄래?")).json()
+    assert body["answer"] == "초안을 고칠게요." and "blocked" not in body["answer"]  # JSON은 학생에게 안 보인다
+    assert body["action"] == "revise" and body["draft"] is not None
+    assert "[수정 요청] 전체 말투를 더 정중하게 바꿔 줄래?" in fake.calls[1][1][0]["content"]
+
+
+def test_chat_without_a_draft_replaces_the_draft_agent_reply_with_a_notice(workspace):
+    fake = SeqFake(EMPTY_DRAFT_JSON, DRAFT_REPLY)
+    use(fake)
+    body = client.post("/feedback/chat", json=chat_body(current_draft=None)).json()
+    assert body["answer"] == feedback_router.MISROUTE_NOTICE and body["action"] is None and body["draft"] is None and len(fake.calls) == 1
+
+
+def test_coach_endpoint_never_shows_the_draft_json_to_the_student(workspace):
+    use(SeqFake(BLOCKED_JSON))
+    res = client.post("/feedback/coach", json={"scholarship_id": SID, "essay_index": 0, "message": "줄여 줘", "history": HISTORY})
+    assert res.json()["answer"] == feedback_router.MISROUTE_NOTICE
+
+
+# ---------- 매 답 첫 줄의 판단 줄 ----------
+
+JUDGE_REFLECT = "[판단] 반영\n" + REFLECT_LINE + "\n\n초안에 반영할게요."
+JUDGE_REVISE = "[판단] 수정\n둘째 문단을 더 짧게 해 줘\n\n초안을 고칠게요."
+
+
+def test_split_chat_action_reads_the_leading_judge_line():
+    split = feedback_router.split_chat_action
+    assert split("[판단] 질문\n그 일에서 기억에 남는 순간이 뭐예요?") == ("그 일에서 기억에 남는 순간이 뭐예요?", None, "")
+    assert split(JUDGE_REFLECT) == ("초안에 반영할게요.", "reflect", REFLECT_LINE)
+    assert split(JUDGE_REVISE) == ("초안을 고칠게요.", "revise", "둘째 문단을 더 짧게 해 줘")
+    assert split("  [판단] 반영  \n- 문항 1 (제목): 가 → 문항\n- 문항 1 (제목): 나 → 문항\n초안에 반영할게요.") == (
+        "초안에 반영할게요.", "reflect", "- 문항 1 (제목): 가 → 문항\n- 문항 1 (제목): 나 → 문항")
+    many = split("[판단] 반영\n" + "\n".join(f"- 문항 1 (제목): 내용 {i} → 문항" for i in range(5)) + "\n\n반영할게요.")
+    assert many[1] == "reflect" and len(many[2].splitlines()) == 3  # 줄은 3개까지
+    assert split("[판단] 반영\n초안에 반영할게요.")[1:] == ("reflect", "")  # 요약 줄이 없으면 본문이 비어 실행되지 않는다
+
+
+def test_judge_line_is_only_read_on_the_first_line_and_never_shown():
+    split = feedback_router.split_chat_action
+    # 첫 줄이 아니면 판단 줄로 읽지 않는다(옛 방식 블록도 없으니 그대로 돌려줌)
+    assert split("먼저 한마디.\n[판단] 반영\n- 문항 1 (제목): 가 → 문항") == ("먼저 한마디.\n[판단] 반영\n- 문항 1 (제목): 가 → 문항", None, "")
+    # 판단 줄이 질문이면 같은 답 안의 옛 블록 줄도 신호로 읽지 않는다
+    assert split("[판단] 질문\n[초안 수정]\n말투를 바꿔 줘")[1] is None
+
+
+def test_chat_reflects_with_a_judge_line_answer(workspace):
+    fake = SeqFake(JUDGE_REFLECT, DRAFT_REPLY)
+    use(fake)
+    body = client.post("/feedback/chat", json=chat_body()).json()
+    assert body["answer"] == "초안에 반영할게요." and body["action"] == "reflect" and body["draft"] is not None
+    assert f"[추가 소재]\n{REFLECT_LINE}" in fake.calls[1][1][0]["content"]
+
+
+def test_chat_question_judge_line_never_reaches_the_student_or_the_draft_bot(workspace):
+    fake = SeqFake("[판단] 질문\n그 경험에서 무엇을 느꼈나요?", DRAFT_REPLY)
+    use(fake)
+    body = client.post("/feedback/chat", json=chat_body()).json()
+    assert body["answer"] == "그 경험에서 무엇을 느꼈나요?" and body["action"] is None and len(fake.calls) == 1
