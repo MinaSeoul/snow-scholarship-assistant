@@ -18,6 +18,7 @@ from pydantic import BaseModel, Field
 from app.models import ConditionReason, JudgeStatus
 from app.routers.judge import read_dday
 from app.services.dates import now_kst
+from app.services.documents import load_issuers
 from app.services.condition_checks import checks_for
 from app.services.judge import judge
 from app.services.listing import build_list
@@ -156,7 +157,7 @@ def counsel(body: CounselRequest, client: SnowchatClient = Depends(get_snowchat_
         raise HTTPException(status_code=404, detail="장학금을 찾을 수 없습니다.")
     result = judge(student, scholarship, student_id=body.student_id, checks=checks_for(body.student_id, scholarship.id))
     dday = read_dday(body.scholarship_id)
-    context = build_context(result, dday.school, dday.foundation, scholarship)
+    context = build_context(result, dday.school, dday.foundation, scholarship, load_issuers().items)
     messages = build_counsel_messages(context, question, body.history)
 
     request_id = new_request_id()

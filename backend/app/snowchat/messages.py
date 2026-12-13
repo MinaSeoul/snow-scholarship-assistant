@@ -225,14 +225,51 @@ def with_extra_notes(context: str, scholarship: Any) -> str:
 MAX_NOTICE_CHARS = 3000
 
 
-def notice_context(scholarship: Any) -> str:
+_URL = re.compile(r"https?://[^\s,|<>\"]+")
+
+
+def _first_url(text: str | None) -> str | None:
+    """source_url 칸에 주소가 여러 개 있거나 설명이 섞여 있으면 첫 주소만 (deadline_alerts._first_url과 같은 규칙)."""
+    match = _URL.search(text or "")
+    return match.group(0).rstrip(";") if match else None
+
+
+def _document_line(doc: Any, issuers: Mapping[str, Any]) -> str:
+    """제출 서류 한 줄: 이름 | 필수·해당자 | 발급처 | 발급 방법 | 주소. 챗봇이 발급처 주소를 열어 볼 수 있게 주소를 그대로 둔다."""
+    parts = [" ".join(doc.name.split()), "필수" if doc.required else "해당자만"]
+    issuer = issuers.get(doc.issuer_id) if doc.issuer_id else None
+    if doc.issuer_id is None:
+        parts.append("학생이 준비하는 서류(발급처 없음)")
+    elif issuer is None:
+        parts.append("발급처 정보 없음")
+    else:
+        parts.append(f"{issuer.where} 발급")
+        if issuer.how:
+            parts.append("발급 방법 " + hide_contacts(" ".join(issuer.how.split()), NOTE_ISSUER_EMAIL, NOTE_ISSUER_PHONE))
+        if issuer.url:
+            parts.append("주소 " + issuer.url)
+    return "- " + " | ".join(parts)
+
+
+NOTE_ISSUER_EMAIL = "(메일 주소는 발급처 주소에서 확인)"
+NOTE_ISSUER_PHONE = "(전화번호는 발급처 주소에서 확인)"
+
+
+def notice_context(scholarship: Any, issuers: Mapping[str, Any] | None = None) -> str:
+    """공고에서 오는 맥락: 원문 주소, 제출·문의처, 제출 서류(issuers를 주면 발급처까지), 기타 확인 사항, 공고 본문."""
     lines: list[str] = []
+    source = _first_url(getattr(scholarship, "source_url", None))
+    if source:
+        lines.append(f"[공고 원문 주소] {source}")
     # 값 대신 "있음"과 화면 위치만 (위 hide_contacts 설명). 챗봇은 그 화면을 안내한다
     contact = [label for label, value in (
         ("제출·문의 메일", getattr(scholarship, "contact_email", None)), ("문의 전화", getattr(scholarship, "contact_phone", None)),
     ) if value]
     if contact:
         lines.append("[제출·문의처] " + "·".join(contact) + " 있음 → 안내 화면 「장학금 요약」의 「제출·문의」에서 확인")
+    documents = getattr(scholarship, "documents", None) or []
+    if issuers is not None and documents:
+        lines.append("[제출 서류]\n" + "\n".join(_document_line(d, issuers) for d in documents))
     if extra_note_lines(scholarship):
         lines.append(extra_notes_block(scholarship))
     body = (getattr(scholarship, "notice_text", None) or "").strip()
@@ -246,8 +283,10 @@ def build_context(
     school: DdayLike | None = None,
     foundation: DdayLike | None = None,
     scholarship: Any = None,
+    issuers: Mapping[str, Any] | None = None,
 ) -> str:
-    """JudgeResult(+D-day)를 맥락 블록 문자열로 바꾼다. 같은 입력이면 항상 같은 출력."""
+    """JudgeResult(+D-day)를 맥락 블록 문자열로 바꾼다. 같은 입력이면 항상 같은 출력.
+    issuers(발급처 id → Issuer)를 주면 [제출 서류]에 발급처·발급 방법·주소를 붙인다."""
     name = judge.scholarship_name or judge.scholarship_id
     head = [f"{name} ({judge.scholarship_id})"]
     head += [x for x in (_deadline("교내 마감", school), _deadline("재단 마감", foundation)) if x]
@@ -277,7 +316,7 @@ def build_context(
     # 빠진 정보 중 학생이 프로필에 직접 넣는 칸만 (포털 칸은 묻지 않음. 정보 부족 조건은 [확인할 조건]에 그대로 있음)
     profile = list(dict.fromkeys(PROFILE_FIELDS[f] for f in judge.missing_fields if f in PROFILE_FIELDS))
     lines.append("[프로필에서 입력할 정보] " + (", ".join(profile) if profile else "없음"))
-    extra = notice_context(scholarship) if scholarship is not None else ""
+    extra = notice_context(scholarship, issuers) if scholarship is not None else ""
     if extra:
         lines.append(extra)
     return "\n".join(lines)
