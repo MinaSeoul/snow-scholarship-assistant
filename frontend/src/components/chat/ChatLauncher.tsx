@@ -18,6 +18,7 @@ import {
 import { CheckButtons, type CheckValue } from "@/components/common/CheckButtons";
 import { Button } from "@/components/ui/button";
 import { STATUS_LABELS, STATUS_ORDER } from "@/lib/constants";
+import { loadCounsel, saveCounsel } from "@/lib/counselHistory";
 import { cn } from "@/lib/utils";
 
 // 오른쪽 아래의 「AI에게 장학금 묻기」 버튼 → 같은 화면 위에 뜨는 AI 상담 패널
@@ -142,7 +143,8 @@ export function ChatLauncher({ studentId, entry, scholarship, open: openProp, on
     onOpenChange?.(value);
   };
   const counsel = entry === "scholarship" && scholarship ? scholarship : null;
-  const [messages, setMessages] = useState<ChatTurn[]>([]);
+  // 공고 상세 상담은 대화를 이 브라우저에 남긴다(학생·공고가 바뀌면 부모가 key로 새로 만든다). 목록·캘린더 상담은 남기지 않는다
+  const [messages, setMessages] = useState<ChatTurn[]>(() => (counsel && studentId ? loadCounsel(studentId, counsel.id) : []));
   const [pending, setPending] = useState<string | null>(null);
   const [error, setError] = useState<ChatError | null>(null);
   const [input, setInput] = useState("");
@@ -153,6 +155,11 @@ export function ChatLauncher({ studentId, entry, scholarship, open: openProp, on
   const requestSeq = useRef(0); // 늦게 온 응답(새 상담 이전 요청)을 버리는 요청 키
   const scrollRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLTextAreaElement>(null);
+
+  const counselId = counsel?.id;
+  useEffect(() => {
+    if (counselId && studentId) saveCounsel(studentId, counselId, messages); // 비어 있으면(새 상담) 저장본도 지운다
+  }, [messages, counselId, studentId]);
 
   useEffect(() => {
     if (open) {
