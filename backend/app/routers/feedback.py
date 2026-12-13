@@ -1017,6 +1017,7 @@ def _run_coach(body: CoachRequest, client: SnowchatClient):
 # - 주 방식: 초안이 있을 때 매 답의 첫 줄 「[판단] 질문|반영|수정」.
 # - 옛 방식(받아 준다): 답 맨 끝의 「[초안 반영]」·「[초안 수정]」 블록.
 _JUDGE_LINE = re.compile(r"^\[판단\][ \t]*(질문|반영|수정)[ \t]*$")
+_PAYLOAD_LINE = re.compile(r"^-\s*문항\s*\d+\s*(\(.*\))?\s*:.*→")
 _ACTION_LINE = re.compile(r"^\[(초안 반영|초안 수정)\][ \t]*$", re.M)
 
 
@@ -1049,6 +1050,9 @@ def split_chat_action(answer: str) -> tuple[str, str | None, str]:
             return "\n".join(lines[1:]).strip(), None, ""
         payload, rest = _action_payload(kind, lines[1:])
         return "\n".join(rest).strip(), kind, payload
+    if lines and _PAYLOAD_LINE.match(lines[0].strip()):  # 판단 줄을 빠뜨리고 반영 본문 줄(「- 문항 N (제목): … → …」)로 시작한 답: 반영으로 읽고 줄은 뺀다
+        payload, rest = _action_payload("reflect", lines)
+        return "\n".join(rest).strip(), "reflect", payload
     matches = list(_ACTION_LINE.finditer(text))
     if not matches:
         return text, None, ""

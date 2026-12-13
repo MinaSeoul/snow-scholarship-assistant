@@ -110,11 +110,12 @@ def run_student(key: str, reps: int) -> dict:
         out["runs"].append(run)
         show(key, run)
         # T2 직접 요청형
-        msg = f"{y_text} {p['ask_a']}"
-        run = {"type": "T2", "rep": rep}
-        run.update(evaluate(chat(p, msg, PRIOR, base), p, y_facts, base, allowed_common + y_text + p["ask_a"]))
-        out["runs"].append(run)
-        show(key, run)
+        if "--no-t2" not in sys.argv:  # --no-t2: T2는 건너뜀 (T1·T3만 다시 볼 때)
+            msg = f"{y_text} {p['ask_a']}"
+            run = {"type": "T2", "rep": rep}
+            run.update(evaluate(chat(p, msg, PRIOR, base), p, y_facts, base, allowed_common + y_text + p["ask_a"]))
+            out["runs"].append(run)
+            show(key, run)
         # T3 첫 메시지형
         msg = f"{x_text} {p['ask_b']}"
         run = {"type": "T3", "rep": rep}

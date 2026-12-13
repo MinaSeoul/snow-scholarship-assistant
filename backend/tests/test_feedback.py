@@ -748,3 +748,12 @@ def test_chat_question_judge_line_never_reaches_the_student_or_the_draft_bot(wor
     use(fake)
     body = client.post("/feedback/chat", json=chat_body()).json()
     assert body["answer"] == "그 경험에서 무엇을 느꼈나요?" and body["action"] is None and len(fake.calls) == 1
+
+
+def test_split_chat_action_reads_payload_without_judge_line_as_reflect():
+    answer = "- 문항 1 (자기소개서 1): 동선 번호를 붙여 부딪히는 일이 없었어요. → 문항\n\n초안에 반영할게요."
+    shown, kind, payload = feedback_router.split_chat_action(answer)
+    assert kind == "reflect" and shown == "초안에 반영할게요."
+    assert payload.startswith("- 문항 1") and "→" in payload
+    shown, kind, _ = feedback_router.split_chat_action("- 첫째로 스터디를 만들었어요.\n\n다음은요?")  # 일반 목록은 신호가 아니다
+    assert kind is None and shown.startswith("- 첫째로")
