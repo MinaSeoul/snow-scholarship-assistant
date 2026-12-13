@@ -604,6 +604,9 @@ def _numbers(text: str, with_shown: bool = False):
 AI_POLICY_BLOCK = "이 공고는 AI 활용 규정이 있어서 지원서를 직접 써야 해요."
 
 
+SHRINK_RATIO = 0.6  # 수정한 글이 이전 글의 이 비율보다 짧으면 학생에게 알린다
+
+
 def _blocked_reason(data: dict) -> str | None:
     if data.get("blocked") is True:
         return _text(data.get("reason"), 200) or AI_POLICY_BLOCK
@@ -1158,6 +1161,9 @@ def draft(body: EssayDraftRequest, client: SnowchatClient = Depends(get_draft_cl
 
     spread = _spread_note(essays, essay_index, body.other_drafts)
     plan = (body.plan or "").strip() or None
+    current_text = (body.current_draft or "").strip() if revision else ""
+    if current_text:  # 고치는 글은 학생이 쓴 글이다. 그 문장과 숫자는 근거로 인정해 지우지 않게 한다
+        sources["draft"], labels["draft"] = current_text, "내가 쓴 글"
     plan_quotes = "\n".join(dict.fromkeys(filter(None, (_plan_quotes(plan) + "\n" + _plan_quotes(extra)).split("\n"))))
     if plan_quotes:  # 소재 찾기에서 학생이 말한 소재(보완 질문 포함)도 근거로 쓸 수 있다
         sources["plan"], labels["plan"] = plan_quotes, "소재 찾기 대화"
@@ -1209,7 +1215,10 @@ def draft(body: EssayDraftRequest, client: SnowchatClient = Depends(get_draft_cl
                     parsed, text, count, status = parsed_again, text2, count2, status2
 
     length_note = None
-    if limit is not None and parsed["paragraphs"] and status in ("over", "under"):
+    shrunk = len(current_text) >= 80 and parsed["paragraphs"] and count_text(text).chars_with_spaces < len(current_text) * SHRINK_RATIO
+    if shrunk:
+        length_note = (f"고친 글이 이전 글({len(current_text):,}자)보다 많이 줄었어요. 줄이려던 게 아니라면 「되돌리기」로 이전 글을 되살려 주세요.")
+    elif limit is not None and parsed["paragraphs"] and status in ("over", "under"):
         word = "바이트" if limit.unit == "bytes" else "자"
         diff = abs(_off_by(status, measure(count, limit), limit))
         length_note = f"분량({limit_text or _limit_phrase(limit)})을 {diff:,}{word} {'넘었어요. 덜 중요한 문장을 줄여 주세요.' if status == 'over' else '못 채웠어요. 경험을 더 구체적으로 보태 주세요.'}"

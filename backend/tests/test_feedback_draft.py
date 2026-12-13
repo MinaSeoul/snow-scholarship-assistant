@@ -681,6 +681,25 @@ def test_revision_sends_current_draft_and_request(configured):
     assert "[수정 요청] 첫 문장을 더 구체적으로" in msg
 
 
+def test_revision_accepts_the_students_current_draft_as_evidence(configured):
+    mine = "저는 학과 행사에서 홍보물을 직접 만들어 올렸습니다. 참여자가 늘었습니다."
+    reply = draft_json(paragraphs=[{"text": mine, "shows": "문항", "sources": [{"from": "draft", "quote": "학과 행사에서 홍보물을 직접 만들어 올렸습니다"}]}])
+    use(SeqClient(reply))
+    para = post(experiences=EXP, current_draft=mine, revision="더 부드럽게").json()["paragraphs"][0]
+    assert para["sources"] == [{"source": "draft", "label": "내가 쓴 글", "quote": "학과 행사에서 홍보물을 직접 만들어 올렸습니다"}]
+    use(SeqClient(reply))  # 고치는 글이 아니면(처음 초안) 학생 글을 근거로 쓰지 않는다
+    assert post(experiences=EXP).json()["paragraphs"][0]["sources"] == []
+
+
+def test_revision_that_shrinks_the_draft_a_lot_tells_the_student(configured):
+    current = "저는 전공 수업을 따라가기 어려워 스터디를 만들었습니다. " * 6
+    use(SeqClient(draft_json(paragraphs=[{"text": "스터디를 만들었습니다.", "shows": "문항", "sources": []}])))
+    body = post(experiences=EXP, current_draft=current, revision="더 부드럽게").json()
+    assert "되돌리기" in (body["length_note"] or "")
+    use(SeqClient(draft_json(paragraphs=[{"text": current.strip(), "shows": "문항", "sources": []}])))
+    assert "되돌리기" not in (post(experiences=EXP, current_draft=current, revision="더 부드럽게").json()["length_note"] or "")
+
+
 def test_plain_draft_has_no_revision_blocks(configured):
     fake = use(SeqClient(draft_json()))
     assert post(experiences=EXP).status_code == 200
