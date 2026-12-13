@@ -344,28 +344,45 @@ function Writer({
       return text ? [`${e.title ?? `문항 ${i + 1}`}: ${text}`] : [];
     });
 
-  /** 채팅 수정 요청: 편집기의 지금 글을 요청대로 고쳐서 편집기에 바로 반영한다. 안내 문구를 돌려준다. */
-  const reviseDraft = async (index: number, request: string): Promise<string> => {
+  /**
+   * 「채팅으로 초안 고치기」 한 턴: 소재 찾기 코치와 대화하고, 학생이 반영에 동의하거나 요청하면(자연어) 서버가 편집기의 글에 이어서 반영·수정한다.
+   * 편집기의 지금 글(학생이 직접 고친 것 포함)을 매번 보내 코치가 그 글을 읽고 이어 간다. 학생에게 보일 안내 문구를 돌려준다.
+   */
+  const chatDraft = async (index: number, message: string, history: { role: "user" | "assistant"; content: string }[]): Promise<string> => {
     const essay = essayOf(index);
-    const res = await feedbackApi.draft({
+    const res = await feedbackApi.chat({
       scholarship_id: scholarship.id,
       essay_index: essays.length ? index : null,
+      scope: "essay",
+      message,
+      history: history.slice(-40).map((t) => ({ role: t.role, content: t.content.slice(0, 4000) })),
+      experiences: composed.text || null,
+      carry_over: essay.plan ?? essay.carryOver ?? null,
+      other_materials: allocatedMaterials || null,
+      current_draft: essay.draft.trim() ? essay.draft.slice(0, DRAFT_MAX) : null,
       student_id: studentId,
       exclude_items: masterOff,
-      experiences: composed.text || null,
       limit_override: !essays[index]?.limit && essay.limitOverride.trim() ? normalizeLimitInput(essay.limitOverride) : null,
       other_drafts: otherDrafts(index),
-      plan: essay.plan ?? essay.carryOver ?? null,
-      current_draft: essay.draft.slice(0, DRAFT_MAX),
-      revision: request,
     });
-    if (res.blocked) return res.reason ?? "이 공고는 AI 활용 규정이 있어서 초안을 고칠 수 없어요.";
-    const text = (res.text ?? "").trim();
-    if (!text) return "고친 글을 받지 못했어요. 요청을 조금 바꿔서 다시 말씀해 주세요.";
-    updateEssay(index, { draft: text.slice(0, DRAFT_MAX) });
-    const count = res.count?.chars_with_spaces ?? text.length;
-    return `요청대로 고쳐서 아래 「초안 쓰기」 칸에 반영했어요. (${count.toLocaleString()}자)${res.length_note ? `
-${res.length_note}` : ""} 마음에 안 들면 직접 고치거나 다시 말씀해 주세요.`;
+    const notes: string[] = [res.answer.trim()];
+    if (res.action && res.draft) {
+      if (res.draft.blocked) {
+        notes.push(res.draft.reason ?? "이 공고는 AI 활용 규정이 있어서 초안을 고칠 수 없어요.");
+      } else {
+        const text = (res.draft.text ?? "").trim();
+        if (text) {
+          updateEssay(index, { draft: text.slice(0, DRAFT_MAX) });
+          const count = res.draft.count?.chars_with_spaces ?? text.length;
+          notes.push(`아래 「초안 쓰기」 칸의 글에 반영했어요. (${count.toLocaleString()}자) 마음에 안 들면 직접 고치거나 다시 말씀해 주세요.${res.draft.length_note ? `\n${res.draft.length_note}` : ""}`);
+        } else {
+          notes.push("고친 글을 받지 못했어요. 요청을 조금 바꿔서 다시 말씀해 주세요.");
+        }
+      }
+    } else if (res.action && res.draft_error) {
+      notes.push(res.draft_error);
+    }
+    return notes.filter(Boolean).join("\n\n");
   };
 
   // 방금 초안 칸에 넣은 AI 초안(문항별). 「다시 만들기」 때 그 글만 새 글로 바꾸고, 학생이 쓴 다른 글은 그대로 둔다
@@ -571,7 +588,7 @@ ${res.length_note}` : ""} 마음에 안 들면 직접 고치거나 다시 말씀
           </>
         ) : (
           <EssayEditor
-            onRevise={app?.ai_policy ? undefined : (request) => reviseDraft(active, request)}
+            onChat={app?.ai_policy ? undefined : (message, history) => chatDraft(active, message, history)}
             saving={saving}
             onSave={saveNow}
             key={active}

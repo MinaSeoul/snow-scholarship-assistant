@@ -328,6 +328,31 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/feedback/chat": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Chat
+         * @description 소재 찾기 대화 한 턴. 코치가 학생 말을 읽고 답하고, 학생이 반영에 동의하거나 요청하면(자연어) 서버가 초안에 이어 반영한다.
+         *
+         *     - 의도는 코치(LLM)가 정하고 서버는 코치가 매 답 첫 줄에 쓰는 판단 줄([판단] 질문|반영|수정)만 읽는다. 키워드로 맞히지 않는다.
+         *     - 반영은 코치가 정리한 「학생이 대화에서 한 말」을 `extra_materials`로, 수정은 학생 요청을 `revision`으로 `/feedback/draft`에 넘긴다.
+         *     - 편집기에 글이 없으면(current_draft 없음) 신호는 무시한다. 작성 도우미 챗봇이 연결되지 않았으면 503.
+         *     - 초안 호출이 실패해도 코치의 답은 그대로 돌려주고 draft_error에 이유를 담는다.
+         */
+        post: operations["chat_feedback_chat_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/feedback/fit": {
         parameters: {
             query?: never;
@@ -1630,6 +1655,107 @@ export interface components {
             /** After */
             after: string;
         };
+        /**
+         * ChatRequest
+         * @description 한 창 대화(소재 찾기 + 초안 반영). 코치 요청에 초안 요청에 필요한 재료를 더한다. 문항 하나에서만 쓴다.
+         */
+        ChatRequest: {
+            /** Scholarship Id */
+            scholarship_id: string;
+            /**
+             * Essay Index
+             * @description scope가 essay일 때 문항 번호(0부터). 비우면 첫 문항
+             */
+            essay_index?: number | null;
+            /**
+             * Scope
+             * @description essay: 문항 하나 깊이 파기, all: 지원서 전체 소재 배분
+             * @default essay
+             * @enum {string}
+             */
+            scope: "essay" | "all";
+            /**
+             * Carry Over
+             * @description 「전체」에서 이 문항에 배분된 소재 (scope가 essay일 때)
+             */
+            carry_over?: string | null;
+            /**
+             * Message
+             * @description 학생 답 또는 문단 쓰기 단계의 문단
+             */
+            message: string;
+            /**
+             * Experiences
+             * @description 학생이 붙여 넣은 경험 목록(엑셀·시트 복사 또는 텍스트 나열). 저장하지 않음. 대화마다 같이 보냄
+             */
+            experiences?: string | null;
+            /**
+             * Other Materials
+             * @description 이미 다른 문항에 나눈 소재(줄마다 '- 문항 N (제목): 소재 요약'). 코치가 같은 경험을 겹쳐 고르지 않게 [다른 문항 소재]로 전달
+             */
+            other_materials?: string | null;
+            /**
+             * History
+             * @description 이전 대화 (오래된 것부터)
+             */
+            history?: components["schemas"]["ChatTurn"][];
+            /**
+             * Weak Criteria
+             * @description 점검 뒤 보완 질문: 점검 응답의 criteria. 보내면(빈 목록도) 「보완 질문」 대화가 되고 보완 필요·판단 어려움만 코치에 간다. scope가 essay일 때만, 작성 도우미 챗봇이 연결돼 있을 때만 쓸 수 있다
+             */
+            weak_criteria?: components["schemas"]["WeakCriterion"][] | null;
+            /**
+             * Current Draft
+             * @description 편집기의 지금 글. 학생이 대화 도중 직접 고칠 수 있으니 **요청마다 최신 글을 같이** 보내면 코치가 그 글을 읽고 이어 간다(이미 쓴 내용을 다시 묻지 않고, 얇은 경험을 짚어 묻는다). 작성 도우미 챗봇이 연결돼 있을 때만 전달된다. 저장하지 않음
+             */
+            current_draft?: string | null;
+            /**
+             * Student Id
+             * @description 주면 프로필의 마스터 자소서를 초안 재료로 쓴다 (`/feedback/draft`와 같음)
+             */
+            student_id?: string | null;
+            /**
+             * Exclude Items
+             * @description 이 공고에서 뺄 마스터 자소서 항목 id
+             */
+            exclude_items?: string[];
+            /**
+             * Limit Override
+             * @description 공고에 분량이 없을 때 학생이 입력한 분량
+             */
+            limit_override?: string | null;
+            /**
+             * Other Drafts
+             * @description 같은 지원서의 다른 문항 글(되풀이 방지)
+             */
+            other_drafts?: string[];
+        };
+        /** ChatResponse */
+        ChatResponse: {
+            /** Request Id */
+            request_id: string;
+            /**
+             * Answer
+             * @description 학생에게 보일 코치의 답. 반영·수정 신호 블록은 뺀 글
+             */
+            answer: string;
+            /**
+             * Action
+             * @description 코치가 초안 반영(reflect)·수정(revise)을 요청해 서버가 초안 챗봇을 이어 불렀으면 그 종류
+             */
+            action?: ("reflect" | "revise") | null;
+            /** @description action이 있을 때 반영·수정된 초안(`/feedback/draft` 응답과 같은 모양). 화면은 편집기 글을 이것으로 바꾼다 */
+            draft?: components["schemas"]["EssayDraftResponse"] | null;
+            /**
+             * Draft Error
+             * @description 초안 반영·수정이 실패했을 때 학생에게 보일 이유. answer는 그대로 쓸 수 있다
+             */
+            draft_error?: string | null;
+            /** Credits */
+            credits?: number | null;
+            /** Elapsed Ms */
+            elapsed_ms: number;
+        };
         /** ChatTurn */
         ChatTurn: {
             /**
@@ -1707,6 +1833,16 @@ export interface components {
              * @description 이전 대화 (오래된 것부터)
              */
             history?: components["schemas"]["ChatTurn"][];
+            /**
+             * Weak Criteria
+             * @description 점검 뒤 보완 질문: 점검 응답의 criteria. 보내면(빈 목록도) 「보완 질문」 대화가 되고 보완 필요·판단 어려움만 코치에 간다. scope가 essay일 때만, 작성 도우미 챗봇이 연결돼 있을 때만 쓸 수 있다
+             */
+            weak_criteria?: components["schemas"]["WeakCriterion"][] | null;
+            /**
+             * Current Draft
+             * @description 편집기의 지금 글. 학생이 대화 도중 직접 고칠 수 있으니 **요청마다 최신 글을 같이** 보내면 코치가 그 글을 읽고 이어 간다(이미 쓴 내용을 다시 묻지 않고, 얇은 경험을 짚어 묻는다). 작성 도우미 챗봇이 연결돼 있을 때만 전달된다. 저장하지 않음
+             */
+            current_draft?: string | null;
         };
         /** CoachResponse */
         CoachResponse: {
@@ -2441,6 +2577,11 @@ export interface components {
              * @description 채팅으로 한 수정 요청 (예: 둘째 문단을 더 짧게). current_draft와 함께
              */
             revision?: string | null;
+            /**
+             * Extra Materials
+             * @description 점검 뒤 코치와의 보완 질문에서 학생이 새로 말한 소재(코치가 정리한 「소재 보완」 줄: 「- 문항 N (제목): 요약 → 평가 요소 이름」). current_draft와 함께 주면 그 글의 해당 부분만 고치고(revision을 비우면 「보완한 소재를 반영해 주세요」), 없으면 처음 초안에 반영한다. 저장하지 않음
+             */
+            extra_materials?: string | null;
         };
         /** EssayDraftResponse */
         EssayDraftResponse: {
@@ -4512,6 +4653,29 @@ export interface components {
             /** Activities */
             activities?: string[] | null;
         };
+        /**
+         * WeakCriterion
+         * @description 점검 응답의 criteria 한 항목. 화면이 점검 결과에서 그대로 옮겨 보낸다(서버는 점검 결과를 저장하지 않는다).
+         */
+        WeakCriterion: {
+            /**
+             * Criterion
+             * @description 평가 요소 이름 (점검 응답의 criterion 그대로)
+             */
+            criterion: string;
+            /**
+             * Status
+             * @description 점검 응답의 status. 보완 필요·판단 어려움만 코치에 전달하고 나머지는 뺀다
+             * @default 보완 필요
+             * @enum {string}
+             */
+            status: "충족" | "보완 필요" | "판단 어려움" | "해당 없음" | "서류로 평가" | "면접으로 평가";
+            /**
+             * Advice
+             * @description 점검 응답의 advice (보완 방향)
+             */
+            advice?: string | null;
+        };
     };
     responses: never;
     parameters: never;
@@ -5028,6 +5192,39 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["EssayDraftResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    chat_feedback_chat_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ChatRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ChatResponse"];
                 };
             };
             /** @description Validation Error */

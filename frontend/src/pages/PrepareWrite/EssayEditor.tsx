@@ -25,7 +25,8 @@ import { ReviewResult } from "./ReviewResult";
 
 type Props = {
   /** 채팅으로 초안 고치기: 요청을 처리하는 함수 (고친 결과 안내 문구를 돌려준다). 없으면 채팅을 그리지 않는다 */
-  onRevise?: (request: string) => Promise<string>;
+  /** 채팅 한 턴(소재 찾기 대화 + 반영·수정). 학생에게 보일 답을 돌려준다 */
+  onChat?: (message: string, history: { role: "user" | "assistant"; content: string }[]) => Promise<string>;
   saving: boolean; // 자동저장 대기 중
   onSave: () => void;
   number: number; // 문항 번호(1부터). 탭의 「01 지원동기」와 같은 모양으로 보인다
@@ -143,7 +144,7 @@ export function EssayEditor(props: Props) {
       </div>
       </section>
 
-      {props.onRevise && <DraftChat hasDraft={!!essay.draft.trim()} onRevise={props.onRevise} />}
+      {props.onChat && <DraftChat hasDraft={!!essay.draft.trim()} onChat={props.onChat} />}
 
       {/* 점검: 흰 카드 하나에 소제목·버튼·결과 */}
       <section aria-label="평가 요소 기준 점검" className="flex flex-col gap-3 rounded-xl border bg-white px-4 py-5 sm:px-5">
