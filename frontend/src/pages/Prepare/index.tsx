@@ -20,8 +20,8 @@ import { useStudent } from "@/hooks/useStudent";
 import { ApplyButton } from "@/components/common/ApplyButton";
 import { DetailCard, ItemFact, TextLink } from "@/components/common/DetailParts";
 import { DdayBadge } from "@/components/common/DdayBadge";
-import { splitName } from "@/pages/ScholarshipDetail/DocumentsSection";
-import { documentLabel, firstSourceUrl, formatDeadline, formatKoreanDate, formatMonthDay, isPlaceholderDocument, safeUrl } from "@/lib/format";
+import { GroupLabel, groupByDate, splitName } from "@/pages/ScholarshipDetail/DocumentsSection";
+import { documentLabel, firstSourceUrl, formatDeadline, isPlaceholderDocument, safeUrl } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import {
   EMPTY_ESSAY,
@@ -88,12 +88,6 @@ function DocumentStep({ item, done, onToggle }: { item: DocumentItem; done: bool
   const { title, detail } = splitName(documentLabel(item.name));
   return (
     <li className="bg-white px-4 py-4 sm:px-5">
-      {item.start_by && (
-        <p className="mb-3 flex items-center gap-1.5 text-[13px] font-bold text-purple-600">
-          <Clock className="h-3.5 w-3.5 shrink-0" aria-hidden />
-          {formatKoreanDate(item.start_by)}까지 발급 시작
-        </p>
-      )}
       <div className="flex items-start gap-3">
         <button
           type="button"
@@ -109,7 +103,6 @@ function DocumentStep({ item, done, onToggle }: { item: DocumentItem; done: bool
           <div className="flex flex-wrap items-start justify-between gap-x-3 gap-y-1">
             <h3 className="text-wrap-ko flex min-w-0 flex-wrap items-center gap-2 text-[17px] font-bold leading-7">
               <span className={cn(done ? "text-ink-sub line-through" : "text-slate-900")}>{title}</span>
-              <span className="text-xs font-medium text-slate-500">{item.required ? "필수" : "선택"}</span>
             </h3>
             {url && <span className="shrink-0 leading-7"><TextLink href={url}>발급처</TextLink></span>}
           </div>
@@ -142,6 +135,11 @@ function ChecklistSection({ documents, failed, studentId, scholarship, dday }: {
   const [guide, setGuide] = useState<CompletionGuide | null>(null);
   const [copied, setCopied] = useState(false);
   const items = useMemo(() => sortDocuments((documents?.documents ?? []).filter((d) => !isPlaceholderDocument(d.name))), [documents]);
+  const keyOf = useMemo(() => new Map(items.map((item, i) => [item, docKey(item, i)])), [items]);
+  const requiredGroups = [
+    { label: "필수", items: items.filter((item) => item.required) },
+    { label: "선택", items: items.filter((item) => !item.required) },
+  ].filter((group) => group.items.length > 0);
   const doneCount = items.filter((item, i) => checked.includes(docKey(item, i))).length;
   const percent = items.length ? Math.round((doneCount / items.length) * 100) : 0;
   const app = scholarship.application;
@@ -206,13 +204,30 @@ function ChecklistSection({ documents, failed, studentId, scholarship, dday }: {
       ) : items.length === 0 ? (
         <p className="flex items-start gap-2 rounded-xl bg-purple-50 p-4 text-sm text-ink-sub"><FileText className="h-5 w-5 shrink-0 text-slate-400" />이 공고에는 따로 낼 서류가 없거나 서류 정보가 아직 없어요. 공고 원문에서 확인해 주세요.</p>
       ) : (
-        <DetailCard>
-          <ol className="divide-y divide-slate-100">
-            {items.map((item, i) => (
-              <DocumentStep key={docKey(item, i)} item={item} done={checked.includes(docKey(item, i))} onToggle={() => void onToggle(docKey(item, i))} />
-            ))}
-          </ol>
-        </DetailCard>
+        <div className="space-y-5">
+          {requiredGroups.map(({ label, items: groupItems }) => (
+            <div key={label}>
+              <h3 className="mb-2 px-4 text-right sm:px-5"><GroupLabel label={label} count={groupItems.length} /></h3>
+              <DetailCard className="divide-y divide-slate-100">
+                {groupByDate(groupItems).map(({ title, items: group }) => (
+                  <div key={title ?? "all"}>
+                    {title && (
+                      <h4 className="flex items-center gap-1.5 px-4 pt-4 text-[13px] font-bold text-purple-600 sm:px-5">
+                        {title !== "미리 준비할 서류" && <Clock className="h-3.5 w-3.5 shrink-0" aria-hidden />}{title}
+                      </h4>
+                    )}
+                    <ol className="divide-y divide-slate-100">
+                      {group.map((item) => {
+                        const key = keyOf.get(item) ?? item.name;
+                        return <DocumentStep key={key} item={item} done={checked.includes(key)} onToggle={() => void onToggle(key)} />;
+                      })}
+                    </ol>
+                  </div>
+                ))}
+              </DetailCard>
+            </div>
+          ))}
+        </div>
       )}
 
       <div className="flex flex-col gap-2 rounded-2xl border border-brand-line bg-brand-soft px-[18px] py-4">
@@ -388,8 +403,18 @@ function WritingSummary({ scholarship, studentId }: { scholarship: ScholarshipDe
 /* ---------- 페이지 ---------- */
 
 function checklistText(name: string, documents: DocumentsResult | null, checked: string[]): string {
-  const lines = sortDocuments((documents?.documents ?? []).filter((d) => !isPlaceholderDocument(d.name))).map((d, i) => `- [${checked.includes(docKey(d, i)) ? "x" : " "}] ${documentLabel(d.name)}${d.required ? "" : " (선택)"}${d.start_by ? ` · ${formatMonthDay(d.start_by)}까지 발급 시작` : ""}`);
-  return [`# ${name} 서류 체크리스트`, ...lines].join("\n");
+  const items = sortDocuments((documents?.documents ?? []).filter((d) => !isPlaceholderDocument(d.name)));
+  const keyOf = new Map(items.map((item, i) => [item, docKey(item, i)]));
+  const lines: string[] = [`# ${name} 서류 체크리스트`];
+  for (const [label, group] of [["필수", items.filter((d) => d.required)], ["선택", items.filter((d) => !d.required)]] as const) {
+    if (group.length === 0) continue;
+    lines.push("", `## ${label} ${group.length}개`);
+    for (const { title, items: dated } of groupByDate(group)) {
+      if (title) lines.push("", `### ${title}`);
+      for (const d of dated) lines.push(`- [${checked.includes(keyOf.get(d) ?? "") ? "x" : " "}] ${documentLabel(d.name)}`);
+    }
+  }
+  return lines.join("\n");
 }
 
 export default function PreparePage() {
