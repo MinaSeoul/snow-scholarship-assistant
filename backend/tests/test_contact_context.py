@@ -48,3 +48,38 @@ def test_contact_line_points_to_screen():
 def test_no_contact_no_line():
     sch = SimpleNamespace(contact_email=None, contact_phone="", extra_notes=[], notice_text="")
     assert notice_context(sch) == ""
+
+
+# ---- 공고 원문 주소·제출 서류(발급처) 맥락 (feat/counsel-web-source) ----
+from app.models import Document, Issuer  # noqa: E402
+
+
+def _sch(**kw):
+    base = dict(contact_email=None, contact_phone=None, extra_notes=[], notice_text="", source_url=None, documents=[])
+    return SimpleNamespace(**{**base, **kw})
+
+
+def test_source_url_line_takes_first_url():
+    sch = _sch(source_url="원문: https://example.org/a?no=1, 첨부 https://example.org/b")
+    assert notice_context(sch) == "[공고 원문 주소] https://example.org/a?no=1"
+
+
+def test_documents_with_issuers():
+    issuers = {"cert": Issuer(id="cert", document="재학증명서", where="교내", how="발급기. 문의 02-123-4567", url="https://cert.example.org")}
+    sch = _sch(documents=[
+        Document(name="재학 증명서", required=True, issuer_id="cert"),
+        Document(name="추천서", required=False, issuer_id=None),
+        Document(name="통장 사본", required=True, issuer_id="nope"),
+    ])
+    block = notice_context(sch, issuers)
+    assert block.splitlines() == [
+        "[제출 서류]",
+        "- 재학 증명서 | 필수 | 교내 발급 | 발급 방법 발급기. 문의 (전화번호는 발급처 주소에서 확인) | 주소 https://cert.example.org",
+        "- 추천서 | 해당자만 | 학생이 준비하는 서류(발급처 없음)",
+        "- 통장 사본 | 필수 | 발급처 정보 없음",
+    ]
+
+
+def test_documents_skipped_without_issuers():
+    sch = _sch(documents=[Document(name="추천서", required=True, issuer_id=None)])
+    assert notice_context(sch) == ""

@@ -268,3 +268,6 @@ AGENTS.md
 eval/date_experiment/synthetic/originals/
 
 eval/autofill_runs/
+
+# 상담 챗봇 터미널 테스트 기록 (backend/scripts/counsel_chat.py)
+backend/scripts/out/

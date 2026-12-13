@@ -52,8 +52,8 @@ export function BotBubble({ children, className, wide }: { children: ReactNode; 
   );
 }
 
-// 챗봇 답에 허용하는 마크다운: 굵게, 목록, 문단(빈 줄), 줄바꿈. 프롬프트(studio/counsel·feedback)와 같은 범위
-const ALLOWED = ["p", "br", "strong", "em", "ul", "ol", "li", "h1", "h2", "h3", "h4", "h5", "h6"];
+// 챗봇 답에 허용하는 마크다운: 굵게, 목록, 문단(빈 줄), 줄바꿈, 주소 링크. 프롬프트(studio/counsel·feedback)와 같은 범위
+const ALLOWED = ["p", "br", "strong", "em", "ul", "ol", "li", "a", "h1", "h2", "h3", "h4", "h5", "h6"];
 const heading: Components["p"] = ({ children }) => <p className="font-semibold">{children}</p>;
 const MD: Components = {
   p: ({ children }) => <p>{children}</p>,
@@ -61,16 +61,32 @@ const MD: Components = {
   ul: ({ children }) => <ul className="list-disc space-y-1 pl-5 marker:text-slate-400">{children}</ul>,
   ol: ({ children }) => <ol className="list-decimal space-y-1 pl-5 marker:text-slate-500">{children}</ol>,
   li: ({ children }) => <li className="pl-0.5">{children}</li>,
+  // 공고 원문·발급처 주소 (상담 챗봇이 맥락에 받은 주소를 그대로 씀). http(s)만, 새 탭
+  a: ({ href, children }) =>
+    href && /^https?:\/\//.test(href) ? (
+      <a href={href} target="_blank" rel="noopener noreferrer" className="break-all text-brand underline underline-offset-2">
+        {children}
+      </a>
+    ) : (
+      <>{children}</>
+    ),
   // 제목·링크·코드·표는 쓰지 않게 했지만, 와도 일반 글로 보이게 한다
   h1: heading, h2: heading, h3: heading, h4: heading, h5: heading, h6: heading,
 };
+
+// 맨 주소(https://…)를 마크다운 자동 링크(<https://…>)로 바꾼다. remark-gfm 없이 링크로 그리려고.
+// 주소에 쓰는 ASCII 문자까지만(뒤에 붙은 한글 조사·**·문장 부호는 빼고), 이미 <…>·(…) 안에 있는 주소는 건드리지 않는다
+const BARE_URL = /(?<![<(])https?:\/\/[A-Za-z0-9\-._~:/?#@!$&+,;=%]*[A-Za-z0-9\-_~/#=&%]/g;
+export function linkifyUrls(text: string): string {
+  return text.replace(BARE_URL, (url) => `<${url}>`);
+}
 
 /** 챗봇 답 본문. 마크다운 원문을 받아 허용한 문법만 그린다(HTML은 그리지 않음) */
 export function BotMarkdown({ children }: { children: string }) {
   return (
     <div className="space-y-3">
       <Markdown remarkPlugins={[remarkBreaks]} allowedElements={ALLOWED} unwrapDisallowed components={MD}>
-        {children}
+        {linkifyUrls(children)}
       </Markdown>
     </div>
   );
