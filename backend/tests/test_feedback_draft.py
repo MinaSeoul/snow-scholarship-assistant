@@ -341,6 +341,7 @@ def test_meta_sentences_are_removed_from_body():
     "연구 방법은 아직 정하지는 않았습니다.",
     "이 부분은 학생이 직접 써 주세요.",
     "그 내용은 말씀드릴 수 있습니다.",
+    "주 15시간 근무하며 학업과 일을 병행한 경험은 있지만, 현재의 경제적 상황이나 지원 규모에 대해서는 구체적으로 적지 않았습니다.",  # 운영 점검(12/13)에서 본문에 남은 문장
 ])
 def test_each_meta_pattern_is_caught(sentence):
     sources = {"list": EXP}
