@@ -347,6 +347,8 @@ def test_meta_sentences_are_removed_from_body():
     "이 경험만으로 필요성을 설명하기에는 부족합니다.",
     "아직 충분히 설명하기는 어렵습니다.",
     "가정 형편은 자세히 적지 않아 확인이 어렵습니다.",
+    "다만 지원 동기를 더 구체적으로 설명하려면 이 경험이 지원으로 이어진 이유와 앞으로의 연구 주제를 제시할 필요가 있습니다.",  # 운영 점검(12/13, 새 학생)에서 본문에 남은 문장
+    "계획을 보여 주려면 구체적인 일정을 덧붙일 필요가 있습니다.",
 ])
 def test_each_meta_pattern_is_caught(sentence):
     sources = {"list": EXP}
@@ -360,6 +362,9 @@ def test_each_meta_pattern_is_caught(sentence):
     "이 경험만으로 끝내지 않고 연구를 이어 가고자 합니다.",
     "자료를 충분히 설명할 수 있도록 목록을 만들었습니다.",
     "행사 규모가 적지 않아 예산을 꼼꼼히 관리했습니다.",
+    "연구를 이어 가려면 자료를 더 살펴볼 필요가 있다고 느꼈습니다.",
+    "수업을 이해하려면 먼저 관찰 기록을 정리할 필요가 있었습니다.",
+    "지원 이유를 설명하려면 한 해 동안 한 일을 먼저 말해야 했고, 그 일을 하나씩 정리했습니다.",
 ])
 def test_ordinary_self_evaluation_lookalikes_are_kept(sentence):
     sources = {"list": EXP}
