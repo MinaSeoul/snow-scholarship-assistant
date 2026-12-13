@@ -1,16 +1,8 @@
 import { X } from "lucide-react";
 import { useState, type ReactNode } from "react";
 import { Button } from "@/components/ui/button";
-import { ChatFab } from "@/components/chat/ChatFab";
 import { BotAvatar } from "@/components/chat/ChatParts";
 import { cn } from "@/lib/utils";
-
-/** 오른쪽 아래에 떠 있는 버튼(「내 맞춤 장학금」 상담 버튼과 같은 자리). 글자를 같이 둬서 무엇을 하는 대화인지 누르기 전에 알 수 있다. */
-export function CoachLauncher({ whole, chatting, open, onOpen }: { whole: boolean; chatting: boolean; open: boolean; onOpen: () => void }) {
-  const title = whole ? "AI와 지원서 소재 찾기" : "AI와 대화로 소재 찾기";
-  const hint = whole ? "경험을 문항마다 나눠 줘요" : "쓸 경험을 고르고 구성을 정리해요";
-  return <ChatFab title={title} hint={hint} chatting={chatting} open={open} onOpen={onOpen} note="글은 대신 써 주지 않아요" />;
-}
 
 /**
  * 화면을 막지 않고 오른쪽 아래에 떠 있는 소재 찾기 대화 창. 열어 둔 채로 편집기와 초안 받기를 계속 쓸 수 있다.

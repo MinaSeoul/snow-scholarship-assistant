@@ -43,7 +43,7 @@ import {
   type WritingStorage,
 } from "@/pages/Prepare/writing";
 import { CoachPanel } from "./CoachPanel";
-import { CoachLauncher, CoachWindow } from "./CoachWindow";
+import { CoachWindow } from "./CoachWindow";
 import { DraftPanel, toDraftResult, type DraftResult, type MasterChoice } from "./DraftPanel";
 import { FitCard, toFitResult, type FitResult } from "./FitCard";
 import { EssayEditor } from "./EssayEditor";
@@ -620,19 +620,6 @@ ${res.length_note}` : ""} 마음에 안 들면 직접 고치거나 다시 말씀
         )}
       </div>
 
-      <CoachLauncher
-        whole
-        chatting={(turns[essayKey] ?? []).length > 0}
-        open={coachOpen}
-        onOpen={() => {
-          setCoachOpen(true);
-          // 문항이 여럿이면 열자마자 바로 소재 찾기를 시작한다 (문항이 하나면 경험 목록 입력 화면에서 시작)
-          if (multi && (turns[essayKey] ?? []).length === 0) {
-            setCoachStartMsg({ text: COACH_START, force: false });
-            setCoachStart((n) => n + 1);
-          }
-        }}
-      />
       <CoachWindow
         open={coachOpen}
         onClose={() => { setCoachOpen(false); setConfirmDraft(false); }}
