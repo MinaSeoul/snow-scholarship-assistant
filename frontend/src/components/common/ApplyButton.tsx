@@ -44,7 +44,7 @@ export function ApplyButton({ scholarshipId, scholarshipName = "", className, st
     if (statusOnly) return null;
     return (
       <>
-        <Button size="sm" className={cn(sizing, className)} disabled={busy} onClick={() => setConfirming(true)}>
+        <Button size="sm" className={cn(sizing, "bg-purple-100 text-primary hover:bg-purple-200", className)} disabled={busy} onClick={() => setConfirming(true)}>
           <ClipboardCheck className={cn("shrink-0", iconSizing)} aria-hidden />
           {busy ? "시작하는 중" : "지원 준비 시작"}
         </Button>
