@@ -348,6 +348,8 @@ function Writer({
    * 「채팅으로 초안 고치기」 한 턴: 소재 찾기 코치와 대화하고, 학생이 반영에 동의하거나 요청하면(자연어) 서버가 편집기의 글에 이어서 반영·수정한다.
    * 편집기의 지금 글(학생이 직접 고친 것 포함)을 매번 보내 코치가 그 글을 읽고 이어 간다. 학생에게 보일 안내 문구를 돌려준다.
    */
+  // 채팅으로 반영·수정하기 직전의 글(문항별). 「이전 글로 되돌리기」용
+  const [undoDrafts, setUndoDrafts] = useState<Record<number, string>>({});
   const chatDraft = async (index: number, message: string, history: { role: "user" | "assistant"; content: string }[]): Promise<string> => {
     const essay = essayOf(index);
     const res = await feedbackApi.chat({
@@ -372,6 +374,7 @@ function Writer({
       } else {
         const text = (res.draft.text ?? "").trim();
         if (text) {
+          setUndoDrafts((prev) => ({ ...prev, [index]: essay.draft }));
           updateEssay(index, { draft: text.slice(0, DRAFT_MAX) });
           const count = res.draft.count?.chars_with_spaces ?? text.length;
           notes.push(`아래 「초안 쓰기」 칸의 글에 반영했어요. (${count.toLocaleString()}자) 마음에 안 들면 직접 고치거나 다시 말씀해 주세요.${res.draft.length_note ? `\n${res.draft.length_note}` : ""}`);
@@ -589,6 +592,13 @@ function Writer({
         ) : (
           <EssayEditor
             onChat={app?.ai_policy ? undefined : (message, history) => chatDraft(active, message, history)}
+            canUndo={undoDrafts[active] !== undefined}
+            onUndo={() => {
+              const before = undoDrafts[active];
+              if (before === undefined) return;
+              updateEssay(active, { draft: before });
+              setUndoDrafts((prev) => { const next = { ...prev }; delete next[active]; return next; });
+            }}
             saving={saving}
             onSave={saveNow}
             key={active}
