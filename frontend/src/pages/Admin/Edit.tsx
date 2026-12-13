@@ -292,7 +292,7 @@ export default function AdminEditPage() {
             <ol className="space-y-4">
               {conditions.map((item, i) => {
                 const c = item.source != null ? s.conditions?.[item.source] : undefined;
-                const label = item.source != null ? conditionLabel(s, item.source) : "직접 확인";
+                const label = item.source != null ? conditionLabel(s, item.source) : "기타 조건";
                 return (
                   <li key={i} className="grid gap-x-3 gap-y-1.5 border-t border-slate-100 pt-4 first:border-t-0 first:pt-0 md:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_2.5rem]">
                     <div className="flex min-h-7 items-center gap-2 text-xs">

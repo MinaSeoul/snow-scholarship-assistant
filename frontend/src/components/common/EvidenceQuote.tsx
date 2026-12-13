@@ -15,9 +15,9 @@ export function EvidenceQuote({ quote, source, file, page, href, title = "공고
     <figure className={cn("border border-purple-100 bg-purple-50/60 transition-colors group-hover:border-purple-300 group-hover:bg-purple-50", field ? "min-h-10 flex-1 rounded-lg px-3 py-2" : "rounded-xl p-4")}>
       {!field && heading}
       <blockquote className="text-wrap-ko text-sm leading-6 text-slate-700">{quote || "확인할 수 있는 원문 근거가 없습니다."}</blockquote>
-      {(source || file || page) && <figcaption className="text-wrap-ko mt-2 flex flex-wrap items-center justify-end gap-x-1 text-xs text-slate-500" title={file ?? undefined}>{sourceLabel(file)}{page ? ` ${page}쪽` : ""}{href && <span className="ml-1 inline-flex items-center gap-0.5 font-semibold text-brand">원문 열기 <ExternalLink className="h-3 w-3" /></span>}</figcaption>}
+      {(source || file || page) && <figcaption className="text-wrap-ko mt-2 flex flex-wrap items-center justify-end gap-x-1 text-xs text-slate-500" title={file ?? undefined}>{sourceLabel(file)}{page && !/\.hwpx?$/i.test(file ?? "") ? ` ${page}쪽` : ""}{href && <span className="ml-1 inline-flex items-center gap-0.5 font-semibold text-brand">원문 열기 <ExternalLink className="h-3 w-3" /></span>}</figcaption>}
     </figure>
     </div>
   );
-  return href ? <a href={href} target="_blank" rel="noreferrer" className={cn("group block", bare && "h-full")} title="원문 PDF 해당 페이지 열기">{content}</a> : content;
+  return href ? <a href={href} target="_blank" rel="noreferrer" className={cn("group block", bare && "h-full")} title={file && /\.hwpx?$/i.test(file) ? "원문 파일 열기" : "원문 PDF 해당 페이지 열기"}>{content}</a> : content;
 }

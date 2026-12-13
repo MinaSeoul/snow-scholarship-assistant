@@ -115,6 +115,6 @@ export function TextLink({ href, children, download }: { href: string; children:
 
 export function SourceLink({ file, page, href }: { file?: string | null; page?: number | string | null; href?: string | null }) {
   if (!file && !page) return null;
-  const label = `${sourceLabel(file)}${page ? ` ${page}쪽` : ""}`;
+  const label = `${sourceLabel(file)}${page && !/\.hwpx?$/i.test(file ?? "") ? ` ${page}쪽` : ""}`;
   return href ? <TextLink href={href}>{label}</TextLink> : <span className="whitespace-nowrap text-sm text-slate-500">{label}</span>;
 }

@@ -16,13 +16,13 @@ import { EMPTY_PREP, PrepEditor } from "@/components/admin/PrepEditor";
 import { GroupSelect } from "@/components/admin/GroupSelect";
 import { FilePicker } from "@/components/admin/FilePicker";
 import { DocumentsInput, type DocumentEntry } from "@/components/admin/DocumentsInput";
-import { Field, INPUT, LONG_TEXTAREA, TEXTAREA } from "@/components/admin/FormParts";
+import { CheckBadge, Field, INPUT, LONG_TEXTAREA } from "@/components/admin/FormParts";
 import { CategorySelect, MethodSelect, RecommendationFields, SourceSelect } from "@/components/admin/NoticeFields";
 import { DETAIL_GRID, PageTop, Section, SectionGroup } from "@/components/admin/PageParts";
 import { Button } from "@/components/ui/button";
 import { isEmail } from "@/lib/admin/email";
 import { MAX_FILES, NOTICE_ACCEPT, NOTICE_HINT } from "@/lib/admin/files";
-import { errorMessage } from "@/lib/admin/store";
+import { errorMessage, type ConditionEdit } from "@/lib/admin/store";
 import { cn } from "@/lib/utils";
 
 const EMPTY: NewNotice = {
@@ -32,10 +32,6 @@ const EMPTY: NewNotice = {
   conditions: [], documents: [], forms: [], prep: EMPTY_PREP, group_id: "", posted_at: "", extra_notes: [], post_award: null, publish: true,
 };
 
-
-function lines(text: string): string[] {
-  return text.split("\n").map((line) => line.replace(/^\s*(?:[-·•*]|\d+[.)])\s+/, "").trim()).filter(Boolean);
-}
 
 function problemOf(n: NewNotice, fileCount: number): string | null {
   if (!n.name.trim()) return "공고명을 적어 주세요.";
@@ -52,8 +48,7 @@ function problemOf(n: NewNotice, fileCount: number): string | null {
 export default function AdminRegisterPage() {
   const navigate = useNavigate();
   const [notice, setNotice] = useState<NewNotice>(EMPTY);
-  const [required, setRequired] = useState("");
-  const [excluded, setExcluded] = useState("");
+  const [manualConditions, setManualConditions] = useState<ConditionEdit[]>([]);
   const [documents, setDocuments] = useState<DocumentEntry[]>([]);
   const [noticeFiles, setNoticeFiles] = useState<File[]>([]);
   const [forms, setForms] = useState<File[]>([]);
@@ -146,6 +141,10 @@ export default function AdminRegisterPage() {
     const problem = problemOf(notice, files.length);
     setError(problem);
     if (problem) return;
+    if (extracted.length + manualConditions.filter((item) => item.text.trim()).length > 30) {
+      setError("자격 조건은 30개까지 등록할 수 있어요.");
+      return;
+    }
     setBusy(true);
     try {
       const { scholarship } = await adminApi.register(
@@ -154,8 +153,7 @@ export default function AdminRegisterPage() {
           publish,
           conditions: [
             ...extracted.map(({ check: _check, ...condition }) => condition),
-            ...lines(required).map((text) => ({ type: "required" as const, text })),
-            ...lines(excluded).map((text) => ({ type: "exclude" as const, text })),
+            ...manualConditions.filter((item) => item.text.trim()).map(({ type, text }) => ({ type, text: text.trim() })),
           ],
           documents,
           forms: formRows.filter((row) => row.name.trim()),
@@ -241,11 +239,8 @@ export default function AdminRegisterPage() {
           </Section>
 
           <Section title="자격 조건">
-            {extracted.length > 0 && <div className="mb-5 border-b border-slate-100 pb-5"><ExtractedConditions items={extracted} onChange={setExtracted} /></div>}
-            <div className="grid gap-4">
-              <Field label={extracted.length > 0 ? "필수 조건 추가" : "필수 조건"} check={read && extracted.length === 0 && !required.trim() && "확인 필요 (공고 미명시)"} hint="한 줄에 하나씩 적어 주세요"><textarea className={TEXTAREA} value={required} onChange={(e) => setRequired(e.target.value)} placeholder={"학부 재학생\n직전 학기 평점 3.0 이상"} /></Field>
-              <Field label={extracted.length > 0 ? "제외 조건 추가" : "제외 조건"} hint="한 줄에 하나씩 적어 주세요"><textarea className={TEXTAREA} value={excluded} onChange={(e) => setExcluded(e.target.value)} placeholder="타 장학금 중복 수혜자" /></Field>
-            </div>
+            {read && extracted.length === 0 && !manualConditions.some((item) => item.text.trim()) && <div className="mb-3"><CheckBadge text="확인 필요 (공고 미명시)" /></div>}
+            <ExtractedConditions items={extracted} onChange={setExtracted} manual={manualConditions} onManualChange={setManualConditions} />
           </Section>
 
           <Section title="제출 서류">

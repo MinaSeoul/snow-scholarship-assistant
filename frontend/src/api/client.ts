@@ -25,7 +25,7 @@ const API_BASE_URL = (import.meta.env.VITE_API_BASE_URL ?? "http://localhost:800
 export function scholarshipFileUrl(scholarshipId: string, file: string, page?: number | string | null, download = false): string {
   const filename = file.split("/").pop() ?? file;
   const query = download ? "?download=true" : "";
-  const fragment = page ? `#page=${page}` : "";
+  const fragment = page && !/\.hwpx?$/i.test(filename) ? `#page=${page}` : "";
   return `${API_BASE_URL}/scholarships/${encodeURIComponent(scholarshipId)}/files/${encodeURIComponent(filename)}${query}${fragment}`;
 }
 

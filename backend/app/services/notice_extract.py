@@ -14,7 +14,7 @@ import pymupdf
 from pydantic import BaseModel, ValidationError
 
 from app.models import Category, Condition, ConditionField, ConditionType, Degree, EnrollmentStatus, ExtraNote, Op, PostAward, PostAwardKind, SpecialStatus
-from app.services import notice_files
+from app.services import hwp_reader, notice_files
 from app.services.admin_edits import value_text
 from app.services.dates import now_kst
 from app.services.notice_files import FileError
@@ -216,6 +216,32 @@ def read_pages(files: list[tuple[str, bytes]], notice_text: str) -> tuple[list[P
                 pages.append(Page(file=name, page=1, text="", image=_data_url(data, media)))
                 images += 1
             continue
+        if Path(name).suffix.lower() in hwp_reader.EXTENSIONS:
+            try:
+                content = hwp_reader.read(name, data)
+            except hwp_reader.HwpReadError as exc:
+                raise FileError(f"{name}: 한글 파일을 읽지 못했어요. {exc}") from exc
+            available = max(0, MAX_IMAGES - images)
+            picked = content.images[:available]
+            first_image = _data_url(*picked[0]) if picked else None
+            added_images = 0
+            if content.text or first_image:
+                pages.append(Page(file=name, page=1, text=content.text, image=first_image))
+                if first_image:
+                    images += 1
+                    added_images += 1
+            for image, image_media in picked[1:]:
+                if len(pages) >= MAX_PAGES:
+                    break
+                pages.append(Page(file=name, page=1, text="", image=_data_url(image, image_media)))
+                images += 1
+                added_images += 1
+            omitted = content.skipped_images + max(0, len(content.images) - added_images)
+            if omitted:
+                notes.append(f"{name}: 지원하지 않거나 개수가 많은 이미지 {omitted}개는 읽지 못했어요")
+            if content.text_truncated:
+                notes.append(f"{name}: 글이 너무 길어 앞부분만 읽었어요")
+            continue
         if media != "application/pdf":
             continue
         try:
@@ -236,7 +262,7 @@ def read_pages(files: list[tuple[str, bytes]], notice_text: str) -> tuple[list[P
         except Exception as exc:
             raise FileError(f"{name}: PDF를 읽지 못했어요. 암호가 걸렸거나 깨진 파일인지 확인해 주세요") from exc
     if not any(_chars(p.text) or p.image for p in pages):
-        raise FileError("읽을 수 있는 공고 내용이 없어요. PDF나 이미지를 올리거나 본문을 적어 주세요")
+        raise FileError("읽을 수 있는 공고 내용이 없어요. PDF·이미지·한글 파일을 올리거나 본문을 적어 주세요")
     return pages, notes
 
 
@@ -248,7 +274,8 @@ def _content(head: str, pages: list[Page]) -> list[dict]:
         if p.image:
             hint = (" (글자 정보가 조각나 순서·숫자가 깨졌을 수 있는 쪽. 숫자·날짜·시각은 이미지를 기준으로 읽어)" if p.broken
                     else " (글자와 이미지가 함께 있는 쪽. 이미지 속 글자도 원문이야)" if text else " (이미지로 된 쪽)")
-        parts.append({"type": "text", "text": f"\n[{p.file} p.{p.page}]{hint}\n{text}"})
+        location = p.file if Path(p.file).suffix.lower() in hwp_reader.EXTENSIONS else f"{p.file} p.{p.page}"
+        parts.append({"type": "text", "text": f"\n[{location}]{hint}\n{text}"})
         if p.image:
             parts.append({"type": "image_url", "image_url": {"url": p.image}})
     return parts
@@ -311,6 +338,8 @@ def clean_condition(raw: Any, pages: list[Page]) -> ExtractedCondition | None:
     if not is_usable(field, op, value, unit):
         op, value = "manual", (value_text(value) if isinstance(value, (str, list)) else "") or raw["evidence"]
     check, file, page = _evidence(raw, pages)
+    if file and Path(file).suffix.lower() in hwp_reader.EXTENSIONS:
+        page = None
     return ExtractedCondition(
         type=kind, field=field, op=op, value=value, text=value_text(value)[:500], unit=unit,
         exception=_text(raw.get("exception"), 300) or None,
@@ -340,6 +369,8 @@ def clean_post_award_items(items: Any, pages: list[Page], known: list[str] | Non
         if check == "not_found":
             dropped += 1
             continue
+        if file and Path(file).suffix.lower() in hwp_reader.EXTENSIONS:
+            page = None
         if file == TEXT_SOURCE:
             file = page = None
         found.append(PostAward(

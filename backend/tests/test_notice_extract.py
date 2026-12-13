@@ -1,4 +1,6 @@
+import io
 import json
+import zipfile
 
 import httpx
 import pymupdf
@@ -22,6 +24,22 @@ def pdf():
     doc.new_page().insert_text((50, 80), "Scholarship notice for undergraduate students, please read carefully.")
     doc.new_page().insert_text((50, 80), f"Applicants need a {EVIDENCE} and must be enrolled this semester.")
     return doc.tobytes()
+
+
+def hwpx():
+    section = """<?xml version="1.0" encoding="UTF-8"?>
+    <hs:sec xmlns:hs="http://www.hancom.co.kr/hwpml/2011/section" xmlns:hp="http://www.hancom.co.kr/hwpml/2011/paragraph">
+      <hp:p><hp:run><hp:t>장학 공고</hp:t></hp:run></hp:p>
+      <hp:p><hp:run><hp:t>학부 재학생</hp:t></hp:run></hp:p>
+      <hp:p><hp:run><hp:tbl><hp:tr><hp:tc><hp:subList><hp:p><hp:run><hp:t>지원 금액</hp:t></hp:run></hp:p></hp:subList></hp:tc><hp:tc><hp:subList><hp:p><hp:run><hp:t>100만원</hp:t></hp:run></hp:p></hp:subList></hp:tc></hp:tr></hp:tbl></hp:run></hp:p>
+    </hs:sec>"""
+    image = bytes.fromhex("89504e470d0a1a0a0000000d49484452000000010000000108060000001f15c4890000000d49444154789c63606060f80f0001040100b51c0c020000000049454e44ae426082")
+    stream = io.BytesIO()
+    with zipfile.ZipFile(stream, "w") as archive:
+        archive.writestr("mimetype", "application/hwp+zip", compress_type=zipfile.ZIP_STORED)
+        archive.writestr("Contents/section0.xml", section)
+        archive.writestr("BinData/BIN0001.png", image)
+    return stream.getvalue()
 
 
 def condition(**over):
@@ -307,6 +325,38 @@ def test_unreadable_input_and_login(auth):
     assert extract(auth, files=[]).status_code == 422
     assert extract(auth, files=[("a.pdf", b"%PDF-1.4 broken")]).status_code == 422
     assert extract(auth, files=[], text="학부 재학생 모집 공고").status_code == 200
+
+
+def test_hwpx_text_table_and_image_are_read_without_saved_intermediate_files():
+    pages, notes = notice_extract.read_pages([("공고.hwpx", hwpx())], "")
+    assert notes == []
+    assert len(pages) == 1 and pages[0].file == "공고.hwpx" and pages[0].page == 1
+    assert pages[0].text.splitlines() == ["장학 공고", "학부 재학생", "지원 금액", "100만원"]
+    assert pages[0].image and pages[0].image.startswith("data:image/png;base64,")
+
+
+def test_hwpx_can_be_used_by_admin_autofill(auth):
+    use(answer)
+    res = extract(auth, files=[("공고.hwpx", hwpx())])
+    assert res.status_code == 200, res.text
+    assert res.json()["fields"]["name"] == "새빛장학"
+
+
+def test_hwpx_evidence_keeps_file_without_invented_page():
+    pages, _ = notice_extract.read_pages([("공고.hwpx", hwpx())], "")
+    assert "[공고.hwpx]" in notice_extract._content("", pages)[1]["text"]
+    assert "p.1" not in notice_extract._content("", pages)[1]["text"]
+    item = notice_extract.clean_condition(condition(field="other", op="manual", value="재학생", evidence="학부 재학생", file="공고.hwpx"), pages)
+    awards, _ = notice_extract.clean_post_award_items([
+        {"kind": "report", "title": "서류를 내야 해요", "evidence": "지원 금액", "file": "공고.hwpx", "page": 1}
+    ], pages)
+    assert item and item.check == "ok" and item.file == "공고.hwpx" and item.page is None
+    assert len(awards) == 1 and awards[0].file == "공고.hwpx" and awards[0].page is None
+
+
+def test_broken_hwpx_has_a_clear_error():
+    with pytest.raises(notice_extract.FileError, match="올바른 HWPX"):
+        notice_extract.read_pages([("공고.hwpx", b"not a zip")], "")
 
 
 def test_saved_external_notice_can_be_read_again(auth):

@@ -131,7 +131,7 @@ def _evidence(reason: ConditionReason) -> str | None:
     if ev is None:
         return None
     label = source_label(getattr(ev, "file", _MISSING))
-    if ev.page is None:
+    if ev.page is None or (ev.file or "").lower().endswith((".hwp", ".hwpx")):
         where = label
     elif label[-1].isdigit():
         where = f"{label}, {ev.page}쪽"

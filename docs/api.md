@@ -382,7 +382,7 @@
 | `POST /admin/scholarships/{id}/flag` | `{ "note": "이유" }`(필수). 확인 필요로 표시: **학생 화면·판정·챗봇에서 숨겨요** |
 | `POST /admin/scholarships/{id}/discard` | 수정본을 버려요. 변경됨이면 이전 승인본으로 돌아가요 |
 | `DELETE /admin/scholarships/{id}` | 공고 삭제 (되돌릴 수 없음). 첨부파일·수정본·이력도 지워요. 학생에게 보이는 공고는 422 → 먼저 숨겨야 해요. 삭제한 id는 `deleted_scholarships`에 남아 시드로 다시 생기지 않고 새 공고에 다시 쓰지 않아요 |
-| `POST /admin/extract` | **공고 자동 채우기** (multipart: `files`=공고 PDF·이미지, `notice_text`=본문). SNOWCHAT이 읽은 기본 정보·일정·자격 조건·제출 서류·받은 뒤 지킬 것을 돌려줘요. **저장하지 않아요.** 조건의 `check`가 `not_found`면 근거 문구를 원문에서 못 찾은 것(판정에 안 씀), `image`면 이미지라 대조하지 못한 것 |
+| `POST /admin/extract` | **공고 자동 채우기** (multipart: `files`=공고 PDF·이미지·HWP·HWPX, `notice_text`=본문). 한글 파일은 텍스트·표·포함 이미지를 임시로 읽고 중간 파일은 저장하지 않아요. SNOWCHAT이 읽은 기본 정보·일정·자격 조건·제출 서류·받은 뒤 지킬 것을 돌려줘요. **저장하지 않아요.** 조건의 `check`가 `not_found`면 근거 문구를 원문에서 못 찾은 것(판정에 안 씀), `image`면 이미지라 대조하지 못한 것 |
 | `POST /admin/extract/stream` | 위와 같은 요청을 진행 상황과 함께. 한 줄에 JSON 하나씩: `{"step"}`(`read`·`conditions`·`dates`·`body`·`post_award`) → 마지막에 `{"result"}` 또는 `{"error"}` |
 | `POST /admin/scholarships` | **공고 직접 등록** (multipart: `payload`=`NewNotice` JSON, `files`=첨부파일 여러 개). `publish: true`면 바로 공개, `false`면 미검수. 하나라도 잘못되면 아무것도 저장하지 않고 422. id는 `IN-2026-901`처럼 900번대 |
 | `POST /admin/scholarships/{id}/files` · `DELETE .../files/{file_id}` | 첨부파일 올리기·지우기. **승인 없이 바로** 학생 화면에 반영. PDF·이미지·한글·오피스·텍스트(.txt·.md·.csv)·ZIP, 파일당 10MB, 공고당 10개 |
