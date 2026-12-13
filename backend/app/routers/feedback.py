@@ -56,12 +56,15 @@ from app.snowchat.messages import (
     evaluation_criteria,
     extra_notes_block,
     format_experiences,
+    format_weak_criteria,
     with_extra_notes,
 )
 
 router = APIRouter(prefix="/feedback", tags=["feedback"])
 
 CriterionStatus = Literal["충족", "보완 필요", "판단 어려움", "해당 없음", "서류로 평가", "면접으로 평가"]
+EXTRA_REVISION = "보완한 소재를 반영해 주세요."
+WEAK_STATUSES = ("보완 필요", "판단 어려움")  # 보완 질문에서 코치가 다루는 점검 상태
 
 # 글이 아니라 증빙 서류·면접으로 평가되는 요소. 챗봇이 '판단 어려움'으로 둔 요소만 코드가 이 이름표로 바꾼다
 # (챗봇이 충족·보완 필요로 본 요소는 그대로 둔다). 이름표 판정은 코드, 프롬프트는 그대로.
@@ -188,6 +191,14 @@ class ReviewResponse(BaseModel):
     elapsed_ms: int
 
 
+class WeakCriterion(BaseModel):
+    """점검 응답의 criteria 한 항목. 화면이 점검 결과에서 그대로 옮겨 보낸다(서버는 점검 결과를 저장하지 않는다)."""
+
+    criterion: str = Field(min_length=1, max_length=120, description="평가 요소 이름 (점검 응답의 criterion 그대로)")
+    status: CriterionStatus = Field(default="보완 필요", description="점검 응답의 status. 보완 필요·판단 어려움만 코치에 전달하고 나머지는 뺀다")
+    advice: str | None = Field(default=None, max_length=300, description="점검 응답의 advice (보완 방향)")
+
+
 class CoachRequest(BaseModel):
     scholarship_id: str
     essay_index: int | None = Field(default=None, ge=0, description="scope가 essay일 때 문항 번호(0부터). 비우면 첫 문항")
@@ -203,6 +214,16 @@ class CoachRequest(BaseModel):
         description="이미 다른 문항에 나눈 소재(줄마다 '- 문항 N (제목): 소재 요약'). 코치가 같은 경험을 겹쳐 고르지 않게 [다른 문항 소재]로 전달",
     )
     history: list[ChatTurn] = Field(default_factory=list, max_length=40, description="이전 대화 (오래된 것부터)")
+    weak_criteria: list[WeakCriterion] | None = Field(
+        default=None, max_length=12,
+        description="점검 뒤 보완 질문: 점검 응답의 criteria. 보내면(빈 목록도) 「보완 질문」 대화가 되고 보완 필요·판단 어려움만 코치에 간다. "
+                    "scope가 essay일 때만, 작성 도우미 챗봇이 연결돼 있을 때만 쓸 수 있다",
+    )
+    current_draft: str | None = Field(
+        default=None, max_length=6000,
+        description="편집기의 지금 글. 학생이 대화 도중 직접 고칠 수 있으니 **요청마다 최신 글을 같이** 보내면 코치가 그 글을 읽고 이어 간다"
+                    "(이미 쓴 내용을 다시 묻지 않고, 얇은 경험을 짚어 묻는다). 작성 도우미 챗봇이 연결돼 있을 때만 전달된다. 저장하지 않음",
+    )
 
 
 class ExperienceFileResponse(BaseModel):
@@ -242,6 +263,11 @@ class EssayDraftRequest(BaseModel):
         description="채팅으로 고칠 때 편집기의 지금 글. revision과 함께 줘야 하고, 있으면 처음부터 다시 쓰지 않고 이 글을 고친다. 저장하지 않음",
     )
     revision: str | None = Field(default=None, max_length=500, description="채팅으로 한 수정 요청 (예: 둘째 문단을 더 짧게). current_draft와 함께")
+    extra_materials: str | None = Field(
+        default=None, max_length=2000,
+        description="점검 뒤 코치와의 보완 질문에서 학생이 새로 말한 소재(코치가 정리한 「소재 보완」 줄: 「- 문항 N (제목): 요약 → 평가 요소 이름」). "
+                    "current_draft와 함께 주면 그 글의 해당 부분만 고치고(revision을 비우면 「보완한 소재를 반영해 주세요」), 없으면 처음 초안에 반영한다. 저장하지 않음",
+    )
 
 
 class EssayDraftSource(BaseModel):
@@ -340,6 +366,21 @@ def get_draft_client(default: SnowchatClient = Depends(get_snowchat_client)) -> 
     if not settings.snowchat_draft_api_key:
         return default
     return SnowchatClient(settings.snowchat_draft_api_key, settings.snowchat_base_url, settings.snowchat_timeout_seconds)
+
+
+def coach_uses_workspace(settings=None) -> bool:
+    """소재 찾기 요청을 작성 도우미 챗봇(분류 → 소재 코치 / 초안)으로 보내는지. 코치 챗봇 ID가 초안 챗봇 ID와 같을 때다.
+
+    같으면 머리 줄·보완 질문을 쓰고 초안 챗봇이 있는 계정의 키로 부른다. 다르면 옛 코치 챗봇 방식 그대로다.
+    """
+    settings = settings or get_settings()
+    coach_id = (settings.snowchat_coach_chatbot_id or "").strip()
+    return bool(coach_id) and coach_id == (settings.snowchat_draft_chatbot_id or "").strip()
+
+
+def get_coach_client(default: SnowchatClient = Depends(get_snowchat_client)) -> SnowchatClient:
+    """소재 찾기용 클라이언트. 작성 도우미 챗봇(초안 챗봇과 같은 ID)으로 보낼 때는 초안 챗봇의 키를 쓴다."""
+    return get_draft_client(default) if coach_uses_workspace() else default
 
 
 def _call(client: SnowchatClient, bot_id: str | None, feature: str, scholarship_id: str, messages: list[dict[str, str]]):
@@ -939,12 +980,8 @@ def review(body: ReviewRequest, client: SnowchatClient = Depends(get_snowchat_cl
     )
 
 
-@router.post("/coach", response_model=CoachResponse, dependencies=[Depends(ai_guard)])
-def coach(body: CoachRequest, client: SnowchatClient = Depends(get_snowchat_client)) -> CoachResponse:
-    """깔때기 질문으로 학생의 소재를 끌어내고, 끝에 학생 답을 인용한 소재 메모와 글의 구성을 제안한다.
-
-    경험 목록을 붙여 넣으면 그 안에서 문항·평가 요소에 맞는 경험을 먼저 추천한다.
-    """
+def _run_coach(body: CoachRequest, client: SnowchatClient):
+    """소재 찾기 한 턴: 요청 검사 → 메시지 조립 → 챗봇 호출. (요청 id, 챗봇 응답, 공고, 문항 번호)를 돌려준다."""
     message = body.message.strip()
     if not message:
         raise HTTPException(status_code=422, detail="메시지를 입력해 주세요.")
@@ -952,14 +989,60 @@ def coach(body: CoachRequest, client: SnowchatClient = Depends(get_snowchat_clie
     scholarship, essays, essay_index = _load(body.scholarship_id, None if whole else body.essay_index, default_first=not whole)
     dday = read_dday(scholarship.id)
     context = with_extra_notes(build_application_context(scholarship, essay_index, dday.school, dday.foundation), scholarship)
+    workspace = coach_uses_workspace()
+    review_mode = body.weak_criteria is not None
+    if review_mode and whole:
+        raise HTTPException(status_code=422, detail="보완 질문은 문항 하나씩 해요. 문항을 골라 주세요.")
+    if review_mode and not workspace:
+        raise HTTPException(status_code=503, detail="보완 질문은 지금 쓸 수 없어요. 잠시 뒤 다시 시도해 주세요.")
+    weak = format_weak_criteria(
+        (w.criterion, w.status, w.advice) for w in (body.weak_criteria or []) if w.status in WEAK_STATUSES
+    )
     messages = build_coach_messages(
         context, message, body.history, body.experiences,
         scope=body.scope, essay_count=len(essays),
         carry_over=None if whole else body.carry_over,
         other_materials=body.other_materials,
+        review_mode=review_mode, weak_criteria=weak, current_draft=body.current_draft,
+        workspace=workspace,
     )
     request_id, result = _call(client, get_settings().snowchat_coach_chatbot_id, "feedback_coach", scholarship.id, messages)
-    return CoachResponse(request_id=request_id, answer=result.content, credits=result.credits, elapsed_ms=result.elapsed_ms)
+    return request_id, result, scholarship, essay_index
+
+
+# 코치가 답 맨 끝에 쓰는 신호 줄. 학생에게는 보이지 않고 서버가 읽어 초안 챗봇을 이어 부른다 (studio/workspace/coach_agent.md 「초안 반영과 수정 요청」).
+_ACTION_LINE = re.compile(r"^\[(초안 반영|초안 수정)\][ \t]*$", re.M)
+
+
+def split_chat_action(answer: str) -> tuple[str, str | None, str]:
+    """코치 답에서 맨 끝의 [초안 반영]/[초안 수정] 블록을 떼어 (학생에게 보일 글, 종류, 본문)을 돌려준다.
+
+    - 종류는 "reflect"(학생이 대화에서 말한 소재를 초안에 반영) / "revise"(초안 문장 수정 요청) / None.
+    - 답 중간에 같은 줄이 있어도 **마지막 것**만 신호로 본다. 본문은 반영이면 「- 」 줄 3개·1,500자, 수정이면 첫 줄·500자까지.
+    - 블록이 있으면 신호로 쓰든 못 쓰든 학생에게 보일 글에서는 항상 뺀다.
+    """
+    matches = list(_ACTION_LINE.finditer(answer))
+    if not matches:
+        return answer.strip(), None, ""
+    last = matches[-1]
+    kind = "reflect" if last.group(1) == "초안 반영" else "revise"
+    rest = answer[last.end():].strip()
+    if kind == "reflect":
+        payload = "\n".join([ln.strip() for ln in rest.splitlines() if ln.strip().startswith("-")][:3])[:1500]
+    else:
+        payload = next((ln.strip() for ln in rest.splitlines() if ln.strip()), "")[:500]
+    return answer[: last.start()].strip(), kind, payload
+
+
+@router.post("/coach", response_model=CoachResponse, dependencies=[Depends(ai_guard)])
+def coach(body: CoachRequest, client: SnowchatClient = Depends(get_coach_client)) -> CoachResponse:
+    """깔때기 질문으로 학생의 소재를 끌어내고, 끝에 학생 답을 인용한 소재 메모와 글의 구성을 제안한다.
+
+    경험 목록을 붙여 넣으면 그 안에서 문항·평가 요소에 맞는 경험을 먼저 추천한다.
+    """
+    request_id, result, _, _ = _run_coach(body, client)
+    answer = split_chat_action(result.content)[0] if coach_uses_workspace() else result.content
+    return CoachResponse(request_id=request_id, answer=answer, credits=result.credits, elapsed_ms=result.elapsed_ms)
 
 
 def _collect_materials(student_id: str | None, exclude_items: list[str], experiences_text: str | None, action: str):
@@ -1001,7 +1084,11 @@ def draft(body: EssayDraftRequest, client: SnowchatClient = Depends(get_draft_cl
     scholarship, essays, essay_index = _load(body.scholarship_id, body.essay_index)
     if essay_index is None:
         raise HTTPException(status_code=422, detail="이 공고는 문항을 찾지 못해서 초안을 쓸 수 없어요. 공고 원문의 양식을 보며 직접 써 주세요.")
-    if (body.revision or "").strip() and not (body.current_draft or "").strip():
+    extra = (body.extra_materials or "").strip() or None
+    revision = body.revision
+    if extra and (body.current_draft or "").strip() and not (revision or "").strip():
+        revision = EXTRA_REVISION  # 편집기에 글이 있으면 보완 소재를 그 글에 반영한다
+    if (revision or "").strip() and not (body.current_draft or "").strip():
         raise HTTPException(status_code=422, detail="고칠 글이 없어요. 초안을 먼저 받거나 써 주세요.")
     essay = essays[essay_index]
     app_info = scholarship.application
@@ -1028,15 +1115,15 @@ def draft(body: EssayDraftRequest, client: SnowchatClient = Depends(get_draft_cl
 
     spread = _spread_note(essays, essay_index, body.other_drafts)
     plan = (body.plan or "").strip() or None
-    plan_quotes = _plan_quotes(plan)
-    if plan_quotes:  # 소재 찾기에서 학생이 말한 소재도 근거로 쓸 수 있다
+    plan_quotes = "\n".join(dict.fromkeys(filter(None, (_plan_quotes(plan) + "\n" + _plan_quotes(extra)).split("\n"))))
+    if plan_quotes:  # 소재 찾기에서 학생이 말한 소재(보완 질문 포함)도 근거로 쓸 수 있다
         sources["plan"], labels["plan"] = plan_quotes, "소재 찾기 대화"
 
     def write(adjust: str | None):
         messages = build_draft_messages(
             context, masters, experiences, body.memo, _limit_phrase(limit) if limit else None, adjust,
             notes=extra_notes_block(scholarship), others=spread, plan=plan,
-            current=body.current_draft if body.revision else None, revision=body.revision,
+            current=body.current_draft if revision else None, revision=revision, extra=extra,
         )
         request_id, result = _call(client, bot_id, "feedback_draft", scholarship.id, messages)
         try:
@@ -1104,6 +1191,69 @@ def draft(body: EssayDraftRequest, client: SnowchatClient = Depends(get_draft_cl
         elapsed_ms=elapsed,
         **base,
     )
+
+
+class ChatRequest(CoachRequest):
+    """한 창 대화(소재 찾기 + 초안 반영). 코치 요청에 초안 요청에 필요한 재료를 더한다. 문항 하나에서만 쓴다."""
+
+    student_id: str | None = Field(default=None, description="주면 프로필의 마스터 자소서를 초안 재료로 쓴다 (`/feedback/draft`와 같음)")
+    exclude_items: list[str] = Field(default_factory=list, max_length=5, description="이 공고에서 뺄 마스터 자소서 항목 id")
+    limit_override: str | None = Field(default=None, max_length=40, description="공고에 분량이 없을 때 학생이 입력한 분량")
+    other_drafts: list[str] = Field(default_factory=list, max_length=8, description="같은 지원서의 다른 문항 글(되풀이 방지)")
+
+
+class ChatResponse(BaseModel):
+    request_id: str
+    answer: str = Field(description="학생에게 보일 코치의 답. 반영·수정 신호 블록은 뺀 글")
+    action: Literal["reflect", "revise"] | None = Field(
+        default=None, description="코치가 초안 반영(reflect)·수정(revise)을 요청해 서버가 초안 챗봇을 이어 불렀으면 그 종류",
+    )
+    draft: EssayDraftResponse | None = Field(default=None, description="action이 있을 때 반영·수정된 초안(`/feedback/draft` 응답과 같은 모양). 화면은 편집기 글을 이것으로 바꾼다")
+    draft_error: str | None = Field(default=None, description="초안 반영·수정이 실패했을 때 학생에게 보일 이유. answer는 그대로 쓸 수 있다")
+    credits: float | None = None
+    elapsed_ms: int
+
+
+@router.post("/chat", response_model=ChatResponse, dependencies=[Depends(ai_guard)])
+def chat(
+    body: ChatRequest,
+    coach_client: SnowchatClient = Depends(get_coach_client),
+    draft_client: SnowchatClient = Depends(get_draft_client),
+) -> ChatResponse:
+    """소재 찾기 대화 한 턴. 코치가 학생 말을 읽고 답하고, 학생이 반영에 동의하거나 요청하면(자연어) 서버가 초안에 이어 반영한다.
+
+    - 의도는 코치(LLM)가 정하고 서버는 코치가 답 끝에 붙인 신호([초안 반영]·[초안 수정])만 읽는다. 키워드로 맞히지 않는다.
+    - 반영은 코치가 정리한 「학생이 대화에서 한 말」을 `extra_materials`로, 수정은 학생 요청을 `revision`으로 `/feedback/draft`에 넘긴다.
+    - 편집기에 글이 없으면(current_draft 없음) 신호는 무시한다. 작성 도우미 챗봇이 연결되지 않았으면 503.
+    - 초안 호출이 실패해도 코치의 답은 그대로 돌려주고 draft_error에 이유를 담는다.
+    """
+    if not coach_uses_workspace():
+        raise HTTPException(status_code=503, detail="한 창 대화는 지금 쓸 수 없어요. 잠시 뒤 다시 시도해 주세요.")
+    if body.scope != "essay":
+        raise HTTPException(status_code=422, detail="한 창 대화는 문항 하나씩 해요. 문항을 골라 주세요.")
+    request_id, result, _, essay_index = _run_coach(body, coach_client)
+    answer, kind, payload = split_chat_action(result.content)
+    credits, elapsed = result.credits, result.elapsed_ms
+    action, draft_resp, draft_error = None, None, None
+    if kind and payload and (body.current_draft or "").strip():
+        action = kind
+        try:
+            draft_resp = draft(
+                EssayDraftRequest(
+                    scholarship_id=body.scholarship_id, essay_index=essay_index, student_id=body.student_id,
+                    exclude_items=body.exclude_items, experiences=body.experiences, limit_override=body.limit_override,
+                    plan=body.carry_over, other_drafts=body.other_drafts, current_draft=body.current_draft,
+                    revision=payload if kind == "revise" else None,
+                    extra_materials=payload if kind == "reflect" else None,
+                ),
+                client=draft_client,
+            )
+            if draft_resp.credits is not None:
+                credits = (credits or 0.0) + draft_resp.credits
+            elapsed += draft_resp.elapsed_ms or 0
+        except HTTPException as exc:
+            draft_error = str(exc.detail)
+    return ChatResponse(request_id=request_id, answer=answer, action=action, draft=draft_resp, draft_error=draft_error, credits=credits, elapsed_ms=elapsed)
 
 
 @router.post("/fit", response_model=FitResponse, dependencies=[Depends(ai_guard)])
