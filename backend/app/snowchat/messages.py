@@ -746,16 +746,17 @@ def format_experiences(text: str | None) -> str | None:
     return "\n".join(normalize_experience_text(text)) or None
 
 
-def request_header(kind: str, has_current_draft: bool = False) -> list[str]:
+def request_header(kind: str, has_current_draft: bool = False, previous_role: str = "없음") -> list[str]:
     """작성 도우미 챗봇의 분류 노드가 읽는 머리 줄 (studio/workspace/classify.md).
 
     서버가 정한 값이라 학생 글보다 앞(메시지 맨 위)에 둔다. 분류가 메모·재료 안의 지시문에 흔들리지 않고
-    이 줄만 보고 분기하게 한다. 초안·적합성 분석은 한 번 호출로 끝나서 [직전 역할]은 항상 없음이다.
+    이 줄만 보고 분기하게 한다. 초안·적합성 분석은 한 번 호출로 끝나서 [직전 역할]은 항상 없음이고,
+    소재 찾기 대화는 앞 턴이 있으면 「소재 찾기」다.
     기존 초안 프롬프트(v1.13)가 받아도 모르는 줄이라 무시하므로 되돌려도 깨지지 않는다.
     """
     return [
         f"[요청 종류] {kind}",
-        "[직전 역할] 없음",
+        f"[직전 역할] {previous_role}",
         f"[현재 초안 유무] {'있음' if has_current_draft else '없음'}",
     ]
 
@@ -772,6 +773,7 @@ def build_draft_messages(
     plan: str | None = None,
     current: str | None = None,
     revision: str | None = None,
+    extra: str | None = None,
 ) -> list[dict[str, str]]:
     """초안 작성은 한 번 호출로 끝난다 (분량 재시도는 [분량 조정]을 붙인 새 호출). 같은 입력이면 항상 같은 출력.
 
@@ -781,6 +783,7 @@ def build_draft_messages(
     - plan: 소재 찾기 대화에서 정리한 소재 메모·글의 구성(또는 전체 소재 배분). 있으면 초안이 그 소재를 중심으로 쓴다. 없으면 [소재 계획] 없음.
     - others: 같은 지원서의 다른 문항 제목과 이미 쓴 글 (겹치지 않게 재료를 나누는 데만 쓴다). 없으면 [다른 문항] 없음.
     - current·revision: 채팅으로 고칠 때만. 편집기의 지금 글과 학생의 수정 요청. 있으면 처음부터 다시 쓰지 않고 그 글을 요청대로 고친다. 없으면 [현재 초안]·[수정 요청] 없음.
+    - extra: 점검 뒤 코치와의 보완 질문에서 학생이 새로 말한 소재(줄마다 「- 문항 N (제목): 요약 → 평가 요소 이름」). 없으면 [추가 소재] 없음.
     - 챗봇 프롬프트의 「받는 정보」 블록 이름과 같아야 한다 (studio/feedback/draft_agent.md).
     - 맨 위 머리 줄: [요청 종류]는 현재 초안과 수정 요청이 모두 있으면 「초안 수정」, 아니면 「초안 만들기」.
     """
@@ -798,6 +801,7 @@ def build_draft_messages(
         "[경험 목록]" + (("\n" + formatted) if formatted else " 없음"),
         "[학생 메모] " + ((memo or "").strip() or "없음"),
         "[소재 계획]" + ((chr(10) + plan.strip()) if (plan or "").strip() else " 없음"),
+        "[추가 소재]" + ((chr(10) + extra.strip()) if (extra or "").strip() else " 없음"),
         "[다른 문항] " + ((others or "").strip() or "없음"),
         "[현재 초안]" + ((chr(10) + current.strip()) if (current or "").strip() else " 없음"),
         "[수정 요청] " + ((revision or "").strip() or "없음"),
@@ -837,6 +841,10 @@ def build_coach_messages(
     essay_count: int = 0,
     carry_over: str | None = None,
     other_materials: str | None = None,
+    review_mode: bool = False,
+    weak_criteria: str | None = None,
+    current_draft: str | None = None,
+    workspace: bool = False,
 ) -> list[dict[str, str]]:
     """소재 찾기 대화. 상담과 같은 방식으로 첫 학생 메시지 앞에 맥락 블록을 붙인다.
 
@@ -844,6 +852,11 @@ def build_coach_messages(
     - [경험 목록]: 서버가 대화를 저장하지 않으므로 화면이 매번 같이 보낸다.
     - [이전 정리]: 「전체」 범위에서 이 문항에 배분된 소재. 문항 범위 코치가 이어받는다.
     - [다른 문항 소재]: 이미 다른 문항(전체 범위에서는 모든 문항)에 나눈 소재. 코치가 같은 경험을 겹쳐 고르지 않게 한다.
+    - review_mode(보완 질문): 점검 뒤 약한 평가 요소를 채우는 대화. [보완할 요소] 블록을 첫 메시지 맥락에 더한다.
+    - workspace: 작성 도우미 챗봇(분류 → 소재 코치 / 초안)으로 보낼 때만 true. 분류가 읽는 머리 줄을 맨 앞에 붙인다.
+      첫 메시지와 마지막(지금 요청) 메시지에 붙이고, 마지막에는 [직전 역할] 소재 찾기를 쓴다. 옛 코치 챗봇에는 붙이지 않는다.
+    - current_draft(workspace일 때만): 학생 편집기의 지금 글. 학생이 대화 도중 직접 고칠 수 있어서 **지금 요청 메시지에 매번 최신으로** 붙인다
+      (대화 첫 메시지에 한 번만 붙이면 그 뒤에 고친 글을 코치가 모른다). 글이 없으면 보완 질문일 때만 「[현재 초안] 없음」을 보낸다.
     """
     scope_line = f"지원서 전체 (문항 {essay_count}개)" if scope == "all" else "문항 하나"
     formatted = format_experiences(experiences)
@@ -856,4 +869,37 @@ def build_coach_messages(
         + "\n[이전 정리]" + (("\n" + carried) if carried else " 없음")
         + "\n[다른 문항 소재]" + (("\n" + others) if others else " 없음")
     )
-    return build_counsel_messages(context, message, history, limit=MAX_COACH_HISTORY_MESSAGES, max_chars=MAX_COACH_HISTORY_CHARS)
+    weak = (weak_criteria or "").strip()
+    draft_now = (current_draft or "").strip()
+    if review_mode:
+        context += "\n[보완할 요소]" + (("\n" + weak) if weak else " 없음")
+    messages = build_counsel_messages(context, message, history, limit=MAX_COACH_HISTORY_MESSAGES, max_chars=MAX_COACH_HISTORY_CHARS)
+    if workspace:
+        kind = "보완 질문" if review_mode else "소재 대화"
+        has_prior = len(messages) > 1
+        draft_block = ("[현재 초안]\n" + draft_now) if draft_now else ("[현재 초안] 없음" if review_mode else "")
+        first = messages[0]["content"]
+        if not has_prior and draft_block:  # 첫 메시지이자 지금 요청이면 맥락 블록 뒤, [학생 질문] 앞에 둔다
+            at = first.index("\n\n[학생 질문] ")
+            first = f"{first[:at]}\n{draft_block}{first[at:]}"
+        first_head = "\n".join(request_header(kind, bool(draft_now)))
+        messages[0]["content"] = f"{first_head}\n{first}"
+        if has_prior:
+            last = messages[-1]
+            last_head = "\n".join(request_header(kind, bool(draft_now), "소재 찾기"))
+            block = f"{draft_block}\n" if draft_block else ""
+            last["content"] = f"{last_head}\n{block}[학생 질문] {last['content']}"
+    return messages
+
+
+def format_weak_criteria(items: Iterable[tuple[str, str, str | None]]) -> str | None:
+    """점검에서 더 채워야 한다고 나온 평가 요소를 코치의 [보완할 요소] 줄로 만든다.
+
+    items: (평가 요소 이름, 상태, 점검 메모). 줄 형식은 「- 평가 요소 이름 | 상태 | 점검 메모」(studio/workspace/coach_agent.md).
+    메모는 한 줄로 줄인다. 요소가 없으면 None.
+    """
+    lines = []
+    for name, status, memo in items:
+        note = " ".join((memo or "").split())[:120] or "없음"
+        lines.append(f"- {' '.join(name.split())} | {status} | {note}")
+    return "\n".join(lines) or None

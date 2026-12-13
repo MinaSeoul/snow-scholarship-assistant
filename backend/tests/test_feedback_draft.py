@@ -629,6 +629,47 @@ def test_draft_request_says_none_without_extra_notes(configured):
     assert "[기타 확인 사항] 없음" in fake.calls[0][1][0]["content"]
 
 
+# ---------- 점검 뒤 보완 소재 ([추가 소재]) ----------
+
+EXTRA = "- 문항 1 (자기소개서 1): 후배 두 명이 수련회에서 처음 발표하도록 도운 일 → 지원 동기"
+
+
+def test_extra_materials_are_sent_as_their_own_block_and_default_to_none(configured):
+    fake = use(SeqClient(draft_json()))
+    assert post(experiences=EXP).status_code == 200
+    assert "[추가 소재] 없음" in fake.calls[0][1][0]["content"]
+    fake = use(SeqClient(draft_json()))
+    assert post(experiences=EXP, extra_materials=EXTRA).status_code == 200
+    assert f"[추가 소재]\n{EXTRA}" in fake.calls[0][1][0]["content"]
+
+
+def test_extra_materials_with_current_draft_edit_that_draft_without_a_revision(configured):
+    fake = use(SeqClient(draft_json()))
+    r = post(experiences=EXP, extra_materials=EXTRA, current_draft="저는 청년회 총무였습니다.")
+    assert r.status_code == 200, r.text
+    content = fake.calls[0][1][0]["content"]
+    assert content.startswith("[요청 종류] 초안 수정\n")
+    assert "[수정 요청] 보완한 소재를 반영해 주세요." in content
+    assert "[현재 초안]\n저는 청년회 총무였습니다." in content
+
+
+def test_extra_materials_without_current_draft_build_a_new_draft(configured):
+    fake = use(SeqClient(draft_json()))
+    assert post(experiences=EXP, extra_materials=EXTRA).status_code == 200
+    content = fake.calls[0][1][0]["content"]
+    assert content.startswith("[요청 종류] 초안 만들기\n") and "[수정 요청] 없음" in content
+
+
+def test_extra_materials_summary_is_accepted_as_evidence(configured):
+    quote = "후배 두 명이 수련회에서 처음 발표하도록 도운 일"
+    reply = draft_json(paragraphs=[{"text": ("가" * 799) + ".", "shows": "문항", "sources": [{"from": "plan", "quote": quote}]}])
+    use(SeqClient(reply))
+    para = post(experiences=EXP, extra_materials=EXTRA).json()["paragraphs"][0]
+    assert para["sources"] == [{"source": "plan", "label": "소재 찾기 대화", "quote": quote}]
+    use(SeqClient(reply))  # 보완 소재가 없으면 같은 인용은 재료에 없어 지워진다
+    assert post(experiences=EXP).json()["paragraphs"][0]["sources"] == []
+
+
 # ---------- 채팅으로 고치기 ----------
 
 def test_revision_sends_current_draft_and_request(configured):
