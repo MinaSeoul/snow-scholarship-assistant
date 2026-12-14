@@ -1,6 +1,7 @@
 {
   "student_id": "VS-0001",
   "display_name": "눈송이",
+  "student_number": "2312345",
   "scenario_description": "자동 판정 조건을 가장 많이 충족하는 경제학부 2학년 학생 (지원 가능 대표, 시연용)",
   "demo_only": true,
   "email": "noonsong0522@sookmyung.ac.kr",

@@ -88,6 +88,10 @@ class VirtualStudent(_Base):
     # 식별·데모 정보
     student_id: StudentId = Field(examples=["VS-0001"])
     display_name: str
+    student_number: Optional[str] = Field(
+        default=None, pattern=r"^\d{7}$", examples=["2312345"],
+        description="화면·수혜 학생 CSV에 보이는 학번 (시연용 가상 값). 내부 키는 student_id 그대로",
+    )
     scenario_description: Optional[str] = None
     demo_only: bool = True
     email: Optional[str] = Field(

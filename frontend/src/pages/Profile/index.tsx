@@ -70,7 +70,7 @@ export default function ProfilePage() {
       <PageTitle eyebrow="MY PAGE" title="마이페이지" description="장학금 자격 확인에 쓰는 학생 정보와 지원서 작성에 쓰는 내 자료를 관리해요." />
       <div className="mb-6 flex flex-wrap items-center gap-4 rounded-xl border bg-white px-4 py-6 sm:px-5">
         <div className="grid h-12 w-12 shrink-0 place-items-center rounded-xl bg-primary text-white"><GraduationCap className="h-6 w-6" /></div>
-        <div className="min-w-0 flex-1"><h2 className={SECTION_TITLE}>{student.display_name}</h2><p className="text-xs font-semibold text-slate-600">{student.student_id}</p></div>
+        <div className="min-w-0 flex-1"><h2 className={SECTION_TITLE}>{student.display_name}</h2><p className="text-xs font-semibold text-slate-600">{student.student_number ?? student.student_id}</p></div>
         <Button variant="outline" className="h-8 border-purple-200 px-3.5 text-[13px] text-primary hover:bg-purple-50" onClick={logout}><LogOut className="h-4 w-4" />로그아웃</Button>
       </div>
       <div role="tablist" aria-label="마이페이지 메뉴" className="mb-8 grid grid-cols-3 rounded-xl bg-slate-100 p-1 sm:inline-grid sm:min-w-[30rem]">

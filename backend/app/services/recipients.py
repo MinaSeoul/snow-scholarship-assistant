@@ -21,6 +21,7 @@ class Recipient(BaseModel):
     name: str
     student_id: str
     amount: int | None
+    student_number: str | None = None  # 화면·CSV에 보이는 학번. 없으면 student_id를 쓴다
     # 장학팀이 공식 기록(포털 장학 이력)과 학생 자기 신고(나의 장학금의 수혜 확정)를 구분하게 한다.
     # 학생 API는 인증 없이 student_id만 받으므로(가상 포털), 학생 입력은 확인 전 자료로 본다.
     source: str = SOURCE_PORTAL
@@ -35,7 +36,8 @@ def list_recipients(base: Scholarship) -> list[Recipient]:
     name = normalize_query(base.name)
     unique = sum(normalize_query(s.name) == name for s in load_base_scholarships()) == 1
     rows = [
-        Recipient(name=student.display_name, student_id=student.student_id, amount=item.amount)
+        Recipient(name=student.display_name, student_id=student.student_id, amount=item.amount,
+                  student_number=student.student_number)
         for student in list_students()
         for item in student.scholarship_history or []
         if (item.scholarship_id == base.id if item.scholarship_id else unique and normalize_query(item.scholarship_name) == name)
@@ -51,7 +53,8 @@ def list_recipients(base: Scholarship) -> list[Recipient]:
         if student is None:  # 가상 학생 목록에서 빠진 학생
             continue
         index[student_id] = len(rows)
-        rows.append(Recipient(name=student.display_name, student_id=student_id, amount=amount, source=SOURCE_STUDENT))
+        rows.append(Recipient(name=student.display_name, student_id=student_id, amount=amount, source=SOURCE_STUDENT,
+                              student_number=student.student_number))
     return rows
 
 
@@ -64,6 +67,6 @@ def to_csv(recipients: list[Recipient]) -> bytes:
     writer = csv.writer(out)
     writer.writerow(["이름", "학번", "금액", "출처"])
     writer.writerows(
-        [_cell(r.name), _cell(r.student_id), "" if r.amount is None else r.amount, r.source] for r in recipients
+        [_cell(r.name), _cell(r.student_number or r.student_id), "" if r.amount is None else r.amount, r.source] for r in recipients
     )
     return out.getvalue().encode("utf-8-sig")

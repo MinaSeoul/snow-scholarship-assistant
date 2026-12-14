@@ -59,13 +59,13 @@ def test_csv_format():
 
 
 def test_api(auth):
-    path = "/admin/scholarships/EX-2026-024"
+    path = "/admin/scholarships/EX-2026-008"
     assert client.get(f"{path}/recipients.csv").status_code == 401
     detail = client.get(path, headers=auth).json()
     res = client.get(f"{path}/recipients.csv", headers=auth)
     rows = res.content.decode("utf-8-sig").splitlines()
     assert res.headers["content-type"].startswith("text/csv")
-    assert detail["recipient_count"] == len(rows) - 1 == 3
+    assert detail["recipient_count"] == len(rows) - 1 == 1
     assert rows[0] == "이름,학번,금액,출처"
-    assert "가상 학생 06,VS-0006,2000000,포털" in rows
+    assert "김서윤,2513087,1000000,포털" in rows  # 학번은 화면용 학번(student_number)
     assert client.get("/admin/scholarships/NONE/recipients.csv", headers=auth).status_code == 404

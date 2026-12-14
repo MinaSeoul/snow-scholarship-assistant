@@ -326,10 +326,14 @@ def create_award_check(engine: Engine, application_id: int, notification: dict, 
             return False
 
 
-def reset_demo_state(engine: Engine, student_id: str, scholarship_id: str, now: str) -> dict[str, int]:
+def reset_demo_state(
+    engine: Engine, student_id: str, scholarship_id: str, now: str, awarded: list[dict] | None = None,
+) -> dict[str, int]:
     """시연 직전 초기화 (한 트랜잭션): 학생 활동 기록을 비우고, 시연 학생에게 지원 준비 중 1건을 넣는다.
 
     비우는 것: 지원·수혜 기록, 관심 공고, 알림함, 마감 알림 기록. 공고·관리자 수정·동의·프로필 입력은 그대로 둔다.
+    awarded: 다른 학생들이 '나의 장학금'에서 수혜 확정을 입력해 둔 기록
+        [{"student_id", "scholarship_id", "amount", "applied_at", "result_at"}]
     """
     with Session(engine) as db, db.begin():
         counts = {
@@ -341,6 +345,10 @@ def reset_demo_state(engine: Engine, student_id: str, scholarship_id: str, now: 
         }
         db.add(ApplicationRow(student_id=student_id, scholarship_id=scholarship_id, status="applying",
                               alert_enabled=True, from_scrap=False, applied_at=now))
+        for item in awarded or []:
+            db.add(ApplicationRow(student_id=item["student_id"], scholarship_id=item["scholarship_id"], status="awarded",
+                                  alert_enabled=False, from_scrap=False, applied_at=item["applied_at"],
+                                  result_at=item["result_at"], amount=item["amount"], asked_at=item["result_at"]))
     return counts
 
 

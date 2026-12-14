@@ -62,7 +62,17 @@ def run_deadline_alerts(x_cron_token: str | None = Header(default=None)) -> RunR
 # ---------- 시연 직전 초기화 ----------
 
 DEMO_STUDENT = "VS-0001"
-DEMO_AWARD_SCHOLARSHIP = "IN-2026-004"  # 결과 발표(11/27)가 지난 공고 → 시연 기준일 11/28에 수혜 여부 알림이 뜬다 (눈송이가 지원할 수 있는 공고)
+DEMO_AWARD_SCHOLARSHIP = "IN-2026-004"
+# 다른 학생들이 '나의 장학금'에서 수혜 확정을 입력해 둔 기록 (관리자 수혜 학생 CSV에 '학생 입력'으로 보인다)
+# 인석장학금(EX-2026-024): 11/26 마감, 학기당 200만 원
+DEMO_AWARDED = [
+    {"student_id": "VS-0006", "scholarship_id": "EX-2026-024", "amount": 2000000,
+     "applied_at": "2026-11-19T21:14:00+09:00", "result_at": "2026-11-27T19:42:00+09:00"},
+    {"student_id": "VS-0007", "scholarship_id": "EX-2026-024", "amount": 2000000,
+     "applied_at": "2026-11-20T13:05:00+09:00", "result_at": "2026-11-27T21:08:00+09:00"},
+    {"student_id": "VS-0010", "scholarship_id": "EX-2026-024", "amount": 2000000,
+     "applied_at": "2026-11-21T10:37:00+09:00", "result_at": "2026-11-27T23:16:00+09:00"},
+]  # 결과 발표(11/27)가 지난 공고 → 시연 기준일 11/28에 수혜 여부 알림이 뜬다 (눈송이가 지원할 수 있는 공고)
 
 
 class DemoResetRequest(BaseModel):
@@ -83,7 +93,7 @@ class DemoResetResponse(BaseModel):
 def reset_demo(body: DemoResetRequest | None = None, x_cron_token: str | None = Header(default=None)) -> DemoResetResponse:
     """시연 직전 초기화. 시연 모드(DEMO_TODAY)에서만 동작한다 (실제 운영 데이터를 실수로 지우지 않게).
 
-    테스트로 쌓인 지원·수혜 기록, 관심 공고, 알림함, 마감 알림 기록을 비우고,
+    테스트로 쌓인 지원·수혜 기록, 관심 공고, 알림함, 마감 알림 기록을 비우고, 다른 학생들의 수혜 확정 입력(DEMO_AWARDED)을 넣고,
     시연 학생에게 '결과 발표가 지난 공고'를 지원 준비 중으로 1건 넣는다. 학생이 알림함을 열면 수혜 여부 알림이 생긴다.
     admin_history가 true면 공고별 관리자 수정 내역(등록 → 검수 수정 → 승인)을 기준일 전 시각으로 다시 넣는다
     (리허설 중에 관리자가 한 수정·승인은 지워진다. 관리자가 직접 등록한 공고는 그대로).
@@ -100,7 +110,9 @@ def reset_demo(body: DemoResetRequest | None = None, x_cron_token: str | None = 
         raise HTTPException(status_code=404, detail="가상 학생을 찾을 수 없습니다.")
     if get_scholarship(body.scholarship_id) is None:
         raise HTTPException(status_code=404, detail="장학금을 찾을 수 없습니다.")
-    cleared = repository.reset_demo_state(engine, body.student_id, body.scholarship_id, now_kst().isoformat(timespec="seconds"))
+    awarded = [a for a in DEMO_AWARDED if a["student_id"] != body.student_id and get_student(a["student_id"]) is not None]
+    cleared = repository.reset_demo_state(engine, body.student_id, body.scholarship_id, now_kst().isoformat(timespec="seconds"),
+                                          awarded)
     history = 0
     if body.admin_history:
         from app.services.demo_admin import seed_admin_history

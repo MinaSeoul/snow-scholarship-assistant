@@ -27,7 +27,7 @@ from app.services.portal_import import NOT_PROVIDED_BY_PORTAL
 
 log = logging.getLogger("ssa.profile_edits")
 
-IDENTITY_FIELDS: tuple[str, ...] = ("student_id", "display_name", "scenario_description", "demo_only")
+IDENTITY_FIELDS: tuple[str, ...] = ("student_id", "display_name", "student_number", "scenario_description", "demo_only")
 SSA_FIELDS: tuple[str, ...] = tuple(NOT_PROVIDED_BY_PORTAL)
 PORTAL_FIELDS: tuple[str, ...] = tuple(
     name for name in VirtualStudent.model_fields if name not in IDENTITY_FIELDS and name not in SSA_FIELDS

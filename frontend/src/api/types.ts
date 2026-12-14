@@ -4551,6 +4551,12 @@ export interface components {
             student_id: string;
             /** Display Name */
             display_name: string;
+            /**
+             * Student Number
+             * @description 화면·수혜 학생 CSV에 보이는 학번 (시연용 가상 값). 내부 키는 student_id 그대로
+             * @example 2312345
+             */
+            student_number?: string | null;
             /** Scenario Description */
             scenario_description?: string | null;
             /**

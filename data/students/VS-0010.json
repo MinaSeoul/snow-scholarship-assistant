@@ -1,6 +1,7 @@
 {
   "student_id": "VS-0010",
-  "display_name": "가상 학생 10",
+  "display_name": "응우옌 티 린",
+  "student_number": "2541792",
   "scenario_description": "베트남 국적의 부모모두외국인전형 학생",
   "demo_only": true,
   "email": "vs0010@sookmyung.ac.kr",
@@ -27,16 +28,7 @@
   "admission_type": "부모모두외국인전형",
   "program_length_years": 4,
   "income_bracket": 3,
-  "scholarship_history": [
-    {
-      "scholarship_name": "2026학년도 하반기 인석장학금 장학생 선발 안내",
-      "scholarship_id": "EX-2026-024",
-      "benefit_type": "등록금",
-      "semester": "2026-2",
-      "amount": 2000000,
-      "currently_receiving": true
-    }
-  ],
+  "scholarship_history": [],
   "birth_date": "2005-06-11",
   "nationality": "베트남",
   "hometown_region": null,

@@ -1,6 +1,7 @@
 {
   "student_id": "VS-0007",
-  "display_name": "가상 학생 07",
+  "display_name": "이하린",
+  "student_number": "2526541",
   "scenario_description": "소득구간만 아직 입력하지 않은 재학생",
   "demo_only": true,
   "email": "vs0007@sookmyung.ac.kr",
@@ -27,16 +28,7 @@
   "admission_type": "신입",
   "program_length_years": 4,
   "income_bracket": null,
-  "scholarship_history": [
-    {
-      "scholarship_name": "2026학년도 하반기 인석장학금 장학생 선발 안내",
-      "scholarship_id": "EX-2026-024",
-      "benefit_type": "등록금",
-      "semester": "2026-2",
-      "amount": 2000000,
-      "currently_receiving": true
-    }
-  ],
+  "scholarship_history": [],
   "birth_date": "2005-12-24",
   "nationality": "대한민국",
   "hometown_region": "서울특별시",

@@ -110,6 +110,18 @@ def test_reset_puts_admin_history_before_the_demo_day(db, demo, monkeypatch):
     assert any(c["label"] == "자격 조건" and "현재 학년" in c["after"] for c in edit["changes"])
 
 
+def test_reset_puts_student_reported_awards(db, demo, monkeypatch):
+    client.post("/internal/demo/reset", headers=TOKEN)
+    res = client.get("/admin/scholarships/EX-2026-024/recipients.csv", headers=_admin_headers(monkeypatch))
+    rows = res.content.decode("utf-8-sig").splitlines()
+    assert rows == [
+        "이름,학번,금액,출처",
+        "김서윤,2513087,2000000,학생 입력",
+        "이하린,2526541,2000000,학생 입력",
+        "응우옌 티 린,2541792,2000000,학생 입력",
+    ]
+
+
 def test_reset_can_skip_admin_history(db, demo):
     assert client.post("/internal/demo/reset", headers=TOKEN, json={"admin_history": False}).json()["admin_history"] == 0
 
