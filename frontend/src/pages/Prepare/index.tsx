@@ -49,7 +49,7 @@ function useCheckedDocuments(studentId: string, scholarshipId: string) {
   const key = `ssa.prepare.${studentId}.${scholarshipId}`;
   const [checked, setChecked] = useState<string[]>(() => {
     try {
-      return JSON.parse(window.localStorage.getItem(key) ?? "[]") as string[];
+      return (JSON.parse(window.localStorage.getItem(key) ?? "[]") as string[]).map((k) => k.replace(/#\d+$/, ""));
     } catch {
       return [];
     }
@@ -77,8 +77,13 @@ function sortDocuments(items: DocumentItem[]): DocumentItem[] {
   });
 }
 
-function docKey(item: DocumentItem, index: number) {
-  return `${item.name}#${index}`;
+function docKeys(items: DocumentItem[]): Map<DocumentItem, string> {
+  const seen = new Map<string, number>();
+  return new Map(items.map((item) => {
+    const n = seen.get(item.name) ?? 0;
+    seen.set(item.name, n + 1);
+    return [item, n ? `${item.name}::${n}` : item.name];
+  }));
 }
 
 /* ---------- 왼쪽: 서류 체크리스트 ---------- */
@@ -87,7 +92,7 @@ function DocumentStep({ item, done, onToggle }: { item: DocumentItem; done: bool
   const url = safeUrl(item.issuer?.url);
   const { title, detail } = splitName(documentLabel(item.name));
   return (
-    <li className="bg-white px-4 py-4 sm:px-5">
+    <li className="bg-white px-4 py-2.5 sm:px-5">
       <div className="flex items-start gap-3">
         <button
           type="button"
@@ -95,16 +100,16 @@ function DocumentStep({ item, done, onToggle }: { item: DocumentItem; done: bool
           aria-pressed={done}
           aria-label={done ? `${documentLabel(item.name)} 준비 완료 (눌러서 해제)` : `${documentLabel(item.name)} 준비했으면 체크`}
           title={done ? "준비 완료 (눌러서 해제)" : "준비했으면 체크"}
-          className="-ml-2 -mt-2 grid h-11 w-10 shrink-0 place-items-center rounded-lg focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-purple-300"
+          className="-ml-2 -mt-1.5 grid h-9 w-9 shrink-0 place-items-center rounded-lg focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-purple-300"
         >
           {done ? <Check className="h-5 w-5 text-eligible" strokeWidth={3} aria-hidden /> : <Square className="h-5 w-5 text-slate-400" aria-hidden />}
         </button>
         <div className="min-w-0 flex-1">
           <div className="flex flex-wrap items-start justify-between gap-x-3 gap-y-1">
-            <h3 className="text-wrap-ko flex min-w-0 flex-wrap items-center gap-2 text-[17px] font-bold leading-7">
+            <h3 className="text-wrap-ko flex min-w-0 flex-wrap items-center gap-2 text-[15px] font-bold leading-6">
               <span className={cn(done ? "text-ink-sub line-through" : "text-slate-900")}>{title}</span>
             </h3>
-            {url && <span className="shrink-0 leading-7"><TextLink href={url}>발급처</TextLink></span>}
+            {url && <span className="shrink-0 text-sm leading-6"><TextLink href={url}>발급처</TextLink></span>}
           </div>
           {detail && <ItemFact label="안내">{detail}</ItemFact>}
           {item.kind === "issuer" && item.issuer && (
@@ -135,24 +140,25 @@ function ChecklistSection({ documents, failed, studentId, scholarship, dday }: {
   const [guide, setGuide] = useState<CompletionGuide | null>(null);
   const [copied, setCopied] = useState(false);
   const items = useMemo(() => sortDocuments((documents?.documents ?? []).filter((d) => !isPlaceholderDocument(d.name))), [documents]);
-  const keyOf = useMemo(() => new Map(items.map((item, i) => [item, docKey(item, i)])), [items]);
+  const keyOf = useMemo(() => docKeys(items), [items]);
+  const keyFor = (item: DocumentItem) => keyOf.get(item) ?? item.name;
   const requiredGroups = [
     { label: "필수", items: items.filter((item) => item.required) },
     { label: "선택", items: items.filter((item) => !item.required) },
   ].filter((group) => group.items.length > 0);
-  const doneCount = items.filter((item, i) => checked.includes(docKey(item, i))).length;
+  const doneCount = items.filter((item) => checked.includes(keyFor(item))).length;
   const percent = items.length ? Math.round((doneCount / items.length) * 100) : 0;
   const app = scholarship.application;
   const submitUrl = safeUrl(app?.submit_url);
   const basisName = documents?.basis === "school" ? "교내" : documents?.basis === "foundation" ? "재단" : null;
   // 필수 서류(필수가 없으면 전체)를 다 체크한 「그 순간」에만 띄운다. 이미 다 체크된 채로 들어오면 띄우지 않는다
-  const goalKeys = (items.some((item) => item.required) ? items.filter((item) => item.required) : items).map((item) => docKey(item, items.indexOf(item)));
+  const goalKeys = (items.some((item) => item.required) ? items.filter((item) => item.required) : items).map(keyFor);
   const onToggle = async (key: string) => {
     const wasDone = goalKeys.length > 0 && goalKeys.every((k) => checked.includes(k));
     const next = checked.includes(key) ? checked.filter((k) => k !== key) : [...checked, key];
     toggle(key);
     if (wasDone || goalKeys.length === 0 || !goalKeys.every((k) => next.includes(k))) return;
-    setGuide(await buildGuide(scholarship, studentId, dday, items.some((item, i) => !item.required && !next.includes(docKey(item, i)))));
+    setGuide(await buildGuide(scholarship, studentId, dday, items.some((item) => !item.required && !next.includes(keyFor(item)))));
   };
   const copyChecklist = async () => {
     try {
@@ -218,7 +224,7 @@ function ChecklistSection({ documents, failed, studentId, scholarship, dday }: {
                     )}
                     <ol className="divide-y divide-slate-100">
                       {group.map((item) => {
-                        const key = keyOf.get(item) ?? item.name;
+                        const key = keyFor(item);
                         return <DocumentStep key={key} item={item} done={checked.includes(key)} onToggle={() => void onToggle(key)} />;
                       })}
                     </ol>
@@ -404,7 +410,7 @@ function WritingSummary({ scholarship, studentId }: { scholarship: ScholarshipDe
 
 function checklistText(name: string, documents: DocumentsResult | null, checked: string[]): string {
   const items = sortDocuments((documents?.documents ?? []).filter((d) => !isPlaceholderDocument(d.name)));
-  const keyOf = new Map(items.map((item, i) => [item, docKey(item, i)]));
+  const keyOf = docKeys(items);
   const lines: string[] = [`# ${name} 서류 체크리스트`];
   for (const [label, group] of [["필수", items.filter((d) => d.required)], ["선택", items.filter((d) => !d.required)]] as const) {
     if (group.length === 0) continue;
@@ -459,7 +465,7 @@ export default function PreparePage() {
     <Layout>
       {(error || !scholarship) && (
         <Link to={`/scholarships/${encodeURIComponent(scholarshipId)}`} className="mb-5 inline-flex items-center gap-1 text-sm font-semibold text-slate-500 hover:text-slate-900">
-          <ArrowLeft className="h-4 w-4" />결과 상세로
+          <ArrowLeft className="h-4 w-4" />공고 상세로
         </Link>
       )}
       {error ? (
@@ -472,7 +478,7 @@ export default function PreparePage() {
             eyebrow="APPLICATION PREP"
             title="지원 준비"
             description={scholarship.name}
-            back={{ to: `/scholarships/${encodeURIComponent(scholarshipId)}`, label: "결과 상세로" }}
+            back={{ to: `/scholarships/${encodeURIComponent(scholarshipId)}`, label: "공고 상세로" }}
             action={<>
               <ApplyButton scholarshipId={scholarship.id} scholarshipName={scholarship.name} size="large" />
               {scholarship.rolling ? (
