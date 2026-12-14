@@ -412,7 +412,7 @@ export default function AdminEditPage() {
             <div className="mt-2 flex flex-wrap items-center justify-between gap-2 border-t border-slate-100 pt-4 text-sm">
               {sourceUrl && <a href={sourceUrl} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 font-bold text-primary hover:underline">공고 원문 보기 <ExternalLink className="h-4 w-4" /></a>}
               <Button variant="outline" size="sm" disabled={!detail?.recipient_count} onClick={() => void handleRecipients()}>
-                <Download className="h-3.5 w-3.5" />{detail?.recipient_count ? `수혜 학생 ${detail.recipient_count}명 CSV` : "수혜 학생 없음"}
+                <Download className="h-3.5 w-3.5" />수혜 학생 CSV
               </Button>
             </div>
           </section>
