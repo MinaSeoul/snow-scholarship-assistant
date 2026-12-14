@@ -377,7 +377,7 @@ function Writer({
           setUndoDrafts((prev) => ({ ...prev, [index]: essay.draft }));
           updateEssay(index, { draft: text.slice(0, DRAFT_MAX) });
           const count = res.draft.count?.chars_with_spaces ?? text.length;
-          notes.push(`아래 「초안 쓰기」 칸의 글에 반영했어요. (${count.toLocaleString()}자) 마음에 안 들면 직접 고치거나 다시 말씀해 주세요.${res.draft.length_note ? `\n${res.draft.length_note}` : ""}`);
+          notes.push(`위 「초안 쓰기」 칸의 글에 반영했어요. (${count.toLocaleString()}자) 마음에 안 들면 직접 고치거나 다시 말씀해 주세요.${res.draft.length_note ? `\n${res.draft.length_note}` : ""}`);
         } else {
           notes.push("고친 글을 받지 못했어요. 요청을 조금 바꿔서 다시 말씀해 주세요.");
         }
