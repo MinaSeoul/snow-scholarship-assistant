@@ -141,4 +141,10 @@ def test_demo_admin_history_stays_between_posting_and_deadline():
             assert times[0][:10] >= base.recruit_start.date().isoformat(), r["scholarship_id"]
         deadlines = [d for d in (base.deadlines.school, base.deadlines.foundation) if d]
         if deadlines:
-            assert times[-1][:10] <= max(deadlines).date().isoformat(), r["scholarship_id"]
+            due = min(deadlines).date()
+            assert times[-1][:10] < due.isoformat(), r["scholarship_id"]  # 학생이 맞춰야 하는 첫 마감 전에 끝난다
+            approved = next(e["at"] for e in r["entries"] if e["action"] == "approve")
+            short = base.recruit_start and (due - base.recruit_start.date()).days < 10
+            assert short or (due - date.fromisoformat(approved[:10])).days >= 7, r["scholarship_id"]  # 마감 1주 이상 전 승인
+        assert all(date.fromisoformat(e["at"][:10]).weekday() < 5 for e in r["entries"]), r["scholarship_id"]
+        assert r["last_verified_at"] == times[-1]

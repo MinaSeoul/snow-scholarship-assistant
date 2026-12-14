@@ -61,6 +61,16 @@ def condition_change(diff: dict) -> dict | None:
     return {"key": "conditions", "label": "자격 조건", "before": "\n".join(before), "after": "\n".join(after)}
 
 
+# 승인 뒤 한 번 더 손본 공고 (너무 많지 않게). edit: 수정 반영, recheck: 바뀐 것 없이 확인 완료
+FOLLOWUP = {
+    "EX-2026-004": "edit",
+    "EX-2026-019": "edit",
+    "IN-2026-002": "edit",
+    "EX-2026-006": "recheck",
+    "IN-2026-003": "recheck",
+}
+
+
 def main() -> None:
     report = json.loads(REPORT_PATH.read_text(encoding="utf-8"))
     condition_diffs = report.get("condition_diffs", {})
@@ -75,7 +85,7 @@ def main() -> None:
             ]
         if base.id in condition_diffs and (item := condition_change(condition_diffs[base.id])):
             changes.append(item)
-        # 기준일 2~13일 전에 등록. 3건 중 1건은 다음 날 승인, 4건 중 1건은 기준일 전날 원문을 다시 확인
+        # 날짜는 demo_admin.py가 게시일·마감일·기준일에 맞춰 정한다. 여기 값은 공고마다 날짜·시각을 다르게 하는 값
         records.append({
             "scholarship_id": base.id,
             "days_before": 2 + (index * 5) % 12,
@@ -83,12 +93,14 @@ def main() -> None:
             "edit_minutes": 25 + (index * 7) % 50,
             "approve_next_day": index % 3 == 0,
             "approve_at": f"{14 + index % 4:02d}:{(index * 23) % 60:02d}",
-            "recheck": index % 4 == 1,
+            "followup": FOLLOWUP.get(base.id),
             "changes": changes,
         })
     payload = {
         "description": "시연용 관리자 수정 내역. 내용은 검수 전 추출 초안(커밋 c3d1c6a data/staging)과 승인본의 실제 차이. "
-                       "시각은 시연 초기화가 시연 기준일(DEMO_TODAY)에서 days_before일 전으로 정한다. 작업자는 모두 장학팀 관리자.",
+                       "날짜는 시연 초기화가 공고 게시일·마감일과 시연 기준일(DEMO_TODAY)에 맞춰 정한다(규칙은 backend/app/services/demo_admin.py). "
+                       "days_before·register_at 등은 공고마다 날짜·시각을 다르게 하는 값이다. followup: edit(승인 뒤 수정 반영)·recheck(승인 뒤 확인 완료). "
+                       "작업자는 모두 장학팀 관리자.",
         "by": "장학팀 관리자",
         "records": records,
     }
