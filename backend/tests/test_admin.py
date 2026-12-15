@@ -570,7 +570,7 @@ def test_approved_prep_info_reaches_students(auth):
     assert s["purpose"] == "지역 인재 육성" and s["evaluation_points"] == ["리더십"]
     app = s["application"]
     assert app["essays"] == [{"title": "지원 동기", "prompt": "지원 동기를 적으세요", "summary": None, "limit": "500자 이내"}]
-    assert app["evaluation"] == [{"item": "서류", "weight": 60}]
+    assert app["evaluation"] == [{"item": "서류", "weight": 0.6}]
     assert app["writing_rules"] == ["A4 2쪽 이내"] and app["ai_policy"] == "AI로 쓴 글은 불합격"
 
 

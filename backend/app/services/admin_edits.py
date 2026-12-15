@@ -269,7 +269,7 @@ def _lines(items: list[str]) -> list[str]:
 def apply_prep(data: dict, prep: PrepInfo) -> None:
     data["purpose"] = prep.purpose.strip() or None
     data["evaluation_points"] = _lines(prep.evaluation_points)
-    data["application"]["evaluation"] = [{"item": e.item.strip(), "weight": e.weight} for e in prep.evaluation if e.item.strip()]
+    data["application"]["evaluation"] = [{"item": e.item.strip(), "weight": weight_ratio(e.weight)} for e in prep.evaluation if e.item.strip()]
     # 화면이 summary를 모르고 보내도 원문이 그대로면 기존 요약을 지키고, 원문을 고쳤으면 요약은 비워 둔다(화면이 원문을 줄여 보여 줌)
     kept = {(x.get("prompt") or "").strip(): x.get("summary") for x in (data["application"].get("essays") or [])}
     data["application"]["essays"] = [
@@ -285,8 +285,12 @@ def apply_prep(data: dict, prep: PrepInfo) -> None:
     data["application"]["ai_policy"] = prep.ai_policy.strip() or None
 
 
+def weight_ratio(value: float | None) -> float | None:
+    return None if value is None else round(value / 100, 4) if value > 1 else value
+
+
 def _weight(value: float | None) -> str:
-    return "" if value is None else f" ({value:g}점)"
+    return "" if value is None else f" ({weight_ratio(value) * 100:g}%)"
 
 
 PREP_LABELS = {

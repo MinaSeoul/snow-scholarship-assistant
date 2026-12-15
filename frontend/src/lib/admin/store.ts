@@ -14,6 +14,7 @@ import { useCallback, useEffect, useState } from "react";
 import { adminApi, ApiError, type AdminDetailResponse, type AdminListResponse, type ExtraNote, type PostAward, type ScholarshipDetail } from "@/api/client";
 import { postAwardItems, postAwardText } from "@/lib/postAward";
 import { FIELD_LABELS } from "@/lib/constants";
+import { weightPercent } from "@/lib/utils";
 
 export type ReviewState = "pending" | "approved" | "changed" | "needs_check";
 
@@ -175,7 +176,7 @@ const trimLines = (items: string[]) => items.map((line) => line.trim()).filter(B
 const PREP_LABELS: { key: keyof PrepInfo; label: string; show: (p: PrepInfo) => string }[] = [
   { key: "purpose", label: "장학 취지", show: (p) => p.purpose.trim() },
   { key: "evaluation_points", label: "평가 요소", show: (p) => trimLines(p.evaluation_points) },
-  { key: "evaluation", label: "평가 항목·배점", show: (p) => p.evaluation.filter((e) => e.item.trim()).map((e) => `${e.item.trim()}${e.weight == null ? "" : ` (${e.weight}점)`}`).join("\n") },
+  { key: "evaluation", label: "평가 항목·배점", show: (p) => p.evaluation.filter((e) => e.item.trim()).map((e) => `${e.item.trim()}${e.weight == null ? "" : ` (${weightPercent(e.weight)}%)`}`).join("\n") },
   {
     key: "essays",
     label: "자기소개서 문항",

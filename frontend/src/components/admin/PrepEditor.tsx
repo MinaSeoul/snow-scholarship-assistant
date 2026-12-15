@@ -1,6 +1,6 @@
 import { Plus, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { cn } from "@/lib/utils";
+import { cn, weightPercent } from "@/lib/utils";
 import { Field, INPUT, TEXTAREA } from "./FormParts";
 
 export interface PrepInfo {
@@ -56,12 +56,12 @@ export function PrepEditor({ value, onChange }: { value: PrepInfo; onChange: (va
       </div>
 
       <div>
-        <span className={LABEL}>평가 항목·배점</span>
+        <span className={LABEL}>평가 항목·배점(%)</span>
         <div className="space-y-2">
           {value.evaluation.map((item, i) => (
             <div key={i} className="grid grid-cols-[minmax(0,1fr)_6rem_2.5rem] items-start gap-2">
               <input className={INPUT} maxLength={200} value={item.item} onChange={(e) => setItem(i, { item: e.target.value })} placeholder="예: 서류 심사" aria-label={`평가 항목 ${i + 1}`} />
-              <input className={INPUT} type="number" min={0} value={item.weight ?? ""} onChange={(e) => setItem(i, { weight: e.target.value === "" ? null : Number(e.target.value) })} placeholder="배점" aria-label={`평가 항목 ${i + 1} 배점`} />
+              <input className={INPUT} type="number" min={0} value={item.weight == null ? "" : weightPercent(item.weight)} onChange={(e) => setItem(i, { weight: e.target.value === "" ? null : Number(e.target.value) / 100 })} placeholder="배점(%)" aria-label={`평가 항목 ${i + 1} 배점`} />
               <Button type="button" variant="ghost" className="w-10 justify-self-end px-0" onClick={() => set("evaluation", value.evaluation.filter((_, n) => n !== i))} aria-label={`평가 항목 ${i + 1} 지우기`}><Trash2 className="h-4 w-4" /></Button>
             </div>
           ))}

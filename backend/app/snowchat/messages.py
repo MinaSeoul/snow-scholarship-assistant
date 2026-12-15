@@ -657,7 +657,7 @@ def evaluation_criteria(scholarship: Any) -> list[str]:
 def _evaluation_lines(scholarship: Any) -> list[str]:
     weighted = {e.item: e.weight for e in _weighted_evaluation(scholarship)}
     return [
-        f"{i}. {name}" + (f" (배점 {round(weighted[name] * 100)}%)" if weighted.get(name) is not None else "")
+        f"{i}. {name}" + (f" (배점 {round(weighted[name] * 100 if weighted[name] <= 1 else weighted[name])}%)" if weighted.get(name) is not None else "")
         for i, name in enumerate(evaluation_criteria(scholarship), 1)
     ]
 

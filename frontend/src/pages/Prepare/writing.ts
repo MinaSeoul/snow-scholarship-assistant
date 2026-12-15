@@ -7,6 +7,7 @@
  *   저장은 WritingStorage 어댑터 하나만 거치므로, 나중에 가상 학생별 서버 저장으로 바꿀 때 어댑터만 갈아 끼우면 된다.
  */
 import { ApiError, type CriterionFeedback, type ReviewResponse, type ScholarshipDetail } from "@/api/client";
+import { weightPercent } from "@/lib/utils";
 
 export const REVIEW_MIN = 30; // 서버 /feedback/review 최소 글자 수
 export const DRAFT_MAX = 6000; // 서버 ReviewRequest.draft 최대 길이
@@ -40,7 +41,7 @@ export const CARRY_OVER_MAX = 2000; // 서버 CoachRequest.carry_over 최대 길
 export function feedbackCriteria(s: ScholarshipDetail) {
   const evaluation = s.application?.evaluation ?? [];
   if (evaluation.some((e) => e.weight != null)) {
-    return evaluation.map((e) => ({ label: e.item, weight: e.weight != null ? `${Math.round(e.weight * 100)}%` : null }));
+    return evaluation.map((e) => ({ label: e.item, weight: e.weight != null ? `${weightPercent(e.weight)}%` : null }));
   }
   const points = s.evaluation_points ?? [];
   if (points.length > 0) return points.map((point) => ({ label: point, weight: null }));
