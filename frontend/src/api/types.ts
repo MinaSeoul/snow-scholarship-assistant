@@ -1155,7 +1155,7 @@ export interface paths {
          * Reset Demo
          * @description 시연 직전 초기화. 시연 모드(DEMO_TODAY)에서만 동작한다 (실제 운영 데이터를 실수로 지우지 않게).
          *
-         *     테스트로 쌓인 지원·수혜 기록, 관심 공고, 알림함, 마감 알림 기록을 비우고,
+         *     테스트로 쌓인 지원·수혜 기록, 관심 공고, 알림함, 마감 알림 기록을 비우고, 다른 학생들의 수혜 확정 입력(DEMO_AWARDED)을 넣고,
          *     시연 학생에게 '결과 발표가 지난 공고'를 지원 준비 중으로 1건 넣는다. 학생이 알림함을 열면 수혜 여부 알림이 생긴다.
          *     admin_history가 true면 공고별 관리자 수정 내역(등록 → 검수 수정 → 승인)을 기준일 전 시각으로 다시 넣는다
          *     (리허설 중에 관리자가 한 수정·승인은 지워진다. 관리자가 직접 등록한 공고는 그대로).
@@ -2867,6 +2867,7 @@ export interface components {
              * @default []
              */
             programs: string[];
+            prep?: components["schemas"]["PrepInfo"] | null;
             /** Model */
             model: string;
         };

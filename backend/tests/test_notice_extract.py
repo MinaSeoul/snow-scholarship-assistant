@@ -157,6 +157,46 @@ def test_post_award_failure_keeps_the_rest(auth):
     assert body["notes"] == []
 
 
+PREP = {
+    "purpose": "전공 역량 강화", "evaluation_points": ["전공 이해도", "전공 이해도", ""],
+    "evaluation": [{"item": "성적", "weight": 50}, {"item": "학업계획", "weight": 0.3}, {"item": "면접", "weight": None}, {"weight": 1}],
+    "essays": [{"title": None, "prompt": "전공을 선택한 이유를 기술하시오.", "summary": "전공 선택 이유", "limit": "A4 1매"}, {"prompt": ""}],
+    "writing_rules": ["A4용지 1매 이내"], "ai_policy": "문장 교정에 한하여 활용 가능", "posted_at": "2099-11-25",
+}
+
+
+def with_prep(prep):
+    def handler(request):
+        if "지원서 준비에 필요한 안내" in json.loads(request.content)["messages"][0]["content"]:
+            if prep is None:
+                return httpx.Response(200, json={"choices": [{"message": {"content": ""}, "finish_reason": "length"}]})
+            return httpx.Response(200, json={"choices": [{"message": {"content": json.dumps(prep, ensure_ascii=False)}, "finish_reason": "stop"}]})
+        return answer(request)
+    return handler
+
+
+def test_prep_and_posted_date_are_filled_and_registered(auth):
+    use(with_prep(PREP))
+    body = extract(auth).json()
+    prep = body["prep"]
+    assert body["fields"]["posted_at"] == "2099-11-25"
+    assert prep["purpose"] == "전공 역량 강화" and prep["evaluation_points"] == ["전공 이해도"]
+    assert [(e["item"], e["weight"]) for e in prep["evaluation"]] == [("성적", 0.5), ("학업계획", 0.3), ("면접", None)]
+    assert [(e["prompt"], e["summary"], e["limit"]) for e in prep["essays"]] == [("전공을 선택한 이유를 기술하시오.", "전공 선택 이유", "A4 1매")]
+    assert prep["writing_rules"] == ["A4용지 1매 이내"] and prep["ai_policy"] == "문장 교정에 한하여 활용 가능"
+    saved = register(auth, [("notice.pdf", pdf())], prep=prep).json()["scholarship"]
+    assert saved["application"]["essays"][0]["prompt"] == "전공을 선택한 이유를 기술하시오."
+    assert saved["application"]["ai_policy"] == "문장 교정에 한하여 활용 가능"
+
+
+@pytest.mark.parametrize("prep", [None, {"posted_at": "2099-02-30", "essays": [], "evaluation": "잘못된 값"}])
+def test_prep_failure_or_empty_answer_keeps_the_rest(auth, prep):
+    use(with_prep(prep))
+    body = extract(auth).json()
+    assert body["fields"]["name"] == "새빛장학" and body["conditions"]
+    assert body["prep"] is None and "posted_at" not in body["fields"]
+
+
 @pytest.mark.parametrize("text, expected", [("3.0", 3.0), ("3.5", 3.5)])
 def test_whole_number_gpa_sent_by_the_browser_is_registered(auth, text, expected):
     res = register(auth, [("notice.pdf", pdf())], conditions=[{**condition(value=3), "text": text}])

@@ -12,7 +12,7 @@ import { AutofillProgress } from "@/components/admin/AutofillProgress";
 import { ExtractedConditions } from "@/components/admin/ExtractedConditions";
 import { FileList } from "@/components/admin/FileList";
 import { formFromFile, FormsEditor, type FormEntry } from "@/components/admin/FormsEditor";
-import { EMPTY_PREP, PrepEditor } from "@/components/admin/PrepEditor";
+import { EMPTY_PREP, PrepEditor, type PrepInfo } from "@/components/admin/PrepEditor";
 import { GroupSelect } from "@/components/admin/GroupSelect";
 import { FilePicker } from "@/components/admin/FilePicker";
 import { DocumentsInput, type DocumentEntry } from "@/components/admin/DocumentsInput";
@@ -68,7 +68,7 @@ export default function AdminRegisterPage() {
   const [notes, setNotes] = useState<string[]>([]);
   const [autoText, setAutoText] = useState("");
   const [programs, setPrograms] = useState<string[]>([]);
-  const filledByAi = useRef<{ fields: Record<string, unknown>; documents: DocumentEntry[]; extra: NewNotice["extra_notes"]; award: NewNotice["post_award"] }>({ fields: {}, documents: [], extra: [], award: null });
+  const filledByAi = useRef<{ fields: Record<string, unknown>; documents: DocumentEntry[]; extra: NewNotice["extra_notes"]; award: NewNotice["post_award"]; prep: PrepInfo }>({ fields: {}, documents: [], extra: [], award: null, prep: EMPTY_PREP });
   const [read, setRead] = useState(false);
   const [missing, setMissing] = useState<Record<string, string>>({});
   const [readError, setReadError] = useState<string | null>(null);
@@ -106,6 +106,7 @@ export default function AdminRegisterPage() {
       if (body) setAutoText(body);
       const before = filledByAi.current;
       const fields = result.fields;
+      const prep: PrepInfo = { ...EMPTY_PREP, ...(result.prep ?? {}) } as PrepInfo;
       setNotice((n) => {
         const next = { ...n } as Record<string, unknown>;
         for (const [key, value] of Object.entries(fields)) {
@@ -115,10 +116,12 @@ export default function AdminRegisterPage() {
         const filled = next as unknown as NewNotice;
         const keepExtra = n.extra_notes.length > 0 && !(pick !== undefined && same(n.extra_notes, before.extra));
         const keepAward = Boolean(n.post_award?.length) && !(pick !== undefined && same(n.post_award, before.award));
+        const keepPrep = !same(n.prep, EMPTY_PREP) && !(pick !== undefined && same(n.prep, before.prep));
         return {
           ...filled, rolling: n.rolling || Boolean(result.rolling),
           extra_notes: keepExtra ? n.extra_notes : (result.extra_notes ?? []),
           post_award: keepAward ? n.post_award : result.post_award?.length ? result.post_award : pick !== undefined ? null : n.post_award,
+          prep: keepPrep ? n.prep : prep,
         };
       });
       setPrograms(target ? [] : (result.programs ?? []));
@@ -129,7 +132,7 @@ export default function AdminRegisterPage() {
       setNotes(result.notes ?? []);
       const found = (result.documents ?? []).map((d) => ({ name: d.name, required: d.required !== false }));
       setDocuments((now) => (now.length > 0 && !(pick !== undefined && same(now, before.documents)) ? now : found));
-      filledByAi.current = { fields, documents: found, extra: result.extra_notes ?? [], award: result.post_award?.length ? result.post_award : null };
+      filledByAi.current = { fields, documents: found, extra: result.extra_notes ?? [], award: result.post_award?.length ? result.post_award : null, prep };
     } catch (e) {
       if (!controller.signal.aborted) setReadError(errorMessage(e, "공고를 읽지 못했어요."));
     } finally {
