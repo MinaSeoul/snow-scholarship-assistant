@@ -455,7 +455,7 @@ def _extra_notes(out: dict) -> list[ExtraNote]:
         source = out if key == "duplicate_policy" else out.get("application")
         item = source.get(key) if isinstance(source, dict) else None
         text = _text(item.get("note"), 400) if isinstance(item, dict) else ""
-        if text:
+        if text and (key == "duplicate_policy" or item.get("required") is True):
             notes.append(ExtraNote(kind="기타", text=f"{label}: {text}"))
     return notes
 

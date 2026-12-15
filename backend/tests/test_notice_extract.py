@@ -189,6 +189,16 @@ def test_prep_and_posted_date_are_filled_and_registered(auth):
     assert saved["application"]["ai_policy"] == "문장 교정에 한하여 활용 가능"
 
 
+@pytest.mark.parametrize("interview, shown", [
+    ({"required": None, "note": "원문에 면접 언급 없음"}, []),
+    ({"required": False, "note": "면접 없음"}, []),
+    ({"required": True, "note": "12월 10일 대면 면접"}, ["면접: 12월 10일 대면 면접"]),
+])
+def test_interview_note_only_when_interview_is_required(interview, shown):
+    out = {"application": {"interview": interview}}
+    assert [n.text for n in notice_extract._extra_notes(out)] == shown
+
+
 @pytest.mark.parametrize("prep", [None, {"posted_at": "2099-02-30", "essays": [], "evaluation": "잘못된 값"}])
 def test_prep_failure_or_empty_answer_keeps_the_rest(auth, prep):
     use(with_prep(prep))
